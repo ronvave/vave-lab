@@ -19,6 +19,37 @@
   let HOME = 'Fiji';
   const SHORT = {'United States of America': 'United States', 'USA': 'United States',
     'United Kingdom of Great Britain and Northern Ireland': 'United Kingdom', 'UK': 'United Kingdom'};
+  // Country flags beside grid labels: local copies first, flagcdn otherwise.
+  const ISO = {
+    'Tonga': 'to', 'Fiji': 'fj', 'Samoa': 'ws', 'Western Samoa': 'ws', 'American Samoa': 'as',
+    'New Zealand': 'nz', 'Aotearoa': 'nz', 'Australia': 'au',
+    'United States': 'us', 'United States of America': 'us', 'USA': 'us', 'Hawaii': 'us', 'Hawai\u02bbi': 'us',
+    'United Kingdom': 'gb', 'UK': 'gb', 'England': 'gb', 'Scotland': 'gb', 'Wales': 'gb', 'Great Britain': 'gb',
+    'Canada': 'ca', 'Japan': 'jp', 'China': 'cn', 'Malta': 'mt', 'India': 'in', 'Philippines': 'ph',
+    'Papua New Guinea': 'pg', 'Solomon Islands': 'sb', 'Vanuatu': 'vu', 'Kiribati': 'ki',
+    'Cook Islands': 'ck', 'Niue': 'nu', 'Tuvalu': 'tv', 'Nauru': 'nr', 'Naoero': 'nr', 'Palau': 'pw',
+    'Federated States of Micronesia': 'fm', 'Micronesia': 'fm', 'Marshall Islands': 'mh',
+    'French Polynesia': 'pf', 'New Caledonia': 'nc', 'Wallis and Futuna': 'wf', 'Tokelau': 'tk',
+    'Guam': 'gu', 'Northern Mariana Islands': 'mp', 'Pitcairn Islands': 'pn',
+    'Germany': 'de', 'France': 'fr', 'Netherlands': 'nl', 'Belgium': 'be', 'Switzerland': 'ch', 'Austria': 'at',
+    'Ireland': 'ie', 'Italy': 'it', 'Spain': 'es', 'Portugal': 'pt', 'Norway': 'no', 'Sweden': 'se',
+    'Denmark': 'dk', 'Finland': 'fi', 'Iceland': 'is', 'Greece': 'gr', 'Poland': 'pl', 'Russia': 'ru',
+    'Israel': 'il', 'Turkey': 'tr', 'United Arab Emirates': 'ae', 'Saudi Arabia': 'sa', 'Qatar': 'qa',
+    'Singapore': 'sg', 'Malaysia': 'my', 'Indonesia': 'id', 'Thailand': 'th', 'Vietnam': 'vn', 'Viet Nam': 'vn',
+    'Cambodia': 'kh', 'Bangladesh': 'bd', 'Pakistan': 'pk', 'Sri Lanka': 'lk', 'Nepal': 'np',
+    'South Korea': 'kr', 'Republic of Korea': 'kr', 'Korea': 'kr', 'Taiwan': 'tw', 'Hong Kong': 'hk',
+    'Timor-Leste': 'tl', 'East Timor': 'tl', 'Mongolia': 'mn',
+    'Mexico': 'mx', 'Brazil': 'br', 'Argentina': 'ar', 'Chile': 'cl', 'Peru': 'pe', 'Colombia': 'co',
+    'South Africa': 'za', 'Kenya': 'ke', 'Nigeria': 'ng', 'Egypt': 'eg', 'Ghana': 'gh', 'Ethiopia': 'et',
+    'Trinidad and Tobago': 'tt', 'Tahiti': 'pf'
+  };
+  const LOCAL_FLAGS = new Set(["ae", "as", "at", "au", "be", "br", "ca", "ch", "ck", "cn", "cu", "de", "dk", "es", "fj", "fm", "fr", "gb", "gu", "id", "ie", "in", "it", "jp", "ke", "ki", "kr", "mh", "mt", "my", "nc", "nl", "no", "nr", "nu", "nz", "pf", "pg", "ph", "pw", "sb", "se", "sg", "th", "to", "tv", "tw", "us", "vu", "ws", "za"]);
+  function flag(c) {
+    const iso = ISO[c];
+    if (!iso) return c === OTHER ? '<span class="mv-flag mv-flag--other" aria-hidden="true"></span>' : '<span class="mv-flag mv-flag--none" aria-hidden="true"></span>';
+    const src = LOCAL_FLAGS.has(iso) ? 'img/regional/flags-uni/' + iso + '.png' : 'https://flagcdn.com/w80/' + iso + '.png';
+    return '<img class="mv-flag" src="' + src + '" alt="" loading="lazy" width="30" height="20">';
+  }
   const CSS = `.mv-toggle { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:6px 0 10px; }
 .mv-toggle__btn { font:inherit; font-size:14px; font-weight:700; padding:8px 18px; border-radius:999px; border:2px solid #0f5f6a; background:#fff; color:#0f5f6a; cursor:pointer; }
 .mv-toggle__btn:hover { background:#e3f2f3; }
@@ -38,6 +69,13 @@ body.mv-simple #legend-flank, body.mv-simple .mobility-figure-fit, body.mv-simpl
 .mv-grid__corner { color:#0b3a66; text-align:right; vertical-align:bottom !important; border-bottom:0 !important; }
 .mv-grid__tot-h { border-bottom:0 !important; }
 .mv-grid__row { text-align:right; white-space:nowrap; border-right:4px solid transparent; }
+.mv-flag { display:inline-block; width:30px; height:20px; object-fit:cover; border-radius:3px; box-shadow:0 0 0 1px #0002; vertical-align:middle; background:#eef1f3; }
+.mv-flag--none { visibility:hidden; }
+.mv-flag--other { background:repeating-linear-gradient(135deg,#c9d0d6 0 4px,#e3e7ea 4px 8px); }
+.mv-grid tbody .mv-grid__row { text-align:left; padding-left:2px; }
+.mv-grid__row .mv-flag { margin-right:10px; }
+.mv-grid__col { display:flex; flex-direction:column; align-items:center; gap:5px; line-height:1.15; }
+.mv-grid__col .mv-flag { width:33px; height:22px; }
 .mv-grid tfoot .mv-grid__row { border-right:0; }
 .mv-grid td { min-width:86px; height:40px; text-align:center; border-radius:8px; font-weight:700; transition:transform .12s; }
 .mv-grid td.mv-hit:hover { transform:scale(1.06); box-shadow:0 2px 8px #0003; }
@@ -223,13 +261,13 @@ body.is-embed-fullscreen .mv-flow { max-height:calc(100vh - 260px); }
     const max = Math.max(1, ...Object.values(cell).map(v => v.length));
     const t = el('table', 'mv-grid');
     let h = '<caption class="mv-sr">Master’s country by PhD country</caption><thead><tr><th class="mv-grid__corner" rowspan="2"><span>Master’s country ↓</span></th><th class="mv-grid__axis" colspan="' + G.order.length + '">PhD country →</th><th rowspan="2" class="mv-grid__tot-h">Total</th></tr><tr>';
-    G.order.forEach(c => { h += '<th scope="col" style="border-bottom-color:' + colorOf(c) + '">' + esc(c) + '</th>'; });
+    G.order.forEach(c => { h += '<th scope="col" style="border-bottom-color:' + colorOf(c) + '"><span class="mv-grid__col">' + flag(c) + '<span>' + esc(c) + '</span></span></th>'; });
     h += '</tr></thead><tbody></tbody><tfoot></tfoot>';
     t.innerHTML = h;
     const body = t.querySelector('tbody');
     G.order.forEach(a => {
       const tr = el('tr');
-      const th = el('th', 'mv-grid__row', esc(a));
+      const th = el('th', 'mv-grid__row', flag(a) + '<span>' + esc(a) + '</span>');
       th.scope = 'row';
       th.style.borderRightColor = colorOf(a);
       tr.appendChild(th);
