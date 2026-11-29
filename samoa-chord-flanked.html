@@ -572,6 +572,7 @@
 
 <script src="js/samoa-mobility-model.js?v=d08368f5"></script>
 <script src="js/itaukei-mobility-filters.js?v=9425518c"></script>
+<script src="js/mobility-views.js?v=9c11d2a9"></script>
 <script>
 /* ============================================================================
    Samoan Scholar Mobility — chord diagram
@@ -731,6 +732,7 @@ function draw(data){
       (data.excludedPathways ? ` ${data.excludedPathways} further pathways across the full dataset await verified institution details and are not plotted.` : '');
     document.querySelector('.mobility-figure-fit').after(explanation);
   }
+  if (typeof renderMobilityViews === 'function') renderMobilityViews(data);
   d3.select("#chart").selectAll("*").remove();
   d3.select("#legend").selectAll("*").remove();
   document.getElementById("cap").textContent =

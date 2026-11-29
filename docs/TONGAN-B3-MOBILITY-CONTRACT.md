@@ -125,3 +125,10 @@ Embedded behavior and source data are unchanged. Automated fit checks cover
 wide, short, narrow and large-label geometries plus the existing regressions.
 Live browser visual checks remain access-blocked; the synthetic local preview
 was also blocked by the browser's localhost restriction. No visual pass claimed.
+
+## 2026-11-29 — simple views replace the displayed chord
+B3 now shows the shared Pathway grid (default), At a glance and Country flow
+views from `js/mobility-views.js`; the chord figure is hidden. The Tonga model,
+filters, counting policy and exclusions are unchanged, so the views use the same
+89 pathways and the same excluded-pathway disclosure. See
+`ITAUKEI-CARD-AND-MOBILITY-CONTRACT.md`.

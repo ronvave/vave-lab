@@ -32,6 +32,7 @@
     .mobility-filter-help { margin:8px 0 0; font-size:12px; }
     #mobility-empty { text-align:center; padding:36px 16px; color:#132c39; font-size:16px; }
     #mobility-empty[hidden], #legend-flank[hidden] { display:none !important; }
+
     body.is-itaukei.is-embed-fullscreen .mobility-filters { padding-top:42px; text-align:center; }
     body.is-itaukei.is-embed-fullscreen .mobility-filter-controls { justify-content:center; text-align:left; }
     body.is-itaukei.is-embed-fullscreen #wrap { min-height:calc(100vh - 155px) !important; padding-top:12px !important; }
@@ -555,6 +556,7 @@
 </footer>
 
 <script src="js/itaukei-mobility-filters.js?v=9425518c"></script>
+<script src="js/mobility-views.js?v=9c11d2a9"></script>
 <script>
 /* ============================================================================
    iTaukei Scholar Mobility — chord diagram
@@ -718,6 +720,7 @@ function draw(data){
       (data.excludedPathways ? ` ${data.excludedPathways} further pathways across the full dataset await verified institution details and are not plotted.` : '');
     document.getElementById('legend-flank').after(explanation);
   }
+  if (typeof renderMobilityViews === 'function') renderMobilityViews(data);
   d3.select("#chart").selectAll("*").remove();
   d3.select("#legend").selectAll("*").remove();
   document.getElementById("cap").textContent =

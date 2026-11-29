@@ -100,3 +100,21 @@ column. Fullscreen's five-column default must not override that compact rule.
 Outside clicks close open filter menus without collapsing fullscreen or
 changing selections. Once expanded, ordinary chart clicks keep B3 expanded;
 the Close full screen button and Escape remain explicit exit controls.
+
+## B3 simple views — 2026-11-29 (all country dashboards)
+
+Ron approved simpler B3 views and removed the university chord from display.
+The Pathway grid (Master's country × PhD country) is the default; At a glance
+(same university / same country, new university / moved country; most common
+country pathways; home-country and overseas split) and Country flow (two-column
+Master's → PhD ribbons) are toggle buttons. There is no chord toggle. The chord
+pages still build the same model and filters, and the chord figure is hidden
+(`body.mv-simple`). All views read the filtered model passed to draw(), so
+filters, the summary sentence and the excluded-pathway disclosure stay
+consistent. Views count each Scholar ID + Master's → PhD pathway once (duplicate
+Master rows do not inflate totals). Up to six countries are named; the rest are
+grouped as "Other" with the list shown. Hover lists scholars; click lists every
+scholar below the view. Home country per cohort: Fiji, Solomon Islands, Tonga,
+Samoa, Vanuatu, United States (Hawaiʻi). Shared code: `js/mobility-views.js`,
+loaded by `itaukei-chord-flanked.html` (Fiji and Solomon Islands) and the
+Tonga, Samoa, Vanuatu and Hawaiʻi chord pages.
