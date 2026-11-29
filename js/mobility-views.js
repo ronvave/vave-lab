@@ -54,74 +54,91 @@
     const src = LOCAL_FLAGS.has(iso) ? 'img/regional/flags-uni/' + iso + '.png' : 'https://flagcdn.com/w80/' + iso + '.png';
     return '<img class="mv-flag" src="' + src + '" alt="" loading="lazy" width="30" height="20">';
   }
-  const CSS = `.mv-toggle { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:6px 0 10px; }
-.mv-toggle__btn { font:inherit; font-size:14px; font-weight:700; padding:8px 18px; border-radius:999px; border:2px solid #0f5f6a; background:#fff; color:#0f5f6a; cursor:pointer; }
-.mv-toggle__btn:hover { background:#e3f2f3; }
-.mv-toggle__btn.is-on { background:#0f5f6a; color:#fff; }
-.mv-toggle__btn:focus-visible, .mv-hit:focus-visible { outline:3px solid #007e8c; outline-offset:2px; }
-body.mv-simple #legend-flank, body.mv-simple .mobility-figure-fit, body.mv-simple .chord-subtitle, body.mv-simple #legend { display:none !important; }
-.mv-host { max-width:1100px; margin:0 auto; padding:0 12px 6px; color:#132c39; }
+  const CSS = `body.mv-simple #legend-flank, body.mv-simple .mobility-figure-fit, body.mv-simple .chord-subtitle, body.mv-simple #legend { display:none !important; }
 .mv-host[hidden] { display:none; }
 .mv-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
-.mv-note { font-size:12.5px; color:#5b6572; margin:10px 0 0; }
 .mv-note--center { text-align:center; }
 .mv-hit { cursor:pointer; }
-.mv-grid { border-collapse:separate; border-spacing:4px; margin:0 auto; font-size:14px; }
-.mv-grid th { font-weight:700; font-size:13px; padding:4px 6px; }
-.mv-grid thead th { border-bottom:4px solid transparent; vertical-align:bottom; }
-.mv-grid__axis { color:#0b3a66; font-size:14px !important; border-bottom:0 !important; }
-.mv-grid__corner { color:#0b3a66; text-align:right; vertical-align:bottom !important; border-bottom:0 !important; }
-.mv-grid__tot-h { border-bottom:0 !important; }
-.mv-grid__row { text-align:right; white-space:nowrap; border-right:4px solid transparent; }
-.mv-flag { display:inline-block; width:30px; height:20px; object-fit:cover; border-radius:3px; box-shadow:0 0 0 1px #0002; vertical-align:middle; background:#eef1f3; }
-.mv-flag--none { visibility:hidden; }
-.mv-flag--other { background:repeating-linear-gradient(135deg,#c9d0d6 0 4px,#e3e7ea 4px 8px); }
-.mv-grid tbody .mv-grid__row { text-align:left; padding-left:2px; }
-.mv-grid__row .mv-flag { margin-right:10px; }
-.mv-grid__col { display:flex; flex-direction:column; align-items:center; gap:5px; line-height:1.15; }
-.mv-grid__col .mv-flag { width:33px; height:22px; }
-.mv-grid tfoot .mv-grid__row { border-right:0; }
-.mv-grid td { min-width:86px; height:40px; text-align:center; border-radius:8px; font-weight:700; transition:transform .12s; }
-.mv-grid td.mv-hit:hover { transform:scale(1.06); box-shadow:0 2px 8px #0003; }
-.mv-grid__cell.is-empty { color:#9aa3ad; }
-.mv-grid__cell.is-same { outline:2px dashed #0b3a66; outline-offset:-3px; }
-.mv-grid__tot { background:#f1f3f5; }
-.mv-grid__all { background:#e3e7ea; }
-.mv-cards { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:18px; }
-.mv-card { border:2px solid; border-radius:14px; padding:14px 18px; }
-.mv-card:hover { box-shadow:0 3px 10px #0002; }
-.mv-card__n { font-size:38px; font-weight:800; line-height:1; }
-.mv-card__t { font-size:15px; font-weight:700; margin-top:6px; }
-.mv-card__s { font-size:13px; color:#4c5862; margin-top:3px; }
-.mv-two { display:grid; grid-template-columns:1fr 1fr; gap:28px; }
-.mv-list h4 { margin:0 0 8px; font-family:inherit; font-weight:700; font-size:15px; color:#0b3a66; border-bottom:2px solid #0b3a66; padding-bottom:5px; }
-.mv-bar { display:grid; grid-template-columns:minmax(180px,42%) 1fr 34px; align-items:center; gap:10px; font-size:14px; padding:3px 4px; border-radius:6px; }
-.mv-bar:hover { background:#f1f6f7; }
-.mv-bar__track { display:block; height:16px; }
-.mv-bar__fill { display:block; height:100%; border-radius:4px; }
-.mv-bar__n { text-align:right; }
 .mv-flow { display:block; width:100%; height:auto; max-height:470px; }
-.mv-flow__axis { font-size:15px; font-weight:800; fill:#0b3a66; letter-spacing:.5px; }
-.mv-flow__label { font-size:15px; font-weight:700; fill:#132c39; }
-.mv-flow__num { font-weight:400; fill:#5b6572; }
 .mv-flow__link { transition:stroke-opacity .12s; }
 .mv-flow g.is-dim .mv-flow__link { stroke-opacity:.12; }
 .mv-flow g.is-dim .mv-flow__link.is-on { stroke-opacity:.75; }
-.mv-detail { max-width:1076px; margin:12px auto 4px; border:2px solid #0f5f6a; border-radius:12px; padding:10px 16px; background:#f6fbfb; color:#132c39; cursor:auto; }
 .mv-detail[hidden] { display:none; }
 .mv-detail__head { display:flex; align-items:center; gap:6px; font-size:14px; margin-bottom:6px; }
-.mv-detail__close { margin-left:auto; font:inherit; font-size:13px; border:1px solid #ccd3d5; border-radius:8px; background:#fff; padding:4px 10px; cursor:pointer; }
 .mv-detail__list { columns:2; column-gap:28px; margin:0; padding-left:22px; font-size:13px; }
 .mv-detail__list li { break-inside:avoid; margin:0 0 5px; }
 .mv-detail__list span { display:block; color:#5b6572; font-size:12px; }
-#chord-tip ol { margin:4px 0 0; padding-left:18px; }
 /* Ron 2026-11-29: no B3 filter bar on any country; views always show every pathway. */
 #mobility-filters, .mobility-filters { display:none !important; }
-body.is-embed-fullscreen .mv-toggle { padding-top:42px; }
 body.is-embed-fullscreen .mv-host { max-width:1300px; }
-body.is-embed-fullscreen .mv-grid { font-size:16px; }
-body.is-embed-fullscreen .mv-grid td { min-width:110px; height:52px; }
 body.is-embed-fullscreen .mv-flow { max-height:calc(100vh - 260px); }
+
+/* ---- Regional B2 look: navy ink, Arial, banner headers, banded heatmap ---- */
+.mv-toggle { display:flex; justify-content:center; margin:6px 0 12px; }
+.mv-toggle__grp { display:inline-flex; gap:2px; padding:4px; border-radius:999px; background:rgba(5,28,54,.92); border:1px solid rgba(127,227,230,.18); }
+.mv-toggle__btn { font-family:Arial,Helvetica,'Helvetica Neue',sans-serif; font-size:14px; font-weight:700; padding:8px 18px; border-radius:999px; border:0; background:transparent; color:#eaf3fb; cursor:pointer; transition:background .2s,color .2s; white-space:nowrap; }
+.mv-toggle__btn:hover { background:rgba(63,208,216,.14); }
+.mv-toggle__btn.is-on { background:linear-gradient(180deg,#3fd0d8,#19b5c4); color:#031327; box-shadow:0 2px 10px rgba(25,181,196,.35); }
+.mv-toggle__btn:focus-visible, .mv-hit:focus-visible { outline:3px solid #19b5c4; outline-offset:2px; }
+.mv-host { max-width:1180px; margin:0 auto; padding:0 12px 6px; color:#0c2140; font-family:Arial,Helvetica,'Helvetica Neue',sans-serif; }
+.mv-note { font-size:12.5px; color:#4a5d78; margin:10px 0 0; line-height:1.45; }
+.mv-flag { display:inline-block; width:30px; height:20px; object-fit:cover; border-radius:3px; box-shadow:0 0 0 1px #cfd9e5, 0 1px 2px rgba(10,45,82,.25); vertical-align:middle; background:#eef1f3; }
+.mv-flag--none { visibility:hidden; }
+.mv-flag--other { background:repeating-linear-gradient(135deg,#c9d0d6 0 4px,#e3e7ea 4px 8px); }
+.mv-ban { position:relative; display:flex; align-items:center; gap:12px; height:56px; padding:0 14px 0 8px; border-radius:8px; color:#fff; background:#0d47b8 url("img/regional/b2/banner-blue.webp") right 62% / cover no-repeat; box-shadow:0 3px 8px rgba(6,30,70,.18); text-align:left; }
+.mv-ban--green { background-color:#1d6b2e; background-image:url("img/regional/b2/banner-green.webp"); }
+.mv-ban__ic { flex:none; display:grid; place-items:center; width:34px; height:34px; border-radius:50%; background:#fff; color:#0d47b8; }
+.mv-ban--green .mv-ban__ic { color:#1d6b2e; }
+.mv-ban__ic svg { width:20px; height:20px; fill:currentColor; }
+.mv-ban__tx { display:flex; flex-direction:column; line-height:1.15; }
+.mv-ban__t { font-size:17px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; text-shadow:0 1px 3px rgba(0,0,0,.3); }
+.mv-ban__s { font-size:11.5px; font-weight:600; opacity:.92; text-shadow:0 1px 2px rgba(0,0,0,.35); }
+.mv-ban__fl { position:absolute; inset:0; pointer-events:none; }
+.mv-ban__f { position:absolute; top:0; bottom:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; }
+.mv-ban__f .mv-flag { box-shadow:0 0 0 1.5px rgba(255,255,255,.9), 0 2px 4px rgba(0,0,0,.35); }
+.mv-ban__f b { font-size:11.5px; font-weight:700; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.55); white-space:nowrap; }
+.mv-ban__f--tot b { font-size:12.5px; }
+.mv-list .mv-ban { height:46px; margin-bottom:8px; }
+.mv-list .mv-ban__t { font-size:14px; }
+.mv-list .mv-ban__ic { width:28px; height:28px; } .mv-list .mv-ban__ic svg { width:17px; height:17px; }
+.mv-grid-wrap { overflow-x:auto; }
+.mv-grid { width:100%; border-collapse:separate; border-spacing:0; font-size:14px; font-variant-numeric:tabular-nums; }
+.mv-grid th, .mv-grid td { padding:9px 6px; text-align:center; border-bottom:1px solid #dfe6ef; }
+.mv-grid__banrow th { padding:7px 0 5px; border-bottom:0; }
+.mv-grid__cols { visibility:collapse; }
+.mv-grid__cols th { padding:0 6px; border:0; font-size:11.5px; white-space:nowrap; }
+.mv-grid__row { text-align:left !important; white-space:nowrap; font-weight:700; color:#0c2140; padding-left:8px !important; padding-right:12px !important; background:#f6f8fb; }
+.mv-grid__row .mv-flag { margin-right:10px; }
+.mv-grid td { min-width:72px; font-weight:700; color:#0c2140; border-left:2px solid #fff; border-radius:4px; white-space:nowrap; transition:box-shadow .12s; }
+.mv-grid td small { font-weight:500; font-size:.82em; opacity:.85; }
+.mv-grid td.mv-hit:hover { box-shadow:inset 0 0 0 2px #19b5c4; }
+.mv-grid__cell.is-empty { background:#f6f7f9; color:#a3aebb; font-weight:400; }
+.mv-grid__cell.is-same { outline:2px dashed #0c2140; outline-offset:-4px; }
+.mv-grid__tot { background:#fdf3da; color:#0a2d52; }
+.mv-grid__foot th, .mv-grid__foot td { background:#32CD32; color:#0a2d52; font-weight:700; border-bottom:0; font-size:13px; }
+.mv-grid__foot .mv-grid__all { background:#2bb52b; }
+.mv-cards { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:18px; }
+.mv-card { border:1px solid #dfe6ef; border-top:6px solid; border-radius:10px; padding:14px 18px; box-shadow:0 2px 6px rgba(6,30,70,.08); }
+.mv-card:hover { box-shadow:0 0 0 2px #19b5c4, 0 3px 10px rgba(6,30,70,.15); }
+.mv-card__n { font-size:38px; font-weight:800; line-height:1; color:#0c2140 !important; }
+.mv-card__t { font-size:15px; font-weight:700; margin-top:6px; color:#0c2140; }
+.mv-card__s { font-size:13px; color:#4a5d78; margin-top:3px; }
+.mv-two { display:grid; grid-template-columns:1fr 1fr; gap:28px; }
+.mv-bar { display:grid; grid-template-columns:minmax(180px,42%) 1fr 34px; align-items:center; gap:10px; font-size:14px; padding:4px 6px; border-radius:4px; border-bottom:1px solid #dfe6ef; }
+.mv-bar:hover { box-shadow:inset 0 0 0 2px #19b5c4; }
+.mv-bar__track { display:block; height:16px; background:#f6f7f9; border-radius:4px; }
+.mv-bar__fill { display:block; height:100%; border-radius:4px; }
+.mv-bar__n { text-align:right; }
+.mv-flow__axis { font-size:15px; font-weight:800; fill:#0c2140; letter-spacing:.06em; }
+.mv-flow__label { font-size:15px; font-weight:700; fill:#0c2140; }
+.mv-flow__num { font-weight:400; fill:#4a5d78; }
+.mv-detail { max-width:1156px; margin:12px auto 4px; border:1px solid #dfe6ef; border-top:6px solid #0d47b8; border-radius:10px; padding:10px 16px; background:#f6f8fb; color:#0c2140; cursor:auto; font-family:Arial,Helvetica,'Helvetica Neue',sans-serif; }
+.mv-detail__close { margin-left:auto; font:inherit; font-size:13px; border:1px solid #d3dde8; border-radius:999px; background:#fff; padding:4px 12px; cursor:pointer; color:#0c2140; }
+#chord-tip { background:#0a2240 !important; color:#eaf3fb !important; border-radius:10px !important; font-family:Arial,Helvetica,'Helvetica Neue',sans-serif; box-shadow:0 12px 30px rgba(0,0,0,.45) !important; }
+#chord-tip ol { margin:4px 0 0; padding-left:18px; }
+body.is-embed-fullscreen .mv-toggle { padding-top:42px; }
+body.is-embed-fullscreen .mv-grid { font-size:16px; }
+body.is-embed-fullscreen .mv-grid th, body.is-embed-fullscreen .mv-grid td { padding:12px 8px; }
 `;
   function injectCss() {
     if (document.getElementById('mv-style')) return;
@@ -152,13 +169,15 @@ body.is-embed-fullscreen .mv-flow { max-height:calc(100vh - 260px); }
     bar.id = 'mv-toggle';
     bar.setAttribute('role', 'tablist');
     bar.setAttribute('aria-label', 'Choose how to show study pathways');
+    const grp = el('div', 'mv-toggle__grp');
+    bar.appendChild(grp);
     VIEWS.forEach(v => {
       const b = el('button', 'mv-toggle__btn', esc(v.label));
       b.type = 'button';
       b.dataset.view = v.id;
       b.setAttribute('role', 'tab');
       b.addEventListener('click', ev => { ev.stopPropagation(); setView(v.id); });
-      bar.appendChild(b);
+      grp.appendChild(b);
     });
     const summary = document.getElementById('mobility-summary');
     summary.parentNode.insertBefore(bar, summary);
@@ -253,8 +272,28 @@ body.is-embed-fullscreen .mv-flow { max-height:calc(100vh - 260px); }
   }
 
   /* ---- Option 2: pathway grid ---------------------------------------------- */
+  // Regional B2 banded heatmap colours, chosen by the displayed (rounded) percentage.
+  const BANDS = [[3, '#E2E5E9', '#0b1626'], [7, '#8CB9DC', '#0b1626'], [9, '#F4D35E', '#0b1626'], [14, '#E6A052', '#0b1626'], [24, '#C76C70', '#ffffff'], [Infinity, '#842D48', '#ffffff']];
+  const band = t => { const p = Math.round(100 * Math.max(0, t)); const [, bg, fg] = BANDS.find(([m]) => p <= m); return {bg, fg}; };
+  const pctTxt = (n, N) => { if (!n) return '–'; const p = N ? 100 * n / N : 0; return (p > 0 && p < 0.5 ? '<1' : String(Math.round(p))) + '% <small>(' + n + ')</small>'; };
+  const ICON_CAP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 1 9l11 6 9-4.91V17h2V9L12 3zm-6.82 9.36v4L12 20l6.82-3.64v-4L12 16l-6.82-3.64z"/></svg>';
+  function banner(kind, title, sub) {
+    return '<div class="mv-ban mv-ban--' + kind + '"><span class="mv-ban__ic">' + ICON_CAP + '</span><span class="mv-ban__tx"><span class="mv-ban__t">' + esc(title) + '</span>' + (sub ? '<span class="mv-ban__s">' + esc(sub) + '</span>' : '') + '</span><span class="mv-ban__fl" aria-hidden="true"></span></div>';
+  }
+  // Line the banner flags up with the grid's PhD-country columns (as Regional B2 does).
+  function placeBanFlags(t) {
+    const fl = t.querySelector('.mv-ban__fl'), row = t.querySelector('tbody tr');
+    if (!fl || !row || !t.offsetWidth) return;
+    const base = fl.getBoundingClientRect().left;
+    fl.querySelectorAll('.mv-ban__f').forEach((f, i) => {
+      const c = row.children[i + 1]; if (!c) return;
+      const r = c.getBoundingClientRect();
+      f.style.left = (r.left - base) + 'px'; f.style.width = r.width + 'px';
+    });
+  }
   function renderGrid(host, data) {
     const G = groups(data);
+    const N = data.flows.length;
     const cell = {}, rowT = {}, colT = {};
     data.flows.forEach(f => {
       const a = G.g(countryOf(data, f.source)), b = G.g(countryOf(data, f.target));
@@ -262,48 +301,53 @@ body.is-embed-fullscreen .mv-flow { max-height:calc(100vh - 260px); }
       (rowT[a] = rowT[a] || []).push(f);
       (colT[b] = colT[b] || []).push(f);
     });
-    const max = Math.max(1, ...Object.values(cell).map(v => v.length));
     const t = el('table', 'mv-grid');
-    let h = '<caption class="mv-sr">Master’s country by PhD country</caption><thead><tr><th class="mv-grid__corner" rowspan="2"><span>Master’s country ↓</span></th><th class="mv-grid__axis" colspan="' + G.order.length + '">PhD country →</th><th rowspan="2" class="mv-grid__tot-h">Total</th></tr><tr>';
-    G.order.forEach(c => { h += '<th scope="col" style="border-bottom-color:' + colorOf(c) + '"><span class="mv-grid__col">' + flag(c) + '<span>' + esc(c) + '</span></span></th>'; });
-    h += '</tr></thead><tbody></tbody><tfoot></tfoot>';
+    let h = '<caption class="mv-sr">Master’s country (rows) by PhD country (columns)</caption><thead><tr class="mv-grid__banrow"><th colspan="' + (G.order.length + 2) + '">' +
+      banner('blue', 'Study pathways') + '</th></tr><tr class="mv-grid__cols">' +
+      '<th scope="col"><span class="mv-sr">Master’s country</span></th>';
+    G.order.forEach(c => { h += '<th scope="col">' + esc(c) + '</th>'; });
+    h += '<th scope="col">Total</th></tr></thead><tbody></tbody><tfoot></tfoot>';
     t.innerHTML = h;
+    const fl = t.querySelector('.mv-ban__fl');
+    G.order.concat('Total').forEach(c => {
+      fl.insertAdjacentHTML('beforeend', '<span class="mv-ban__f' + (c === 'Total' ? ' mv-ban__f--tot' : '') + '">' + (c === 'Total' ? '' : flag(c)) + '<b>' + esc(c) + '</b></span>');
+    });
     const body = t.querySelector('tbody');
     G.order.forEach(a => {
       const tr = el('tr');
       const th = el('th', 'mv-grid__row', flag(a) + '<span>' + esc(a) + '</span>');
       th.scope = 'row';
-      th.style.borderRightColor = colorOf(a);
       tr.appendChild(th);
       G.order.forEach(b => {
         const list = cell[a + '|' + b] || [];
-        const td = el('td', 'mv-grid__cell' + (a === b ? ' is-same' : ''), list.length ? String(list.length) : '·');
-        if (list.length) {
-          const alpha = 0.12 + 0.88 * list.length / max;
-          td.style.background = 'rgba(15,95,106,' + alpha.toFixed(3) + ')';
-          td.style.color = alpha > 0.5 ? '#fff' : '#132c39';
-        } else td.classList.add('is-empty');
+        const td = el('td', 'mv-grid__cell' + (a === b && list.length ? ' is-same' : ''), list.length ? pctTxt(list.length, N) : '–');
+        if (list.length) { const c = band(list.length / N); td.style.background = c.bg; td.style.color = c.fg; }
+        else td.classList.add('is-empty');
         wire(td, a === b ? 'Master’s and PhD in ' + a : 'Master’s in ' + a + ' → PhD in ' + b, list);
         tr.appendChild(td);
       });
-      const tot = el('td', 'mv-grid__tot', String((rowT[a] || []).length));
+      const tot = el('td', 'mv-grid__tot', pctTxt((rowT[a] || []).length, N));
       wire(tot, 'Master’s in ' + a, rowT[a] || []);
       tr.appendChild(tot);
       body.appendChild(tr);
     });
-    const ft = el('tr');
-    ft.appendChild(el('th', 'mv-grid__row', 'Total'));
+    const ft = el('tr', 'mv-grid__foot');
+    ft.appendChild(el('th', 'mv-grid__row', '<span>PhD totals</span>'));
     G.order.forEach(b => {
-      const td = el('td', 'mv-grid__tot', String((colT[b] || []).length));
+      const td = el('td', '', pctTxt((colT[b] || []).length, N));
       wire(td, 'PhD in ' + b, colT[b] || []);
       ft.appendChild(td);
     });
-    const all = el('td', 'mv-grid__tot mv-grid__all', String(data.flows.length));
+    const all = el('td', 'mv-grid__all', '100% <small>(' + N + ')</small>');
     wire(all, 'All pathways shown', data.flows);
     ft.appendChild(all);
     t.querySelector('tfoot').appendChild(ft);
-    host.appendChild(t);
-    host.appendChild(el('p', 'mv-note mv-note--center', 'Read across a row to see where scholars who did their Master’s in that country went for their PhD. Darker = more scholars; dashed outline = same country for both degrees. Hover a number for names; click to list them all.'));
+    const wrap = el('div', 'mv-grid-wrap');
+    wrap.appendChild(t);
+    host.appendChild(wrap);
+    requestAnimationFrame(() => placeBanFlags(t));
+    if (window.ResizeObserver) new ResizeObserver(() => placeBanFlags(t)).observe(t);
+    host.appendChild(el('p', 'mv-note', 'Each cell shows the share of all ' + N + ' pathways shown, with the number of scholars in brackets. Rows are Master’s countries and columns are PhD countries: read across a row to see where scholars who did their Master’s in that country went for their PhD; dashed outline = same country for both degrees. Colours by share: grey 1–3%, blue 4–7%, yellow 8–9%, orange 10–14%, rose 15–24%, maroon 25% and over. Hover a cell for names; click to list them all.'));
     host.insertAdjacentHTML('beforeend', otherNote(G));
   }
 
@@ -314,11 +358,11 @@ body.is-embed-fullscreen .mv-flow { max-height:calc(100vh - 260px); }
     const sameC = F.filter(f => !same.includes(f) && countryOf(data, f.source) === countryOf(data, f.target));
     const moved = F.filter(f => countryOf(data, f.source) !== countryOf(data, f.target));
     const cards = el('div', 'mv-cards');
-    [[same, 'Same university', 'Master’s and PhD at the same university', '#167a7a', '#eaf5f5'],
-     [sameC, 'Same country, new university', 'Changed university but stayed in the same country', '#c4620a', '#fdf1e6'],
-     [moved, 'Moved country', 'PhD in a different country from the Master’s', '#0b3a66', '#e9eff6']].forEach(([list, t, s, c, bg]) => {
+    [[same, 'Same university', 'Master’s and PhD at the same university', '#0d47b8', '#eef3fc'],
+     [sameC, 'Same country, new university', 'Changed university but stayed in the same country', '#1d6b2e', '#eef6ef'],
+     [moved, 'Moved country', 'PhD in a different country from the Master’s', '#842D48', '#f8eef1']].forEach(([list, t, s, c, bg]) => {
       const card = el('div', 'mv-card', '<div class="mv-card__n" style="color:' + c + '">' + list.length + '</div><div class="mv-card__t">' + esc(t) + '</div><div class="mv-card__s">' + esc(s) + '</div>');
-      card.style.borderColor = c; card.style.background = bg;
+      card.style.borderTopColor = c; card.style.background = bg;
       wire(card, t, list);
       cards.appendChild(card);
     });
@@ -328,17 +372,17 @@ body.is-embed-fullscreen .mv-flow { max-height:calc(100vh - 260px); }
     const pw = {};
     F.forEach(f => { const k = countryOf(data, f.source) + ' → ' + countryOf(data, f.target); (pw[k] = pw[k] || []).push(f); });
     const top = Object.entries(pw).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0])).slice(0, 8);
-    const left = el('div', 'mv-list', '<h4>Most common country pathways</h4>');
+    const left = el('div', 'mv-list', banner('blue', 'Most common country pathways'));
     const maxP = top.length ? top[0][1].length : 1;
-    top.forEach(([k, list]) => left.appendChild(bar(k, list, list.length / maxP, colorOf(k.split(' → ')[0]))));
+    top.forEach(([k, list]) => left.appendChild(bar(k, list, list.length / maxP, '#0d47b8')));
     const hm = f => countryOf(data, f.source) === HOME, hp = f => countryOf(data, f.target) === HOME;
     const splits = [
-      [HOME + ' for both degrees', F.filter(f => hm(f) && hp(f)), '#167a7a'],
-      ['Master’s in ' + HOME + ', PhD overseas', F.filter(f => hm(f) && !hp(f)), '#c4620a'],
-      ['Master’s overseas, PhD in ' + HOME, F.filter(f => !hm(f) && hp(f)), '#3f78c0'],
-      ['Overseas for both degrees', F.filter(f => !hm(f) && !hp(f)), '#7a4fa3']
+      [HOME + ' for both degrees', F.filter(f => hm(f) && hp(f)), '#1d6b2e'],
+      ['Master’s in ' + HOME + ', PhD overseas', F.filter(f => hm(f) && !hp(f)), '#E6A052'],
+      ['Master’s overseas, PhD in ' + HOME, F.filter(f => !hm(f) && hp(f)), '#8CB9DC'],
+      ['Overseas for both degrees', F.filter(f => !hm(f) && !hp(f)), '#842D48']
     ];
-    const right = el('div', 'mv-list', '<h4>' + HOME + ' and overseas study</h4>');
+    const right = el('div', 'mv-list', banner('green', HOME + ' and overseas study'));
     const maxS = Math.max(1, ...splits.map(s => s[1].length));
     splits.forEach(([k, list, c]) => right.appendChild(bar(k, list, list.length / maxS, c)));
     two.append(left, right);

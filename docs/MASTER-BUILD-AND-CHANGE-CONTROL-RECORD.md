@@ -736,3 +736,9 @@ Owner-approved mockup: each Master's country row label has its flag to the left 
 
 ## 2026-11-29 HST — Ron Vave: B3 Country flow flags
 Owner request: add flags to the country names in the Country flow view. Flags sit beside each bar in aligned columns (left of the bar on the Master's side, right of the bar on the PhD side) with names outside them; "Other" uses the striped tile. Same flag sources as the Pathway grid. Shared `js/mobility-views.js`, so all six dashboards change together; counts unchanged. Previewed locally (Fiji, Solomon Islands, Hawaiʻi). Cache keys regenerated; filter and card/mobility tests passed.
+
+## 2026-11-29 HST — Ron Vave: country B3 restyled to match Regional B2
+
+- `js/mobility-views.js` now uses the Regional B2 look on all six country B3 panels: Arial/navy ink, dark pill view toggle with teal active button, blue/green photo banners (`img/regional/b2/banner-*.webp`) with column flags positioned over the grid, cream Total column and green PhD-totals row.
+- Pathway grid cells show `NN% (n)` as a share of all pathways shown, coloured with the B2 bands (grey ≤3%, blue 4–7%, yellow 8–9%, orange 10–14%, rose 15–24%, maroon ≥25%); empty cells show "–". Same-country cells keep the dashed outline.
+- At a glance: B2 banner headings, cards with blue/green/maroon top bars, B2 palette bars. Country flow: B2 fonts and ink; country ribbon colours unchanged.
