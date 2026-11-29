@@ -73,6 +73,9 @@ body.mv-simple #legend-flank, body.mv-simple .mobility-figure-fit, body.mv-simpl
 .mv-detail__list li { break-inside:avoid; margin:0 0 5px; }
 .mv-detail__list span { display:block; color:#5b6572; font-size:12px; }
 #chord-tip ol { margin:4px 0 0; padding-left:18px; }
+/* Ron 2026-11-29: no B3 filter bar on any country; views always show every pathway. */
+#mobility-filters, .mobility-filters { display:none !important; }
+body.is-embed-fullscreen .mv-toggle { padding-top:42px; }
 body.is-embed-fullscreen .mv-host { max-width:1300px; }
 body.is-embed-fullscreen .mv-grid { font-size:16px; }
 body.is-embed-fullscreen .mv-grid td { min-width:110px; height:52px; }
@@ -401,5 +404,6 @@ body.is-embed-fullscreen .mv-flow { max-height:calc(100vh - 260px); }
     else renderFlow(host, data);
   }
 
+  injectCss(); // hide the filter bar from first paint
   window.renderMobilityViews = render;
 })();

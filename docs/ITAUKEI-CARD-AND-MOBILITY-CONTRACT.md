@@ -118,3 +118,5 @@ scholar below the view. Home country per cohort: Fiji, Solomon Islands, Tonga,
 Samoa, Vanuatu, United States (Hawaiʻi). Shared code: `js/mobility-views.js`,
 loaded by `itaukei-chord-flanked.html` (Fiji and Solomon Islands) and the
 Tonga, Samoa, Vanuatu and Hawaiʻi chord pages.
+
+Update 2026-11-29 (Ron): the B3 filter bar is hidden on every country; the views always show all pathways.
