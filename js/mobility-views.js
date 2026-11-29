@@ -44,6 +44,10 @@
     'Trinidad and Tobago': 'tt', 'Tahiti': 'pf'
   };
   const LOCAL_FLAGS = new Set(["ae", "as", "at", "au", "be", "br", "ca", "ch", "ck", "cn", "cu", "de", "dk", "es", "fj", "fm", "fr", "gb", "gu", "id", "ie", "in", "it", "jp", "ke", "ki", "kr", "mh", "mt", "my", "nc", "nl", "no", "nr", "nu", "nz", "pf", "pg", "ph", "pw", "sb", "se", "sg", "th", "to", "tv", "tw", "us", "vu", "ws", "za"]);
+  function flagSrc(c) {
+    const iso = ISO[c];
+    return iso ? (LOCAL_FLAGS.has(iso) ? 'img/regional/flags-uni/' + iso + '.png' : 'https://flagcdn.com/w80/' + iso + '.png') : '';
+  }
   function flag(c) {
     const iso = ISO[c];
     if (!iso) return c === OTHER ? '<span class="mv-flag mv-flag--other" aria-hidden="true"></span>' : '<span class="mv-flag mv-flag--none" aria-hidden="true"></span>';
@@ -388,12 +392,26 @@ body.is-embed-fullscreen .mv-flow { max-height:calc(100vh - 260px); }
       gl.appendChild(p);
     });
     svg.appendChild(gl);
+    const defs = mk('defs', {}), pat = mk('pattern', {id: 'mv-other-tile', width: 8, height: 8, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)'});
+    pat.appendChild(mk('rect', {width: 8, height: 8, fill: '#e3e7ea'}));
+    pat.appendChild(mk('rect', {width: 4, height: 8, fill: '#c9d0d6'}));
+    defs.appendChild(pat); svg.insertBefore(defs, svg.firstChild);
     G.order.forEach(k => {
-      [[L, mC, x0, 'end', x0 - 12, 'Master’s in '], [R, pC, x1, 'start', x1 + nw + 12, 'PhD in ']].forEach(([S, C, x, anchor, tx, pre]) => {
+      // Flags sit beside the bars (aligned columns); names sit outside the flags.
+      const FW = 30, FH = 20, FG = 10, TG = 8;
+      [[L, mC, x0, 'end', x0 - FG, -1, 'Master’s in '], [R, pC, x1, 'start', x1 + nw + FG, 1, 'PhD in ']].forEach(([S, C, x, anchor, fx, dir, pre]) => {
         if (!S[k].v) return;
         const g = mk('g', {});
         g.appendChild(mk('rect', {x, y: S[k].y, width: nw, height: Math.max(S[k].h, 2), rx: 3, fill: colorOf(k)}));
-        const t = mk('text', {x: tx, y: S[k].y + S[k].h / 2 + 5, 'text-anchor': anchor, class: 'mv-flow__label'});
+        const cy = S[k].y + S[k].h / 2, left = dir < 0 ? fx - FW : fx, src = flagSrc(k);
+        if (src) {
+          g.appendChild(mk('rect', {x: left - 0.5, y: cy - FH / 2 - 0.5, width: FW + 1, height: FH + 1, rx: 3, fill: '#0002'}));
+          g.appendChild(mk('image', {href: src, x: left, y: cy - FH / 2, width: FW, height: FH, preserveAspectRatio: 'xMidYMid slice'}));
+        } else if (k === OTHER) {
+          g.appendChild(mk('rect', {x: left, y: cy - FH / 2, width: FW, height: FH, rx: 3, fill: 'url(#mv-other-tile)'}));
+        }
+        const tx = dir < 0 ? left - TG : left + FW + TG;
+        const t = mk('text', {x: tx, y: cy + 5, 'text-anchor': anchor, class: 'mv-flow__label'});
         t.appendChild(mk('tspan', {}, k + ' '));
         t.appendChild(mk('tspan', {class: 'mv-flow__num'}, String(S[k].v)));
         g.appendChild(t);

@@ -733,3 +733,6 @@ Owner request (screenshot): remove the B3 filter controls (Where scholars did th
 
 ## 2026-11-29 HST — Ron Vave: B3 Pathway grid country flags
 Owner-approved mockup: each Master's country row label has its flag to the left (labels left-aligned so flags form a column) and each PhD country column label has its flag above. "Other" uses a neutral striped tile. Flags come from `img/regional/flags-uni/` where available, otherwise flagcdn (same pattern as the Samoa flag module). Shared `js/mobility-views.js`, so all six country dashboards change together; counts and other views unchanged. Previewed locally (Fiji, Solomon Islands, Tonga). Cache keys regenerated; filter and card/mobility tests passed.
+
+## 2026-11-29 HST — Ron Vave: B3 Country flow flags
+Owner request: add flags to the country names in the Country flow view. Flags sit beside each bar in aligned columns (left of the bar on the Master's side, right of the bar on the PhD side) with names outside them; "Other" uses the striped tile. Same flag sources as the Pathway grid. Shared `js/mobility-views.js`, so all six dashboards change together; counts unchanged. Previewed locally (Fiji, Solomon Islands, Hawaiʻi). Cache keys regenerated; filter and card/mobility tests passed.
