@@ -140,7 +140,7 @@ review = (root / 'apps-script/hawaii-review-v5.gs').read_text()
 review = sub_once(review, "kind==='degree'?'HAW-D':'HAW-POS'", "kind==='degree'?'HAW-DEG':'HAW-POS'")
 
 verifier = (root / 'apps-script/vendor/tonga-jwt.gs').read_text().replace('TongaJWT', 'HawaiiJWT')
-events = (root / 'apps-script/news-events.gs').read_text()
+events = (root / 'apps-script/news-events.gs').read_text() + '\n' + (root / 'apps-script/positions-append.gs').read_text()
 analysis = ((root / 'js/hawaii-attachment-parser.js').read_text() + '\n'
             + (root / 'apps-script/hawaii-attachment-analysis.gs').read_text() + '\n' + review)
 

@@ -233,7 +233,7 @@ review = sub_once(review, "cell.setValue(samoaLiteral_(values[h]));", "cell.setV
 review = sub_once(review, "kind==='degree'?'WSM-D':'WSM-POS'", "kind==='degree'?'WSM-DEG':'WSM-POS'")
 
 verifier = (root / 'apps-script/vendor/tonga-jwt.gs').read_text().replace('TongaJWT', 'SamoaJWT')
-events = (root / 'apps-script/news-events.gs').read_text()
+events = (root / 'apps-script/news-events.gs').read_text() + '\n' + (root / 'apps-script/positions-append.gs').read_text()
 analysis = ((root / 'js/samoa-attachment-parser.js').read_text() + '\n'
             + (root / 'apps-script/samoa-attachment-analysis.gs').read_text() + '\n' + review)
 

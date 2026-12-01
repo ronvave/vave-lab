@@ -9,5 +9,7 @@ target.write_text(
     + (root / "apps-script/solomon-master-writeback.gs").read_text()
     + "\n"
     + (root / "apps-script/news-events.gs").read_text()
+    + "\n"
+    + (root / "apps-script/positions-append.gs").read_text()
 )
 print(target.relative_to(root))

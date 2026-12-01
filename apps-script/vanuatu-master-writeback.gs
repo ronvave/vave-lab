@@ -103,6 +103,38 @@ function saveVanuatuMaster(payload){
   var result={status:'saved-to-master',message:'Saved to Vanuatu Master. Public snapshot refresh is still required.'};requests.push(vanJournalRequest_(actor,payload.operationId,payload,result));Sheets.Spreadsheets.batchUpdate({requests:requests},VAN_SHEET_);return result;
  }finally{lock.releaseLock();}
 }
+// Admin "Add a new role" (2026-11-30): append one Positions record for an
+// existing scholar. Owner-only, write-enabled, locked, idempotent by
+// operationId, validated with the same field rules as edits, never touches
+// formula cells, and journals every written field in the Change Log.
+function vanNextPositionId_(records){var max=0;records.forEach(function(r){var m=String(r.value['Position ID']||'').match(/^VAN-POS-(\d+)$/);if(m)max=Math.max(max,parseInt(m[1],10));});var n=String(max+1);while(n.length<5)n='0'+n;return 'VAN-POS-'+n;}
+function vanNorm_(v){return String(v==null?'':v).toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,' ').trim();}
+function addVanuatuPosition(payload){
+ var actor=vanActor_(true);vanWriteEnabled_();var lock=LockService.getScriptLock();lock.waitLock(30000);
+ try{var prior=vanReplay_(payload.operationId,payload);if(prior)return prior;
+  var sid=String(payload.scholarId||'').trim();if(!sid)throw Error('Scholar ID is required.');
+  var scholars=vanData_('Scholars');if(!scholars.records.some(function(r){return r.value['Scholar ID']===sid;}))throw Error('Unknown Scholar ID: '+sid);
+  var input=payload.fields||{},clean={};Object.keys(input).forEach(function(f){var raw=input[f];if(raw==null||String(raw).trim()==='')return;if(/^\s*=/.test(String(raw)))throw Error('Formulas are not allowed.');clean[f]=vanValidate_('Positions',f,raw);});
+  if(!clean['Title / Role'])throw Error('Title / Role is required.');
+  var d=vanData_('Positions'),dup=d.records.filter(function(r){var v=r.value;return v['Scholar ID']===sid&&vanNorm_(v['Title / Role'])===vanNorm_(clean['Title / Role'])&&vanNorm_(v['Institution'])===vanNorm_(clean['Institution'])&&(!clean['Start Year']||!v['Start Year']||String(v['Start Year'])===String(clean['Start Year']));});
+  if(dup.length)return {status:'already_satisfied',positionId:dup[0].value['Position ID'],rowNumber:dup[0].row,message:'This role is already in the Vanuatu Master.'};
+  if(payload.dryRun===true)return {status:'ok',positionId:vanNextPositionId_(d.records),message:'Will add a new Positions row.'};
+  var id=vanNextPositionId_(d.records),row=4;d.records.forEach(function(r){row=Math.max(row,r.row);});row+=1;
+  if(row>d.sheet.getMaxRows())d.sheet.insertRowsAfter(d.sheet.getMaxRows(),row-d.sheet.getMaxRows());
+  var values=Object.assign({},clean);values['Position ID']=id;values['Scholar ID']=sid;
+  if(values['Public Display Approved']==null)values['Public Display Approved']=true;
+  if(!values['Verification Status'])values['Verification Status']=values['Source URL']||values['Profile URL']?'Verified':'Probable';
+  if(d.headers.indexOf('Last Checked')>=0)values['Last Checked']=Utilities.formatDate(new Date(),'UTC','yyyy-MM-dd');
+  if(d.headers.indexOf('Created At')>=0)values['Created At']=vanUtcNow_();
+  if(d.headers.indexOf('Created By')>=0)values['Created By']=actor.email;
+  var reason=String(payload.reason||'').trim()||'Admin: added a new role';var requests=[];
+  Object.keys(values).forEach(function(f){var col=d.headers.indexOf(f);if(col<0)return;if(d.sheet.getRange(row,col+1).getFormula())return;requests.push(vanUpdate_(d,row,f,values[f]));});
+  if(!requests.length)throw Error('Positions headers were not found.');
+  requests.push(vanAudit_(actor,'Positions',id,'New position','',[clean['Title / Role'],clean['Institution']].filter(Boolean).join(' — '),reason));
+  var result={status:'saved-to-master',positionId:id,rowNumber:row,message:'New role added to Vanuatu Master. Public snapshot refresh is still required.'};
+  requests.push(vanJournalRequest_(actor,payload.operationId,payload,result));Sheets.Spreadsheets.batchUpdate({requests:requests},VAN_SHEET_);return result;
+ }finally{lock.releaseLock();}
+}
 function reviewVanuatuProposal(payload){
  var actor=vanActor_(false);vanWriteEnabled_();if(['Scholar Profile Submissions','Publication Geography Submissions','Review Queue'].indexOf(payload.table)<0)throw Error('Unsupported review queue.');var lock=LockService.getScriptLock();lock.waitLock(30000);
  try{var prior=vanReplay_(payload.operationId,payload);if(prior)return prior;var d=vanData_(payload.table),r=vanRecord_(d,payload.id);if(vanDigest_(r.value)!==payload.expectedVersion||r.value.Status!=='Pending')throw Error('Proposal changed or is no longer pending. Reload it.');var requests=[],remaining={},status='Rejected';
@@ -160,7 +192,7 @@ function doPost(e) {
     for(var i=0;i<expected.length;i++)diff|=expected.charCodeAt(i)^(received.charCodeAt(i)||0);
     if(expected.length<32||diff||!Number.isFinite(request.clientTs)||Math.abs(Date.now()-request.clientTs)>300000)throw Error('Owner authentication failed.');
     vanHttpActor_={email:'ronvave@hawaii.edu',role:'owner'};
-    var routes={getVanuatuAdminState:getVanuatuAdminState,saveVanuatuMaster:saveVanuatuMaster,saveVanuatuEnrichment:saveVanuatuEnrichment,reviewVanuatuProposal:reviewVanuatuProposal,refreshVanuatuSnapshot:refreshVanuatuSnapshot,readVanuatuNews:readVanuatuNews,previewVanuatuNewsLink:previewVanuatuNewsLink,resolveVanuatuNews:resolveVanuatuNews};
+    var routes={getVanuatuAdminState:getVanuatuAdminState,saveVanuatuMaster:saveVanuatuMaster,addVanuatuPosition:addVanuatuPosition,saveVanuatuEnrichment:saveVanuatuEnrichment,reviewVanuatuProposal:reviewVanuatuProposal,refreshVanuatuSnapshot:refreshVanuatuSnapshot,readVanuatuNews:readVanuatuNews,previewVanuatuNewsLink:previewVanuatuNewsLink,resolveVanuatuNews:resolveVanuatuNews};
     if(!Object.prototype.hasOwnProperty.call(routes,request.method))throw Error('Unsupported Admin operation.');
     return vanJson_({ok:true,result:routes[request.method](request.payload)});
   }catch(error){return vanJson_({ok:false,error:String(error.message||error)});}

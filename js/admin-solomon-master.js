@@ -638,6 +638,7 @@
       if (res.status !== 'ok') { status.textContent = 'Failed to load Positions: ' + esc(res.status + ': ' + (res.reason || res.error || '')); return; }
       state.positionRows = res.rows || [];
       renderPositionsRows(sid, state.positionRows, container);
+      if (window.AdminAddPosition) window.AdminAddPosition.attach(sid, state.positionRows, container);
     } catch (e) {
       status.textContent = 'Failed to load Positions: ' + esc(e.message || e);
     }
@@ -645,7 +646,7 @@
 
   function renderPositionsRows (sid, rows, container) {
     if (!rows.length) {
-      container.innerHTML = '<div class="meta" style="color:var(--muted);">No Positions rows on the Master sheet for this scholar. Positions can only be added by editing the sheet directly (write-back is per-existing-row for now).</div>';
+      container.innerHTML = '<div class="meta" style="color:var(--muted);">No Positions rows on the Master sheet for this scholar. Use \u201C+ Add a new role\u201D in the Current position section to add one.</div>';
       return;
     }
     var fields = [{"name": "Title", "label": "Title"}, {"name": "Institution ID", "label": "Institution ID"}, {"name": "Department", "label": "Department"}, {"name": "Country", "label": "Country"}, {"name": "Leadership Category", "label": "Leadership Category"}, {"name": "Leadership Level", "label": "Leadership Level"}, {"name": "Start Year", "label": "Start Year"}, {"name": "End Year", "label": "End Year"}, {"name": "Current Flag", "label": "Current Flag"}, {"name": "Notes", "label": "Notes"}];
@@ -742,6 +743,8 @@
         newValue:  current
       });
     });
+    // New roles from the shared "Add a new role" panel (js/admin-add-position.js).
+    if (window.AdminAddPosition) out = out.concat(window.AdminAddPosition.collect(sid));
     return out;
   }
 

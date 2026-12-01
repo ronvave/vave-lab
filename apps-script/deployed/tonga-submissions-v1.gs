@@ -435,7 +435,7 @@ function handleWrite_(body) {
   try {
     for (var i = 0; i < changes.length; i++) {
       var c = changes[i] || {};
-      var r = applyOneChange_(ss, c, dryRun);
+      var r = (c && c.op === 'appendRow') ? vlAppendPositionRow_(ss, c, dryRun) : applyOneChange_(ss, c, dryRun);
       r.index = i;
       r.change = c;
       results.push(r);

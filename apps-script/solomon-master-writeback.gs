@@ -210,8 +210,14 @@ var MAPPING = {
         'Leadership Level':     { type: 'string', maxLen: 60 },
         'Start Year':           { type: 'int',    min: 1900, max: 2100, nullable: true },
         'End Year':             { type: 'int',    min: 1900, max: 2100, nullable: true },
-        'Current Flag':         { type: 'enum',   enum: ['Yes','No',''] },
-        'Notes':                { type: 'string', maxLen: 2000 }
+        'Current Flag':         { type: 'enum',   enum: ['TRUE','FALSE','Yes','No',''] },
+        'Notes':                { type: 'string', maxLen: 2000 },
+        // 2026-11-30: Admin "Add a new role" writes the institution name,
+        // the evidence link and the display/verification markers too.
+        'Institution':          { type: 'string', maxLen: 200 },
+        'Profile URL':          { type: 'url',    maxLen: 500 },
+        'Last Verified':        { type: 'string', maxLen: 60 },
+        'Public Display Approved': { type: 'enum', enum: ['TRUE','FALSE',''] }
       }
     },
     'Graduate Degrees': {
@@ -538,7 +544,7 @@ function handleWrite_(body) {
   try {
     for (var i = 0; i < changes.length; i++) {
       var c = changes[i] || {};
-      var r = applyOneChange_(ss, c, dryRun);
+      var r = (c && c.op === 'appendRow') ? vlAppendPositionRow_(ss, c, dryRun) : applyOneChange_(ss, c, dryRun);
       r.index = i;
       r.change = c;
       results.push(r);
