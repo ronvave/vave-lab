@@ -194,8 +194,19 @@ def build_positions(dumps):
                         hit[2] = hit[2] or cur
                         if sy and (not hit[3] or sy < hit[3]): hit[3] = sy
                         if ey and (not hit[4] or ey > hit[4]): hit[4] = ey
-                    else: u.append([iname, _iso3(p['host']), cur, sy, ey])
+                    else:
+                        hit = [iname, _iso3(p['host']), cur, sy, ey]; u.append(hit)
+                    # Head of School / Department: the school or department led, as a 6th item.
+                    unit = _unit(p) if k == 'head' else ''
+                    if unit:
+                        have = hit[5].split('; ') if len(hit) > 5 and hit[5] else []
+                        key = lambda x: re.sub(r"\s+", " ", x.lower().replace('&', 'and'))
+                        if key(unit) not in {key(x) for x in have}:
+                            hit[5:] = ['; '.join(have + [unit])]
         cov_prof[code] = len(n_prof)
+        hs = [s for (c, _), s in scholars.items() if c == code and 'head' in s['r']]
+        if hs:   # counts only (no names) for the CI log
+            print(f"{code} Head of School / Department: {len(hs)} scholars, {sum(1 for s in hs if any(len(u) > 5 for u in s['r']['head'].get('u', [])))} with a school or department name", flush=True)
     return dict(lead=[[k, l] for k, l, _ in LEAD], rank=[[k, l] for k, l, _ in RANK],
                 coverage=dict(positions=cov_pos, withPositions=cov_sch, profile=cov_prof),
                 scholars=sorted(scholars.values(), key=lambda s: (s['c'], s['n'])))
@@ -253,6 +264,45 @@ def _not_uni(name):
 
 def _canon_inst(name):
     return INST_CANON.get(re.sub(r'\s+', ' ', name or '').strip().lower(), name)
+
+
+UNIT_WORD = r"(?:school|department|dept\.?|division|discipline|faculty|college|centre|center|program(?:me)?|unit|section|institute)"
+GENERIC_UNIT = re.compile(r"^(?:the\s+)?(?:school|department|dept\.?|division|discipline|faculty|program(?:me)?|unit|section)s?(?:\s*/\s*(?:school|department|discipline))?$", re.I)
+
+
+def _tidy_unit(u):
+    """One led unit, as recorded: drop a campus, keep the most specific unit
+    before \", Faculty / College / School of ...\", reject role words."""
+    u = b.norm(u).strip(' .,;')
+    if not u or GENERIC_UNIT.match(u) or re.search(r"\b(lecturer|professor|tutor|teacher)\b", u, re.I):
+        return ''
+    parts = [x for x in re.split(r"\s+/\s+", u) if not re.search(r"\bcampus\b", x, re.I)]
+    u = ' / '.join(parts)
+    u = re.split(r",\s*(?=(?:the\s+)?(?:faculty|college|school|division)\s+of\b)", u, maxsplit=1, flags=re.I)[0]
+    return u.strip(' .,;')
+
+
+def _unit(p):
+    """School or department led, for Head of School / Department rows.
+    The Master's Department / Unit field first, else the unit named in the
+    title (\"Head of School of Pacific Arts\", \"Head, Department of History\")."""
+    d = _tidy_unit(p.get('dept') or '')
+    if d:
+        return d
+    for t in (p.get('ltit') or '', p.get('verb') or ''):
+        m = re.search(r"\b(?:head|chair(?:person)?)\s*(?:of|,|-|–)\s*(?:the\s+)?(" + UNIT_WORD + r"\b[^;()|]*)", t, re.I)
+        if m:
+            u = re.split(r"\s+at\s+", m.group(1).strip(), maxsplit=1)[0]
+            # "Head of School - Social Sciences", "Head of Discipline, Pacific Studies": the named part
+            g = re.match(r"^(" + UNIT_WORD + r")\s*(?:,|:|\s-\s|\s–\s)\s*(.+)$", u, re.I)
+            if g and GENERIC_UNIT.match(g.group(1)):
+                u = g.group(2) if re.match(UNIT_WORD + r"\b", g.group(2), re.I) else f"{g.group(1).rstrip('.').title().replace('Dept', 'Department')} of {g.group(2)}"
+            # drop a trailing institution (", University of Auckland", ", USP", " - FNU")
+            u = re.split(r"(?:,|\s-\s|\s–\s)\s*(?=(?i:the\s+)?(?i:univ|usp\b|fnu\b|sinu\b|nus\b|uh\b|uoa\b|polytechnic))", u, maxsplit=1)[0].strip(' .,-–')
+            u = _tidy_unit(u)
+            if u:
+                return u
+    return ''
 
 
 def _yr(v):
