@@ -10,7 +10,7 @@ are encrypted with each country's own passcode secret:
   VUT  data/vanuatu-master-bundle.json.enc       VAVELAB_VANUATU_PASSCODE  .enrichment
 
 Only these fields leave each file, and only for scholars already in the regional
-directory: research keywords and the plain-English summary ("Explain their
+directory (Panel B2 position holders outside the directory get the photo only): research keywords and the plain-English summary ("Explain their
 research"), admin-recorded birth / death years (used only for the memorial
 strip of deceased scholars), and photo (a repo path under img/scholars/ that exists, an https URL, or
 for Vanuatu only an embedded JPEG that passes the Vanuatu dashboard's own check),
@@ -99,6 +99,9 @@ def main():
     dirdata = json.loads(gzip.decompress(base64.b64decode(d['gz']))) if 'gz' in d else d
     ids = {s['id'] for s in dirdata.get('scholars', [])}
     deceased = {s['id'] for s in dirdata.get('scholars', []) if s.get('dec')}
+    # Panel B2 position holders who are not in the directory get their country
+    # profile photo only (no other fields), so the Scholar list can show it.
+    pos_only = {s.get('id') for s in (data.get('positions') or {}).get('scholars', [])} - ids - {None}
     # Start from keywords / summaries recorded in the Master files themselves
     # (built into the directory by regional_directory.py).
     extras = {k: dict(v) for k, v in (dirdata.get('insights') or {}).items() if k in ids and isinstance(v, dict)}
@@ -115,7 +118,11 @@ def main():
         rows = doc.get(key) or {}
         n = Counter()
         for sid, r in rows.items():
-            if sid not in ids or not isinstance(r, dict):
+            if not isinstance(r, dict) or (sid not in ids and not (sid in pos_only and kind == 'enrich')):
+                continue
+            if sid in pos_only:
+                ph = clean_photo(r.get('photo'), allow_embedded=(code == 'VUT'))
+                if ph: extras.setdefault(sid, {})['ph'] = ph; n['position-holder photos'] += 1
                 continue
             out = extras.setdefault(sid, {})
             if kind == 'enrich':
@@ -142,7 +149,7 @@ def main():
     # enrichment gives a photo.
     master_ph = {s['id'] for s in dirdata.get('scholars', []) if s.get('ph')}
     nf = 0
-    for sid in sorted(ids - master_ph):
+    for sid in sorted((ids - master_ph) | pos_only):
         if (extras.get(sid) or {}).get('ph'):
             continue
         for ext in ('jpg', 'jpeg', 'png', 'webp'):

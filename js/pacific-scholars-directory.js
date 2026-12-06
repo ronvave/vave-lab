@@ -497,7 +497,9 @@
   }
   // Panel B2 list: the same profile photo as the directory card, by Scholar ID.
   function photoById(id) {
-    const s = S.find(x => x.id === id); if (!s) return '';
+    const s = S.find(x => x.id === id);
+    // Position holders outside the directory: their country profile photo only.
+    if (!s) return (X[id] && X[id].ph) || '';
     return s.ph || (X[id] && X[id].ph) || (window.PSFirstsById && window.PSFirstsById[id]) || '';
   }
   window.PSDirectory = { init, scholarPhoto, findId, photoById, scholars: () => S };
