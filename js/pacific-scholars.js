@@ -1147,7 +1147,7 @@
     const e = s.r[k], U = roleUnis(e, CL.held), yrs = roleYears(e, U), d = DM.get(s.id);
     const name = d ? `<a href="#dir=${esc(s.id)}" title="Open this scholar's card in the Regional Scholar Directory">${esc(s.n)}</a>` : esc(s.n);
     const place = d && d.geo ? `<div class="ps-cl-place">${esc(d.geo)}</div>` : '';
-    const uni = U.length ? `<div class="ps-cl-uni">${U.map(u => `${k === 'head' && u[5] ? `<span class="ps-cl-unit">${esc(u[5])}</span>, ` : ''}${esc(u[0])}${u[1] ? ` ${ccPill(u[1])}` : ''}`).join('; ')}</div>` : '<div class="ps-cl-uni ps-cl-uni--na">Institution not recorded</div>';
+    const uni = U.length ? `<div class="ps-cl-uni">${U.map(u => `${u[5] ? `<span class="ps-cl-unit">${esc(u[5])}</span>, ` : ''}${esc(u[0])}${u[1] ? ` ${ccPill(u[1])}` : ''}`).join('; ')}</div>` : '<div class="ps-cl-uni ps-cl-uni--na">Institution not recorded</div>';
     const ph = (window.PSDirectory && window.PSDirectory.photoById && window.PSDirectory.photoById(s.id)) || '';
     const ini = s.n.replace(/\([^)]*\)/g, ' ').replace(/[‘’ʻ'`]/g, '').split(/\s+/).filter(w => /^[A-Za-zÀ-ž]/.test(w)).map(w => w[0].toUpperCase());
     const photo = `<div class="ps-cl-ph" aria-hidden="true"><span>${esc((ini[0] || '') + (ini.length > 1 ? ini[ini.length - 1] : ''))}</span>${ph ? `<img src="${esc(ph)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : ''}</div>`;
