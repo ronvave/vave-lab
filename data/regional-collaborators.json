@@ -8,7 +8,6 @@
   ],
   "source": "Pacific Scholar Database partnership map (V2), Center for Pacific Islands Studies, UH Mānoa",
   "institutions": {
-    "FNU": { "name": "Fiji National University", "logo": "img/regional/collab/fnu.webp" },
     "BYUH": { "name": "Brigham Young University–Hawaii", "logo": "img/regional/collab/byuh.webp" },
     "SINU": { "name": "Solomon Islands National University", "logo": "img/regional/collab/sinu.webp" },
     "NUS": { "name": "National University of Samoa", "logo": "img/regional/collab/nus.webp" },
@@ -16,9 +15,7 @@
     "UHM": { "name": "University of Hawaiʻi at Mānoa", "logo": "img/regional/collab/uh-manoa-seal-white.png" }
   },
   "countries": [
-    { "code": "FJI", "logos": ["FNU"], "people": [
-      { "name": "Unaisi Nabobo-Baba", "title": "Prof", "role": "Vice Chancellor", "inst": "FNU", "vc": true, "key": true, "photo": "img/regional/collab/unaisi-nabobo-baba.webp" },
-      { "name": "Jimaima Lako", "title": "Prof", "role": "Pro Vice Chancellor (Learning and Teaching)", "inst": "FNU", "photo": "img/regional/collab/jimaima-lako.webp" },
+    { "code": "FJI", "logos": [], "people": [
       { "name": "Ron Vave", "title": "Prof", "role": "Assistant Professor, Center for Pacific Islands Studies", "inst": "UHM", "key": true, "photo": "img/regional/collab/ron-vave.webp" }
     ] },
     { "code": "TON", "logos": ["BYUH"], "people": [

@@ -7,7 +7,7 @@
 (function () {
   'use strict';
   const DATA_URL = 'data/regional-collaborators.json';
-  const MAP = { src: 'img/regional/collab-partnership-map.webp', w: 4000, h: 2251 };
+  const MAP = { src: 'img/regional/collab-partnership-map.webp?v=20261206', w: 4000, h: 2251 };
   // Clickable area around each country's label, flag, photos and logo on the
   // partnership map (map-image pixels: x, y, width, height). The photos and
   // logos are part of the image itself.
