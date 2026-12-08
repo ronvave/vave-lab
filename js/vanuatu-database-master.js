@@ -495,6 +495,7 @@
     state.provinces = geo;
     state.universities = unis;
     state.lastSync = sync;
+    try { window.__vlA1LastUpdated = (sync && (sync.finishedAt || sync.startedAt)) || null; if (window.__vlA1Apply) window.__vlA1Apply(); } catch (e) { /* date line is optional */ }
     // Vanuatu's Master has no university coordinates yet: fill missing
     // B2 world-point positions (Master Institutions → shared university list
     // → country capital, flagged approximate) so the map can draw circles.
@@ -12942,4 +12943,41 @@
       });
     });
   }
+})();
+
+/* A1 "last updated" date. Shows the date the Master-file statistics last
+   changed (finishedAt in the country's last-master-sync snapshot, which the
+   2-hourly refresh rewrites only when the data changes), in the viewer's
+   local time zone. Applies to the dashboard and to scholar profile links. */
+(function () {
+  'use strict';
+  var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  function ord(n) { var s = ['th','st','nd','rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
+  function fmt(ts) {
+    var d = new Date(ts);
+    if (!ts || isNaN(d.getTime())) return '';
+    return DAYS[d.getDay()] + ', ' + ord(d.getDate()) + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear();
+  }
+  window.__vlA1FormatDate = fmt;
+  var queued = false;
+  function apply() {
+    queued = false;
+    var date = fmt(window.__vlA1LastUpdated);
+    if (!date) return;
+    var hints = document.querySelectorAll('.db-section--overview .db-section__hint');
+    Array.prototype.forEach.call(hints, function (h) {
+      var t = h.textContent || '', next;
+      if (/last updated on /i.test(t)) next = t.replace(/(last updated on )[^.]*\./i, '$1' + date + '.');
+      else next = t.replace(/\s*$/, '') + ' Last updated on ' + date + '.';
+      if (next !== t) h.textContent = next;
+    });
+  }
+  function schedule() { if (!queued) { queued = true; setTimeout(apply, 0); } }
+  window.__vlA1Apply = schedule;
+  function start() {
+    schedule();
+    if (window.MutationObserver) new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
 })();

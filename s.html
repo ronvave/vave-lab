@@ -288,7 +288,8 @@
               var hint = section.querySelector('.db-section__hint');
               var title = String(label && label.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
               if (title === 'database overview' && hint) {
-                var wanted = 'Statistics of entire indexed database and publications on Fiji (regardless of ethnicity) displayed here was last updated on Saturday, 12th September 2026.';
+                var a1Date = (d.defaultView && d.defaultView.__vlA1FormatDate) ? d.defaultView.__vlA1FormatDate(d.defaultView.__vlA1LastUpdated) : '';
+                var wanted = 'Statistics of entire indexed database and publications on Fiji (regardless of ethnicity) displayed here ' + (a1Date ? 'was last updated on ' + a1Date + '.' : 'reflect the latest database snapshot.');
                 if (hint.textContent !== wanted) hint.textContent = wanted;
                 hint.classList.add('scholar-summary-description');
               } else if (title === 'itaukei scholarship' && hint) {
