@@ -443,7 +443,7 @@
     'Kiribati': 'Oceania', 'Nauru': 'Oceania', 'Palau': 'Oceania', 'Cook Islands': 'Oceania',
     'Niue': 'Oceania', 'Tokelau': 'Oceania', 'New Caledonia': 'Oceania', 'French Polynesia': 'Oceania',
     'Wallis and Futuna': 'Oceania', 'Northern Mariana Islands': 'Oceania', 'American Samoa': 'Oceania', 'Hawaii': 'Oceania',
-    'Australia': 'Australia and New Zealand', 'New Zealand': 'Australia and New Zealand',
+    'Australia': 'Oceania', 'New Zealand': 'Oceania',
     'United States': 'North America', 'Canada': 'North America', 'Mexico': 'Latin America', 'Chile': 'Latin America', 'Brazil': 'Latin America',
     'United Kingdom': 'Europe', 'Italy': 'Europe', 'Germany': 'Europe', 'France': 'Europe', 'Netherlands': 'Europe', 'Ireland': 'Europe',
     'Sweden': 'Europe', 'Norway': 'Europe', 'Denmark': 'Europe', 'Spain': 'Europe', 'Switzerland': 'Europe', 'Belgium': 'Europe',
@@ -453,17 +453,29 @@
   };
   var REG_ORDER = ['Oceania', 'Australia and New Zealand', 'Asia', 'North America', 'Latin America', 'Europe', 'Middle East', 'Africa', 'Other'];
   function regOf(c) { return REGION[c] || 'Other'; }
+  // Menu-only names: former institutions fold into the current university;
+  // cards keep the name recorded at the time of the position.
+  var UNI_NOW = {
+    'fiji institute of technology': 'Fiji National University',
+    'fiji college of advanced education': 'Fiji National University',
+    'fiji school of medicine': 'Fiji National University',
+    'pacific theological college': 'Pasifika Communities University',
+    'the university of fiji': 'University of Fiji'
+  };
+  function uniNow(u) { return UNI_NOW[String(u || '').trim().toLowerCase()] || u || ''; }
+  var CTRY_SHORT = { 'Federated States of Micronesia': 'FSM' };
+  function ctryLabel(c) { return CTRY_SHORT[c] || c; }
   function ruOk(r) {
     if (!CAREERS || C.ru === 'all') return true;
     var t = C.ru.slice(0, 2), v = C.ru.slice(2);
     if (t === 'r:') return regOf(r.country || '') === v;
     if (t === 'c:') return (r.country || '') === v;
-    return (r.country || '') + '|' + (r.inst || '') === v;
+    return (r.country || '') + '|' + uniNow(r.inst) === v;
   }
   function ruLabel() {
     if (C.ru === 'all') return 'All regions';
     var v = C.ru.slice(2);
-    return C.ru.indexOf('u:') === 0 ? v.split('|')[1] : v;
+    return C.ru.indexOf('u:') === 0 ? v.split('|')[1] : (C.ru.indexOf('c:') === 0 ? ctryLabel(v) : v);
   }
   // Scholars (not positions) per region / country / university, counting
   // only rows that pass the Held, Gender and province choices.
@@ -475,10 +487,10 @@
       var sg = (P.scholars[r.sid] || {}).g;
       if (C.g !== 'all' && sg !== C.g) return;
       if (!provOk(r.sid)) return;
-      var c = r.country || 'Not recorded', g = regOf(r.country || ''), u = r.inst || '';
+      var c = r.country || 'Not recorded', g = regOf(r.country || ''), u = uniNow(r.inst);
       var G = t[g] = t[g] || { s: {}, c: {} };
       var K = G.c[c] = G.c[c] || { s: {}, u: {} };
-      G.s[r.sid] = 1; K.s[r.sid] = 1; (K.u[u] = K.u[u] || {})[r.sid] = 1;
+      G.s[r.sid] = 1; K.s[r.sid] = 1; if (!/ministry/i.test(u)) (K.u[u] = K.u[u] || {})[r.sid] = 1;
     });
     return t;
   }
@@ -496,7 +508,7 @@
           return '<div class="cuc-fly">' + item('r:' + g, g + ' (' + cs.length + ')', 'is-rg', true) +
             '<div class="cuc-sub" role="group" aria-label="' + esc(g) + '">' + cs.map(function (c) {
               var K = G.c[c], us = Object.keys(K.u).sort();
-              return '<div class="cuc-fly">' + item('c:' + c, c + ' (' + n(K.s) + ')', 'is-ct', true) +
+              return '<div class="cuc-fly">' + item('c:' + c, ctryLabel(c) + ' (' + n(K.s) + ')', 'is-ct', true) +
                 '<div class="cuc-sub cuc-sub--u" role="group" aria-label="' + esc(c) + '">' + us.map(function (u) {
                   return item('u:' + c + '|' + u, u + ' (' + n(K.u[u]) + ')', 'is-un');
                 }).join('') + '</div></div>';
