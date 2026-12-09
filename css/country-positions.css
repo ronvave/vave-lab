@@ -130,3 +130,15 @@ span.cph-flag { box-shadow: none; }
 .cuc-more { margin-top: 10px; border: 2px solid #1440b8; background: #fff; color: #1440b8; font: inherit; font-weight: 700; border-radius: 999px; padding: 6px 16px; cursor: pointer; }
 .cuc-more.is-green { border-color: #1b6b2c; color: #1b6b2c; }
 .cuc .cpos-note { color: #000; margin-top: 14px; }
+.cuc-cc-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+.cuc-cc-row b { font-size: 0.75rem; font-weight: 700; margin-right: 2px; align-self: center; }
+.cuc-ccc { display: inline-flex; align-items: center; gap: 5px; background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.45); border-radius: 999px; padding: 1px 9px 1px 4px; font-size: 0.75rem; font-weight: 700; }
+.cuc-ccc img { width: 18px; height: 12px; object-fit: cover; border-radius: 2px; }
+.cuc-dd { position: relative; }
+.cuc-ddb { display: inline-flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 230px; background: #0b3c49; color: #fff; border: 0; border-radius: 999px; padding: 9px 16px; font: inherit; font-weight: 700; font-size: 0.82rem; cursor: pointer; }
+.cuc-ddm { position: absolute; top: 44px; left: 0; z-index: 30; display: flex; flex-direction: column; width: 280px; padding: 6px 0; background: #fff; border: 1px solid #c9d6da; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+.cuc-ddm button { border: 0; background: none; text-align: left; font: inherit; font-size: 0.85rem; color: #000; padding: 5px 16px; cursor: pointer; }
+.cuc-ddm button:hover, .cuc-ddm button:focus-visible { background: #f0f6f7; }
+.cuc-ddm .is-cf { font-weight: 800; color: #0b3c49; margin-top: 4px; border-top: 1px solid #e3e9eb; padding-top: 8px; }
+.cuc-ddm .is-pv { padding-left: 32px; }
+.cuc-ddm .is-on { background: #e3f6f7; font-weight: 700; }

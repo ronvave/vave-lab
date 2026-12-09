@@ -235,6 +235,7 @@
       if (B3.mode === 'cur' && !r.cur) return;
       var sg = (P.scholars[r.sid] || {}).g;
       if (g !== 'all' && sg !== g) return;
+      if (!provOk(r.sid)) return;
       var o = by[r.sid], y = parseInt(r.start || r.end, 10) || 0;
       if (!o || (r.cur && !o.cur) || (r.cur === o.cur && y > (parseInt(o.start || o.end, 10) || 0))) by[r.sid] = r;
     });
@@ -384,7 +385,38 @@
   // ------------------------------------------- University careers (Fiji B5)
   // Every leadership role, then every academic rank, each with a banner and
   // a 3-column grid of holders (first 9, then "Show all"). Nothing collapsed.
-  var C = { g: 'all', open: {} };
+  var C = { g: 'all', pv: 'all', open: {}, dd: false };
+  // Fiji Province -> Confederacy (Master Lookups tab). Used for the
+  // Confederacy and province dropdown; scholars with no paternal province
+  // recorded are left out once a province or confederacy is chosen.
+  var CONFED = {
+    'Ba': 'Kubuna', 'Bua': 'Tovata', 'Cakaudrove': 'Tovata', 'Kadavu': 'Burebasaga', 'Lau': 'Tovata',
+    'Lomaiviti': 'Kubuna', 'Macuata': 'Tovata', 'Nadroga/Navosa': 'Burebasaga', 'Naitasiri': 'Kubuna',
+    'Namosi': 'Burebasaga', 'Ra': 'Kubuna', 'Rewa': 'Burebasaga', 'Serua': 'Burebasaga', 'Tailevu': 'Kubuna'
+  };
+  function provOk(sid) {
+    if (!CAREERS || C.pv === 'all') return true;
+    var pr = ((H.prof || {})[sid] || {}).prov || '';
+    if (C.pv.indexOf('c:') === 0) return CONFED[pr] === C.pv.slice(2);
+    return pr === C.pv;
+  }
+  function pvLabel() {
+    if (C.pv === 'all') return 'All provinces';
+    if (C.pv.indexOf('c:') === 0) return C.pv.slice(2) + ' (all provinces)';
+    return C.pv + ' Province';
+  }
+  function provDropdown() {
+    var by = {};
+    Object.keys(CONFED).forEach(function (p) { (by[CONFED[p]] = by[CONFED[p]] || []).push(p); });
+    function item(v, label, cls) {
+      return '<button type="button" role="option" data-pv="' + esc(v) + '" aria-selected="' + (C.pv === v) + '" class="' + cls + (C.pv === v ? ' is-on' : '') + '">' + esc(label) + '</button>';
+    }
+    return '<div class="cuc-dd"><button type="button" class="cuc-ddb" aria-haspopup="listbox" aria-expanded="' + C.dd + '">' + esc(pvLabel()) + ' <span aria-hidden="true">▾</span></button>' +
+      (C.dd ? '<div class="cuc-ddm" role="listbox" aria-label="Confederacy and province">' + item('all', 'All provinces', 'is-all') +
+        ['Burebasaga', 'Kubuna', 'Tovata'].map(function (c) {
+          return item('c:' + c, c + ' confederacy (all)', 'is-cf') + by[c].sort().map(function (p) { return item(p, p, 'is-pv'); }).join('');
+        }).join('') + '</div>' : '') + '</div>';
+  }
   var CIC = {
     lead: '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 2 2 7v2h20V7L12 2zm-7 9v7h3v-7H5zm5.5 0v7h3v-7h-3zM16 11v7h3v-7h-3zM2 20v2h20v-2H2z"/></svg>',
     rank: '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 3 1 9l11 6 9-4.9V17h2V9L12 3zm-6 9.2V16c0 2 2.7 4 6 4s6-2 6-4v-3.8l-6 3.3-6-3.3z"/></svg>'
@@ -397,7 +429,7 @@
       }).join('') + '</div>';
     }
     function section(title, list, kind) {
-      return '<h3 class="cuc-grp">' + title + '</h3>' + list.map(function (x) {
+      var body = list.map(function (x) {
         var k = x[0], L = holders(k, C.g);
         if (!L.length) return '';
         var A = holders(k, 'all');
@@ -405,22 +437,35 @@
         var nm = A.filter(function (r) { return (P.scholars[r.sid] || {}).g === 'm'; }).length;
         var cur = L.filter(function (r) { return r.cur; }).length;
         var inst = {}; L.forEach(function (r) { inst[r.inst] = 1; }); var ni = Object.keys(inst).length;
+        var cc = {};
+        L.forEach(function (r) {
+          var c = ISO[r.country], key = c ? c[1] : (r.country || 'Not recorded');
+          (cc[key] = cc[key] || { n: 0, f: c ? c[0] : '' }).n++;
+        });
+        var ccl = Object.keys(cc).sort(function (a, b) { return cc[b].n - cc[a].n || a.localeCompare(b); });
         var col = (i++ % 2) ? 'is-green' : 'is-blue';
         var shown = C.open[k] ? L : L.slice(0, 9);
         return '<div class="cuc-ban ' + col + '"><div class="cuc-ic">' + CIC[kind] + '</div><div><div class="cuc-t">' + esc(x[1]) + '</div>' +
-          '<div class="cuc-s">' + L.length + ' scholar' + (L.length === 1 ? '' : 's') + (C.g === 'all' ? ' (' + nf + ' women, ' + nm + ' men)' : ' · ' + gl[C.g]) +
-          ' · ' + ni + ' institution' + (ni === 1 ? '' : 's') + ' · ' + cur + ' current</div></div></div>' +
+          '<div class="cuc-s">' + L.length + ' scholar' + (L.length === 1 ? '' : 's') + (C.g === 'all' ? ' (' + nf + (nf === 1 ? ' woman, ' : ' women, ') + nm + (nm === 1 ? ' man)' : ' men)') : ' · ' + gl[C.g]) +
+          ' · ' + ni + ' universit' + (ni === 1 ? 'y' : 'ies') + ' in ' + ccl.length + ' countr' + (ccl.length === 1 ? 'y' : 'ies') + ' · ' + cur + ' current</div>' +
+          '<div class="cuc-cc-row"><b>Scholars by country:</b>' + ccl.map(function (k2) {
+            return '<span class="cuc-ccc">' + (cc[k2].f ? '<img src="https://flagcdn.com/' + cc[k2].f + '.svg" alt="" loading="lazy">' : '') + esc(k2) + ': ' + cc[k2].n + '</span>';
+          }).join('') + '</div></div></div>' +
           '<div class="cph-grid">' + shown.map(function (r) { return holderCard(r, true); }).join('') + '</div>' +
           (L.length > 9 && !C.open[k] ? '<button type="button" class="cuc-more ' + col + '" data-k="' + k + '">Show all ' + L.length + ' →</button>' : '');
       }).join('');
+      return body ? '<h3 class="cuc-grp">' + title + '</h3>' + body : '';
     }
     var body = section('University leadership', P.lead, 'lead') + section('Academic rank', P.rank, 'rank');
     box.innerHTML =
       '<div class="cph-bar"><div><span class="cph-lab">Held</span>' + seg('mode', [['ever', 'Ever held'], ['cur', 'Currently held']], B3.mode) + '</div>' +
-      '<div><span class="cph-lab">Gender</span>' + seg('g', [['all', 'Both'], ['f', 'Women'], ['m', 'Men']], C.g) + '</div></div>' +
-      (body.replace(/<h3 class="cuc-grp">[^<]*<\/h3>(?=<h3|$)/g, '') || '<p class="cph-none">No scholars.</p>') +
+      '<div><span class="cph-lab">Gender</span>' + seg('g', [['all', 'Both'], ['f', 'Women'], ['m', 'Men']], C.g) + '</div>' +
+      '<div><span class="cph-lab">Confederacy and province</span>' + provDropdown() + '</div></div>' +
+      (body || '<p class="cph-none">No scholars match these choices.</p>') +
       '<p class="cpos-note">' + P.rows.length + ' position records for ' + Object.keys(P.scholars).length + ' of ' + P.roster + ' scholars on this dashboard, from the Positions sheet of the Master file. ' +
       'Each scholar appears once per position. Scholars with no Positions records are not shown, so these are minimums. ' +
+      'Province is the scholar\'s paternal province; scholars with no province recorded are left out when a province or confederacy is chosen. ' +
+      'Countries are those of the university or institution where the position was held. ' +
       'Leadership roles count only at universities and other higher-education institutions, and include acting appointments. ' +
       'Academic ranks use the recorded title; "Assistant Professor" and "Lecturer" are kept separate. The same rules are used on the Regional Pacific Scholars Dashboard.</p>';
   }
@@ -430,11 +475,19 @@
     box.dataset.built = '1';
     box.addEventListener('click', function (ev) {
       var b = ev.target.closest('button'); if (!b) return;
+      if (b.classList.contains('cuc-ddb')) { C.dd = !C.dd; renderCareers(box); if (C.dd) { var on = box.querySelector('.cuc-ddm .is-on'); if (on) on.focus(); } return; }
+      if (b.dataset.pv) { C.pv = b.dataset.pv; C.dd = false; C.open = {}; renderCareers(box); var t = box.querySelector('.cuc-ddb'); if (t) t.focus(); return; }
       if (b.dataset.k) C.open[b.dataset.k] = true;
       else if (b.dataset.v) {
         if (b.parentElement.dataset.f === 'mode') B3.mode = b.dataset.v; else C.g = b.dataset.v;
       } else return;
       renderCareers(box);
+    });
+    document.addEventListener('click', function (ev) {
+      if (C.dd && !ev.target.closest('.cuc-dd')) { C.dd = false; renderCareers(box); }
+    });
+    box.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && C.dd) { C.dd = false; renderCareers(box); var t = box.querySelector('.cuc-ddb'); if (t) t.focus(); }
     });
     profiles().then(function () { renderCareers(box); });
   }
