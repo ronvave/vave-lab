@@ -273,7 +273,7 @@
     var role = noRole ? '' : (r.lead || r.title || '');
     var unit = k && k !== 'chancellor' && k !== 'vc' && r.unit ? r.unit : '';
     var instHtml = CAREERS
-      ? '<b class="cph-uni">' + esc(uniNow(r.inst)) + '</b>' + (uniNow(r.inst) !== (r.inst || '') && !/^the\s/i.test(r.inst || '') ? ' <span class="cph-was">(formerly ' + esc(r.inst) + ')</span>' : '') + (unit ? ', <span class="cph-unit">' + esc(unit) + '</span>' : '')
+      ? '<b class="cph-uni">' + esc(uniNow(r.inst)) + '</b>' + (uniNow(r.inst) !== (r.inst || '') && !UNI_SHORT[uniNow(r.inst)] && !/^the\s/i.test(r.inst || '') ? ' <span class="cph-was">(formerly ' + esc(r.inst) + ')</span>' : '') + (unit ? ', <span class="cph-unit">' + esc(unit) + '</span>' : '')
       : (unit ? '<span class="cph-unit">' + esc(unit) + '</span>, ' : '') + esc(r.inst || '');
     var provHtml = pr.prov ? (CAREERS ? '<div class="cph-provp"><span>' + esc(pr.prov) + ' Province</span></div>' : '<div class="cph-prov">' + esc(pr.prov) + ' Province</div>') : '';
     // Detailed roles (everything below Vice-Chancellor) stack the photo above
@@ -465,8 +465,11 @@
     'fiji college of advanced education': 'Fiji National University',
     'fiji school of medicine': 'Fiji National University',
     'pacific theological college': 'Pasifika Communities University',
-    'the university of fiji': 'University of Fiji'
+    'the university of fiji': 'University of Fiji',
+    'te herenga waka\u2014victoria university of wellington': 'Victoria University of Wellington'
   };
+  // Shortened display names (not former names): no "(formerly ...)" on cards.
+  var UNI_SHORT = { 'Victoria University of Wellington': 1 };
   function uniNow(u) { return UNI_NOW[String(u || '').trim().toLowerCase()] || u || ''; }
   var CTRY_SHORT = { 'Federated States of Micronesia': 'FSM' };
   function ctryLabel(c) { return CTRY_SHORT[c] || c; }
@@ -495,7 +498,7 @@
       var c = r.country || 'Not recorded', g = regOf(r.country || ''), u = uniNow(r.inst);
       var G = t[g] = t[g] || { s: {}, c: {} };
       var K = G.c[c] = G.c[c] || { s: {}, u: {} };
-      G.s[r.sid] = 1; K.s[r.sid] = 1; if (!/ministry/i.test(u)) (K.u[u] = K.u[u] || {})[r.sid] = 1;
+      G.s[r.sid] = 1; K.s[r.sid] = 1; if (!/ministry|^institution unresolved$/i.test(u)) (K.u[u] = K.u[u] || {})[r.sid] = 1;
     });
     return t;
   }
