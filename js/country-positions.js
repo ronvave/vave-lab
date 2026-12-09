@@ -28,6 +28,9 @@
   var B3_OFF = !!(me && me.dataset.b3 === 'off');
   var B3_HOLDERS = !!(me && me.dataset.b3View === 'holders');
   var CAREERS = !!(me && me.dataset.b3View === 'careers');
+  // Optional card flag override, e.g. Hawaiʻi: data-card-flag="United States:us-hi"
+  // shows the Hawaiian flag under the photo. Ribbon tallies and the country pill keep the country.
+  var CARD_FLAG = (me && me.dataset.cardFlag || '').split(':');
   if (CAREERS) B3_OFF = true;
   // Home geography used for the B5 careers filter, card pill and ribbon tally.
   //   fiji     Confederacy > paternal province (default)
@@ -304,7 +307,7 @@
     var stack = CAREERS && k && ['chancellor', 'pvc', 'vc'].indexOf(k) < 0;
     var ph = '<div class="cph-ph">' + (pr.photo ? '<img src="' + esc(pr.photo) + '" alt="" loading="lazy">' : '<span>' + esc(ini) + '</span>') + '</div>';
     return '<div class="cph-card' + (stack ? ' is-stack' : '') + '">' +
-      '<div class="cph-l">' + (stack ? ph : '') + (c ? '<img class="cph-flag" src="https://flagcdn.com/' + c[0] + '.svg" alt="" loading="lazy">' : '<span class="cph-flag"></span>') +
+      '<div class="cph-l">' + (stack ? ph : '') + (c ? '<img class="cph-flag" src="https://flagcdn.com/' + (CARD_FLAG[1] && r.country === CARD_FLAG[0] ? CARD_FLAG[1] : c[0]) + '.svg" alt="" loading="lazy">' : '<span class="cph-flag"></span>') +
       '<span class="cph-pill ' + (r.cur ? 'is-cur' : 'is-for') + '">' + (r.cur ? 'Current' : 'Former') + '</span></div>' +
       '<div class="cph-m"><div class="cph-n"' + (shown !== name ? ' title="' + esc(name) + '"' : '') + '>' + (CAREERS ? '<a class="cph-link" href="?scholar=' + encodeURIComponent(r.sid) + '" data-cp-sid="' + esc(r.sid) + '" data-cp-name="' + esc(name) + '">' + esc(shown) + '</a>' : esc(shown)) + (holderYears(r) ? ' <span class="cph-y">' + esc(holderYears(r)) + '</span>' : '') + (pr.dec ? ' <span class="cph-mem">In Memoriam</span>' : '') + '</div>' +
       (role ? '<div class="cph-role">' + esc(role) + '</div>' : '') +
