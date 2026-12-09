@@ -283,7 +283,7 @@
     return '<div class="cph-card' + (stack ? ' is-stack' : '') + '">' +
       '<div class="cph-l">' + (stack ? ph : '') + (c ? '<img class="cph-flag" src="https://flagcdn.com/' + c[0] + '.svg" alt="" loading="lazy">' : '<span class="cph-flag"></span>') +
       '<span class="cph-pill ' + (r.cur ? 'is-cur' : 'is-for') + '">' + (r.cur ? 'Current' : 'Former') + '</span></div>' +
-      '<div class="cph-m"><div class="cph-n"' + (shown !== name ? ' title="' + esc(name) + '"' : '') + '>' + esc(shown) + (holderYears(r) ? ' <span class="cph-y">' + esc(holderYears(r)) + '</span>' : '') + (pr.dec ? ' <span class="cph-mem">In Memoriam</span>' : '') + '</div>' +
+      '<div class="cph-m"><div class="cph-n"' + (shown !== name ? ' title="' + esc(name) + '"' : '') + '>' + (CAREERS ? '<a class="cph-link" href="?scholar=' + encodeURIComponent(r.sid) + '" data-cp-sid="' + esc(r.sid) + '" data-cp-name="' + esc(name) + '">' + esc(shown) + '</a>' : esc(shown)) + (holderYears(r) ? ' <span class="cph-y">' + esc(holderYears(r)) + '</span>' : '') + (pr.dec ? ' <span class="cph-mem">In Memoriam</span>' : '') + '</div>' +
       (role ? '<div class="cph-role">' + esc(role) + '</div>' : '') +
       provHtml +
       '<div class="cph-inst">' + instHtml + (c ? ' <span class="cph-cc">' + c[1] + '</span>' : '') + '</div></div>' +
@@ -588,11 +588,41 @@
     var r = box.querySelector('.cuc-ddb[data-dd="ru"]').getBoundingClientRect();
     if (r.left + 250 + 260 + 320 > document.documentElement.clientWidth - 8) m.classList.add('is-left');
   }
+  // Name click: jump to that scholar's card in the Scholar profiles panel,
+  // searching it by name first if it is not on screen (same as Panel D).
+  function openProfile(sid, name) {
+    var tries = 0;
+    var find = function () {
+      var byId = document.querySelector('[data-scholar-id="' + sid + '"]');
+      if (byId) return byId;
+      var want = String(name || '').toLowerCase(); if (!want) return null;
+      var cards = document.querySelectorAll('[data-db-leaders] .db-scholar-card');
+      for (var i = 0; i < cards.length; i++) if ((cards[i].innerText || '').toLowerCase().indexOf(want) !== -1) return cards[i];
+      return null;
+    };
+    var input = document.querySelector('[data-scholar-name-search]');
+    if (!find() && input && name) { input.value = name; input.dispatchEvent(new Event('input', { bubbles: true })); }
+    var timer = setInterval(function () {
+      tries += 1;
+      var card = find();
+      if (card || tries > 40) {
+        clearInterval(timer);
+        if (!card) { location.href = location.pathname + '?scholar=' + encodeURIComponent(sid) + '&name=' + encodeURIComponent(name || ''); return; }
+        var off = 12, h = document.querySelector('.site-header'), bar = document.querySelector('.db-panel-menu');
+        if (h) off += h.getBoundingClientRect().height;
+        if (bar) off += bar.getBoundingClientRect().height;
+        window.scrollTo({ top: Math.max(0, window.scrollY + card.getBoundingClientRect().top - off), behavior: 'smooth' });
+        card.classList.add('pdf-flash'); setTimeout(function () { card.classList.remove('pdf-flash'); }, 2600);
+      }
+    }, 150);
+  }
   function buildCareers() {
     var box = document.querySelector('[data-careers]');
     if (!box || box.dataset.built) return;
     box.dataset.built = '1';
     box.addEventListener('click', function (ev) {
+      var a = ev.target.closest('a[data-cp-sid]');
+      if (a) { if (!ev.metaKey && !ev.ctrlKey && !ev.shiftKey) { ev.preventDefault(); openProfile(a.getAttribute('data-cp-sid'), a.getAttribute('data-cp-name')); } return; }
       var b = ev.target.closest('button'); if (!b) return;
       if (b.classList.contains('cuc-ddb')) { C.dd = C.dd === b.dataset.dd ? false : b.dataset.dd; renderCareers(box); ruSide(box); if (C.dd) { var on = box.querySelector('.cuc-ddm .is-on'); if (on) on.focus(); } return; }
       if (b.dataset.pv || b.dataset.ru) { var w = b.dataset.pv ? 'pv' : 'ru'; C[w] = b.dataset[w]; C.dd = false; C.open = {}; renderCareers(box); var t = box.querySelector('.cuc-ddb[data-dd="' + w + '"]'); if (t) t.focus(); return; }
