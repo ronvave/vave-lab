@@ -273,7 +273,7 @@
     var role = noRole ? '' : (r.lead || r.title || '');
     var unit = k && k !== 'chancellor' && k !== 'vc' && r.unit ? r.unit : '';
     var instHtml = CAREERS
-      ? '<b class="cph-uni">' + esc(r.inst || '') + '</b>' + (unit ? ', <span class="cph-unit">' + esc(unit) + '</span>' : '')
+      ? '<b class="cph-uni">' + esc(uniNow(r.inst)) + '</b>' + (uniNow(r.inst) !== (r.inst || '') && !/^the\s/i.test(r.inst || '') ? ' <span class="cph-was">(formerly ' + esc(r.inst) + ')</span>' : '') + (unit ? ', <span class="cph-unit">' + esc(unit) + '</span>' : '')
       : (unit ? '<span class="cph-unit">' + esc(unit) + '</span>, ' : '') + esc(r.inst || '');
     var provHtml = pr.prov ? (CAREERS ? '<div class="cph-provp"><span>' + esc(pr.prov) + ' Province</span></div>' : '<div class="cph-prov">' + esc(pr.prov) + ' Province</div>') : '';
     return '<div class="cph-card">' +
@@ -453,8 +453,9 @@
   };
   var REG_ORDER = ['Oceania', 'Australia and New Zealand', 'Asia', 'North America', 'Latin America', 'Europe', 'Middle East', 'Africa', 'Other'];
   function regOf(c) { return REGION[c] || 'Other'; }
-  // Menu-only names: former institutions fold into the current university;
-  // cards keep the name recorded at the time of the position.
+  // Former institution names fold into the current university in the menu
+  // and ribbon tallies; cards show the current name with the former name in
+  // brackets. Recorded as aliases on the Master Institutions tab.
   var UNI_NOW = {
     'fiji institute of technology': 'Fiji National University',
     'fiji college of advanced education': 'Fiji National University',
@@ -542,7 +543,7 @@
         var nf = A.filter(function (r) { return (P.scholars[r.sid] || {}).g === 'f'; }).length;
         var nm = A.filter(function (r) { return (P.scholars[r.sid] || {}).g === 'm'; }).length;
         var cur = L.filter(function (r) { return r.cur; }).length;
-        var inst = {}; L.forEach(function (r) { inst[r.inst] = 1; }); var ni = Object.keys(inst).length;
+        var inst = {}; L.forEach(function (r) { inst[uniNow(r.inst)] = 1; }); var ni = Object.keys(inst).length;
         var cc = {};
         L.forEach(function (r) {
           var c = ISO[r.country], key = c ? c[1] : (r.country || 'Not recorded');

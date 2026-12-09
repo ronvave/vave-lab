@@ -169,3 +169,4 @@ span.cph-flag { box-shadow: none; }
 .cuc-fly:hover > button, .cuc-fly:focus-within > button { background: #f0f6f7; }
 .cuc-ddm .is-ctry { font-weight: 700; color: #0b3c49; }
 .cuc-ddm .is-uni { padding-left: 48px; font-size: 0.8rem; }
+.cph-was { font-size: 0.74rem; color: #000; }
