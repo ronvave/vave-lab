@@ -170,3 +170,5 @@ span.cph-flag { box-shadow: none; }
 .cuc-ddm .is-ctry { font-weight: 700; color: #0b3c49; }
 .cuc-ddm .is-uni { padding-left: 48px; font-size: 0.8rem; }
 .cph-was { font-size: 0.74rem; color: #000; }
+.cph-card.is-stack { align-items: stretch; }
+.cph-card.is-stack .cph-l { justify-content: center; }

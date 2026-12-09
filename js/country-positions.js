@@ -276,14 +276,18 @@
       ? '<b class="cph-uni">' + esc(uniNow(r.inst)) + '</b>' + (uniNow(r.inst) !== (r.inst || '') && !/^the\s/i.test(r.inst || '') ? ' <span class="cph-was">(formerly ' + esc(r.inst) + ')</span>' : '') + (unit ? ', <span class="cph-unit">' + esc(unit) + '</span>' : '')
       : (unit ? '<span class="cph-unit">' + esc(unit) + '</span>, ' : '') + esc(r.inst || '');
     var provHtml = pr.prov ? (CAREERS ? '<div class="cph-provp"><span>' + esc(pr.prov) + ' Province</span></div>' : '<div class="cph-prov">' + esc(pr.prov) + ' Province</div>') : '';
-    return '<div class="cph-card">' +
-      '<div class="cph-l">' + (c ? '<img class="cph-flag" src="https://flagcdn.com/' + c[0] + '.svg" alt="" loading="lazy">' : '<span class="cph-flag"></span>') +
+    // Detailed roles (everything below Vice-Chancellor) stack the photo above
+    // the flag so the text can use the full width of the card.
+    var stack = CAREERS && k && ['chancellor', 'pvc', 'vc'].indexOf(k) < 0;
+    var ph = '<div class="cph-ph">' + (pr.photo ? '<img src="' + esc(pr.photo) + '" alt="" loading="lazy">' : '<span>' + esc(ini) + '</span>') + '</div>';
+    return '<div class="cph-card' + (stack ? ' is-stack' : '') + '">' +
+      '<div class="cph-l">' + (stack ? ph : '') + (c ? '<img class="cph-flag" src="https://flagcdn.com/' + c[0] + '.svg" alt="" loading="lazy">' : '<span class="cph-flag"></span>') +
       '<span class="cph-pill ' + (r.cur ? 'is-cur' : 'is-for') + '">' + (r.cur ? 'Current' : 'Former') + '</span></div>' +
       '<div class="cph-m"><div class="cph-n"' + (shown !== name ? ' title="' + esc(name) + '"' : '') + '>' + esc(shown) + (holderYears(r) ? ' <span class="cph-y">' + esc(holderYears(r)) + '</span>' : '') + (pr.dec ? ' <span class="cph-mem">In Memoriam</span>' : '') + '</div>' +
       (role ? '<div class="cph-role">' + esc(role) + '</div>' : '') +
       provHtml +
       '<div class="cph-inst">' + instHtml + (c ? ' <span class="cph-cc">' + c[1] + '</span>' : '') + '</div></div>' +
-      '<div class="cph-ph">' + (pr.photo ? '<img src="' + esc(pr.photo) + '" alt="" loading="lazy">' : '<span>' + esc(ini) + '</span>') + '</div></div>';
+      (stack ? '' : ph) + '</div>';
   }
 
   function renderHolders(view) {
