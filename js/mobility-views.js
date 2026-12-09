@@ -118,14 +118,15 @@ body.is-embed-fullscreen .mv-flow { max-height:calc(100vh - 260px); }
 .mv-grid__foot th, .mv-grid__foot td { background:#32CD32; color:#0a2d52; font-weight:700; border-bottom:0; font-size:13px; }
 .mv-grid__foot .mv-grid__all { background:#2bb52b; }
 /* Fiji B3 axis labels: PhD destination (columns) and Master's (rows) (Ron Vave, 2026-12-09). */
-.mv-grid-wrap--ax { position:relative; padding:66px 0 0 86px; overflow:visible; }
+.mv-grid-wrap--ax { position:relative; padding:46px 0 0 72px; overflow:visible; }
 .mv-grid-wrap--ax .mv-ban__t { font-size:14px; }
 .mv-ax { position:absolute; box-sizing:border-box; pointer-events:none; }
-.mv-ax--pill { height:40px; width:320px; background:#0c3b78; border-radius:20px; color:#fff; display:flex; align-items:center; justify-content:center; gap:10px; font-weight:700; font-size:17px; line-height:1; box-shadow:0 2px 6px rgba(0,0,0,.18); }
+.mv-ax--pill { height:46px; background:#0c3b78; border-radius:10px 10px 0 0; color:#fff; display:flex; align-items:center; justify-content:center; gap:10px; font-weight:700; font-size:17px; line-height:1; box-shadow:0 2px 6px rgba(0,0,0,.18); }
 .mv-ax--pill svg { width:22px; height:22px; fill:#fff; }
+.mv-ax--tbr, .mv-ax--ttk, .mv-ax--lbr, .mv-ax--ltk { display:none; }
 .mv-ax--tbr { height:10px; border:2.5px solid #0c3b78; border-bottom:0; border-radius:8px 8px 0 0; }
 .mv-ax--ttk { width:2.5px; height:7px; background:#0c3b78; }
-.mv-ax--box { left:2px; width:62px; background:#0c3b78; border-radius:10px; color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; text-align:center; font-weight:700; font-size:13.5px; line-height:1.25; box-shadow:0 2px 6px rgba(0,0,0,.18); }
+.mv-ax--box { width:66px; background:#0c3b78; border-radius:10px 0 0 10px; color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; text-align:center; font-weight:700; font-size:13.5px; line-height:1.25; box-shadow:0 2px 6px rgba(0,0,0,.18); }
 .mv-ax--lbr { width:12px; border:2.5px solid #0c3b78; border-right:0; border-radius:8px 0 0 8px; }
 .mv-ax--ltk { width:7px; height:2.5px; background:#0c3b78; }
 body.is-embed-fullscreen .mv-ax--box { font-size:15px; }
@@ -314,19 +315,16 @@ body.is-embed-fullscreen .mv-grid th, body.is-embed-fullscreen .mv-grid td { pad
   }
   function placeAxes(wrap, t) {
     if (!wrap.classList.contains('mv-grid-wrap--ax') || !t.offsetWidth) return;
-    const row = t.querySelector('tbody tr'), ban = t.querySelector('.mv-grid__banrow'), body = t.querySelector('tbody');
+    const row = t.querySelector('tbody tr'), ban = t.querySelector('.mv-grid__banrow .mv-ban') || t.querySelector('.mv-grid__banrow'), body = t.querySelector('tbody');
     if (!row || !ban || !body || row.children.length < 3) return;
-    const W = wrap.getBoundingClientRect(), a = row.children[1].getBoundingClientRect(), z = row.children[row.children.length - 2].getBoundingClientRect();
+    const W = wrap.getBoundingClientRect(), a = row.children[1].getBoundingClientRect();
     const B = ban.getBoundingClientRect(), Y = body.getBoundingClientRect(), T = t.getBoundingClientRect();
-    const L = a.left - W.left, R = z.right - W.left, top = B.top - W.top, mid = (L + R) / 2;
+    const tot = row.children[row.children.length - 1].getBoundingClientRect();
+    const L = a.left - W.left, R = tot.right - W.left, top = B.top - W.top;
     const q = c => wrap.querySelector('.mv-ax--' + c).style;
-    let s = q('pill'); s.left = (mid - 160) + 'px'; s.top = (top - 60) + 'px';
-    s = q('tbr'); s.left = (L + 4) + 'px'; s.top = (top - 14) + 'px'; s.width = (R - L - 8) + 'px';
-    s = q('ttk'); s.left = (mid - 1) + 'px'; s.top = (top - 20) + 'px';
-    const bt = Y.top - W.top, bb = Y.bottom - W.top, bx = T.left - W.left, h = Math.min(200, bb - bt - 20);
-    s = q('box'); s.top = ((bt + bb) / 2 - h / 2) + 'px'; s.height = h + 'px';
-    s = q('lbr'); s.left = (bx - 20) + 'px'; s.top = (bt + 4) + 'px'; s.height = (bb - bt - 8) + 'px';
-    s = q('ltk'); s.left = (bx - 27) + 'px'; s.top = ((bt + bb) / 2 - 1) + 'px';
+    let s = q('pill'); s.left = L + 'px'; s.width = (R - L) + 'px'; s.top = (top - 49) + 'px';
+    const bt = Y.top - W.top, bb = Y.bottom - W.top, bx = T.left - W.left;
+    s = q('box'); s.left = (bx - 70) + 'px'; s.top = bt + 'px'; s.height = (bb - bt) + 'px';
   }
   function renderGrid(host, data) {
     const G = groups(data);
