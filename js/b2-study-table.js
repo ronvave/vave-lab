@@ -34,7 +34,8 @@
     'Kenya': 'ke', 'Tanzania': 'tz', 'Nigeria': 'ng', 'Ghana': 'gh', 'Madagascar': 'mg', 'Mauritius': 'mu',
     'Seychelles': 'sc', 'Maldives': 'mv', 'Nepal': 'np', 'Cambodia': 'kh', 'Laos': 'la', 'Myanmar': 'mm',
     'Greece': 'gr', 'Poland': 'pl', 'Iceland': 'is', 'Greenland': 'gl', 'Barbados': 'bb', 'Haiti': 'ht',
-    'Puerto Rico': 'pr', 'Belize': 'bz', 'Costa Rica': 'cr', 'Panama': 'pa', 'Bhutan': 'bt', 'Brunei': 'bn'
+    'Puerto Rico': 'pr', 'Belize': 'bz', 'Costa Rica': 'cr', 'Panama': 'pa', 'Bhutan': 'bt', 'Brunei': 'bn',
+    'Palestine': 'ps', 'State of Palestine': 'ps', 'Eswatini': 'sz'
   };
   // Fallback only — each worldPoint's own `region` field wins.
   var REGION_FALLBACK = {
