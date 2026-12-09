@@ -3932,7 +3932,7 @@
   <link rel="stylesheet" href="css/country-news.css?v=ba91fd94">
   <link rel="stylesheet" href="css/fiji-panel-hero.css?v=36363c67">
   <link rel="stylesheet" href="css/fiji-country-flags.css?v=18bc14f8">
-<link rel="stylesheet" href="css/country-positions.css?v=3120164c">
+<link rel="stylesheet" href="css/country-positions.css?v=4380f5e2">
 <link rel="stylesheet" href="css/scholar-card-tabs.css?v=fbfbfa72">
   <link rel="icon" type="image/png" sizes="32x32" href="img/favicons/flag-fji-32.png">
   <link rel="icon" type="image/png" sizes="64x64" href="img/favicons/flag-fji-64.png">
@@ -4481,7 +4481,7 @@
            embedded=1 tells that page to hide its own chrome. -->
       <div class="db-panel reveal db-panel--wide" data-panel="B3">
         <span class="db-panel__label">B3</span>
-        <h2 class="db-panel__title">iTAUKEI SCHOLARLY MOBILITY</h2>
+        <h2 class="db-panel__title">SCHOLAR MOBILITY</h2>
         <p class="db-panel__hint">Where iTaukei scholars have pursued their Master&rsquo;s and PhD studies. Switch between the pathway grid, an at-a-glance summary and a country flow. Hover any number, bar or ribbon to see the numbered scholar list; click it to list every scholar. Click the chart (or the expand icon in the top-right corner) to open a full-screen view.</p>
         <div class="db-panel__embed" id="db-embed-b3-chord">
           <button type="button" class="db-panel__embed-expand" aria-label="Open chord chart full screen" title="Full screen">
@@ -4508,9 +4508,18 @@
         </button>
       </div>
 
-      <!-- B4 uses completed-degree Short Disciplines; independent of publication filters. -->
-      <section class="db-panel reveal db-panel--wide" data-panel="B4" id="graduate-disciplines" aria-labelledby="short-disciplines-heading">
+      <!-- B4 University careers: every Positions role with its holders, all
+           expanded. Rendered by js/country-positions.js (data-b3-view="careers"). -->
+      <div class="db-panel reveal db-panel--wide" data-panel="B4" id="university-careers">
         <span class="db-panel__label">B4</span>
+        <h2 class="db-panel__title">UNIVERSITY CAREERS</h2>
+        <p class="db-panel__hint">iTaukei scholars who have held each university leadership role and academic rank, from the Positions sheet of the Master file.</p>
+        <div class="cuc" data-careers aria-live="polite"><p class="cuc-wait">University careers appear here once the dashboard data has loaded.</p></div>
+      </div>
+
+      <!-- B5 uses completed-degree Short Disciplines; independent of publication filters. -->
+      <section class="db-panel reveal db-panel--wide" data-panel="B5" id="graduate-disciplines" aria-labelledby="short-disciplines-heading">
+        <span class="db-panel__label">B5</span>
         <h2 class="db-panel__title" id="short-disciplines-heading">Graduate research disciplines</h2>
         <p class="db-panel__hint">The table defaults to Gender. Select Degree below to see the number of scholars with completed Master&rsquo;s and PhD degrees in each discipline.</p>
         <div class="short-disciplines-toggle" role="group" aria-label="Summarise disciplines by">
@@ -4527,13 +4536,13 @@
         <p class="short-disciplines-updated" data-disciplines-updated></p>
       </section>
 
-      <!-- Panel B5 — Where iTaukei research has been undertaken. Sourced from the
+      <!-- Panel B6 — Where iTaukei research has been undertaken. Sourced from the
            Zotero "Where study was done" collection (V3HLPDPL). Each country sub-
            collection under it is a research location; items are bucketed as
            "Led by iTaukei" (first-author matches the master roster) or
            "Others as Lead". Pie marker per country shows the split. -->
-      <div class="db-panel reveal db-panel--wide" data-panel="B5">
-        <span class="db-panel__label">B5</span>
+      <div class="db-panel reveal db-panel--wide" data-panel="B6">
+        <span class="db-panel__label">B6</span>
         <h2 class="db-panel__title">GLOBAL LOCATIONS OF ITAUKEI RESEARCH</h2>
         <p class="db-panel__hint">Publications organised by the country where the research was carried out. Rust = iTaukei as first author; gold = others as first author (an iTaukei author is still on the paper). Hover a pie to see the citation list; hover a citation to see the work detail. Click the map (or the expand icon) for the full-screen view.</p>
         <p class="db-map-scope-note" data-mapscope-note="b3" style="font-size:0.85rem;color:var(--color-text-muted);margin:8px 0 8px;">
@@ -5533,17 +5542,17 @@
     }
   })();
 </script>
-<script src="js/itaukei-panel-menu.js?v=b48e85da" defer></script>
+<script src="js/itaukei-panel-menu.js?v=320860e4" defer></script>
 <script src="js/site-header-autohide.js?v=37c722b4" defer></script>
 <script src="js/prelaunch-banner.js?v=5456b55d" defer></script>
 <script src="js/vendor/qrcode-generator.js?v=18ae399f" defer></script>
 <script src="js/news-event.js?v=bffe319a" defer></script>
 <script src="js/country-news.js?v=cd427d40" data-all-rounds="1" data-src="data/itaukei-master-news.json" data-flag="fji" data-photos="data/scholar-enrichment.json" data-people="iTaukei" data-place="Fiji" data-example="Dr Joeli Veitayaki" data-foot-under="1" data-split-photos="1" data-submit="https://script.google.com/macros/s/AKfycbxL44nM_4zHrZKuvLYWgO1B5rRQiqeSwg9s5iA7sxobe7uCl02en4ZQSx24oU3r5cNv/exec" defer></script>
-<script src="js/country-positions.js?v=7fdbafb0" data-src="data/itaukei-master-positions.json" data-people="iTaukei" data-b3-view="holders" defer></script>
+<script src="js/country-positions.js?v=83b9a73e" data-src="data/itaukei-master-positions.json" data-people="iTaukei" data-b3-view="careers" defer></script>
 <script src="js/position-display-field.js?v=fc3380d8" defer></script>
 <script src="js/scholar-card-tabs.js?v=efda3195" defer></script>
 <script src="js/fiji-panel-hero.js?v=4a5f4a6f" defer></script>
-<script src="js/fiji-country-flags.js?v=c50ac279" defer></script>
+<script src="js/fiji-country-flags.js?v=b900730e" defer></script>
 <script src="js/fiji-text-contrast.js?v=fe96fe34" defer></script>
 </body>
 </html>

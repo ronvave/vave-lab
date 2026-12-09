@@ -14,7 +14,9 @@
  *   data-b3      "off" to add the scholar card tab only (no Panel B3 toggle)
  *   data-b3-view "holders" to show Panel B3 as a list of position holders
  *                (photo, name, years, role, province, institution) instead
- *                of the gender count table
+ *                of the gender count table; "careers" to leave Panel B3 alone
+ *                and fill the page's [data-careers] box (Fiji B4 "University
+ *                careers") with every role and its holders, all expanded
  * Nothing is shown until the gate has unlocked the data. Scholars with no
  * Positions records are not counted (missing coverage is not zero).
  */
@@ -25,6 +27,8 @@
   var PEOPLE = (me && me.dataset.people) || '';
   var B3_OFF = !!(me && me.dataset.b3 === 'off');
   var B3_HOLDERS = !!(me && me.dataset.b3View === 'holders');
+  var CAREERS = !!(me && me.dataset.b3View === 'careers');
+  if (CAREERS) B3_OFF = true;
   if (!SRC) return;
 
   var P = null;          // snapshot
@@ -194,7 +198,13 @@
     'Micronesia': ['fm', 'FSM'], 'FSM': ['fm', 'FSM'], 'Guam': ['gu', 'GUM'], 'Palau': ['pw', 'PLW'], 'Malaysia': ['my', 'MYS'],
     'India': ['in', 'IND'], 'Philippines': ['ph', 'PHL'], 'Thailand': ['th', 'THA'], 'China': ['cn', 'CHN'], 'Singapore': ['sg', 'SGP'],
     'Taiwan': ['tw', 'TWN'], 'South Korea': ['kr', 'KOR'], 'Indonesia': ['id', 'IDN'], 'Germany': ['de', 'DEU'], 'France': ['fr', 'FRA'],
-    'New Caledonia': ['nc', 'NCL'], 'French Polynesia': ['pf', 'PYF']
+    'New Caledonia': ['nc', 'NCL'], 'French Polynesia': ['pf', 'PYF'], 'Italy': ['it', 'ITA'], 'Spain': ['es', 'ESP'],
+    'Netherlands': ['nl', 'NLD'], 'Sweden': ['se', 'SWE'], 'Norway': ['no', 'NOR'], 'Denmark': ['dk', 'DNK'], 'Switzerland': ['ch', 'CHE'],
+    'Belgium': ['be', 'BEL'], 'Austria': ['at', 'AUT'], 'Ireland': ['ie', 'IRL'], 'South Africa': ['za', 'ZAF'], 'Malta': ['mt', 'MLT'],
+    'Portugal': ['pt', 'PRT'], 'Trinidad and Tobago': ['tt', 'TTO'], 'Kenya': ['ke', 'KEN'], 'Vietnam': ['vn', 'VNM'], 'Bangladesh': ['bd', 'BGD'],
+    'Sri Lanka': ['lk', 'LKA'], 'Pakistan': ['pk', 'PAK'], 'Timor-Leste': ['tl', 'TLS'], 'Niue': ['nu', 'NIU'], 'Tokelau': ['tk', 'TKL'],
+    'Wallis and Futuna': ['wf', 'WLF'], 'Northern Mariana Islands': ['mp', 'MNP'], 'Mexico': ['mx', 'MEX'], 'Chile': ['cl', 'CHL'],
+    'Brazil': ['br', 'BRA'], 'United Arab Emirates': ['ae', 'ARE'], 'Saudi Arabia': ['sa', 'SAU'], 'Israel': ['il', 'ISR']
   };
 
   // Photo, display name and paternal province from the page's own Master
@@ -241,12 +251,12 @@
     return '';
   }
 
-  function holderCard(r) {
+  function holderCard(r, noRole) {
     var pr = (H.prof || {})[r.sid] || {};
     var name = pr.n || (P.scholars[r.sid] || {}).n || r.sid;
     var c = ISO[r.country] || null;
     var ini = name.split(/\s+/).map(function (w) { return w.charAt(0); }).filter(Boolean).slice(0, 2).join('');
-    var role = r.lead || r.title || '';
+    var role = noRole ? '' : (r.lead || r.title || '');
     return '<div class="cph-card">' +
       '<div class="cph-l">' + (c ? '<img class="cph-flag" src="https://flagcdn.com/' + c[0] + '.svg" alt="" loading="lazy">' : '<span class="cph-flag"></span>') +
       '<span class="cph-pill ' + (r.cur ? 'is-cur' : 'is-for') + '">' + (r.cur ? 'Current' : 'Former') + '</span></div>' +
@@ -370,6 +380,65 @@
     });
   }
 
+
+  // ------------------------------------------- University careers (Fiji B4)
+  // Every leadership role, then every academic rank, each with a banner and
+  // a 3-column grid of holders (first 9, then "Show all"). Nothing collapsed.
+  var C = { g: 'all', open: {} };
+  var CIC = {
+    lead: '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 2 2 7v2h20V7L12 2zm-7 9v7h3v-7H5zm5.5 0v7h3v-7h-3zM16 11v7h3v-7h-3zM2 20v2h20v-2H2z"/></svg>',
+    rank: '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 3 1 9l11 6 9-4.9V17h2V9L12 3zm-6 9.2V16c0 2 2.7 4 6 4s6-2 6-4v-3.8l-6 3.3-6-3.3z"/></svg>'
+  };
+  function renderCareers(box) {
+    var gl = { all: 'Both', f: 'Women', m: 'Men' }, i = 0;
+    function seg(f, opts, val) {
+      return '<div class="cph-seg" data-f="' + f + '">' + opts.map(function (o) {
+        return '<button type="button" data-v="' + o[0] + '" aria-pressed="' + (o[0] === val) + '" class="' + (o[0] === val ? 'is-on' : '') + '">' + o[1] + '</button>';
+      }).join('') + '</div>';
+    }
+    function section(title, list, kind) {
+      return '<h3 class="cuc-grp">' + title + '</h3>' + list.map(function (x) {
+        var k = x[0], L = holders(k, C.g);
+        if (!L.length) return '';
+        var A = holders(k, 'all');
+        var nf = A.filter(function (r) { return (P.scholars[r.sid] || {}).g === 'f'; }).length;
+        var nm = A.filter(function (r) { return (P.scholars[r.sid] || {}).g === 'm'; }).length;
+        var cur = L.filter(function (r) { return r.cur; }).length;
+        var inst = {}; L.forEach(function (r) { inst[r.inst] = 1; }); var ni = Object.keys(inst).length;
+        var col = (i++ % 2) ? 'is-green' : 'is-blue';
+        var shown = C.open[k] ? L : L.slice(0, 9);
+        return '<div class="cuc-ban ' + col + '"><div class="cuc-ic">' + CIC[kind] + '</div><div><div class="cuc-t">' + esc(x[1]) + '</div>' +
+          '<div class="cuc-s">' + L.length + ' scholar' + (L.length === 1 ? '' : 's') + (C.g === 'all' ? ' (' + nf + ' women, ' + nm + ' men)' : ' · ' + gl[C.g]) +
+          ' · ' + ni + ' institution' + (ni === 1 ? '' : 's') + ' · ' + cur + ' current</div></div></div>' +
+          '<div class="cph-grid">' + shown.map(function (r) { return holderCard(r, true); }).join('') + '</div>' +
+          (L.length > 9 && !C.open[k] ? '<button type="button" class="cuc-more ' + col + '" data-k="' + k + '">Show all ' + L.length + ' →</button>' : '');
+      }).join('');
+    }
+    var body = section('University leadership', P.lead, 'lead') + section('Academic rank', P.rank, 'rank');
+    box.innerHTML =
+      '<div class="cph-bar"><div><span class="cph-lab">Held</span>' + seg('mode', [['ever', 'Ever held'], ['cur', 'Currently held']], B3.mode) + '</div>' +
+      '<div><span class="cph-lab">Gender</span>' + seg('g', [['all', 'Both'], ['f', 'Women'], ['m', 'Men']], C.g) + '</div></div>' +
+      (body.replace(/<h3 class="cuc-grp">[^<]*<\/h3>(?=<h3|$)/g, '') || '<p class="cph-none">No scholars.</p>') +
+      '<p class="cpos-note">' + P.rows.length + ' position records for ' + Object.keys(P.scholars).length + ' of ' + P.roster + ' scholars on this dashboard, from the Positions sheet of the Master file. ' +
+      'Each scholar appears once per position. Scholars with no Positions records are not shown, so these are minimums. ' +
+      'Leadership roles count only at universities and other higher-education institutions, and include acting appointments. ' +
+      'Academic ranks use the recorded title; "Assistant Professor" and "Lecturer" are kept separate. The same rules are used on the Regional Pacific Scholars Dashboard.</p>';
+  }
+  function buildCareers() {
+    var box = document.querySelector('[data-careers]');
+    if (!box || box.dataset.built) return;
+    box.dataset.built = '1';
+    box.addEventListener('click', function (ev) {
+      var b = ev.target.closest('button'); if (!b) return;
+      if (b.dataset.k) C.open[b.dataset.k] = true;
+      else if (b.dataset.v) {
+        if (b.parentElement.dataset.f === 'mode') B3.mode = b.dataset.v; else C.g = b.dataset.v;
+      } else return;
+      renderCareers(box);
+    });
+    profiles().then(function () { renderCareers(box); });
+  }
+
   // Used by the Update info form: every position recorded for a scholar,
   // including hidden ones, current first. Resolves to [] if unavailable.
   window.countryPositions = {
@@ -385,6 +454,7 @@
     load().then(function () {
       decorateAll();
       if (!B3_OFF) buildB3();
+      if (CAREERS) buildCareers();
     }).catch(function () { /* gate locked or file not yet published: show nothing */ });
   }
 
