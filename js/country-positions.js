@@ -49,7 +49,10 @@
     loading = gate.fetchJson(SRC).then(function (doc) {
       if (!doc || !Array.isArray(doc.rows)) throw new Error('bad positions snapshot');
       P = doc; bySid = {};
-      doc.rows.forEach(function (r) { (bySid[r.sid] = bySid[r.sid] || []).push(r); });
+      doc.rows.forEach(function (r) {
+        if (/^\s*guam\s*\/\s*united states\s*$/i.test(r.country || '')) r.country = 'Guam'; // one country name for Guam
+        (bySid[r.sid] = bySid[r.sid] || []).push(r);
+      });
       return P;
     }).catch(function (e) { loading = null; throw e; });
     return loading;
