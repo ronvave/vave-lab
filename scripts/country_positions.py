@@ -11,6 +11,7 @@ Never published: Evidence / Notes, Source URL, Last Verified.
 from __future__ import annotations
 
 import re
+import unicodedata
 from datetime import datetime, timezone
 
 import regional_positions as rp
@@ -45,10 +46,14 @@ def hidden(v) -> bool:
 
 
 def _gender(v) -> str:
-    v = _s(v).lower()
-    if v in ("female", "f", "woman", "women", "fefine", "marama"):  # Tongan: Fefine / Tangata
+    """Every Master's gender label, with macrons / ʻokina ignored:
+    Fiji, Solomon Islands, Vanuatu Female / Male; Tonga Fefine / Tangata;
+    Samoa Fafine / Tāne; Hawaiʻi Wahine / Kāne; iTaukei Marama / Turaga."""
+    v = unicodedata.normalize("NFD", _s(v).lower())
+    v = re.sub(r"[\u0300-\u036f\u02bb\u2018\u2019']", "", v)
+    if v in ("female", "f", "woman", "women", "fefine", "fafine", "wahine", "vahine", "marama"):
         return "f"
-    if v in ("male", "m", "man", "men", "tangata", "turaga"):
+    if v in ("male", "m", "man", "men", "tangata", "tane", "kane", "turaga"):
         return "m"
     return ""
 
