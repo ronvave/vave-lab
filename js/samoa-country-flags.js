@@ -1,4 +1,4 @@
-/* Samoa dashboard, Panels B2 and B5: a small rectangular country flag next to
+/* Samoa dashboard, Panels B2 and B6: a small rectangular country flag next to
    each country name in the country lists. Decorates rows after the dashboard
    renders them (and re-renders), without changing their text or behaviour. */
 (function () {
@@ -48,6 +48,6 @@
     decorate(p);
     new MutationObserver(function () { decorate(p); }).observe(p, { childList: true, subtree: true });
   }
-  function run() { watch('[data-panel="B2"]'); watch('[data-panel="B5"]'); }
+  function run() { watch('[data-panel="B2"]'); watch('[data-panel="B6"]'); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
 })();

@@ -4509,7 +4509,7 @@
            embedded=1 tells that page to hide its own chrome. -->
       <div class="db-panel reveal db-panel--wide" data-panel="B3">
         <span class="db-panel__label">B3</span>
-        <h2 class="db-panel__title">SAMOAN SCHOLARLY MOBILITY</h2>
+        <h2 class="db-panel__title">SCHOLAR MOBILITY</h2>
         <p class="db-panel__hint">Where Samoan scholars have pursued their Master&rsquo;s and PhD studies. Switch between the pathway grid, an at-a-glance summary and a country flow. Hover any number, bar or ribbon to see the numbered scholar list; click it to list every scholar. Click the chart (or the expand icon in the top-right corner) to open a full-screen view.</p>
         <div class="db-panel__embed" id="db-embed-b3-chord">
           <button type="button" class="db-panel__embed-expand" aria-label="Open chord chart full screen" title="Full screen">
@@ -4545,13 +4545,22 @@
         <p class="short-disciplines-updated" data-disciplines-updated></p>
       </section>
 
-      <!-- Panel B5 — Where Samoan research has been undertaken. Sourced from the
+      <!-- B5 University careers: every Positions role with its holders, all
+           expanded. Rendered by js/country-positions.js (data-b3-view="careers"). -->
+      <div class="db-panel reveal db-panel--wide" data-panel="B5" id="university-careers">
+        <span class="db-panel__label">B5</span>
+        <h2 class="db-panel__title">UNIVERSITY CAREERS</h2>
+        <p class="db-panel__hint">Samoan scholars who have held each university leadership role and academic rank, from the Positions sheet of the Master file.</p>
+        <div class="cuc" data-careers aria-live="polite"><p class="cuc-wait">University careers appear here once the dashboard data has loaded.</p></div>
+      </div>
+
+      <!-- Panel B6 — Where Samoan research has been undertaken. Sourced from the
            Master file Research Geography evidence bridge. Each verified country
            is a research location; items are bucketed as
            "Led by Samoan" (first-author matches the master roster) or
            "Others as Lead". Pie marker per country shows the split. -->
-      <div class="db-panel reveal db-panel--wide" data-panel="B5" id="panel-nav-b4">
-        <span class="db-panel__label">B5</span>
+      <div class="db-panel reveal db-panel--wide" data-panel="B6" id="panel-nav-b4">
+        <span class="db-panel__label">B6</span>
         <h2 class="db-panel__title">GLOBAL LOCATIONS OF SAMOAN RESEARCH</h2>
         <p class="db-panel__hint">Publications organised by the country where the research was carried out. Rust = Samoan as first author; gold = others as first author (a Samoan author is still on the paper). Hover a pie to see the citation list; hover a citation to see the work detail. Click the map (or the expand icon) for the full-screen view.</p>
         <p class="db-map-scope-note" data-mapscope-note="b3" style="font-size:0.85rem;color:var(--color-text-muted);margin:8px 0 8px;">
@@ -5581,17 +5590,17 @@
     }
   })();
 </script>
-<script src="js/samoa-panel-menu.js?v=90d1e46a" defer></script>
+<script src="js/samoa-panel-menu.js?v=ceddac41" defer></script>
 <script src="js/site-header-autohide.js?v=37c722b4" defer></script>
 <script src="js/prelaunch-banner.js?v=5456b55d" defer></script>
-<script src="js/country-positions.js?v=ab269dad" data-src="data/samoa-master-positions.json" data-people="Samoan" defer></script>
+<script src="js/country-positions.js?v=440fdb1a" data-src="data/samoa-master-positions.json" data-people="Samoan" data-b3-view="careers" data-geo="samoa" defer></script>
 <script src="js/vendor/qrcode-generator.js?v=18ae399f" defer></script>
 <script src="js/news-event.js?v=bffe319a" defer></script>
 <script src="js/country-news.js?v=cd427d40" data-src="data/samoa-master-news.json" data-photos="data/samoa-scholar-enrichment.json" data-flag="wsm" data-split-photos="1" data-people="Samoan" data-place="Samoa" data-foot-under="1" data-submit="https://script.google.com/macros/s/AKfycbxqfcXlNQRmBQxzfOELop6hRmPls09QUw5ASEl-pv7u7xde_CdP1agJaHJkDltGcYjajw/exec" defer></script>
 <script src="js/position-display-field.js?v=fc3380d8" defer></script>
 <script src="js/scholar-card-tabs.js?v=efda3195" defer></script>
 <script src="js/samoa-panel-hero.js?v=e5d14213" defer></script>
-<script src="js/samoa-country-flags.js?v=20d60c3d" defer></script>
+<script src="js/samoa-country-flags.js?v=a8cc1cc0" defer></script>
 <script src="js/samoa-text-contrast.js?v=84f6a4da" defer></script>
 </body>
 </html>

@@ -29,6 +29,20 @@
   var B3_HOLDERS = !!(me && me.dataset.b3View === 'holders');
   var CAREERS = !!(me && me.dataset.b3View === 'careers');
   if (CAREERS) B3_OFF = true;
+  // Home geography used for the B5 careers filter, card pill and ribbon tally.
+  //   fiji     Confederacy > paternal province (default)
+  //   solomon  paternal province
+  //   tonga    paternal island group (Island Division)
+  //   samoa    paternal island division
+  //   none     no geography shown (no data recorded yet)
+  var GEO_KEY = (me && me.dataset.geo) || 'fiji';
+  var GEO = {
+    fiji: { lab: 'Confederacy and province', all: 'All provinces', noun: 'province', suf: ' Province' },
+    solomon: { lab: 'Province', all: 'All provinces', noun: 'province', suf: ' Province' },
+    tonga: { lab: 'Island group', all: 'All island groups', noun: 'island group', suf: '' },
+    samoa: { lab: 'Island division', all: 'All island divisions', noun: 'island division', suf: '' },
+    none: null
+  }[GEO_KEY] || null;
   if (!SRC) return;
 
   var P = null;          // snapshot
@@ -223,9 +237,13 @@
       (m.scholars || []).forEach(function (x) {
         var sid = x['Scholar ID']; if (!sid) return;
         var nm = ((x['Given Names'] || '') + ' ' + (x['Family Name'] || '')).trim();
-        var prov = x.effective_paternal_province || x['Province Paternal'] || '';
-        if (/unclass|unknown|^n\/?a$/i.test(prov)) prov = '';
-        var dec = String(x['Alive / Deceased'] || '').trim() === 'Deceased' || /\d{4}/.test(String(x['Year of Death'] || '')) || !!(E[sid] || {}).yearOfDeath;
+        var prov = GEO_KEY === 'fiji' ? (x.effective_paternal_province || x['Province Paternal'] || '')
+          : GEO_KEY === 'solomon' ? (x['Paternal Province/City Area'] || x.effective_province_group || '')
+          : (GEO_KEY === 'tonga' || GEO_KEY === 'samoa') ? String(x['Paternal Island Division'] || '').replace(/[\u02bb\u2018\u2019]/g, "'")
+          : '';
+        prov = String(prov).trim();
+        if (/unclass|unknown|not yet|^n\/?a$/i.test(prov)) prov = '';
+        var dec = String(x['Alive / Deceased'] || x['Alive/Deceased'] || '').trim() === 'Deceased' || /\d{4}/.test(String(x['Year of Death'] || x['Death Year'] || '')) || !!(E[sid] || {}).yearOfDeath;
         out[sid] = { n: nm, gn: (x['Given Names'] || '').trim(), fn: (x['Family Name'] || '').trim(), prov: prov, photo: (E[sid] || {}).photo || '', dec: dec };
       });
       H.prof = out; return out;
@@ -257,25 +275,27 @@
   }
 
   var HON = { adi: 1, ratu: 1, ro: 1, roko: 1, dr: 1, 'dr.': 1 };
+  // First letter of a name part, skipping a leading ʻokina or apostrophe.
+  function firstLetter(x) { var m = String(x || '').match(/[\p{Lu}\p{Ll}\p{Lt}\p{Lo}]/u); return m ? m[0] : ''; }
   function shortName(pr, fallback) {
     if (!CAREERS || !pr.fn || !pr.gn) return fallback;
     var w = pr.gn.split(/\s+/).filter(Boolean), keep = [];
     while (w.length && HON[w[0].toLowerCase()]) keep.push(w.shift());
     if (w.length) keep.push(w.shift());
-    return keep.concat(w.map(function (x) { return x.charAt(0).toUpperCase() + '.'; }), [pr.fn]).join(' ');
+    return keep.concat(w.map(function (x) { return firstLetter(x).toUpperCase() + '.'; }), [pr.fn]).join(' ');
   }
   function holderCard(r, noRole, k) {
     var pr = (H.prof || {})[r.sid] || {};
     var name = pr.n || (P.scholars[r.sid] || {}).n || r.sid;
     var shown = shortName(pr, name);
     var c = ISO[r.country] || null;
-    var ini = name.split(/\s+/).map(function (w) { return w.charAt(0); }).filter(Boolean).slice(0, 2).join('');
+    var ini = name.split(/\s+/).map(function (w) { return firstLetter(w).toUpperCase(); }).filter(Boolean).slice(0, 2).join('');
     var role = noRole ? '' : (r.lead || r.title || '');
     var unit = k && k !== 'chancellor' && k !== 'vc' && r.unit ? r.unit : '';
     var instHtml = CAREERS
       ? '<b class="cph-uni">' + esc(uniNow(r.inst)) + '</b>' + (uniNow(r.inst) !== (r.inst || '') && !UNI_SHORT[uniNow(r.inst)] && !/^the\s/i.test(r.inst || '') ? ' <span class="cph-was">(formerly ' + esc(r.inst) + ')</span>' : '') + (unit ? ', <span class="cph-unit">' + esc(unit) + '</span>' : '')
       : (unit ? '<span class="cph-unit">' + esc(unit) + '</span>, ' : '') + esc(r.inst || '');
-    var provHtml = pr.prov ? (CAREERS ? '<div class="cph-provp"><span>' + esc(pr.prov) + ' Province</span></div>' : '<div class="cph-prov">' + esc(pr.prov) + ' Province</div>') : '';
+    var provHtml = pr.prov ? (CAREERS ? (GEO ? '<div class="cph-provp"><span>' + esc(pr.prov + GEO.suf) + '</span></div>' : '') : '<div class="cph-prov">' + esc(pr.prov) + ' Province</div>') : '';
     // Detailed roles (everything below Vice-Chancellor) stack the photo above
     // the flag so the text can use the full width of the card.
     var stack = CAREERS && k && ['chancellor', 'pvc', 'vc'].indexOf(k) < 0;
@@ -419,15 +439,25 @@
   function provOk(sid) {
     if (!CAREERS || C.pv === 'all') return true;
     var pr = ((H.prof || {})[sid] || {}).prov || '';
-    if (C.pv.indexOf('c:') === 0) return CONFED[pr] === C.pv.slice(2);
+    if (GEO_KEY === 'fiji' && C.pv.indexOf('c:') === 0) return CONFED[pr] === C.pv.slice(2);
     return pr === C.pv;
   }
   function pvLabel() {
-    if (C.pv === 'all') return 'All provinces';
-    if (C.pv.indexOf('c:') === 0) return C.pv.slice(2) + ' (all provinces)';
-    return C.pv + ' Province';
+    if (C.pv === 'all') return GEO.all;
+    if (GEO_KEY === 'fiji' && C.pv.indexOf('c:') === 0) return C.pv.slice(2) + ' (all provinces)';
+    return C.pv + GEO.suf;
   }
   function provDropdown() {
+    if (!GEO) return '';
+    if (GEO_KEY !== 'fiji') {
+      var seen = {}; Object.keys(H.prof || {}).forEach(function (sid) { var v = H.prof[sid].prov; if (v && bySid[sid]) seen[v] = 1; });
+      var it = function (v, label, cls) {
+        return '<button type="button" role="option" data-pv="' + esc(v) + '" aria-selected="' + (C.pv === v) + '" class="' + cls + (C.pv === v ? ' is-on' : '') + '">' + esc(label) + '</button>';
+      };
+      return '<div class="cuc-dd"><button type="button" class="cuc-ddb" data-dd="pv" aria-haspopup="listbox" aria-expanded="' + (C.dd === 'pv') + '">' + esc(pvLabel()) + ' <span aria-hidden="true">▾</span></button>' +
+        (C.dd === 'pv' ? '<div class="cuc-ddm" role="listbox" aria-label="' + esc(GEO.lab) + '">' + it('all', GEO.all, 'is-all') +
+          Object.keys(seen).sort().map(function (v) { return it(v, v + GEO.suf, 'is-pv'); }).join('') + '</div>' : '') + '</div>';
+    }
     var by = {};
     Object.keys(CONFED).forEach(function (p) { (by[CONFED[p]] = by[CONFED[p]] || []).push(p); });
     function item(v, label, cls) {
@@ -535,10 +565,11 @@
       }).join('') + '</div>';
     }
     function provRow(L) {
+      if (!GEO) return '';
       var pc = {}, unk = 0;
       L.forEach(function (r) { var p = ((H.prof || {})[r.sid] || {}).prov; if (p) pc[p] = (pc[p] || 0) + 1; else unk++; });
       var pl = Object.keys(pc).sort(function (a, b) { return pc[b] - pc[a] || a.localeCompare(b); });
-      return '<div class="cuc-cc-row cuc-pv-row"><b>Scholars by province:</b>' + pl.map(function (p) {
+      return '<div class="cuc-cc-row cuc-pv-row"><b>Scholars by ' + GEO.noun + ':</b>' + pl.map(function (p) {
         return '<span class="cuc-ccc cuc-pvc">' + esc(p) + ': ' + pc[p] + '</span>';
       }).join('') + (unk ? '<span class="cuc-ccc cuc-pvc is-unk">Unknown: ' + unk + '</span>' : '') + '</div>';
     }
@@ -560,7 +591,7 @@
         var col = (i++ % 2) ? 'is-green' : 'is-blue';
         var shown = C.open[k] ? L : L.slice(0, 9);
         return '<div class="cuc-ban ' + col + '"><div class="cuc-ic">' + CIC[kind] + '</div><div><div class="cuc-t">' + esc(x[1]) + '</div>' +
-          '<div class="cuc-s">' + L.length + ' scholar' + (L.length === 1 ? '' : 's') + (C.g === 'all' ? ' (' + nf + (nf === 1 ? ' woman, ' : ' women, ') + nm + (nm === 1 ? ' man)' : ' men)') : ' · ' + gl[C.g]) +
+          '<div class="cuc-s">' + L.length + ' scholar' + (L.length === 1 ? '' : 's') + (C.g === 'all' ? ' (' + nf + (nf === 1 ? ' woman, ' : ' women, ') + nm + (nm === 1 ? ' man' : ' men') + (A.length - nf - nm > 0 ? ', ' + (A.length - nf - nm) + ' gender not recorded' : '') + ')' : ' · ' + gl[C.g]) +
           ' · ' + ni + ' universit' + (ni === 1 ? 'y' : 'ies') + ' in ' + ccl.length + ' countr' + (ccl.length === 1 ? 'y' : 'ies') + ' · ' + cur + ' current</div>' +
           '<div class="cuc-cc-row"><b>Scholars by country:</b>' + ccl.map(function (k2) {
             return '<span class="cuc-ccc">' + (cc[k2].f ? '<img src="https://flagcdn.com/' + cc[k2].f + '.svg" alt="" loading="lazy">' : '') + esc(k2) + ': ' + cc[k2].n + '</span>';
@@ -574,13 +605,14 @@
     box.innerHTML =
       '<div class="cph-bar"><div><span class="cph-lab">Held</span>' + seg('mode', [['ever', 'Ever held'], ['cur', 'Currently held']], B3.mode) + '</div>' +
       '<div><span class="cph-lab">Gender</span>' + seg('g', [['all', 'Both'], ['f', 'Women'], ['m', 'Men']], C.g) + '</div>' +
-      '<div><span class="cph-lab">Confederacy and province</span>' + provDropdown() + '</div>' +
+      (GEO ? '<div><span class="cph-lab">' + esc(GEO.lab) + '</span>' + provDropdown() + '</div>' : '') +
       '<div><span class="cph-lab">Region, country and university</span>' + ruDropdown() + '</div></div>' +
       (body || '<p class="cph-none">No scholars match these choices.</p>') +
       '<p class="cpos-note">' + P.rows.length + ' position records for ' + Object.keys(P.scholars).length + ' of ' + P.roster + ' scholars on this dashboard, from the Positions sheet of the Master file. ' +
       'Each scholar appears once per position. Scholars with no Positions records are not shown, so these are minimums. ' +
-      'Province is the scholar\'s paternal province; scholars with no province recorded are left out when a province or confederacy is chosen. ' +
-      'Countries are those of the university or institution where the position was held; regions group those countries. Unknown means no province is recorded yet. Middle names are shown as initials. ' +
+      (GEO ? (GEO_KEY === 'fiji' ? 'Province is the scholar\'s paternal province; scholars with no province recorded are left out when a province or confederacy is chosen. '
+        : 'The ' + GEO.noun + ' is the scholar\'s paternal ' + GEO.noun + '; scholars with none recorded are left out when one is chosen. ') : '') +
+      'Countries are those of the university or institution where the position was held; regions group those countries. ' + (GEO ? 'Unknown means no ' + GEO.noun + ' is recorded yet. ' : '') + 'Middle names are shown as initials. ' +
       'Leadership roles count only at universities and other higher-education institutions, and include acting appointments. ' +
       'Academic ranks use the recorded title; "Assistant Professor" and "Lecturer" are kept separate. The same rules are used on the Regional Pacific Scholars Dashboard.</p>';
   }

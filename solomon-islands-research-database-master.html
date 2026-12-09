@@ -4492,7 +4492,7 @@
            embedded=1 tells that page to hide its own chrome. -->
       <div class="db-panel reveal db-panel--wide" data-panel="B3">
         <span class="db-panel__label">B3</span>
-        <h2 class="db-panel__title">SOLOMON ISLANDS SCHOLARLY MOBILITY</h2>
+        <h2 class="db-panel__title">SCHOLAR MOBILITY</h2>
         <p class="db-panel__hint">Completed Master&rsquo;s-to-PhD pathways of Solomon Islander scholars, drawn from the Solomon Islands Master File. Switch between the pathway grid, an at-a-glance summary and a country flow. Hover any number, bar or ribbon to see the numbered scholar list; click it to list every scholar. Click the chart (or the expand icon in the top-right corner) to open a full-screen view.</p>
         <div class="db-panel__embed" id="db-embed-b3-chord">
           <button type="button" class="db-panel__embed-expand" aria-label="Open chord chart full screen" title="Full screen">
@@ -4528,13 +4528,22 @@
         <p class="short-disciplines-updated" data-disciplines-updated></p>
       </section>
 
-      <!-- Panel B5 — Where Solomon Islands research has been undertaken. Sourced from the
+      <!-- B5 University careers: every Positions role with its holders, all
+           expanded. Rendered by js/country-positions.js (data-b3-view="careers"). -->
+      <div class="db-panel reveal db-panel--wide" data-panel="B5" id="university-careers">
+        <span class="db-panel__label">B5</span>
+        <h2 class="db-panel__title">UNIVERSITY CAREERS</h2>
+        <p class="db-panel__hint">Solomon Islander scholars who have held each university leadership role and academic rank, from the Positions sheet of the Master file.</p>
+        <div class="cuc" data-careers aria-live="polite"><p class="cuc-wait">University careers appear here once the dashboard data has loaded.</p></div>
+      </div>
+
+      <!-- Panel B6 — Where Solomon Islands research has been undertaken. Sourced from the
            Master file Research Geography evidence bridge. Each verified country
            is a research location; items are bucketed as
            "Led by Solomon Islands" (first-author matches the master roster) or
            "Others as Lead". Pie marker per country shows the split. -->
-      <div class="db-panel reveal db-panel--wide" data-panel="B5" id="panel-nav-b4">
-        <span class="db-panel__label">B5</span>
+      <div class="db-panel reveal db-panel--wide" data-panel="B6" id="panel-nav-b4">
+        <span class="db-panel__label">B6</span>
         <h2 class="db-panel__title">GLOBAL LOCATIONS OF SOLOMON ISLANDS RESEARCH</h2>
         <p class="db-panel__note" data-geography-coverage hidden></p>
         <p class="db-panel__hint">Publications organised by the country where the research was carried out. Rust = Solomon Islanders as first author; gold = others as first author (a Solomon Islander author is still on the paper). Hover a pie to see the citation list; hover a citation to see the work detail. Click the map (or the expand icon) for the full-screen view.</p>
@@ -5369,7 +5378,7 @@
     }
   })();
 </script>
-<script src="js/solomon-panel-menu.js?v=aa7a3a04" defer></script>
+<script src="js/solomon-panel-menu.js?v=d6e3c600" defer></script>
 <script src="js/site-header-autohide.js?v=37c722b4" defer></script>
 <script src="js/prelaunch-banner.js?v=5456b55d" defer></script>
 <script src="js/vendor/qrcode-generator.js?v=18ae399f" defer></script>
@@ -5377,7 +5386,7 @@
 <script src="js/country-news.js?v=cd427d40" data-src="data/solomon-master-news.json" data-flag="slb" data-split-photos="1" data-photos="data/solomon-scholar-enrichment.json" data-people="Solomon Islander" data-place="Solomon Islands" data-example="Dr Tarcisius Kabutaulaka" data-foot-under="1" data-submit="https://script.google.com/macros/s/AKfycbw4iymIpI7y7ctyn3Iaufk--QIdwBlFToWwOG1CuI_EsD9YOMkNtCe7N_n_OEWhi7PyAg/exec" defer></script>
 <script src="js/solomon-panel-hero.js?v=02ad8d99" defer></script>
 <script src="js/fiji-text-contrast.js?v=fe96fe34" defer></script>
-<script src="js/country-positions.js?v=ab269dad" data-src="data/solomon-master-positions.json" data-people="Solomon Islander" data-b3="off" defer></script>
+<script src="js/country-positions.js?v=440fdb1a" data-src="data/solomon-master-positions.json" data-people="Solomon Islander" data-b3-view="careers" data-geo="solomon" defer></script>
 <script src="js/scholar-card-tabs.js?v=efda3195" defer></script>
 </body>
 </html>

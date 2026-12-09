@@ -4514,7 +4514,7 @@
            embedded=1 tells that page to hide its own chrome. -->
       <div class="db-panel reveal db-panel--wide" data-panel="B3">
         <span class="db-panel__label">B3</span>
-        <h2 class="db-panel__title">TONGAN SCHOLARLY MOBILITY</h2>
+        <h2 class="db-panel__title">SCHOLAR MOBILITY</h2>
         <p class="db-panel__hint">Where Tongan scholars have pursued their Master&rsquo;s and PhD studies. Switch between the pathway grid, an at-a-glance summary and a country flow. Hover any number, bar or ribbon to see the numbered scholar list; click it to list every scholar. Click the chart (or the expand icon in the top-right corner) to open a full-screen view.</p>
         <div class="db-panel__embed" id="db-embed-b3-chord">
           <button type="button" class="db-panel__embed-expand" aria-label="Open chord chart full screen" title="Full screen">
@@ -4550,13 +4550,22 @@
         <p class="short-disciplines-updated" data-disciplines-updated></p>
       </section>
 
-      <!-- Panel B5 — Where Tongan research has been undertaken. Sourced from the
+      <!-- B5 University careers: every Positions role with its holders, all
+           expanded. Rendered by js/country-positions.js (data-b3-view="careers"). -->
+      <div class="db-panel reveal db-panel--wide" data-panel="B5" id="university-careers">
+        <span class="db-panel__label">B5</span>
+        <h2 class="db-panel__title">UNIVERSITY CAREERS</h2>
+        <p class="db-panel__hint">Tongan scholars who have held each university leadership role and academic rank, from the Positions sheet of the Master file.</p>
+        <div class="cuc" data-careers aria-live="polite"><p class="cuc-wait">University careers appear here once the dashboard data has loaded.</p></div>
+      </div>
+
+      <!-- Panel B6 — Where Tongan research has been undertaken. Sourced from the
            Master file Research Geography evidence bridge. Each verified country
            is a research location; items are bucketed as
            "Led by Tongan" (first-author matches the master roster) or
            "Others as Lead". Pie marker per country shows the split. -->
-      <div class="db-panel reveal db-panel--wide" data-panel="B5" id="panel-nav-b4">
-        <span class="db-panel__label">B5</span>
+      <div class="db-panel reveal db-panel--wide" data-panel="B6" id="panel-nav-b4">
+        <span class="db-panel__label">B6</span>
         <h2 class="db-panel__title">GLOBAL LOCATIONS OF TONGAN RESEARCH</h2>
         <p class="db-panel__hint">Publications organised by the country where the research was carried out. Rust = Tongan as first author; gold = others as first author (a Tongan author is still on the paper). Hover a pie to see the citation list; hover a citation to see the work detail. Click the map (or the expand icon) for the full-screen view.</p>
         <p class="db-map-scope-note" data-mapscope-note="b3" style="font-size:0.85rem;color:var(--color-text-muted);margin:8px 0 8px;">
@@ -5580,17 +5589,17 @@
     }
   })();
 </script>
-<script src="js/tongan-panel-menu.js?v=6ae9569e" defer></script>
+<script src="js/tongan-panel-menu.js?v=dee990d9" defer></script>
 <script src="js/site-header-autohide.js?v=37c722b4" defer></script>
 <script src="js/prelaunch-banner.js?v=5456b55d" defer></script>
-<script src="js/country-positions.js?v=ab269dad" data-src="data/tongan-master-positions.json" data-people="Tongan" defer></script>
+<script src="js/country-positions.js?v=440fdb1a" data-src="data/tongan-master-positions.json" data-people="Tongan" data-b3-view="careers" data-geo="tonga" defer></script>
 <script src="js/vendor/qrcode-generator.js?v=18ae399f" defer></script>
 <script src="js/news-event.js?v=bffe319a" defer></script>
 <script src="js/country-news.js?v=cd427d40" data-src="data/tongan-master-news.json" data-photos="data/tongan-scholar-enrichment.json" data-flag="ton" data-split-photos="1" data-people="Tongan" data-place="Tonga" data-foot-under="1" data-submit="https://script.google.com/macros/s/AKfycbwm6ZOEFya_NOPmMswjxjpqLsoXaYuoH5tMvc2hP29YakWf7dV9728y0iEHmx3WsKGSow/exec" defer></script>
 <script src="js/position-display-field.js?v=fc3380d8" defer></script>
 <script src="js/scholar-card-tabs.js?v=efda3195" defer></script>
 <script src="js/tongan-panel-hero.js?v=d77c13f7" defer></script>
-<script src="js/tongan-country-flags.js?v=a910a976" defer></script>
+<script src="js/tongan-country-flags.js?v=20fefede" defer></script>
 <script src="js/tongan-text-contrast.js?v=80aaa417" defer></script>
 </body>
 </html>
