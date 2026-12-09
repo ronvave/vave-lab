@@ -252,7 +252,7 @@
     return '';
   }
 
-  function holderCard(r, noRole) {
+  function holderCard(r, noRole, k) {
     var pr = (H.prof || {})[r.sid] || {};
     var name = pr.n || (P.scholars[r.sid] || {}).n || r.sid;
     var c = ISO[r.country] || null;
@@ -264,7 +264,7 @@
       '<div class="cph-m"><div class="cph-n">' + esc(name) + (holderYears(r) ? ' <span class="cph-y">' + esc(holderYears(r)) + '</span>' : '') + '</div>' +
       (role ? '<div class="cph-role">' + esc(role) + '</div>' : '') +
       (pr.prov ? '<div class="cph-prov">' + esc(pr.prov) + ' Province</div>' : '') +
-      '<div class="cph-inst">' + esc(r.inst || '') + (c ? ' <span class="cph-cc">' + c[1] + '</span>' : '') + '</div></div>' +
+      '<div class="cph-inst">' + (k && k !== 'chancellor' && k !== 'vc' && r.unit ? '<span class="cph-unit">' + esc(r.unit) + '</span>, ' : '') + esc(r.inst || '') + (c ? ' <span class="cph-cc">' + c[1] + '</span>' : '') + '</div></div>' +
       '<div class="cph-ph">' + (pr.photo ? '<img src="' + esc(pr.photo) + '" alt="" loading="lazy">' : '<span>' + esc(ini) + '</span>') + '</div></div>';
   }
 
@@ -451,7 +451,7 @@
           '<div class="cuc-cc-row"><b>Scholars by country:</b>' + ccl.map(function (k2) {
             return '<span class="cuc-ccc">' + (cc[k2].f ? '<img src="https://flagcdn.com/' + cc[k2].f + '.svg" alt="" loading="lazy">' : '') + esc(k2) + ': ' + cc[k2].n + '</span>';
           }).join('') + '</div></div></div>' +
-          '<div class="cph-grid">' + shown.map(function (r) { return holderCard(r, true); }).join('') + '</div>' +
+          '<div class="cph-grid">' + shown.map(function (r) { return holderCard(r, true, k); }).join('') + '</div>' +
           (L.length > 9 && !C.open[k] ? '<button type="button" class="cuc-more ' + col + '" data-k="' + k + '">Show all ' + L.length + ' →</button>' : '');
       }).join('');
       return body ? '<h3 class="cuc-grp">' + title + '</h3>' + body : '';

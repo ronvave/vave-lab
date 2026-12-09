@@ -77,6 +77,9 @@ def build(position_dicts: list[dict], scholars: list[dict], source: str, generat
             id=pub["Position ID"], sid=sid,
             title=verb or std, lead=ltit if ltit and ltit.lower() not in verb.lower() else "",
             inst=inst, country=pub["Country"], dept=dept,
+            # College / school / centre for the role, same rule as the
+            # Regional careers cards (regional_positions._unit).
+            unit=rp._unit(dict(dept=dept, ltit=ltit, verb=verb), inst),
             cur=current, start=pub["Start Year"], end=pub["End Year"],
             roles=leads + ([rank] if rank else []),
         )
