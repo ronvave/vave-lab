@@ -434,12 +434,12 @@
   }
   // Region > Country > University. Country is the institution's country.
   var REGION = {
-    'Fiji': 'Pacific Islands', 'Papua New Guinea': 'Pacific Islands', 'Federated States of Micronesia': 'Pacific Islands',
-    'Tuvalu': 'Pacific Islands', 'Marshall Islands': 'Pacific Islands', 'Samoa': 'Pacific Islands', 'Guam': 'Pacific Islands',
-    'Guam / United States': 'Pacific Islands', 'Tonga': 'Pacific Islands', 'Vanuatu': 'Pacific Islands', 'Solomon Islands': 'Pacific Islands',
-    'Kiribati': 'Pacific Islands', 'Nauru': 'Pacific Islands', 'Palau': 'Pacific Islands', 'Cook Islands': 'Pacific Islands',
-    'Niue': 'Pacific Islands', 'Tokelau': 'Pacific Islands', 'New Caledonia': 'Pacific Islands', 'French Polynesia': 'Pacific Islands',
-    'Wallis and Futuna': 'Pacific Islands', 'Northern Mariana Islands': 'Pacific Islands', 'American Samoa': 'Pacific Islands', 'Hawaii': 'Pacific Islands',
+    'Fiji': 'Oceania', 'Papua New Guinea': 'Oceania', 'Federated States of Micronesia': 'Oceania',
+    'Tuvalu': 'Oceania', 'Marshall Islands': 'Oceania', 'Samoa': 'Oceania', 'Guam': 'Oceania',
+    'Guam / United States': 'Oceania', 'Tonga': 'Oceania', 'Vanuatu': 'Oceania', 'Solomon Islands': 'Oceania',
+    'Kiribati': 'Oceania', 'Nauru': 'Oceania', 'Palau': 'Oceania', 'Cook Islands': 'Oceania',
+    'Niue': 'Oceania', 'Tokelau': 'Oceania', 'New Caledonia': 'Oceania', 'French Polynesia': 'Oceania',
+    'Wallis and Futuna': 'Oceania', 'Northern Mariana Islands': 'Oceania', 'American Samoa': 'Oceania', 'Hawaii': 'Oceania',
     'Australia': 'Australia and New Zealand', 'New Zealand': 'Australia and New Zealand',
     'United States': 'North America', 'Canada': 'North America', 'Mexico': 'Latin America', 'Chile': 'Latin America', 'Brazil': 'Latin America',
     'United Kingdom': 'Europe', 'Italy': 'Europe', 'Germany': 'Europe', 'France': 'Europe', 'Netherlands': 'Europe', 'Ireland': 'Europe',
@@ -448,7 +448,7 @@
     'Indonesia': 'Asia', 'South Korea': 'Asia', 'Taiwan': 'Asia', 'Sri Lanka': 'Asia', 'Pakistan': 'Asia', 'Timor-Leste': 'Asia', 'Hong Kong': 'Asia',
     'United Arab Emirates': 'Middle East', 'Saudi Arabia': 'Middle East', 'Israel': 'Middle East'
   };
-  var REG_ORDER = ['Pacific Islands', 'Australia and New Zealand', 'Asia', 'North America', 'Latin America', 'Europe', 'Middle East', 'Africa', 'Other'];
+  var REG_ORDER = ['Oceania', 'Australia and New Zealand', 'Asia', 'North America', 'Latin America', 'Europe', 'Middle East', 'Africa', 'Other'];
   function regOf(c) { return REGION[c] || 'Other'; }
   function ruOk(r) {
     if (!CAREERS || C.ru === 'all') return true;
@@ -462,23 +462,42 @@
     var v = C.ru.slice(2);
     return C.ru.indexOf('u:') === 0 ? v.split('|')[1] : v;
   }
-  function ruDropdown() {
-    var tree = {};
+  // Scholars (not positions) per region / country / university, counting
+  // only rows that pass the Held, Gender and province choices.
+  function ruTree() {
+    var t = {};
     P.rows.forEach(function (r) {
       if (r.hide || !(r.roles || []).length) return;
-      var c = r.country || 'Not recorded', g = regOf(r.country || '');
-      ((tree[g] = tree[g] || {})[c] = tree[g][c] || {})[r.inst || ''] = 1;
+      if (B3.mode === 'cur' && !r.cur) return;
+      var sg = (P.scholars[r.sid] || {}).g;
+      if (C.g !== 'all' && sg !== C.g) return;
+      if (!provOk(r.sid)) return;
+      var c = r.country || 'Not recorded', g = regOf(r.country || ''), u = r.inst || '';
+      var G = t[g] = t[g] || { s: {}, c: {} };
+      var K = G.c[c] = G.c[c] || { s: {}, u: {} };
+      G.s[r.sid] = 1; K.s[r.sid] = 1; (K.u[u] = K.u[u] || {})[r.sid] = 1;
     });
-    function item(v, label, cls) {
-      return '<button type="button" role="option" data-ru="' + esc(v) + '" aria-selected="' + (C.ru === v) + '" class="' + cls + (C.ru === v ? ' is-on' : '') + '">' + esc(label) + '</button>';
+    return t;
+  }
+  function ruDropdown() {
+    var tree = ruTree(), n = function (o) { return Object.keys(o).length; };
+    function item(v, label, cls, more) {
+      return '<button type="button" role="option" data-ru="' + esc(v) + '" aria-selected="' + (C.ru === v) + '" class="' + cls + (C.ru === v ? ' is-on' : '') + '">' +
+        '<span>' + esc(label) + '</span>' + (more ? '<span class="cuc-arr" aria-hidden="true">›</span>' : '') + '</button>';
     }
     var open = C.dd === 'ru';
     return '<div class="cuc-dd"><button type="button" class="cuc-ddb" data-dd="ru" aria-haspopup="listbox" aria-expanded="' + open + '">' + esc(ruLabel()) + ' <span aria-hidden="true">▾</span></button>' +
       (open ? '<div class="cuc-ddm cuc-ddm--ru" role="listbox" aria-label="Region, country and university">' + item('all', 'All regions', 'is-all') +
         REG_ORDER.filter(function (g) { return tree[g]; }).map(function (g) {
-          return item('r:' + g, g + ' (all)', 'is-cf') + Object.keys(tree[g]).sort().map(function (c) {
-            return item('c:' + c, c, 'is-pv is-ctry') + Object.keys(tree[g][c]).sort().map(function (u) { return item('u:' + c + '|' + u, u, 'is-uni'); }).join('');
-          }).join('');
+          var G = tree[g], cs = Object.keys(G.c).sort();
+          return '<div class="cuc-fly">' + item('r:' + g, g + ' (' + cs.length + ')', 'is-rg', true) +
+            '<div class="cuc-sub" role="group" aria-label="' + esc(g) + '">' + cs.map(function (c) {
+              var K = G.c[c], us = Object.keys(K.u).sort();
+              return '<div class="cuc-fly">' + item('c:' + c, c + ' (' + n(K.s) + ')', 'is-ct', true) +
+                '<div class="cuc-sub cuc-sub--u" role="group" aria-label="' + esc(c) + '">' + us.map(function (u) {
+                  return item('u:' + c + '|' + u, u + ' (' + n(K.u[u]) + ')', 'is-un');
+                }).join('') + '</div></div>';
+            }).join('') + '</div></div>';
         }).join('') + '</div>' : '') + '</div>';
   }
   var CIC = {
@@ -542,13 +561,20 @@
       'Leadership roles count only at universities and other higher-education institutions, and include acting appointments. ' +
       'Academic ranks use the recorded title; "Assistant Professor" and "Lecturer" are kept separate. The same rules are used on the Regional Pacific Scholars Dashboard.</p>';
   }
+  // Region list cascades to the right; if region + country + university
+  // panels would run off the screen, the whole cascade opens to the left.
+  function ruSide(box) {
+    var m = box.querySelector('.cuc-ddm--ru'); if (!m) return;
+    var r = box.querySelector('.cuc-ddb[data-dd="ru"]').getBoundingClientRect();
+    if (r.left + 250 + 260 + 320 > document.documentElement.clientWidth - 8) m.classList.add('is-left');
+  }
   function buildCareers() {
     var box = document.querySelector('[data-careers]');
     if (!box || box.dataset.built) return;
     box.dataset.built = '1';
     box.addEventListener('click', function (ev) {
       var b = ev.target.closest('button'); if (!b) return;
-      if (b.classList.contains('cuc-ddb')) { C.dd = C.dd === b.dataset.dd ? false : b.dataset.dd; renderCareers(box); if (C.dd) { var on = box.querySelector('.cuc-ddm .is-on'); if (on) on.focus(); } return; }
+      if (b.classList.contains('cuc-ddb')) { C.dd = C.dd === b.dataset.dd ? false : b.dataset.dd; renderCareers(box); ruSide(box); if (C.dd) { var on = box.querySelector('.cuc-ddm .is-on'); if (on) on.focus(); } return; }
       if (b.dataset.pv || b.dataset.ru) { var w = b.dataset.pv ? 'pv' : 'ru'; C[w] = b.dataset[w]; C.dd = false; C.open = {}; renderCareers(box); var t = box.querySelector('.cuc-ddb[data-dd="' + w + '"]'); if (t) t.focus(); return; }
       if (b.dataset.k) C.open[b.dataset.k] = true;
       else if (b.dataset.v) {

@@ -153,6 +153,19 @@ span.cph-flag { box-shadow: none; }
 .cuc-pv-row { margin-top: 4px; }
 .cuc-pvc { padding: 1px 9px; }
 .cuc-pvc.is-unk { background: rgba(0,0,0,.18); border-style: dashed; }
-.cuc-ddm--ru { left: auto; right: 0; width: 340px; max-height: 420px; overflow-y: auto; }
+.cuc-ddm--ru { left: 0; right: auto; width: 250px; }
+.cuc-fly { position: relative; }
+.cuc-ddm--ru button { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; }
+.cuc-ddm--ru .is-rg { font-weight: 700; color: #0b3c49; }
+.cuc-ddm--ru .is-ct { font-weight: 600; }
+.cuc-arr { font-size: 1.1em; color: #0b3c49; }
+.cuc-sub { display: none; position: absolute; top: -6px; left: 100%; z-index: 31; flex-direction: column; width: 260px; padding: 6px 0; background: #fff; border: 1px solid #c9d6da; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+.cuc-sub--u { width: 320px; max-height: 420px; overflow-y: auto; }
+.cuc-ddm--ru.is-left { left: auto; right: 0; }
+.cuc-ddm--ru.is-left .cuc-sub { left: auto; right: 100%; }
+.cuc-ddm--ru.is-left .cuc-arr { order: -1; transform: scaleX(-1); }
+.cuc-ddm--ru.is-left button { justify-content: flex-start; }
+.cuc-fly:hover > .cuc-sub, .cuc-fly:focus-within > .cuc-sub { display: flex; }
+.cuc-fly:hover > button, .cuc-fly:focus-within > button { background: #f0f6f7; }
 .cuc-ddm .is-ctry { font-weight: 700; color: #0b3c49; }
 .cuc-ddm .is-uni { padding-left: 48px; font-size: 0.8rem; }
