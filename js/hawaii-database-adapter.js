@@ -733,6 +733,11 @@
       var seenDivisionForPub = new Set();
       var seenIslandForPub = new Set();
       var seenSiteForPub = new Set();
+      // Owner-approved island tags from the Publications island columns
+      // (X–AE). Island only; they never imply a moku.
+      (Array.isArray(p._islands) ? p._islands : []).forEach(function (d) {
+        if (d && !seenDivisionForPub.has(d)) { seenDivisionForPub.add(d); islandDivisionsInPub.push(d); }
+      });
       geoRowsForPub.forEach(function (g) {
         var verif = String(g['Verification'] || '').trim();
         var verifOk = /^verified/i.test(verif) || verif.toLowerCase() === 'strong';

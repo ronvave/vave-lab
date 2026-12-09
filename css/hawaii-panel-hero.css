@@ -165,3 +165,8 @@ summary.tph-hero { padding-top: 14px !important; padding-bottom: 14px !important
 .tph-panel > .db-panel__label,
 .tph-hero > .db-panel__label,
 summary.tph-hero .db-panel__label { background: #012169; border-color: #fff; }
+
+/* Panel E: island-tagged publications with no moku recorded */
+.db-conf-mini--island-only { border-top: 1px dashed rgba(0,0,0,.25); margin-top: 6px; padding-top: 6px; }
+.db-conf-mini--island-only .db-conf-mini__name { font-weight: 700; color: #000; cursor: default; }
+.db-conf-mini--island-only .db-conf-mini__name:hover { text-decoration: none; color: #000; }

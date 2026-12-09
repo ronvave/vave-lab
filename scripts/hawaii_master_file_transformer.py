@@ -243,11 +243,18 @@ def extract_scholars(rows: list[list]) -> list[dict]:
     return clean
 
 
+HAWAII_ISLAND_TAG_COLUMNS = ["Hawaiʻi", "Maui", "Oʻahu", "Kauaʻi", "Molokaʻi", "Lānaʻi", "Niʻihau", "Kahoʻolawe"]
+
+
 def extract_publications(rows: list[list]) -> list[dict]:
     _, dicts = rows_to_dicts(
         rows, SHEETS["Publications"]["header_row"], SHEETS["Publications"]["first_data"]
     )
     clean = sanitize(dicts, PUBLICATION_PUBLIC_FIELDS)
+    # Owner-approved island tags (Publications island columns X–AE).
+    # Only the island names are exported, as a derived list.
+    for d, p in zip(dicts, clean):
+        p["_islands"] = [i for i in HAWAII_ISLAND_TAG_COLUMNS if is_truthy(d.get(i))]
     # Normalize year + boolean fields + one-hot province fields
     # NOTE: province columns in the Publications sheet are stored as
     # 'Yes'/'' text values (not 1/0). Use is_truthy to normalise to bools,

@@ -5252,13 +5252,20 @@
     const byConf = {Hawaiʻi: { total:0, itaukei:0, coauth:0 },"Maui":  { total:0, itaukei:0, coauth:0 },"Oʻahu": { total:0, itaukei:0, coauth:0 },"Kauaʻi":    { total:0, itaukei:0, coauth:0 },'Molokaʻi': { total:0, itaukei:0, coauth:0 },Lānaʻi: { total:0, itaukei:0, coauth:0 },"Niʻihau":  { total:0, itaukei:0, coauth:0 },"Kahoʻolawe": { total:0, itaukei:0, coauth:0 }};
     const confByProv = new Map();
     state.provinces.features.forEach(f => confByProv.set(f.properties.name, f.properties.confederacy));
+    // Island totals count each publication once per island: islands from
+    // the moku studied plus owner-approved island tags with no moku.
+    let mokuTagged = 0, islandTagged = 0;
     items.forEach(it => {
-      const provs = provOfItem.get(it.key);
-      if (!provs || !provs.size) return;
+      const provs = provOfItem.get(it.key) || new Set();
+      const tagged = state.islandDivisionsByItem.get(it.key) || new Set();
+      const confs = new Set(tagged);
+      provs.forEach(p => { const c = confByProv.get(p); if (c) confs.add(c); });
+      if (provs.size) mokuTagged += 1;
+      if (tagged.size) islandTagged += 1;
+      if (!confs.size) return;
       const role = itaukeiAuthorship(it);
-      provs.forEach(p => {
-        const c = confByProv.get(p);
-        if (!c || !byConf[c]) return;
+      confs.forEach(c => {
+        if (!byConf[c]) return;
         byConf[c].total  += 1;
         if (role === 'lead')   byConf[c].itaukei += 1;
         if (role === 'coauth') byConf[c].coauth  += 1;
@@ -5327,7 +5334,8 @@
         s += `Of these, ${totalLed.toLocaleString()} are led by a Native Hawaiian first author.`;
       }
       narrativeEl.textContent = s;
-      if (!a || !a.total) narrativeEl.textContent = 'No Hawaiʻi-focused publications have a recorded study moku yet. Counts appear here once study locations are added to the Master.';
+      if (!mokuTagged && islandTagged) narrativeEl.textContent = `${islandTagged.toLocaleString()} publication${islandTagged === 1 ? ' names' : 's name'} an island in their title, keywords or abstract. A publication that names more than one island is counted under each. The map stays shaded by moku, because these publications do not record a moku yet.`;
+      else if (!a || !a.total) narrativeEl.textContent = 'No Hawaiʻi-focused publications have a recorded study moku yet. Counts appear here once study locations are added to the Master.';
     }
 
     // Non-Fiji publications by iTaukei authors: iTaukei items with NO province tag
@@ -5632,7 +5640,7 @@
         </div>
         <div class="db-conf-panel__stripe" style="background:${CONF_COLORS[cf]};"></div>
         <div class="db-conf-panel__provs"></div>
-        <p class="db-conf-panel__foot">${provInCf.length} moku · ${sub} distinct publications${unassigned ? ` · ${unassigned} with no moku specified` : ''}. A publication may appear in more than one moku.</p>
+        <p class="db-conf-panel__foot">${provInCf.length} moku · ${sub} distinct publication${sub === 1 ? '' : 's'}. A publication may appear in more than one moku.</p>
       `;
       const inner = panel.querySelector('.db-conf-panel__provs');
       provInCf.forEach(p => {
@@ -5651,6 +5659,15 @@
         });
         inner.appendChild(row);
       });
+      // Owner-approved island tags that name the island but no moku.
+      const io = document.createElement('div');
+      io.className = 'db-conf-mini db-conf-mini--island-only';
+      io.innerHTML = `
+          <span class="db-conf-mini__name">Island named, no moku</span>
+          <span class="db-conf-mini__bar"><span class="db-conf-mini__fill" style="width:${(unassigned/Math.max(max, unassigned))*100}%;background:${CONF_COLORS[cf]};"></span></span>
+          <span class="db-conf-mini__n">${unassigned}</span>
+        `;
+      inner.appendChild(io);
       host.appendChild(panel);
     });
   }
