@@ -15,7 +15,7 @@
  *   data-b3-view "holders" to show Panel B3 as a list of position holders
  *                (photo, name, years, role, province, institution) instead
  *                of the gender count table; "careers" to leave Panel B3 alone
- *                and fill the page's [data-careers] box (Fiji B4 "University
+ *                and fill the page's [data-careers] box (Fiji B5 "University
  *                careers") with every role and its holders, all expanded
  * Nothing is shown until the gate has unlocked the data. Scholars with no
  * Positions records are not counted (missing coverage is not zero).
@@ -381,7 +381,7 @@
   }
 
 
-  // ------------------------------------------- University careers (Fiji B4)
+  // ------------------------------------------- University careers (Fiji B5)
   // Every leadership role, then every academic rank, each with a banner and
   // a 3-column grid of holders (first 9, then "Show all"). Nothing collapsed.
   var C = { g: 'all', open: {} };

@@ -4508,18 +4508,9 @@
         </button>
       </div>
 
-      <!-- B4 University careers: every Positions role with its holders, all
-           expanded. Rendered by js/country-positions.js (data-b3-view="careers"). -->
-      <div class="db-panel reveal db-panel--wide" data-panel="B4" id="university-careers">
+      <!-- B4 uses completed-degree Short Disciplines; independent of publication filters. -->
+      <section class="db-panel reveal db-panel--wide" data-panel="B4" id="graduate-disciplines" aria-labelledby="short-disciplines-heading">
         <span class="db-panel__label">B4</span>
-        <h2 class="db-panel__title">UNIVERSITY CAREERS</h2>
-        <p class="db-panel__hint">iTaukei scholars who have held each university leadership role and academic rank, from the Positions sheet of the Master file.</p>
-        <div class="cuc" data-careers aria-live="polite"><p class="cuc-wait">University careers appear here once the dashboard data has loaded.</p></div>
-      </div>
-
-      <!-- B5 uses completed-degree Short Disciplines; independent of publication filters. -->
-      <section class="db-panel reveal db-panel--wide" data-panel="B5" id="graduate-disciplines" aria-labelledby="short-disciplines-heading">
-        <span class="db-panel__label">B5</span>
         <h2 class="db-panel__title" id="short-disciplines-heading">Graduate research disciplines</h2>
         <p class="db-panel__hint">The table defaults to Gender. Select Degree below to see the number of scholars with completed Master&rsquo;s and PhD degrees in each discipline.</p>
         <div class="short-disciplines-toggle" role="group" aria-label="Summarise disciplines by">
@@ -4535,6 +4526,15 @@
         <p id="short-disciplines-caption" class="short-disciplines-caption db-panel__hint"></p>
         <p class="short-disciplines-updated" data-disciplines-updated></p>
       </section>
+
+      <!-- B5 University careers: every Positions role with its holders, all
+           expanded. Rendered by js/country-positions.js (data-b3-view="careers"). -->
+      <div class="db-panel reveal db-panel--wide" data-panel="B5" id="university-careers">
+        <span class="db-panel__label">B5</span>
+        <h2 class="db-panel__title">UNIVERSITY CAREERS</h2>
+        <p class="db-panel__hint">iTaukei scholars who have held each university leadership role and academic rank, from the Positions sheet of the Master file.</p>
+        <div class="cuc" data-careers aria-live="polite"><p class="cuc-wait">University careers appear here once the dashboard data has loaded.</p></div>
+      </div>
 
       <!-- Panel B6 — Where iTaukei research has been undertaken. Sourced from the
            Zotero "Where study was done" collection (V3HLPDPL). Each country sub-
@@ -5542,13 +5542,13 @@
     }
   })();
 </script>
-<script src="js/itaukei-panel-menu.js?v=320860e4" defer></script>
+<script src="js/itaukei-panel-menu.js?v=1b800216" defer></script>
 <script src="js/site-header-autohide.js?v=37c722b4" defer></script>
 <script src="js/prelaunch-banner.js?v=5456b55d" defer></script>
 <script src="js/vendor/qrcode-generator.js?v=18ae399f" defer></script>
 <script src="js/news-event.js?v=bffe319a" defer></script>
 <script src="js/country-news.js?v=cd427d40" data-all-rounds="1" data-src="data/itaukei-master-news.json" data-flag="fji" data-photos="data/scholar-enrichment.json" data-people="iTaukei" data-place="Fiji" data-example="Dr Joeli Veitayaki" data-foot-under="1" data-split-photos="1" data-submit="https://script.google.com/macros/s/AKfycbxL44nM_4zHrZKuvLYWgO1B5rRQiqeSwg9s5iA7sxobe7uCl02en4ZQSx24oU3r5cNv/exec" defer></script>
-<script src="js/country-positions.js?v=83b9a73e" data-src="data/itaukei-master-positions.json" data-people="iTaukei" data-b3-view="careers" defer></script>
+<script src="js/country-positions.js?v=7b9bb475" data-src="data/itaukei-master-positions.json" data-people="iTaukei" data-b3-view="careers" defer></script>
 <script src="js/position-display-field.js?v=fc3380d8" defer></script>
 <script src="js/scholar-card-tabs.js?v=efda3195" defer></script>
 <script src="js/fiji-panel-hero.js?v=4a5f4a6f" defer></script>
