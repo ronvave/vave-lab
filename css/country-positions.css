@@ -145,3 +145,14 @@ span.cph-flag { box-shadow: none; }
 .cph-unit { font-weight: 700; color: #9B2545; }
 
 .cph-mem { display: inline-block; margin-left: 6px; padding: 1px 9px; border-radius: 999px; background: #4a4a4a; color: #fff; font-size: 0.78em; font-weight: 600; vertical-align: middle; white-space: nowrap; }
+
+.cph-uni { font-weight: 700; }
+.cuc .cph-unit, [data-careers] .cph-unit { font-weight: 500; }
+.cph-provp { margin-top: 3px; }
+.cph-provp span { display: inline-block; padding: 1px 9px; border-radius: 999px; background: #fde7d3; color: #8a3b00; border: 1px solid #f2b98a; font-size: 0.74rem; font-weight: 700; }
+.cuc-pv-row { margin-top: 4px; }
+.cuc-pvc { padding: 1px 9px; }
+.cuc-pvc.is-unk { background: rgba(0,0,0,.18); border-style: dashed; }
+.cuc-ddm--ru { left: auto; right: 0; width: 340px; max-height: 420px; overflow-y: auto; }
+.cuc-ddm .is-ctry { font-weight: 700; color: #0b3c49; }
+.cuc-ddm .is-uni { padding-left: 48px; font-size: 0.8rem; }

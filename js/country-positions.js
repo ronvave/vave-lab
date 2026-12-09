@@ -223,7 +223,7 @@
         var prov = x.effective_paternal_province || x['Province Paternal'] || '';
         if (/unclass|unknown|^n\/?a$/i.test(prov)) prov = '';
         var dec = String(x['Alive / Deceased'] || '').trim() === 'Deceased' || /\d{4}/.test(String(x['Year of Death'] || '')) || !!(E[sid] || {}).yearOfDeath;
-        out[sid] = { n: nm, prov: prov, photo: (E[sid] || {}).photo || '', dec: dec };
+        out[sid] = { n: nm, gn: (x['Given Names'] || '').trim(), fn: (x['Family Name'] || '').trim(), prov: prov, photo: (E[sid] || {}).photo || '', dec: dec };
       });
       H.prof = out; return out;
     }, function () { H.prof = {}; return H.prof; });
@@ -236,7 +236,7 @@
       if (B3.mode === 'cur' && !r.cur) return;
       var sg = (P.scholars[r.sid] || {}).g;
       if (g !== 'all' && sg !== g) return;
-      if (!provOk(r.sid)) return;
+      if (!provOk(r.sid) || !ruOk(r)) return;
       var o = by[r.sid], y = parseInt(r.start || r.end, 10) || 0;
       if (!o || (r.cur && !o.cur) || (r.cur === o.cur && y > (parseInt(o.start || o.end, 10) || 0))) by[r.sid] = r;
     });
@@ -253,19 +253,33 @@
     return '';
   }
 
+  var HON = { adi: 1, ratu: 1, ro: 1, roko: 1, dr: 1, 'dr.': 1 };
+  function shortName(pr, fallback) {
+    if (!CAREERS || !pr.fn || !pr.gn) return fallback;
+    var w = pr.gn.split(/\s+/).filter(Boolean), keep = [];
+    while (w.length && HON[w[0].toLowerCase()]) keep.push(w.shift());
+    if (w.length) keep.push(w.shift());
+    return keep.concat(w.map(function (x) { return x.charAt(0).toUpperCase() + '.'; }), [pr.fn]).join(' ');
+  }
   function holderCard(r, noRole, k) {
     var pr = (H.prof || {})[r.sid] || {};
     var name = pr.n || (P.scholars[r.sid] || {}).n || r.sid;
+    var shown = shortName(pr, name);
     var c = ISO[r.country] || null;
     var ini = name.split(/\s+/).map(function (w) { return w.charAt(0); }).filter(Boolean).slice(0, 2).join('');
     var role = noRole ? '' : (r.lead || r.title || '');
+    var unit = k && k !== 'chancellor' && k !== 'vc' && r.unit ? r.unit : '';
+    var instHtml = CAREERS
+      ? '<b class="cph-uni">' + esc(r.inst || '') + '</b>' + (unit ? ', <span class="cph-unit">' + esc(unit) + '</span>' : '')
+      : (unit ? '<span class="cph-unit">' + esc(unit) + '</span>, ' : '') + esc(r.inst || '');
+    var provHtml = pr.prov ? (CAREERS ? '<div class="cph-provp"><span>' + esc(pr.prov) + ' Province</span></div>' : '<div class="cph-prov">' + esc(pr.prov) + ' Province</div>') : '';
     return '<div class="cph-card">' +
       '<div class="cph-l">' + (c ? '<img class="cph-flag" src="https://flagcdn.com/' + c[0] + '.svg" alt="" loading="lazy">' : '<span class="cph-flag"></span>') +
       '<span class="cph-pill ' + (r.cur ? 'is-cur' : 'is-for') + '">' + (r.cur ? 'Current' : 'Former') + '</span></div>' +
-      '<div class="cph-m"><div class="cph-n">' + esc(name) + (holderYears(r) ? ' <span class="cph-y">' + esc(holderYears(r)) + '</span>' : '') + (pr.dec ? ' <span class="cph-mem">In Memoriam</span>' : '') + '</div>' +
+      '<div class="cph-m"><div class="cph-n"' + (shown !== name ? ' title="' + esc(name) + '"' : '') + '>' + esc(shown) + (holderYears(r) ? ' <span class="cph-y">' + esc(holderYears(r)) + '</span>' : '') + (pr.dec ? ' <span class="cph-mem">In Memoriam</span>' : '') + '</div>' +
       (role ? '<div class="cph-role">' + esc(role) + '</div>' : '') +
-      (pr.prov ? '<div class="cph-prov">' + esc(pr.prov) + ' Province</div>' : '') +
-      '<div class="cph-inst">' + (k && k !== 'chancellor' && k !== 'vc' && r.unit ? '<span class="cph-unit">' + esc(r.unit) + '</span>, ' : '') + esc(r.inst || '') + (c ? ' <span class="cph-cc">' + c[1] + '</span>' : '') + '</div></div>' +
+      provHtml +
+      '<div class="cph-inst">' + instHtml + (c ? ' <span class="cph-cc">' + c[1] + '</span>' : '') + '</div></div>' +
       '<div class="cph-ph">' + (pr.photo ? '<img src="' + esc(pr.photo) + '" alt="" loading="lazy">' : '<span>' + esc(ini) + '</span>') + '</div></div>';
   }
 
@@ -386,7 +400,7 @@
   // ------------------------------------------- University careers (Fiji B5)
   // Every leadership role, then every academic rank, each with a banner and
   // a 3-column grid of holders (first 9, then "Show all"). Nothing collapsed.
-  var C = { g: 'all', pv: 'all', open: {}, dd: false };
+  var C = { g: 'all', pv: 'all', ru: 'all', open: {}, dd: false };
   // Fiji Province -> Confederacy (Master Lookups tab). Used for the
   // Confederacy and province dropdown; scholars with no paternal province
   // recorded are left out once a province or confederacy is chosen.
@@ -412,10 +426,59 @@
     function item(v, label, cls) {
       return '<button type="button" role="option" data-pv="' + esc(v) + '" aria-selected="' + (C.pv === v) + '" class="' + cls + (C.pv === v ? ' is-on' : '') + '">' + esc(label) + '</button>';
     }
-    return '<div class="cuc-dd"><button type="button" class="cuc-ddb" aria-haspopup="listbox" aria-expanded="' + C.dd + '">' + esc(pvLabel()) + ' <span aria-hidden="true">▾</span></button>' +
-      (C.dd ? '<div class="cuc-ddm" role="listbox" aria-label="Confederacy and province">' + item('all', 'All provinces', 'is-all') +
+    return '<div class="cuc-dd"><button type="button" class="cuc-ddb" data-dd="pv" aria-haspopup="listbox" aria-expanded="' + (C.dd === 'pv') + '">' + esc(pvLabel()) + ' <span aria-hidden="true">▾</span></button>' +
+      (C.dd === 'pv' ? '<div class="cuc-ddm" role="listbox" aria-label="Confederacy and province">' + item('all', 'All provinces', 'is-all') +
         ['Burebasaga', 'Kubuna', 'Tovata'].map(function (c) {
           return item('c:' + c, c + ' confederacy (all)', 'is-cf') + by[c].sort().map(function (p) { return item(p, p, 'is-pv'); }).join('');
+        }).join('') + '</div>' : '') + '</div>';
+  }
+  // Region > Country > University. Country is the institution's country.
+  var REGION = {
+    'Fiji': 'Pacific Islands', 'Papua New Guinea': 'Pacific Islands', 'Federated States of Micronesia': 'Pacific Islands',
+    'Tuvalu': 'Pacific Islands', 'Marshall Islands': 'Pacific Islands', 'Samoa': 'Pacific Islands', 'Guam': 'Pacific Islands',
+    'Guam / United States': 'Pacific Islands', 'Tonga': 'Pacific Islands', 'Vanuatu': 'Pacific Islands', 'Solomon Islands': 'Pacific Islands',
+    'Kiribati': 'Pacific Islands', 'Nauru': 'Pacific Islands', 'Palau': 'Pacific Islands', 'Cook Islands': 'Pacific Islands',
+    'Niue': 'Pacific Islands', 'Tokelau': 'Pacific Islands', 'New Caledonia': 'Pacific Islands', 'French Polynesia': 'Pacific Islands',
+    'Wallis and Futuna': 'Pacific Islands', 'Northern Mariana Islands': 'Pacific Islands', 'American Samoa': 'Pacific Islands', 'Hawaii': 'Pacific Islands',
+    'Australia': 'Australia and New Zealand', 'New Zealand': 'Australia and New Zealand',
+    'United States': 'North America', 'Canada': 'North America', 'Mexico': 'Latin America', 'Chile': 'Latin America', 'Brazil': 'Latin America',
+    'United Kingdom': 'Europe', 'Italy': 'Europe', 'Germany': 'Europe', 'France': 'Europe', 'Netherlands': 'Europe', 'Ireland': 'Europe',
+    'Sweden': 'Europe', 'Norway': 'Europe', 'Denmark': 'Europe', 'Spain': 'Europe', 'Switzerland': 'Europe', 'Belgium': 'Europe',
+    'Japan': 'Asia', 'China': 'Asia', 'India': 'Asia', 'Philippines': 'Asia', 'Malaysia': 'Asia', 'Singapore': 'Asia', 'Thailand': 'Asia',
+    'Indonesia': 'Asia', 'South Korea': 'Asia', 'Taiwan': 'Asia', 'Sri Lanka': 'Asia', 'Pakistan': 'Asia', 'Timor-Leste': 'Asia', 'Hong Kong': 'Asia',
+    'United Arab Emirates': 'Middle East', 'Saudi Arabia': 'Middle East', 'Israel': 'Middle East'
+  };
+  var REG_ORDER = ['Pacific Islands', 'Australia and New Zealand', 'Asia', 'North America', 'Latin America', 'Europe', 'Middle East', 'Africa', 'Other'];
+  function regOf(c) { return REGION[c] || 'Other'; }
+  function ruOk(r) {
+    if (!CAREERS || C.ru === 'all') return true;
+    var t = C.ru.slice(0, 2), v = C.ru.slice(2);
+    if (t === 'r:') return regOf(r.country || '') === v;
+    if (t === 'c:') return (r.country || '') === v;
+    return (r.country || '') + '|' + (r.inst || '') === v;
+  }
+  function ruLabel() {
+    if (C.ru === 'all') return 'All regions';
+    var v = C.ru.slice(2);
+    return C.ru.indexOf('u:') === 0 ? v.split('|')[1] : v;
+  }
+  function ruDropdown() {
+    var tree = {};
+    P.rows.forEach(function (r) {
+      if (r.hide || !(r.roles || []).length) return;
+      var c = r.country || 'Not recorded', g = regOf(r.country || '');
+      ((tree[g] = tree[g] || {})[c] = tree[g][c] || {})[r.inst || ''] = 1;
+    });
+    function item(v, label, cls) {
+      return '<button type="button" role="option" data-ru="' + esc(v) + '" aria-selected="' + (C.ru === v) + '" class="' + cls + (C.ru === v ? ' is-on' : '') + '">' + esc(label) + '</button>';
+    }
+    var open = C.dd === 'ru';
+    return '<div class="cuc-dd"><button type="button" class="cuc-ddb" data-dd="ru" aria-haspopup="listbox" aria-expanded="' + open + '">' + esc(ruLabel()) + ' <span aria-hidden="true">▾</span></button>' +
+      (open ? '<div class="cuc-ddm cuc-ddm--ru" role="listbox" aria-label="Region, country and university">' + item('all', 'All regions', 'is-all') +
+        REG_ORDER.filter(function (g) { return tree[g]; }).map(function (g) {
+          return item('r:' + g, g + ' (all)', 'is-cf') + Object.keys(tree[g]).sort().map(function (c) {
+            return item('c:' + c, c, 'is-pv is-ctry') + Object.keys(tree[g][c]).sort().map(function (u) { return item('u:' + c + '|' + u, u, 'is-uni'); }).join('');
+          }).join('');
         }).join('') + '</div>' : '') + '</div>';
   }
   var CIC = {
@@ -428,6 +491,14 @@
       return '<div class="cph-seg" data-f="' + f + '">' + opts.map(function (o) {
         return '<button type="button" data-v="' + o[0] + '" aria-pressed="' + (o[0] === val) + '" class="' + (o[0] === val ? 'is-on' : '') + '">' + o[1] + '</button>';
       }).join('') + '</div>';
+    }
+    function provRow(L) {
+      var pc = {}, unk = 0;
+      L.forEach(function (r) { var p = ((H.prof || {})[r.sid] || {}).prov; if (p) pc[p] = (pc[p] || 0) + 1; else unk++; });
+      var pl = Object.keys(pc).sort(function (a, b) { return pc[b] - pc[a] || a.localeCompare(b); });
+      return '<div class="cuc-cc-row cuc-pv-row"><b>Scholars by province:</b>' + pl.map(function (p) {
+        return '<span class="cuc-ccc cuc-pvc">' + esc(p) + ': ' + pc[p] + '</span>';
+      }).join('') + (unk ? '<span class="cuc-ccc cuc-pvc is-unk">Unknown: ' + unk + '</span>' : '') + '</div>';
     }
     function section(title, list, kind) {
       var body = list.map(function (x) {
@@ -451,7 +522,7 @@
           ' · ' + ni + ' universit' + (ni === 1 ? 'y' : 'ies') + ' in ' + ccl.length + ' countr' + (ccl.length === 1 ? 'y' : 'ies') + ' · ' + cur + ' current</div>' +
           '<div class="cuc-cc-row"><b>Scholars by country:</b>' + ccl.map(function (k2) {
             return '<span class="cuc-ccc">' + (cc[k2].f ? '<img src="https://flagcdn.com/' + cc[k2].f + '.svg" alt="" loading="lazy">' : '') + esc(k2) + ': ' + cc[k2].n + '</span>';
-          }).join('') + '</div></div></div>' +
+          }).join('') + '</div>' + provRow(L) + '</div></div>' +
           '<div class="cph-grid">' + shown.map(function (r) { return holderCard(r, true, k); }).join('') + '</div>' +
           (L.length > 9 && !C.open[k] ? '<button type="button" class="cuc-more ' + col + '" data-k="' + k + '">Show all ' + L.length + ' →</button>' : '');
       }).join('');
@@ -461,12 +532,13 @@
     box.innerHTML =
       '<div class="cph-bar"><div><span class="cph-lab">Held</span>' + seg('mode', [['ever', 'Ever held'], ['cur', 'Currently held']], B3.mode) + '</div>' +
       '<div><span class="cph-lab">Gender</span>' + seg('g', [['all', 'Both'], ['f', 'Women'], ['m', 'Men']], C.g) + '</div>' +
-      '<div><span class="cph-lab">Confederacy and province</span>' + provDropdown() + '</div></div>' +
+      '<div><span class="cph-lab">Confederacy and province</span>' + provDropdown() + '</div>' +
+      '<div><span class="cph-lab">Region, country and university</span>' + ruDropdown() + '</div></div>' +
       (body || '<p class="cph-none">No scholars match these choices.</p>') +
       '<p class="cpos-note">' + P.rows.length + ' position records for ' + Object.keys(P.scholars).length + ' of ' + P.roster + ' scholars on this dashboard, from the Positions sheet of the Master file. ' +
       'Each scholar appears once per position. Scholars with no Positions records are not shown, so these are minimums. ' +
       'Province is the scholar\'s paternal province; scholars with no province recorded are left out when a province or confederacy is chosen. ' +
-      'Countries are those of the university or institution where the position was held. ' +
+      'Countries are those of the university or institution where the position was held; regions group those countries. Unknown means no province is recorded yet. Middle names are shown as initials. ' +
       'Leadership roles count only at universities and other higher-education institutions, and include acting appointments. ' +
       'Academic ranks use the recorded title; "Assistant Professor" and "Lecturer" are kept separate. The same rules are used on the Regional Pacific Scholars Dashboard.</p>';
   }
@@ -476,8 +548,8 @@
     box.dataset.built = '1';
     box.addEventListener('click', function (ev) {
       var b = ev.target.closest('button'); if (!b) return;
-      if (b.classList.contains('cuc-ddb')) { C.dd = !C.dd; renderCareers(box); if (C.dd) { var on = box.querySelector('.cuc-ddm .is-on'); if (on) on.focus(); } return; }
-      if (b.dataset.pv) { C.pv = b.dataset.pv; C.dd = false; C.open = {}; renderCareers(box); var t = box.querySelector('.cuc-ddb'); if (t) t.focus(); return; }
+      if (b.classList.contains('cuc-ddb')) { C.dd = C.dd === b.dataset.dd ? false : b.dataset.dd; renderCareers(box); if (C.dd) { var on = box.querySelector('.cuc-ddm .is-on'); if (on) on.focus(); } return; }
+      if (b.dataset.pv || b.dataset.ru) { var w = b.dataset.pv ? 'pv' : 'ru'; C[w] = b.dataset[w]; C.dd = false; C.open = {}; renderCareers(box); var t = box.querySelector('.cuc-ddb[data-dd="' + w + '"]'); if (t) t.focus(); return; }
       if (b.dataset.k) C.open[b.dataset.k] = true;
       else if (b.dataset.v) {
         if (b.parentElement.dataset.f === 'mode') B3.mode = b.dataset.v; else C.g = b.dataset.v;
@@ -488,7 +560,7 @@
       if (C.dd && !ev.target.closest('.cuc-dd')) { C.dd = false; renderCareers(box); }
     });
     box.addEventListener('keydown', function (ev) {
-      if (ev.key === 'Escape' && C.dd) { C.dd = false; renderCareers(box); var t = box.querySelector('.cuc-ddb'); if (t) t.focus(); }
+      if (ev.key === 'Escape' && C.dd) { var w = C.dd; C.dd = false; renderCareers(box); var t = box.querySelector('.cuc-ddb[data-dd="' + w + '"]'); if (t) t.focus(); }
     });
     profiles().then(function () { renderCareers(box); });
   }
