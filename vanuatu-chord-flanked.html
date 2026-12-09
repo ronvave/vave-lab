@@ -155,6 +155,9 @@
     body.is-vanuatu .legend-flank__chart { grid-column:3; grid-row:2; align-self:center; }
     body.is-vanuatu #chart { width:100%; height:auto; }
     body.is-vanuatu.is-embedded #wrap { max-width:1480px; }
+    /* Inside the dashboard panel (about 1036px wide) let the canvas fit the
+       frame so the Total column and footnotes are not cut off. Full screen keeps 1100px. */
+    body.is-vanuatu.is-embedded:not(.is-embed-fullscreen) #wrap { min-width:0; }
     body.is-vanuatu .chord-subtitle, body.is-vanuatu.is-embedded .chord-subtitle { font-size:13.5px !important; line-height:1.35 !important; margin:8px 0 !important; }
     .mobility-summary { display:none; }
     body.is-vanuatu .mobility-summary { font-weight:700; white-space:pre-line; display:block; text-align:center; font-size:13.5px; line-height:1.4; margin:8px 12px 12px; color:#132c39; }

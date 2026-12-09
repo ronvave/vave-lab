@@ -14,6 +14,8 @@ FIELDS = {
  'Institutions': ['Institution ID','Canonical Institution (C_Uni)','Country','City / Locality','Latitude','Longitude','Website'],
  'Study Pathways': ['Pathway ID','Scholar ID',"Master's Degree ID",'PhD Degree ID'],
  'Admin enrichment': ['photo','summary','sources','keywords','sector','institutionUrl','departmentUrl'],
+ # Panel B5 University careers (Positions tab). Public Display Approved is a filter, not an exported field.
+ 'Positions': ['Position ID','Scholar ID','Title (verbatim)','Leadership Title (verbatim)','Standardized Academic Rank','Institution','Department / Unit','Institution Country','Start Year','End Year','Role Status'],
  # Panel A3 curated stories (News tab). Show on Dashboard is a publish switch, not an exported field.
  'News': ['News ID','Scholar ID','Scholar Display Name','Category','Headline','Outlet','Publication Date','Article URL','Image URL','Image Credit','Summary','Also Covered By','Announcement Type','Event Time','Event Location'],
 }

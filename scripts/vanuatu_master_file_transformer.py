@@ -206,9 +206,32 @@ def transform(source, enrichment=None):
                       for r in rows(source['News'],['News ID','Scholar ID','Headline','Show on Dashboard'],'News') if str(r.get('News ID','')).strip()]
         roster = [{'Scholar ID':r['Scholar ID'],'Scholar Name':r.get('Scholar Name','')} for r in people]
         news = country_news.build(story_rows, roster, source='Vanuatu_Master_file', generator='scripts/vanuatu_master_file_transformer.py')['items'] if {'News ID','Scholar ID','Headline','Publication Date','Article URL'} <= allowed['News'] else []
+    positions = None
+    if 'Positions' in source:
+        # Panel B5 University careers. Only approved Positions fields, only rows with
+        # Public Display Approved = TRUE, only for public scholars. Column names are
+        # mapped to the shared country_positions names (as on Solomon Islands).
+        import country_positions
+        names = {'Title (verbatim)':'Academic / Professional Title (verbatim)','Institution Country':'Country'}
+        pos_rows = []
+        for r in rows(source['Positions'],['Position ID','Scholar ID','Public Display Approved'],'Positions'):
+            if not str(r.get('Position ID','')).strip() or not yes(r.get('Public Display Approved')) or str(r.get('Scholar ID','')).strip() not in eligible_ids:
+                continue
+            out = {names.get(f,f):str(r.get(f,'')).strip() for f in C.FIELDS['Positions'] if f in allowed['Positions']}
+            for k in ('Start Year','End Year'):
+                if k in out and not re.fullmatch(r'\d{4}', out[k]): out[k] = ''
+            if 'Country' in out: out['Country'] = C.COUNTRY_ALIASES.get(out['Country'],out['Country'])
+            pos_rows.append(out)
+        if {'Position ID','Scholar ID'} <= allowed['Positions']:
+            positions = country_positions.build(pos_rows, tables['Scholars'], source='Vanuatu_Master_file', generator='scripts/vanuatu_master_file_transformer.py')
+            positions['_meta'].pop('generatedAt', None)  # keep the bundle generation stable
+        else:
+            positions = {'rows':[],'scholars':{},'lead':[],'rank':[],'roster':0,'gender':{}}
     content = {'country':'Vanuatu','schemaVersion':1,'fields':{t:sorted(allowed[t]) for t in allowed},'tables':tables,'theses':theses,'enrichment':public_enrichment,'notices':['Only individually approved fields are exported. Restricted views display unavailable, not zero.']}
     if news is not None:
         content['news'] = news
+    if positions is not None:
+        content['positions'] = positions
     # No implicit public sidecars. Explicit separate owner approval is required.
     content['generation'] = hashlib.sha256(json.dumps(content,sort_keys=True,ensure_ascii=False).encode()).hexdigest()[:16]
     return content
@@ -252,6 +275,9 @@ def fetch_live():
     if 'News' in sheets:
         grid=sheets['News']
         result['News']=api.spreadsheets().values().get(spreadsheetId=C.SPREADSHEET_ID,range=f"'News'!A1:W{grid['rowCount']}",valueRenderOption='FORMATTED_VALUE').execute().get('values',[])
+    if 'Positions' in sheets:
+        grid=sheets['Positions']
+        result['Positions']=api.spreadsheets().values().get(spreadsheetId=C.SPREADSHEET_ID,range=f"'Positions'!A1:Z{grid['rowCount']}",valueRenderOption='FORMATTED_VALUE').execute().get('values',[])
     if 'Study Pathways' in sheets:
         grid=sheets['Study Pathways']
         result['Study Pathways']=api.spreadsheets().values().get(spreadsheetId=C.SPREADSHEET_ID,range=f"'Study Pathways'!A1:J{grid['rowCount']}",valueRenderOption='UNFORMATTED_VALUE').execute().get('values',[])

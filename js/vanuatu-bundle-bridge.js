@@ -64,6 +64,8 @@ async function fetchJson(path){inherit();path=path.split('?')[0];if(path==='data
  if(!bundle)throw Error('Unlock the Vanuatu data first.');
  const map={'scholars':'Scholars','publications':'Publications','authorship':'Authorship','grad-degrees':'Graduate Degrees','geography':'Research Geography'};const suffix=path.replace(/^data\/vanuatu-master-/,'').replace(/\.json$/,'');if(map[suffix])return rows(map[suffix]);
  if(/master-news/.test(path))return newsDoc();
+ // Panel B5 University careers: approved Positions rows, built by the transformer.
+ if(/master-positions/.test(path))return bundle.positions||{rows:[],scholars:{},lead:[],rank:[],roster:0,gender:{}};
  if(/master-mobility/.test(path))return w.VanuatuDashboardModel.pathways(M.build(bundle)).rows;
  if(/last-master-sync/.test(path))return {finishedAt:bundle.generatedAt||null,preview:!!bundle.preview};
  if(/master-aggregates/.test(path)){

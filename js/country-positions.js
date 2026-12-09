@@ -34,6 +34,7 @@
   //   solomon  paternal province
   //   tonga    paternal island group (Island Division)
   //   samoa    paternal island division
+  //   vanuatu  paternal province
   //   none     no geography shown (no data recorded yet)
   var GEO_KEY = (me && me.dataset.geo) || 'fiji';
   var GEO = {
@@ -41,6 +42,7 @@
     solomon: { lab: 'Province', all: 'All provinces', noun: 'province', suf: ' Province' },
     tonga: { lab: 'Island group', all: 'All island groups', noun: 'island group', suf: '' },
     samoa: { lab: 'Island division', all: 'All island divisions', noun: 'island division', suf: '' },
+    vanuatu: { lab: 'Province', all: 'All provinces', noun: 'province', suf: ' Province' },
     none: null
   }[GEO_KEY] || null;
   if (!SRC) return;
@@ -236,9 +238,10 @@
       var out = {};
       (m.scholars || []).forEach(function (x) {
         var sid = x['Scholar ID']; if (!sid) return;
-        var nm = ((x['Given Names'] || '') + ' ' + (x['Family Name'] || '')).trim();
+        var nm = ((x['Given Names'] || '') + ' ' + (x['Family Name'] || '')).trim() || String(x['Scholar Name'] || '').trim();
         var prov = GEO_KEY === 'fiji' ? (x.effective_paternal_province || x['Province Paternal'] || '')
           : GEO_KEY === 'solomon' ? (x['Paternal Province/City Area'] || x.effective_province_group || '')
+          : GEO_KEY === 'vanuatu' ? (x['Paternal Province'] || '')
           : (GEO_KEY === 'tonga' || GEO_KEY === 'samoa') ? String(x['Paternal Island Division'] || '').replace(/[\u02bb\u2018\u2019]/g, "'")
           : '';
         prov = String(prov).trim();

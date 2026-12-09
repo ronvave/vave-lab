@@ -3975,6 +3975,7 @@
 <link rel="stylesheet" href="css/scholar-card-tabs.css?v=fbfbfa72">
   <link rel="icon" type="image/png" sizes="32x32" href="img/favicons/flag-vut-32.png">
   <link rel="icon" type="image/png" sizes="64x64" href="img/favicons/flag-vut-64.png">
+  <link rel="stylesheet" href="css/country-positions.css?v=51091845">
 </head>
 <body>
 
@@ -4500,7 +4501,7 @@
            embedded=1 tells that page to hide its own chrome. -->
       <div class="db-panel reveal db-panel--wide" data-panel="B3">
         <span class="db-panel__label">B3</span>
-        <h2 class="db-panel__title">VANUATU SCHOLARLY MOBILITY</h2>
+        <h2 class="db-panel__title">SCHOLAR MOBILITY</h2>
         <p class="db-panel__hint">Where ni-Vanuatu scholars have pursued their Master&rsquo;s and PhD studies. Switch between the pathway grid, an at-a-glance summary and a country flow. Hover any number, bar or ribbon to see the numbered scholar list; click it to list every scholar. Click the chart (or the expand icon in the top-right corner) to open a full-screen view.</p>
         <div class="db-panel__embed" id="db-embed-b3-chord">
           <button type="button" class="db-panel__embed-expand" aria-label="Open chord chart full screen" title="Full screen">
@@ -4536,13 +4537,22 @@
         <p class="short-disciplines-updated" data-disciplines-updated></p>
       </section>
 
-      <!-- Panel B5 — Where Vanuatu research has been undertaken. Sourced from the
+      <!-- B5 University careers: every Positions role with its holders, all
+           expanded. Rendered by js/country-positions.js (data-b3-view="careers"). -->
+      <div class="db-panel reveal db-panel--wide" data-panel="B5" id="university-careers">
+        <span class="db-panel__label">B5</span>
+        <h2 class="db-panel__title">UNIVERSITY CAREERS</h2>
+        <p class="db-panel__hint">ni-Vanuatu scholars who have held each university leadership role and academic rank, from the Positions sheet of the Master file.</p>
+        <div class="cuc" data-careers aria-live="polite"><p class="cuc-wait">University careers appear here once the dashboard data has loaded.</p></div>
+      </div>
+
+      <!-- Panel B6 — Where Vanuatu research has been undertaken. Sourced from the
            Master file Research Geography evidence bridge. Each verified country
            is a research location; items are bucketed as
            "Led by Vanuatu" (first-author matches the master roster) or
            "Others as Lead". Pie marker per country shows the split. -->
-      <div class="db-panel reveal db-panel--wide" data-panel="B5" id="panel-nav-b4">
-        <span class="db-panel__label">B5</span>
+      <div class="db-panel reveal db-panel--wide" data-panel="B6" id="panel-nav-b4">
+        <span class="db-panel__label">B6</span>
         <h2 class="db-panel__title">GLOBAL LOCATIONS OF VANUATU RESEARCH</h2>
         <p class="db-panel__hint">Publications organised by the country where the research was carried out. Rust = Vanuatu as first author; gold = others as first author (a ni-Vanuatu author is still on the paper). Hover a pie to see the citation list; hover a citation to see the work detail. Click the map (or the expand icon) for the full-screen view.</p>
         <p class="db-map-scope-note" data-mapscope-note="b3" style="font-size:0.85rem;color:var(--color-text-muted);margin:8px 0 8px;">
@@ -5441,7 +5451,7 @@
 <script src="js/vanuatu-config.js?v=dc4e4775" defer></script>
 <script src="js/vanuatu-preview-data.js?v=ba76ab44" defer></script>
 <script src="js/vanuatu-dashboard-model.js?v=0009ecec" defer></script>
-<script src="js/vanuatu-bundle-bridge.js?v=0da08d5a" defer></script>
+<script src="js/vanuatu-bundle-bridge.js?v=5c59030c" defer></script>
 <script src="js/vanuatu-demo-gate.js?v=3af61c19" defer></script>
 
 <script src="js/vanuatu-database-adapter.js?v=6996ef65" defer></script>
@@ -5461,7 +5471,7 @@
 <script src="js/panel-d-firsts.js?v=3a64f4ce" data-country="vu" defer></script>
 <script src="js/vanuatu-short-disciplines.js?v=e9b8cfb1" defer></script>
 <script src="js/short-disciplines-style.js?v=b8e766e3" defer></script>
-<script src="js/vanuatu-panel-overrides.js?v=ec22f9b2" defer></script>
+<script src="js/vanuatu-panel-overrides.js?v=530d57de" defer></script>
 <script>
   /* -------- Iframe-embed panel fullscreen (B3 chord, C1 body composition) --
      Two panels ship a .db-panel__embed wrapper with an expand button and a
@@ -5579,7 +5589,8 @@
     }
   })();
 </script>
-<script src="js/vanuatu-panel-menu.js?v=68b6e141" defer></script>
+<script src="js/vanuatu-panel-menu.js?v=60358837" defer></script>
+<script src="js/country-positions.js?v=703b52fb" data-src="data/vanuatu-master-positions.json" data-people="ni-Vanuatu" data-b3-view="careers" data-geo="vanuatu" defer></script>
 <script src="js/site-header-autohide.js?v=37c722b4" defer></script>
 <script src="js/prelaunch-banner.js?v=5456b55d" defer></script>
 <script src="js/news-event.js?v=bffe319a" defer></script>
