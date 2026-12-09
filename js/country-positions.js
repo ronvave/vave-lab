@@ -222,7 +222,8 @@
         var nm = ((x['Given Names'] || '') + ' ' + (x['Family Name'] || '')).trim();
         var prov = x.effective_paternal_province || x['Province Paternal'] || '';
         if (/unclass|unknown|^n\/?a$/i.test(prov)) prov = '';
-        out[sid] = { n: nm, prov: prov, photo: (E[sid] || {}).photo || '' };
+        var dec = String(x['Alive / Deceased'] || '').trim() === 'Deceased' || /\d{4}/.test(String(x['Year of Death'] || '')) || !!(E[sid] || {}).yearOfDeath;
+        out[sid] = { n: nm, prov: prov, photo: (E[sid] || {}).photo || '', dec: dec };
       });
       H.prof = out; return out;
     }, function () { H.prof = {}; return H.prof; });
@@ -261,7 +262,7 @@
     return '<div class="cph-card">' +
       '<div class="cph-l">' + (c ? '<img class="cph-flag" src="https://flagcdn.com/' + c[0] + '.svg" alt="" loading="lazy">' : '<span class="cph-flag"></span>') +
       '<span class="cph-pill ' + (r.cur ? 'is-cur' : 'is-for') + '">' + (r.cur ? 'Current' : 'Former') + '</span></div>' +
-      '<div class="cph-m"><div class="cph-n">' + esc(name) + (holderYears(r) ? ' <span class="cph-y">' + esc(holderYears(r)) + '</span>' : '') + '</div>' +
+      '<div class="cph-m"><div class="cph-n">' + esc(name) + (holderYears(r) ? ' <span class="cph-y">' + esc(holderYears(r)) + '</span>' : '') + (pr.dec ? ' <span class="cph-mem">In Memoriam</span>' : '') + '</div>' +
       (role ? '<div class="cph-role">' + esc(role) + '</div>' : '') +
       (pr.prov ? '<div class="cph-prov">' + esc(pr.prov) + ' Province</div>' : '') +
       '<div class="cph-inst">' + (k && k !== 'chancellor' && k !== 'vc' && r.unit ? '<span class="cph-unit">' + esc(r.unit) + '</span>, ' : '') + esc(r.inst || '') + (c ? ' <span class="cph-cc">' + c[1] + '</span>' : '') + '</div></div>' +

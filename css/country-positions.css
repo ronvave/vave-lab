@@ -143,3 +143,5 @@ span.cph-flag { box-shadow: none; }
 .cuc-ddm .is-pv { padding-left: 32px; }
 .cuc-ddm .is-on { background: #e3f6f7; font-weight: 700; }
 .cph-unit { font-weight: 700; color: #9B2545; }
+
+.cph-mem { display: inline-block; margin-left: 6px; padding: 1px 9px; border-radius: 999px; background: #4a4a4a; color: #fff; font-size: 0.78em; font-weight: 600; vertical-align: middle; white-space: nowrap; }
