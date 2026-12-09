@@ -117,7 +117,7 @@ body.is-embed-fullscreen .mv-flow { max-height:calc(100vh - 260px); }
 .mv-grid__tot { background:#fdf3da; color:#0a2d52; }
 .mv-grid__foot th, .mv-grid__foot td { background:#32CD32; color:#0a2d52; font-weight:700; border-bottom:0; font-size:13px; }
 .mv-grid__foot .mv-grid__all { background:#2bb52b; }
-/* Fiji B3 axis labels: PhD destination (columns) and Master's (rows) (Ron Vave, 2026-12-09). */
+/* B3 axis labels (all countries): PhD destination (columns) and Master's (rows) (Ron Vave, 2026-12-09). */
 .mv-grid-wrap--ax { position:relative; padding:46px 0 0 72px; overflow:visible; }
 .mv-grid-wrap--ax .mv-ban__t { font-size:14px; }
 .mv-ax { position:absolute; box-sizing:border-box; pointer-events:none; }
@@ -379,7 +379,7 @@ body.is-embed-fullscreen .mv-grid th, body.is-embed-fullscreen .mv-grid td { pad
     t.querySelector('tfoot').appendChild(ft);
     const wrap = el('div', 'mv-grid-wrap');
     wrap.appendChild(t);
-    if (cohortKey() === 'itaukei') addAxes(wrap);
+    addAxes(wrap);
     host.appendChild(wrap);
     requestAnimationFrame(() => { placeBanFlags(t); placeAxes(wrap, t); });
     if (window.ResizeObserver) new ResizeObserver(() => { placeBanFlags(t); placeAxes(wrap, t); }).observe(t);
