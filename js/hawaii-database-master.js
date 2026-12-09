@@ -11219,6 +11219,17 @@
     'South Africa':   { lat: -30.5595, lng:   22.9375, region: 'Africa' },
     'Sri Lanka':      { lat:   7.8731, lng:   80.7718, region: 'Asia' },
     'Vietnam':        { lat:  14.0583, lng:  108.2772, region: 'Asia' },
+    // Hawaiʻi country tags (2026-12-09): countries named in publication
+    // titles or abstracts. Country-centre anchors.
+    'American Samoa': { lat: -14.2710, lng: -170.1322, region: 'Pacific' },
+    'Tokelau':        { lat:  -9.2002, lng: -171.8484, region: 'Pacific' },
+    'Taiwan':         { lat:  23.6978, lng:  120.9605, region: 'Asia' },
+    'Palestine':      { lat:  31.9522, lng:   35.2332, region: 'Asia' },
+    'Mexico':         { lat:  23.6345, lng: -102.5528, region: 'Americas' },
+    'Brazil':         { lat: -14.2350, lng:  -51.9253, region: 'Americas' },
+    'Chile':          { lat: -35.6751, lng:  -71.5430, region: 'Americas' },
+    'Puerto Rico':    { lat:  18.2208, lng:  -66.5901, region: 'Americas' },
+    'Eswatini':       { lat: -26.5225, lng:   31.4659, region: 'Africa' },
   };
 
   // Sub-locations are Zotero sub-collections nested INSIDE a parent country
