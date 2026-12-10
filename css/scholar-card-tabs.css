@@ -32,6 +32,14 @@
 .sct-btn--news .sct-title{color:#111}
 .sct-btn--news .sct-sub{color:#111}
 .sct-btn--news .sct-chev svg{color:#9a5200}
+/* Degrees: green */
+:is(#ps-dir, body) .db-scholar-card__insight-btn.sct-btn--degrees{background:linear-gradient(90deg,#f2fbf5 0%,#e3f5ea 100%);border-color:#a9dcbc}
+.sct-btn--degrees::after{background:radial-gradient(circle at 96% 118%,rgba(110,190,140,.30) 0 34%,transparent 35%)}
+:is(#ps-dir, body) .db-scholar-card__insight-btn.sct-btn--degrees[aria-expanded="true"]{background:linear-gradient(90deg,#e8f7ee 0%,#d4efdf 100%);border-color:#7cc69a}
+.sct-btn--degrees .sct-icon{color:#2f7d4f}
+.sct-btn--degrees .sct-title{color:#14532d}
+.sct-btn--degrees .sct-sub{color:#111}
+.sct-btn--degrees .sct-chev svg{color:#1f6b40}
 /* Parts */
 .sct-icon{display:flex;align-items:center;justify-content:center;width:52px;height:52px}
 .sct-icon svg{width:40px;height:40px;display:block}

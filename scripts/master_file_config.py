@@ -249,6 +249,7 @@ GRAD_DEGREE_PUBLIC_FIELDS = [
     "Region",
     "Year / Status",
     "Completion Status",
+    "Study Mode",  # Thesis / Coursework / Coursework with research project / Not recorded (Ron 2026-12-10)
     "Thesis / Research Title",
     "Start Year",
     "Finish / Completion Year",
