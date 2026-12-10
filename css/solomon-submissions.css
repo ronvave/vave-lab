@@ -25,3 +25,7 @@
 /* The existing Solomon shell must not force the queue outside a narrow viewport. */
 .tabs{flex-wrap:wrap}
 @media(max-width:600px){main.wrap{padding:16px 12px}header.topbar{padding:14px 12px;flex-wrap:wrap;gap:10px}header.topbar .actions{flex-wrap:wrap}.card[data-solomon-queue]{padding:12px}}
+/* News Story Submissions queue (shared js/tongan-news-admin.js uses tonga-* class names) */
+.tonga-status-pill{font-size:.75rem;border:1px solid #e2e0d4;border-radius:999px;padding:2px 8px;background:#f8fafc}
+.tonga-positive{color:#166534;font-size:.85rem}.tonga-queue-status{white-space:pre-wrap;font-size:.85rem;margin:12px 0}.tonga-queue-status:empty{display:none}.tonga-error{color:#991b1b;background:#fff1f2;padding:10px;border-radius:6px;font-size:.85rem}
+.tonga-submission-badge{display:inline-block;background:#b23a48;color:#fff;border-radius:999px;padding:1px 7px;margin-left:5px;font-size:.7rem;font-weight:700}.tonga-submission-badge[hidden]{display:none}
