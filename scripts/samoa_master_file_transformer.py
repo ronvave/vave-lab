@@ -36,6 +36,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import scholar_names
 from samoa_short_disciplines import build_samoa_short_disciplines
 
 import json
@@ -224,6 +225,9 @@ def extract_scholars(rows: list[list]) -> list[dict]:
             s['Family Name'] = family or s.get('Family Name', '')
             s['Scholar Name'] = ' '.join(str(s.get(k) or '').strip() for k in ['Given Names', 'Family Name']).strip()
         public_rows.append(s)
+    # Follow Admin edits of Family Name / Given Names in the displayed name.
+    scholar_names.sync(public_rows, 'Scholar Name')
+    scholar_names.sync(public_rows, 'Display Name')
     clean = sanitize(public_rows, SCHOLAR_PUBLIC_FIELDS)
     # The Google Sheet is pre-provisioned to row 1000 and formula-bearing
     # template rows are not technically empty. Only an assigned canonical

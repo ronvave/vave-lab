@@ -5,6 +5,7 @@ ancestry, coordinates, thesis publications or Master's-to-PhD pair relation.
 """
 from __future__ import annotations
 import argparse
+import scholar_names
 import base64
 import binascii
 import hashlib
@@ -115,6 +116,7 @@ def transform(source, enrichment=None):
         raise ValueError('Public Scholar ID/Name are not explicitly approved')
     if not raw['Scholars']:
         raise ValueError('Unexpected empty Scholar read; preserving previous snapshot')
+    scholar_names.sync(raw['Scholars'], 'Scholar Name')  # follow Admin name edits
     sids = {r['Scholar ID'] for r in raw['Scholars']}
     pids = {r['Publication ID'] for r in raw['Publications']}
     for r in raw['Graduate Degrees']:

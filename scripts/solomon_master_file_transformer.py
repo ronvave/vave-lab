@@ -5,6 +5,7 @@ Field allowlists protect private data; encryption runs separately before publica
 from __future__ import annotations
 
 import argparse
+import scholar_names
 import json
 import os
 import re
@@ -206,6 +207,7 @@ def extract_scholars(rows: list[list]) -> list[dict]:
     _, dicts = rows_to_dicts(
         rows, SHEETS["Scholars"]["header_row"], SHEETS["Scholars"]["first_data"]
     )
+    scholar_names.sync(dicts, 'Display Name')  # follow Admin name edits
     clean = sanitize(dicts, SCHOLAR_PUBLIC_FIELDS)
     clean = [
         s for s in clean
