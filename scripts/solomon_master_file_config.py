@@ -267,6 +267,7 @@ GRAD_DEGREE_PUBLIC_FIELDS = [
     "End Year",
     "Graduation Year",
     "Completion Status",
+    "Study Mode",  # Thesis / Coursework / Coursework with research project (Ron 2026-12-10)
     "Repository URL",
     "DOI/Handle",
     "Thesis Publication ID",
