@@ -74,3 +74,26 @@ def sync(rows, name_field='Scholar Name'):
     for sid, old, new in changed:
         print(f"scholar name: {sid} '{old}' -> '{new}' (matches Family/Given Names)")
     return changed
+
+
+def sync_sheet(values):
+    """Same as sync(), on raw sheet rows (header row found by 'Scholar ID')."""
+    for i, h in enumerate(values[:10]):
+        if h and str(h[0]).strip() == 'Scholar ID':
+            break
+    else:
+        return []
+    col = {k: j for j, k in enumerate(h)}
+    changed = []
+    for nf in ('Scholar Name', 'Display Name'):
+        if nf not in col or 'Family Name' not in col:
+            continue
+        for r in values[i + 1:]:
+            get = lambda k: r[col[k]] if k in col and col[k] < len(r) else ''
+            old = get(nf)
+            new = rebuild(old, get('Family Name'), get('Given Names'))
+            if old and new != str(old).strip():
+                r[col[nf]] = new
+                changed.append((get('Scholar ID'), old, new))
+                print(f"scholar name: {get('Scholar ID')} '{old}' -> '{new}' (matches Family/Given Names)")
+    return changed

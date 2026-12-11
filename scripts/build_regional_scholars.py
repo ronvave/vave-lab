@@ -32,6 +32,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'scripts'))
 from master_short_disciplines import SHORT_DISCIPLINES, fiji_short_discipline  # noqa: E402
+import scholar_names  # noqa: E402
 
 # Spreadsheet IDs live only in this build script / CI, never in the client bundle.
 COUNTRIES = [
@@ -582,6 +583,8 @@ def main():
             sources.append(dict(code=code, name=name, status='Not yet connected'))
             continue
         dump = json.load(open(fp))
+        # Follow Admin edits of Family Name / Given Names in displayed names.
+        scholar_names.sync_sheet(dump['data'].get('Scholars', []))
         dumps[code] = dump
         c = build_country(code, name, dump)
         first_list.extend(firsts(code, name, dump))
