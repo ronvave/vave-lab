@@ -11,14 +11,51 @@
  *
  * Configured from its own <script> tag:
  *   data-src  snapshot URL (plaintext name; the gate maps it to .enc)
+ *   data-pubs Publications snapshot; a thesis title links to the matching
+ *             thesis record's URL or DOI (matched by Thesis Publication ID,
+ *             or by scholar and title). No link when no record matches.
  */
 (function () {
   'use strict';
   var me = document.currentScript;
   var SRC = (me && me.dataset.src) || '';
+  var PUBS = (me && me.dataset.pubs) || '';
   if (!SRC) return;
 
-  var D = null, bySid = {}, loading = null;
+  var D = null, bySid = {}, loading = null, THESIS = { id: {}, key: {}, title: {}, pre: {} };
+  function norm(t) { return String(t || '').toLowerCase().replace(/[\u2018\u2019'"`]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
+  function pubLink(p) {
+    var u = String(p.URL || '').trim(), d = String(p.DOI || '').trim();
+    if (/^https?:\/\//i.test(u)) return u;
+    if (d) return /^https?:\/\//i.test(d) ? d : 'https://doi.org/' + d.replace(/^doi:\s*/i, '');
+    return '';
+  }
+  function indexPubs(list) {
+    (Array.isArray(list) ? list : []).forEach(function (p) {
+      var isThesis = /thesis|dissertation/i.test([p['Publication Type'], p['Entry Type'], p['Thesis Level']].join(' '));
+      if (!isThesis) return;
+      var link = pubLink(p); if (!link) return;
+      var id = String(p['Publication ID / BibTeX Key'] || '').trim();
+      if (id) THESIS.id[id] = link;
+      var sid = String(p['Auth_Lead Scholar ID'] || '').trim().toUpperCase(), t = norm(p.Title);
+      if (sid && t) THESIS.key[sid + '|' + t] = link;
+      if (t) { THESIS.title[t] = THESIS.title[t] && THESIS.title[t] !== link ? '-' : link;
+        var pre = t.slice(0, 50); if (pre.length >= 30) THESIS.pre[pre] = THESIS.pre[pre] && THESIS.pre[pre] !== link ? '-' : link; }
+    });
+  }
+  function thesisLink(g) {
+    var id = val(g, 'Thesis Publication ID');
+    if (id && THESIS.id[id]) return THESIS.id[id];
+    var t = norm(val(g, 'Thesis / Research Title'));
+    if (!t) return '';
+    var k = THESIS.key[val(g, 'Scholar ID').toUpperCase() + '|' + t];
+    if (k) return k;
+    // Fallbacks: the same title on exactly one thesis record, then the same
+    // opening words (subtitle or punctuation differences) on exactly one.
+    var u = THESIS.title[t]; if (u && u !== '-') return u;
+    var pre = t.slice(0, 50); u = pre.length >= 30 ? THESIS.pre[pre] : '';
+    return u && u !== '-' ? u : '';
+  }
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -51,7 +88,9 @@
     if (loading) return loading;
     var gate = window.dbGate || window.demoGate;
     if (!gate || typeof gate.fetchJson !== 'function') return Promise.reject(new Error('no gate'));
-    loading = gate.fetchJson(SRC).then(function (rows) {
+    var pubs = PUBS ? gate.fetchJson(PUBS).then(indexPubs, function () {}) : Promise.resolve();
+    loading = Promise.all([gate.fetchJson(SRC), pubs]).then(function (res) {
+      var rows = res[0];
       if (!Array.isArray(rows)) throw new Error('bad degrees snapshot');
       D = rows; bySid = {};
       rows.forEach(function (g) {
@@ -82,14 +121,20 @@
   function cardHtml(sid, rows) {
     var id = 'cdeg-' + sid.replace(/[^A-Za-z0-9_-]/g, '_');
     var nCw = rows.filter(function (g) { var m = mode(g); return m === 'cw' || m === 'cwr'; }).length;
+    var CAP = '<svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20 7 37 15 20 23 3 15Z"/><path fill="currentColor" opacity=".85" d="M10 19v7c0 3 4.5 6 10 6s10-3 10-6v-7l-10 4.7Z"/><rect x="32.5" y="15" width="2.2" height="11" rx="1.1" fill="currentColor"/></svg>';
     var items = sortRows(rows).map(function (g) {
-      var q = val(g, 'Degree / Qualification') || (stage(g) === 'phd' ? 'PhD' : "Master's");
-      var sub = [val(g, 'C_Uni name'), year(g)].filter(Boolean).map(esc).join(' · ');
-      var t = val(g, 'Thesis / Research Title');
-      return '<li class="cdeg-item"><div class="cdeg-item__title">' + esc(q) + '</div>' +
-        (sub ? '<div class="cdeg-item__sub">' + sub + '</div>' : '') +
-        (t ? '<div class="cdeg-item__thesis">' + esc(t) + '</div>' : '') +
-        (PILL[mode(g)] ? '<div class="cdeg-item__pill">' + PILL[mode(g)] + '</div>' : '') + '</li>';
+      var st = stage(g);
+      var lab = st === 'phd' ? 'PhD /<br>Doctorate' : 'Master\u2019s';
+      var uni = val(g, 'C_Uni name'), yr = year(g);
+      var head = (uni ? '<b>' + esc(uni) + '</b>' : '') + (uni && yr ? ' \u00b7 ' : '') + (yr ? esc(yr) : '');
+      var q = val(g, 'Degree / Qualification');
+      if (/^(phd|phd doctorate|doctorate|master s|masters|master)$/.test(norm(q))) q = ''; // same as the stage block
+      var t = val(g, 'Thesis / Research Title'), tl = t ? thesisLink(g) : '';
+      return '<li class="cdeg-item is-' + st + '"><div class="cdeg-item__stage">' + CAP + '<span>' + lab + '</span></div>' +
+        '<div class="cdeg-item__body">' + (head ? '<div class="cdeg-item__head">' + head + '</div>' : '') +
+        (q ? '<div class="cdeg-item__qual">' + esc(q) + '</div>' : '') +
+        (t ? '<div class="cdeg-item__thesis">' + (tl ? '<a href="' + esc(tl) + '" target="_blank" rel="noopener" title="Open the thesis">' + esc(t) + '</a>' : esc(t)) + '</div>' : '') +
+        (PILL[mode(g)] ? '<div class="cdeg-item__pill">' + PILL[mode(g)] + '</div>' : '') + '</div></li>';
     }).join('');
     return '<button type="button" class="db-scholar-card__insight-btn cdeg-btn" aria-expanded="false" aria-controls="' + id + '"' +
       ' data-total="' + rows.length + '" data-cw="' + nCw + '">' +
@@ -97,7 +142,7 @@
       '<span class="db-scholar-card__insight-btn-tag">(' + rows.length + ')</span>' +
       '<span class="db-scholar-card__insight-btn-chev" aria-hidden="true">\u25be</span></button>' +
       '<div class="db-scholar-card__insight cdeg-panel" id="' + id + '" hidden>' +
-      '<div class="db-scholar-card__insight-heading">Degrees recorded in the Master file</div>' +
+      '<div class="cdeg-heading"><span>Degrees recorded in the Master file</span></div>' +
       '<ul class="cdeg-list">' + items + '</ul></div>';
   }
 

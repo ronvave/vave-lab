@@ -1,11 +1,21 @@
 /* Degrees tab list on country scholar cards (js/country-degrees.js). */
-.cdeg-list{list-style:none;margin:6px 0 0;padding:0}
-.cdeg-item{padding:9px 2px;border-bottom:1px solid #dcefe3}
-.cdeg-item:last-child{border-bottom:0}
-.cdeg-item__title{font-weight:700;font-size:.95rem;color:#111}
-.cdeg-item__sub{font-size:.9rem;color:#111;margin-top:1px}
-.cdeg-item__thesis{font-size:.86rem;color:#111;font-style:italic;margin-top:3px}
-.cdeg-item__pill{margin-top:5px}
-.cdeg-pill{display:inline-block;font-size:.75rem;font-weight:700;padding:2px 9px;border-radius:999px;border:1px solid}
+body .db-scholar-card__insight.cdeg-panel{margin:0;padding:14px 4px 6px;background:#fff;border:0;border-radius:0;box-shadow:none}
+.cdeg-heading{display:flex;align-items:center;gap:14px;margin:0 6px 12px;font-weight:700;font-size:.8rem;letter-spacing:.09em;text-transform:uppercase;color:#334155}
+.cdeg-heading::before,.cdeg-heading::after{content:"";flex:1;height:1px;background:#94a3b8}
+.cdeg-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.cdeg-item{display:grid;grid-template-columns:118px minmax(0,1fr);border:1px solid #d5e3e8;border-radius:8px;overflow:hidden;background:#f3f8fa}
+.cdeg-item__stage{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px 8px;color:#fff;text-align:center;font-weight:700;font-size:1.02rem;line-height:1.2}
+.cdeg-item__stage svg{width:38px;height:38px;display:block}
+.cdeg-item.is-phd .cdeg-item__stage{background:linear-gradient(160deg,#138a98 0%,#0b5f6b 100%)}
+.cdeg-item.is-ms .cdeg-item__stage{background:linear-gradient(160deg,#2f8a46 0%,#1d6a33 100%)}
+.cdeg-item__body{padding:11px 14px 12px;min-width:0}
+.cdeg-item__head{font-size:1rem;color:#111;line-height:1.3}
+.cdeg-item__head b{font-weight:700}
+.cdeg-item__qual{font-size:.88rem;color:#111;margin-top:2px}
+.cdeg-item__thesis{font-size:.92rem;color:#111;font-style:italic;margin-top:3px;line-height:1.35}
+.cdeg-item__pill{margin-top:7px}
+.cdeg-pill{display:inline-block;font-size:.8rem;font-weight:500;padding:3px 11px;border-radius:999px;border:1px solid}
 .cdeg-pill.is-cw{background:#fff4d6;color:#5c3900;border-color:#e9c46a}
-.cdeg-pill.is-th{background:#eef7ee;color:#1f5a1f;border-color:#c9e2c9}
+.cdeg-pill.is-th{background:#ecf8e6;color:#1f5a1f;border-color:#b9dfb0}
+.cdeg-item__thesis a{color:#0b5f6b;text-decoration:underline;text-underline-offset:2px}
+.cdeg-item__thesis a:hover{color:#063f47}
