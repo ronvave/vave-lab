@@ -25,3 +25,12 @@ body .db-scholar-card__insight.cdeg-panel{margin:0;padding:14px 4px 6px;backgrou
 .cdeg-flag.is-blink{animation:cdeg-blink 1.1s steps(1,end) infinite}
 @keyframes cdeg-blink{50%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.cdeg-flag.is-blink{animation:none}}
+.dfx-note{grid-column:1/-1;border:2px solid #C62828;background:#FDECEA;border-radius:10px;padding:10px 14px;margin:2px 0 12px;color:#000;font-size:.92rem;line-height:1.45}
+form .dfx-note.dfx :is(b,strong),.dfx-note b{color:#C62828!important}
+.dfx-field{grid-column:1/-1;display:flex!important;flex-direction:column;gap:6px;margin:0 0 12px;font-weight:700;color:#0b2e3a}
+.dfx-field select,.dfx-field input[type=text]{width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;font:inherit;font-weight:400;color:#000;background:#fff}
+.dfx-field .dfx-req{color:#C62828!important;font-weight:800}
+.dfx-field .dfx-help{font-weight:400;font-size:.85rem;color:#000!important}
+.dfx-file{border:2px dashed #C62828;border-radius:10px;padding:10px 12px;background:#fff}
+.dfx-file input{width:100%;font-weight:400}
+.dfx-field .dfx-error{margin:2px 0 0;color:#C62828;font-weight:800;font-size:.92rem}

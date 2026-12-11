@@ -72,6 +72,8 @@ async function openUpdate(row,state){
   hint(add(f,level+'_thesis_url','Link to '+title+' thesis / degree',g['Repository URL']||g['Evidence URL'],null,'url'),'Provide a direct university/repository link where possible.');
   upload(f,level+'_thesis','Upload '+title+' thesis PDF','.pdf,application/pdf','Optional PDF. The uploaded filename includes the Scholar ID.');
  }
+  // Thesis title, study mode and degree certificate fields (js/country-degrees.js).
+ if(window.CountryDegrees)window.CountryDegrees.enhanceForm(form,{sid,certificate:false});
  const cv=section(form,'CV (optional)');upload(cv,'cv','Upload your latest CV (PDF)','.pdf,application/pdf','Your CV is for internal review only and will not be shared further or displayed on the public dashboard.',true);
  const pubs=section(form,'Publications to add');upload(pubs,'publications','BibTeX or EndNote file','.bib,.ris,.enw','Attach one file containing all the publications you want added. BibTeX (.bib) is preferred; an EndNote export (.enw or .ris) is also fine.',true);
  const notes=wide(input(pubs,'Anything else we should know?','','textarea'));notes.rows=3;notes.placeholder='Optional — e.g. context on which fields you edited, or corrections that don’t fit above.';

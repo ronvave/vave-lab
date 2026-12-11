@@ -8,10 +8,20 @@
  *   By thesis      Study Mode is "Thesis", or a thesis title is recorded
  * No pill is shown when the mode is not recorded.
  * A degree without a thesis link gets a red flag that opens Update info:
- *   PhD       "Thesis link needed"
- *   Master's  "Thesis link needed, or confirm if by coursework" (blinking;
+ *   PhD       "Thesis link needed" ("Thesis title and link needed" when no
+ *             title is recorded either)
+ *   Master's  the same, plus ", or confirm if by coursework" (blinking;
  *             not shown when the Study Mode is coursework)
- * Degrees still in progress get no flag. Coursework degrees are not
+ * Degrees still in progress get no flag.
+ *
+ * Update info form (all six countries): the first Masters and PhD sections
+ * get a thesis title field, a red note when the degree has no thesis link,
+ * and (Masters) a study-mode choice plus a degree certificate / diploma
+ * upload. Changing the mode to coursework without attaching the certificate
+ * blocks submission. The new values are also copied into the submitter's
+ * notes so reviewers see them in Admin. Fiji's form is enhanced on its
+ * 'scholar-form-ready' event; the portal forms call
+ * CountryDegrees.enhanceForm(form, {sid, addFile, addField, certificate}). Coursework degrees are not
  * publications, so card publication counts are unchanged.
  *
  * Configured from its own <script> tag:
@@ -48,10 +58,15 @@
         var pre = t.slice(0, 50); if (pre.length >= 30) THESIS.pre[pre] = THESIS.pre[pre] && THESIS.pre[pre] !== link ? '-' : link; }
     });
   }
+  // Placeholder titles such as "Not yet verified" count as no title.
+  function titleOf(g) {
+    var t = val(g, 'Thesis / Research Title');
+    return /^(not yet verified|not verified|n\/?a|none|unknown|tbc|tba|-+)$/i.test(t) ? '' : t;
+  }
   function thesisLink(g) {
     var id = val(g, 'Thesis Publication ID');
     if (id && THESIS.id[id]) return THESIS.id[id];
-    var t = norm(val(g, 'Thesis / Research Title'));
+    var t = norm(titleOf(g));
     if (!t) return '';
     var k = THESIS.key[val(g, 'Scholar ID').toUpperCase() + '|' + t];
     if (k) return k;
@@ -156,19 +171,20 @@
       var head = (uni ? '<b>' + esc(uni) + '</b>' + (cc ? ' <span class="cdeg-cc" title="' + esc(val(g, 'Country')) + '">' + cc + '</span>' : '') : '') + (uni && yr ? ' \u00b7 ' : '') + (yr ? esc(yr) : '');
       var q = val(g, 'Degree / Qualification');
       if (/^(phd|phd doctorate|doctorate|master s|masters|master)$/.test(norm(q))) q = ''; // same as the stage block
-      var t = val(g, 'Thesis / Research Title'), tl = t ? thesisLink(g) : '';
+      var t = titleOf(g), tl = t ? thesisLink(g) : '', traw = val(g, 'Thesis / Research Title');
       // No thesis link: PhDs are by research, so ask for the link; a Master's
       // may be by coursework, so ask for the link or a coursework confirmation.
       // Degrees still in progress have no thesis yet, so they get no flag.
       var md = mode(g), flag = '', ip = inProgress(g);
+      var need = t ? 'Thesis link needed' : 'Thesis title and link needed';
       if (ip) flag = '';
-      else if (!tl && st === 'phd') flag = '<button type="button" class="cdeg-flag" data-cdeg-flag title="Add the thesis link through Update info">Thesis link needed</button>';
-      else if (!tl && st === 'ms' && md !== 'cw' && md !== 'cwr') flag = '<button type="button" class="cdeg-flag is-blink" data-cdeg-flag title="Add the thesis link, or confirm the degree was by coursework, through Update info">Thesis link needed, or confirm if by coursework</button>';
+      else if (!tl && st === 'phd') flag = '<button type="button" class="cdeg-flag" data-cdeg-flag title="Add the thesis details through Update info">' + need + '</button>';
+      else if (!tl && st === 'ms' && md !== 'cw' && md !== 'cwr') flag = '<button type="button" class="cdeg-flag is-blink" data-cdeg-flag title="Add the thesis details, or confirm the degree was by coursework, through Update info">' + need + ', or confirm if by coursework</button>';
       return '<li class="cdeg-item is-' + st + '"><div class="cdeg-item__stage">' + CAP + '<span>' + lab + '</span></div>' +
         '<div class="cdeg-item__body">' + (head ? '<div class="cdeg-item__head">' + head + '</div>' : '') +
         flag +
         (q ? '<div class="cdeg-item__qual">' + esc(q) + '</div>' : '') +
-        (t ? '<div class="cdeg-item__thesis">' + (tl ? '<a href="' + esc(tl) + '" target="_blank" rel="noopener" title="Open the thesis">' + esc(t) + '</a>' : esc(t)) + '</div>' : '') +
+        (traw ? '<div class="cdeg-item__thesis">' + (tl ? '<a href="' + esc(tl) + '" target="_blank" rel="noopener" title="Open the thesis">' + esc(traw) + '</a>' : esc(traw)) + '</div>' : '') +
         (PILL[mode(g)] ? '<div class="cdeg-item__pill">' + (st === 'ms' && mode(g) === 'cw' ? PILL.mscw : PILL[mode(g)]) + '</div>' : '') + '</div></li>';
     }).join('');
     return '<button type="button" class="db-scholar-card__insight-btn cdeg-btn" aria-expanded="false" aria-controls="' + id + '"' +
@@ -229,6 +245,133 @@
   function start() {
     load().then(decorateAll).catch(function () { /* gate locked or file missing: show nothing */ });
   }
+
+
+  // ---- Update info form: thesis title, study mode and certificate --------
+  var MODES = [['', 'Choose one'], ['By thesis (research)', 'By thesis (research)'], ['By coursework', 'By coursework'],
+    ['By coursework and research project', 'By coursework and research project']];
+  var MODE_OF = { th: 'By thesis (research)', cw: 'By coursework', cwr: 'By coursework and research project' };
+  function mk(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+  function pickRow(rows, st, fs) {
+    var list = rows.filter(function (g) { return stage(g) === st; });
+    if (!list.length) return null;
+    var uniIn = fs.querySelector('input[name$="_university"]'), u = norm(uniIn && uniIn.value);
+    if (u) for (var i = 0; i < list.length; i++) {
+      if (norm(val(list[i], 'C_Uni name')) === u || norm(val(list[i], 'O_Uni name')) === u) return list[i];
+    }
+    return list.filter(function (g) { return !inProgress(g); })[0] || list[0];
+  }
+  function field(label, control, help, req) {
+    var w = mk('label', 'dfx dfx-field wide');
+    var lt = mk('span', 'dfx-label', label); w.appendChild(lt);
+    if (req) { lt.appendChild(document.createTextNode(' ')); lt.appendChild(mk('span', 'dfx-req', req)); }
+    w.appendChild(control);
+    if (help) w.appendChild(mk('small', 'dfx-help', help));
+    return w;
+  }
+  function enhanceForm(form, opts) {
+    opts = opts || {};
+    if (!form) return;
+    var sid = String(opts.sid || '').toUpperCase();
+    form.querySelectorAll('.dfx').forEach(function (n) { n.remove(); });
+    form._dfx = [];
+    var run = function () {
+      var rows = (sid && bySid[sid]) || [];
+      var legends = Array.prototype.slice.call(form.querySelectorAll('fieldset > legend'));
+      [['ms', /^\s*Masters\s*$/i], ['phd', /^\s*PhD\s*$/i]].forEach(function (pair) {
+        var st = pair[0], lg = legends.filter(function (l) { return pair[1].test(l.textContent); })[0];
+        if (!lg) return;
+        var fs = lg.parentElement, url = fs.querySelector('input[name$="_thesis_url"]');
+        if (!url) return;
+        var prefix = url.name.replace(/_thesis_url$/, ''), g = pickRow(rows, st, fs);
+        var t = g ? titleOf(g) : '', tl = g ? (t ? thesisLink(g) : '') : '';
+        var md = g ? mode(g) : '', ip = g ? inProgress(g) : false;
+        // Same rule as the card flag, so the note and the flag always agree.
+        var flagged = g && !ip && !tl && (st === 'phd' || (md !== 'cw' && md !== 'cwr'));
+        var cert = st === 'ms' && opts.certificate !== false;
+        var first = lg.nextSibling, put = function (n) { fs.insertBefore(n, first); };
+        if (flagged) {
+          var note = mk('div', 'dfx dfx-note wide');
+          if (st === 'phd') {
+            note.innerHTML = '<b>PhDs are by research, so a thesis is expected.</b> ' +
+              (t ? 'Please add a link to the thesis.' : 'Please add the thesis title and a link to the thesis.');
+          } else {
+            note.innerHTML = '<b>This Master\u2019s degree has no thesis ' + (t ? 'link' : 'title or link') + ' yet.</b><br>' +
+              'If it was <b>by thesis (research)</b>, please add the thesis ' + (t ? 'link' : 'title and a link to the thesis') + '.<br>' +
+              'If it was <b>by coursework</b>, choose \u201cBy coursework\u201d below' +
+              (cert ? ' and upload a screenshot or PDF of your degree certificate or diploma.' : '.');
+          }
+          put(note);
+        }
+        var entry = { st: st, prefix: prefix, label: st === 'ms' ? 'Masters' : 'PhD' };
+        if (st === 'ms') {
+          var sel = mk('select'); sel.name = prefix + '_study_mode';
+          MODES.forEach(function (m) { var o = mk('option', null, m[1]); o.value = m[0]; sel.appendChild(o); });
+          sel.value = g && MODE_OF[md] && val(g, 'Study Mode') ? MODE_OF[md] : '';
+          put(field('How was this Master\u2019s completed?', sel));
+          entry.mode = sel; entry.modeInit = sel.value;
+          if (opts.addField) opts.addField(sel, sel.name);
+        }
+        var ti = mk('input'); ti.type = 'text'; ti.name = prefix + '_thesis_title'; ti.placeholder = 'Full title of the thesis'; ti.value = t;
+        put(field(entry.label + ' \u2014 Thesis title', ti, st === 'ms' ? 'Needed if the degree was by thesis or included a research project.' : ''));
+        entry.title = ti; entry.titleInit = ti.value;
+        if (opts.addField) opts.addField(ti, ti.name);
+        // Fiji's form: fill an empty year from the Master record.
+        var yr = fs.querySelector('input[name="' + prefix + '_year"]');
+        if (opts.fillYear && yr && !yr.value && g && /^\d{4}$/.test(year(g))) yr.value = year(g);
+        if (cert) {
+          var fi = mk('input'); fi.type = 'file'; fi.name = prefix + '_degree_certificate'; fi.accept = 'image/*,.pdf,application/pdf';
+          var box = mk('div', 'dfx-file'); box.appendChild(fi);
+          var cf = field('Degree certificate or diploma', box, 'A screenshot or PDF of the certificate. It is seen only by the Vave Lab review team to confirm the degree, and is never shown on the dashboard.', 'Required if by coursework');
+          var err = mk('p', 'dfx-error'); err.hidden = true; cf.appendChild(err);
+          fs.appendChild(cf);
+          entry.file = fi; entry.err = err;
+          fi.addEventListener('change', function () { err.hidden = true; });
+          if (opts.addFile) opts.addFile(fi, fi.name);
+        }
+        form._dfx.push(entry);
+      });
+      // Fiji's form submits only fields that differ from its opening baseline.
+      var base = form._scholarSubmissionBaseline;
+      if (base) form._dfx.forEach(function (e) { [e.mode, e.title].forEach(function (n) { if (n) base[n.name] = String(n.value || '').trim(); }); });
+    };
+    if (D) run(); else load().then(run, function () {});
+  }
+  // Runs before the form's own submit handler: block a coursework change with
+  // no certificate, then copy the new degree details into the notes.
+  document.addEventListener('submit', function (ev) {
+    var form = ev.target, list = form && form._dfx;
+    if (!list || !list.length) return;
+    for (var i = 0; i < list.length; i++) {
+      var e = list[i];
+      if (!e.mode || !e.file) continue;
+      var cw = /^By coursework/.test(e.mode.value);
+      if (cw && e.mode.value !== e.modeInit && !(e.file.files && e.file.files.length)) {
+        ev.preventDefault(); ev.stopImmediatePropagation(); ev.stopPropagation();
+        e.err.textContent = 'Please attach a screenshot or PDF of your degree certificate or diploma, or change how the degree was completed.';
+        e.err.hidden = false;
+        e.file.closest('.dfx-field').scrollIntoView({ block: 'center', behavior: 'smooth' });
+        try { e.file.focus({ preventScroll: true }); } catch (x) {}
+        return;
+      }
+    }
+    var lines = [];
+    list.forEach(function (e) {
+      if (e.mode && e.mode.value && e.mode.value !== e.modeInit) lines.push(e.label + ' study mode: ' + e.mode.value);
+      if (e.title && e.title.value.trim() && e.title.value.trim() !== e.titleInit) lines.push(e.label + ' thesis title: ' + e.title.value.trim());
+      if (e.file && e.file.files && e.file.files.length) lines.push(e.label + ' degree certificate attached');
+    });
+    var notes = form.querySelector('#db-sf-notes') || Array.prototype.slice.call(form.querySelectorAll('textarea')).pop();
+    if (notes) {
+      var v = String(notes.value || '').replace(/\n*\[Degree details\][\s\S]*$/, '');
+      notes.value = lines.length ? (v ? v + '\n\n' : '') + '[Degree details] ' + lines.join('. ') + '.' : v;
+    }
+  }, true);
+  document.addEventListener('scholar-form-ready', function (ev) {
+    var form = ev.target, modal = document.getElementById('db-submit-modal');
+    if (form && form.id === 'db-submit-form') enhanceForm(form, { sid: modal && modal.dataset.scholarId, fillYear: true });
+  }, true);
+  window.CountryDegrees = { enhanceForm: enhanceForm };
 
   var queued = false;
   var mo = new MutationObserver(function (muts) {

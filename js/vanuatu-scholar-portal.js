@@ -94,6 +94,8 @@ async function openUpdate(row,state){
   addButton=el('button','Add a '+ordinal(count+1)+' '+title,group);addButton.type='button';addButton.className='vanuatu-add-degree';addButton.onclick=()=>{const recorded=matches[count];addDegree(recorded||{},!!recorded);};
  }
  function degreeChanges(){return degreeEntries.filter(e=>!e.legacy&&(Object.keys(e.inputs).some(k=>e.inputs[k].value!==e.initial[k])||e.upload.files.length)).map(e=>({level:e.level,number:e.number,degreeId:e.degreeId,operation:e.existing?'update':'add',values:Object.fromEntries(Object.entries(e.inputs).map(([k,n])=>[k,n.value.trim()])),previous:e.initial,uploadField:e.uploadField}));}
+  // Thesis title, study mode and degree certificate fields (js/country-degrees.js).
+ if(window.CountryDegrees)window.CountryDegrees.enhanceForm(form,{sid,addFile:(n,key)=>files.push({key,n}),addField:(n,key)=>fields.push({key,n,initial:n.value})});
  const cv=section(form,'CV (optional)');upload(cv,'cv','Upload your latest CV (PDF)','.pdf,application/pdf','Your CV is for internal review only and will not be shared further or displayed on the public dashboard.',true);
  const pubs=section(form,'Publications to add');upload(pubs,'publications','BibTeX or EndNote file','.bib,.ris,.enw','Attach one file containing all the publications you want added. BibTeX (.bib) is preferred; an EndNote export (.enw or .ris) is also fine.',true);
  const notes=wide(input(pubs,'Anything else we should know?','','textarea'));notes.rows=3;notes.placeholder='Optional — e.g. context on which fields you edited, or corrections that don’t fit above.';
