@@ -62,6 +62,17 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
+  // ISO 3166-1 alpha-3 codes for the degree Country column.
+  var ISO3 = { 'fiji': 'FJI', 'australia': 'AUS', 'new zealand': 'NZL', 'aotearoa new zealand': 'NZL', 'united kingdom': 'GBR',
+    'united states': 'USA', 'united states of america': 'USA', 'usa': 'USA', 'canada': 'CAN', 'japan': 'JPN', 'china': 'CHN', 'taiwan': 'TWN',
+    'south korea': 'KOR', 'republic of korea': 'KOR', 'korea': 'KOR', 'india': 'IND', 'indonesia': 'IDN', 'malaysia': 'MYS', 'philippines': 'PHL',
+    'thailand': 'THA', 'singapore': 'SGP', 'sweden': 'SWE', 'norway': 'NOR', 'denmark': 'DNK', 'finland': 'FIN', 'netherlands': 'NLD',
+    'germany': 'DEU', 'france': 'FRA', 'italy': 'ITA', 'spain': 'ESP', 'portugal': 'PRT', 'malta': 'MLT', 'ireland': 'IRL', 'belgium': 'BEL',
+    'switzerland': 'CHE', 'austria': 'AUT', 'russia': 'RUS', 'israel': 'ISR', 'south africa': 'ZAF', 'trinidad and tobago': 'TTO', 'jamaica': 'JAM',
+    'papua new guinea': 'PNG', 'tonga': 'TON', 'samoa': 'WSM', 'solomon islands': 'SLB', 'vanuatu': 'VUT', 'kiribati': 'KIR', 'tuvalu': 'TUV',
+    'nauru': 'NRU', 'cook islands': 'COK', 'niue': 'NIU', 'marshall islands': 'MHL', 'palau': 'PLW', 'federated states of micronesia': 'FSM',
+    'micronesia': 'FSM', 'guam': 'GUM', 'new caledonia': 'NCL', 'french polynesia': 'PYF', 'cuba': 'CUB', 'brazil': 'BRA', 'mexico': 'MEX' };
+  function iso3(c) { return ISO3[String(c || '').trim().toLowerCase()] || ''; }
   function val(g, k) { return String(g[k] == null ? '' : g[k]).trim(); }
 
   function stage(g) {
@@ -126,7 +137,8 @@
       var st = stage(g);
       var lab = st === 'phd' ? 'PhD /<br>Doctorate' : 'Master\u2019s';
       var uni = val(g, 'C_Uni name'), yr = year(g);
-      var head = (uni ? '<b>' + esc(uni) + '</b>' : '') + (uni && yr ? ' \u00b7 ' : '') + (yr ? esc(yr) : '');
+      var cc = iso3(val(g, 'Country'));
+      var head = (uni ? '<b>' + esc(uni) + '</b>' + (cc ? ' <span class="cdeg-cc" title="' + esc(val(g, 'Country')) + '">' + cc + '</span>' : '') : '') + (uni && yr ? ' \u00b7 ' : '') + (yr ? esc(yr) : '');
       var q = val(g, 'Degree / Qualification');
       if (/^(phd|phd doctorate|doctorate|master s|masters|master)$/.test(norm(q))) q = ''; // same as the stage block
       var t = val(g, 'Thesis / Research Title'), tl = t ? thesisLink(g) : '';

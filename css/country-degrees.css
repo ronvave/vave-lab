@@ -19,3 +19,4 @@ body .db-scholar-card__insight.cdeg-panel{margin:0;padding:14px 4px 6px;backgrou
 .cdeg-pill.is-th{background:#ecf8e6;color:#1f5a1f;border-color:#b9dfb0}
 .cdeg-item__thesis a{color:#0b5f6b;text-decoration:underline;text-underline-offset:2px}
 .cdeg-item__thesis a:hover{color:#063f47}
+.cdeg-cc{display:inline-block;vertical-align:2px;margin:0 2px 0 4px;padding:1px 7px;border-radius:999px;background:#e3efff;border:1px solid #9cc0f0;color:#0b3a75;font-size:.72rem;font-weight:700;letter-spacing:.04em;line-height:1.35}
