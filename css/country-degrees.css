@@ -20,3 +20,8 @@ body .db-scholar-card__insight.cdeg-panel{margin:0;padding:14px 4px 6px;backgrou
 .cdeg-item__thesis a{color:#0b5f6b;text-decoration:underline;text-underline-offset:2px}
 .cdeg-item__thesis a:hover{color:#063f47}
 .cdeg-cc{display:inline-block;vertical-align:2px;margin:0 2px 0 4px;padding:1px 7px;border-radius:999px;background:#e3efff;border:1px solid #9cc0f0;color:#0b3a75;font-size:.72rem;font-weight:700;letter-spacing:.04em;line-height:1.35}
+.cdeg-flag{display:block;margin:4px 0 0;padding:0;border:0;background:none;font:inherit;font-size:.94rem;font-weight:800;color:#C62828;text-decoration:underline;text-underline-offset:2px;cursor:pointer;text-align:left}
+.cdeg-flag:hover,.cdeg-flag:focus-visible{color:#8E0000}
+.cdeg-flag.is-blink{animation:cdeg-blink 1.1s steps(1,end) infinite}
+@keyframes cdeg-blink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.cdeg-flag.is-blink{animation:none}}

@@ -6,7 +6,11 @@
  * year (or "In progress"), with a study-mode pill:
  *   By coursework  Study Mode starts with "Coursework" (recorded in the Master)
  *   By thesis      Study Mode is "Thesis", or a thesis title is recorded
- * No pill is shown when the mode is not recorded. Coursework degrees are not
+ * No pill is shown when the mode is not recorded.
+ * A degree without a thesis link gets a red flag that opens Update info:
+ *   PhD       "Thesis link needed"
+ *   Master's  "Thesis link needed, or confirm if by coursework" (blinking;
+ *             not shown when the Study Mode is coursework) Coursework degrees are not
  * publications, so card publication counts are unchanged.
  *
  * Configured from its own <script> tag:
@@ -152,8 +156,14 @@
       var q = val(g, 'Degree / Qualification');
       if (/^(phd|phd doctorate|doctorate|master s|masters|master)$/.test(norm(q))) q = ''; // same as the stage block
       var t = val(g, 'Thesis / Research Title'), tl = t ? thesisLink(g) : '';
+      // No thesis link: PhDs are by research, so ask for the link; a Master's
+      // may be by coursework, so ask for the link or a coursework confirmation.
+      var md = mode(g), flag = '';
+      if (!tl && st === 'phd') flag = '<button type="button" class="cdeg-flag" data-cdeg-flag title="Add the thesis link through Update info">Thesis link needed</button>';
+      else if (!tl && st === 'ms' && md !== 'cw' && md !== 'cwr') flag = '<button type="button" class="cdeg-flag is-blink" data-cdeg-flag title="Add the thesis link, or confirm the degree was by coursework, through Update info">Thesis link needed, or confirm if by coursework</button>';
       return '<li class="cdeg-item is-' + st + '"><div class="cdeg-item__stage">' + CAP + '<span>' + lab + '</span></div>' +
         '<div class="cdeg-item__body">' + (head ? '<div class="cdeg-item__head">' + head + '</div>' : '') +
+        flag +
         (q ? '<div class="cdeg-item__qual">' + esc(q) + '</div>' : '') +
         (t ? '<div class="cdeg-item__thesis">' + (tl ? '<a href="' + esc(tl) + '" target="_blank" rel="noopener" title="Open the thesis">' + esc(t) + '</a>' : esc(t)) + '</div>' : '') +
         (PILL[mode(g)] ? '<div class="cdeg-item__pill">' + (st === 'ms' && mode(g) === 'cw' ? PILL.mscw : PILL[mode(g)]) + '</div>' : '') + '</div></li>';
@@ -196,6 +206,14 @@
       var open = btn.getAttribute('aria-expanded') !== 'true';
       btn.setAttribute('aria-expanded', open ? 'true' : 'false');
       panel.hidden = !open;
+    });
+    // Red thesis-link flags open the card's own Update info form.
+    panel.addEventListener('click', function (ev) {
+      var f = ev.target.closest && ev.target.closest('[data-cdeg-flag]');
+      if (!f) return;
+      ev.preventDefault(); ev.stopPropagation();
+      var u = card.querySelector('[data-submit-info]');
+      if (u) u.click();
     });
   }
 
