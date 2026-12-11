@@ -134,6 +134,7 @@
 
   var PILL = {
     cw: '<span class="cdeg-pill is-cw">By coursework</span>',
+    mscw: '<span class="cdeg-pill is-cw">Masters by course work</span>',
     cwr: '<span class="cdeg-pill is-cw">By coursework and research project</span>',
     th: '<span class="cdeg-pill is-th">By thesis</span>'
   };
@@ -155,7 +156,7 @@
         '<div class="cdeg-item__body">' + (head ? '<div class="cdeg-item__head">' + head + '</div>' : '') +
         (q ? '<div class="cdeg-item__qual">' + esc(q) + '</div>' : '') +
         (t ? '<div class="cdeg-item__thesis">' + (tl ? '<a href="' + esc(tl) + '" target="_blank" rel="noopener" title="Open the thesis">' + esc(t) + '</a>' : esc(t)) + '</div>' : '') +
-        (PILL[mode(g)] ? '<div class="cdeg-item__pill">' + PILL[mode(g)] + '</div>' : '') + '</div></li>';
+        (PILL[mode(g)] ? '<div class="cdeg-item__pill">' + (st === 'ms' && mode(g) === 'cw' ? PILL.mscw : PILL[mode(g)]) + '</div>' : '') + '</div></li>';
     }).join('');
     return '<button type="button" class="db-scholar-card__insight-btn cdeg-btn" aria-expanded="false" aria-controls="' + id + '"' +
       ' data-total="' + rows.length + '" data-cw="' + nCw + '">' +

@@ -15,7 +15,7 @@ body .db-scholar-card__insight.cdeg-panel{margin:0;padding:14px 4px 6px;backgrou
 .cdeg-item__thesis{font-size:.92rem;color:#111;font-style:italic;margin-top:3px;line-height:1.35}
 .cdeg-item__pill{margin-top:7px}
 .cdeg-pill{display:inline-block;font-size:.8rem;font-weight:500;padding:3px 11px;border-radius:999px;border:1px solid}
-.cdeg-pill.is-cw{background:#fff4d6;color:#5c3900;border-color:#e9c46a}
+.cdeg-pill.is-cw{background:#7a4a24;color:#fff;border-color:#5e3719}
 .cdeg-pill.is-th{background:#ecf8e6;color:#1f5a1f;border-color:#b9dfb0}
 .cdeg-item__thesis a{color:#0b5f6b;text-decoration:underline;text-underline-offset:2px}
 .cdeg-item__thesis a:hover{color:#063f47}
