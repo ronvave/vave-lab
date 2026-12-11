@@ -1187,6 +1187,12 @@ function saveScholarSubmissionFiles_(ss, sid, submissionId, files) {
     var bytes = Utilities.base64Decode(String(f.data));
     if(f.field==='headshot'&&(bytes.length<3||(bytes[0]&255)!==255||(bytes[1]&255)!==216||(bytes[2]&255)!==255))throw new Error('Invalid JPEG file');
     if(/thesis|^cv$/.test(f.field)&&bytes.slice(0,5).map(function(b){return String.fromCharCode(b&255);}).join('')!=='%PDF-')throw new Error('Invalid PDF file');
+    if(f.field==='masters_degree_certificate'){
+      var b0=bytes[0]&255,b1=bytes[1]&255,b2=bytes[2]&255,b3=bytes[3]&255;
+      var isPdf=bytes.slice(0,5).map(function(b){return String.fromCharCode(b&255);}).join('')==='%PDF-';
+      var isJpg=b0===255&&b1===216&&b2===255, isPng=b0===137&&b1===80&&b2===78&&b3===71;
+      if(!isPdf&&!isJpg&&!isPng)throw new Error('Invalid certificate file');
+    }
     total += bytes.length;
     if (bytes.length > 12 * 1024 * 1024 || total > 30 * 1024 * 1024) throw new Error('attachment-size-limit');
     var original = String(f.name || 'attachment').replace(/[\\/:*?"<>|]+/g, '-').slice(0, 180);
@@ -1336,6 +1342,9 @@ function buildScholarSubmissionChanges_(ss, submission) {
   if(changedOnly){
     [{key:'institution_url',label:'Institution URL'},{key:'department_url',label:'Department URL'}].forEach(function(spec){
       if(Object.prototype.hasOwnProperty.call(fields,spec.key))out.push({key:spec.key,label:spec.label,currentValue:'Stored outside Master',newValue:String(fields[spec.key]||'').trim(),writable:false,reason:'Sidecar field — apply through the normal scholar editor'});
+    });
+    [{key:'masters_study_mode',label:'Master\'s study mode'},{key:'masters_thesis_title',label:'Master\'s thesis title'},{key:'phd_thesis_title',label:'PhD thesis title'}].forEach(function(spec){
+      if(Object.prototype.hasOwnProperty.call(fields,spec.key))out.push({key:spec.key,label:spec.label,currentValue:'See Degrees tab',newValue:String(fields[spec.key]||'').trim(),writable:false,reason:'Degree detail — check it, then update the Graduate Degrees row by hand'});
     });
   }
   return out;
@@ -1715,10 +1724,12 @@ function solomonInstitutionId_(ss,value){
  return rows[0][ii];
 }
 function solomonValidateFile_(f){
- var types={headshot:/\.jpe?g$/i,cv:/\.pdf$/i,masters_thesis:/\.pdf$/i,phd_thesis:/\.pdf$/i,publications:/\.(bib|ris|enw)$/i};
+ var types={headshot:/\.jpe?g$/i,cv:/\.pdf$/i,masters_thesis:/\.pdf$/i,phd_thesis:/\.pdf$/i,publications:/\.(bib|ris|enw)$/i,masters_degree_certificate:/\.(pdf|jpe?g|png)$/i};
  if(!f||!types[f.field]||!types[f.field].test(String(f.name||'')))throw new Error('Unsupported attachment type');
  if(f.field==='headshot'&&f.type!=='image/jpeg')throw new Error('Headshot must be JPEG');
  if(/thesis|^cv$/.test(f.field)&&f.type!=='application/pdf')throw new Error('CV/thesis must be PDF');
+ // Master's degree certificate or diploma (coursework degrees): PDF, JPEG or PNG.
+ if(f.field==='masters_degree_certificate'&&['application/pdf','image/jpeg','image/png'].indexOf(f.type)<0)throw new Error('Certificate must be PDF, JPEG or PNG');
  if(typeof f.data!=='string'||f.data.length>17*1024*1024||! /^[A-Za-z0-9+/]*={0,2}$/.test(f.data))throw new Error('Invalid attachment data');
 }
 function solomonValidateSubmission_(ss,body){
@@ -1727,6 +1738,10 @@ function solomonValidateSubmission_(ss,body){
  Object.keys(fields).forEach(function(key){
   var spec=specs.filter(function(s){return s.key===key;})[0],v=fields[key];
   if(typeof v!=='string'||/^\s*=/.test(v))throw new Error('Invalid field value');
+  // Degree details from the Update info form. Reviewed by hand in Admin; they
+  // are not written to the Master automatically.
+  if(key==='masters_thesis_title'||key==='phd_thesis_title'){if(v.length>1000)throw new Error('Invalid field: '+key);return;}
+  if(key==='masters_study_mode'){if(['','By thesis (research)','By coursework','By coursework and research project'].indexOf(v)<0)throw new Error('Invalid field: '+key);return;}
   if(!spec){if(['institution_url','department_url'].indexOf(key)<0||!validateValue_(v,{type:'url',maxLen:500}).ok)throw new Error('Unsupported field: '+key);return;}
   if(spec.clean)v=spec.clean(v);
   if(!validateValue_(v,(key==='institution'||/_university$/.test(key))?{type:'string',maxLen:240}:MAPPING.worksheets[spec.ws].fields[spec.field]).ok)throw new Error('Invalid field: '+key);

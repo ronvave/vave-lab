@@ -320,7 +320,7 @@
         var yr = fs.querySelector('input[name="' + prefix + '_year"]');
         if (opts.fillYear && yr && !yr.value && g && /^\d{4}$/.test(year(g))) yr.value = year(g);
         if (cert) {
-          var fi = mk('input'); fi.type = 'file'; fi.name = prefix + '_degree_certificate'; fi.accept = 'image/*,.pdf,application/pdf';
+          var fi = mk('input'); fi.type = 'file'; fi.name = prefix + '_degree_certificate'; fi.accept = opts.certificateAccept || 'image/*,.pdf,application/pdf';
           var box = mk('div', 'dfx-file'); box.appendChild(fi);
           var cf = field('Degree certificate or diploma', box, 'A screenshot or PDF of the certificate. It is seen only by the Vave Lab review team to confirm the degree, and is never shown on the dashboard.', 'Required if by coursework');
           var err = mk('p', 'dfx-error'); err.hidden = true; cf.appendChild(err);
