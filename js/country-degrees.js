@@ -10,7 +10,8 @@
  * A degree without a thesis link gets a red flag that opens Update info:
  *   PhD       "Thesis link needed"
  *   Master's  "Thesis link needed, or confirm if by coursework" (blinking;
- *             not shown when the Study Mode is coursework) Coursework degrees are not
+ *             not shown when the Study Mode is coursework)
+ * Degrees still in progress get no flag. Coursework degrees are not
  * publications, so card publication counts are unchanged.
  *
  * Configured from its own <script> tag:
@@ -158,8 +159,10 @@
       var t = val(g, 'Thesis / Research Title'), tl = t ? thesisLink(g) : '';
       // No thesis link: PhDs are by research, so ask for the link; a Master's
       // may be by coursework, so ask for the link or a coursework confirmation.
-      var md = mode(g), flag = '';
-      if (!tl && st === 'phd') flag = '<button type="button" class="cdeg-flag" data-cdeg-flag title="Add the thesis link through Update info">Thesis link needed</button>';
+      // Degrees still in progress have no thesis yet, so they get no flag.
+      var md = mode(g), flag = '', ip = inProgress(g);
+      if (ip) flag = '';
+      else if (!tl && st === 'phd') flag = '<button type="button" class="cdeg-flag" data-cdeg-flag title="Add the thesis link through Update info">Thesis link needed</button>';
       else if (!tl && st === 'ms' && md !== 'cw' && md !== 'cwr') flag = '<button type="button" class="cdeg-flag is-blink" data-cdeg-flag title="Add the thesis link, or confirm the degree was by coursework, through Update info">Thesis link needed, or confirm if by coursework</button>';
       return '<li class="cdeg-item is-' + st + '"><div class="cdeg-item__stage">' + CAP + '<span>' + lab + '</span></div>' +
         '<div class="cdeg-item__body">' + (head ? '<div class="cdeg-item__head">' + head + '</div>' : '') +
