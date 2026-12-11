@@ -750,6 +750,17 @@
     list.forEach(function (s) { if (s && s.id) DIR[s.id] = s; });
     return list.length;
   }
+  // Newest first across shared stories and database works. A story known only
+  // by its year (dlabel "2026") sits after the dated stories of that year.
+  function chronoKey(it) {
+    var d = String(it.date || '');
+    return /^\d{4}$/.test(String(it.dlabel || '')) || /^\d{4}$/.test(d) ? d.slice(0, 4) + '-00-00' : d;
+  }
+  function chronoSort(items) {
+    return items.map(function (it, i) { return [chronoKey(it), i, it]; })
+      .sort(function (a, b) { return a[0] < b[0] ? 1 : a[0] > b[0] ? -1 : a[1] - b[1]; })
+      .map(function (x) { return x[2]; });
+  }
   function init(data) {
     D = data;
     N = D && D.news;
@@ -757,6 +768,7 @@
     X = D.cardExtras || {};
     // Local preview only: sample events injected by the preview harness.
     if (typeof window.__VL_EVENT_SAMPLES === 'function') N.items = window.__VL_EVENT_SAMPLES(N.items, 'regional').concat(N.items);
+    N.items = chronoSort(N.items);
     N.items.forEach(function (it) { if (!Array.isArray(it.c) || !it.c.length) it.c = ['FJI']; });
     resolvePhotos();
     buildPanel();
