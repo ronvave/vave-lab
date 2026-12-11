@@ -25,17 +25,17 @@
   var D = null, bySid = {}, loading = null, THESIS = { id: {}, key: {}, title: {}, pre: {} };
   function norm(t) { return String(t || '').toLowerCase().replace(/[\u2018\u2019'"`]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
   function pubLink(p) {
-    var u = String(p.URL || '').trim(), d = String(p.DOI || '').trim();
+    var u = String(p.URL || p['Primary URL'] || '').trim(), d = String(p.DOI || '').trim();
     if (/^https?:\/\//i.test(u)) return u;
     if (d) return /^https?:\/\//i.test(d) ? d : 'https://doi.org/' + d.replace(/^doi:\s*/i, '');
     return '';
   }
   function indexPubs(list) {
     (Array.isArray(list) ? list : []).forEach(function (p) {
-      var isThesis = /thesis|dissertation/i.test([p['Publication Type'], p['Entry Type'], p['Thesis Level']].join(' '));
+      var isThesis = /thesis|dissertation/i.test([p['Publication Type'], p['Entry Type'], p['Thesis Level'], p.Type].join(' '));
       if (!isThesis) return;
       var link = pubLink(p); if (!link) return;
-      var id = String(p['Publication ID / BibTeX Key'] || '').trim();
+      var id = String(p['Publication ID / BibTeX Key'] || p['Publication ID'] || '').trim();
       if (id) THESIS.id[id] = link;
       var sid = String(p['Auth_Lead Scholar ID'] || '').trim().toUpperCase(), t = norm(p.Title);
       if (sid && t) THESIS.key[sid + '|' + t] = link;
@@ -73,7 +73,16 @@
     'nauru': 'NRU', 'cook islands': 'COK', 'niue': 'NIU', 'marshall islands': 'MHL', 'palau': 'PLW', 'federated states of micronesia': 'FSM',
     'micronesia': 'FSM', 'guam': 'GUM', 'new caledonia': 'NCL', 'french polynesia': 'PYF', 'cuba': 'CUB', 'brazil': 'BRA', 'mexico': 'MEX' };
   function iso3(c) { return ISO3[String(c || '').trim().toLowerCase()] || ''; }
-  function val(g, k) { return String(g[k] == null ? '' : g[k]).trim(); }
+  // Solomon and Vanuatu Masters use different column names for the same fields.
+  var ALIAS = { 'Degree Stage': ['Stage', 'Degree Level'], 'Degree / Qualification': ['Degree Name'],
+    'C_Uni name': ['Institution Name (Current)', 'Canonical University Name (C_Uni)', 'Institution Name (Original)'],
+    'Thesis / Research Title': ['Thesis Title', 'Thesis / Dissertation Title'], 'Country': ['University Country'],
+    'Finish / Completion Year': ['Graduation Year', 'Completion Year', 'End Year'] };
+  function val(g, k) {
+    var v = g[k] == null ? '' : String(g[k]).trim();
+    if (!v && ALIAS[k]) for (var i = 0; i < ALIAS[k].length && !v; i++) v = g[ALIAS[k][i]] == null ? '' : String(g[ALIAS[k][i]]).trim();
+    return v;
+  }
 
   function stage(g) {
     var s = val(g, 'Degree Stage');
