@@ -14,6 +14,8 @@
   var IDX = host.getAttribute('data-id-example') || 'TNG-S0000';
   // data-multi-id="1": the backend accepts several Scholar IDs ("ID; ID").
   var MULTI = host.getAttribute('data-multi-id') === '1';
+  // data-auto-refresh="1": start the country refresh right after an approval.
+  var AUTO = host.getAttribute('data-auto-refresh') === '1';
   // Name search (MULTI only): the Admin page exposes its loaded scholar list.
   function fold(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\u2018\u2019\u02bb\u02bc']/g, '').toLowerCase(); }
   var rosterCache = null;
@@ -324,6 +326,22 @@
           var pill = c.querySelector('.tonga-status-pill'); if (pill) pill.textContent = done;
         }
         counts();
+        // Fiji (data-auto-refresh="1"): start the refresh now instead of waiting
+        // up to 2 hours for the scheduled one. The Regional rebuild follows.
+        if (done === 'Approved' && AUTO && typeof window.VaveLabAdminRefreshAfterNews === 'function') {
+          var base = 'Added to the News tab as ' + r.newsId + '. ';
+          msg.textContent = base + 'Starting the ' + PLACE + ' refresh…';
+          return window.VaveLabAdminRefreshAfterNews().then(function (how) {
+            var note = how === 'started'
+              ? 'The ' + PLACE + ' refresh has started. The story will show on the ' + PLACE + ' dashboard in about 5 minutes and on the Regional dashboard in about 15 minutes.'
+              : how === 'no-token'
+                ? 'The refresh did not start because no GitHub token is saved on this computer (Data source tab). The story will show after the next scheduled ' + PLACE + ' refresh, within 2 hours.'
+                : 'The refresh could not be started. The story will show after the next scheduled ' + PLACE + ' refresh, within 2 hours.';
+            msg.textContent = base + note;
+            if (how !== 'started') { msg.classList.remove('tonga-positive'); msg.classList.add('tonga-error'); }
+            if (status.textContent && filter.value) status.textContent = status.textContent.replace(/Added to the News tab as [^]*?refresh\. /, base + note + ' ');
+          });
+        }
       }).catch(function (e) {
         msg.classList.add('tonga-error'); msg.textContent = 'Not saved: ' + e.message;
         approve.disabled = reject.disabled = false;

@@ -35,6 +35,10 @@ on:
         description: "Run transformer + reconciliation but don't commit"
         required: false
         default: "false"
+      then_regional:
+        description: "Start the Regional rebuild when this refresh finishes (used after a news approval)"
+        required: false
+        default: "false"
 
 concurrency:
   group: refresh-master-file
@@ -42,6 +46,7 @@ concurrency:
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   refresh:
@@ -251,5 +256,11 @@ jobs:
           done
           echo "Failed to push after 3 attempts"
           exit 1
+
+      - name: Start the Regional rebuild (after a news approval)
+        if: ${{ success() && github.event.inputs.then_regional == 'true' && github.event.inputs.dry_run != 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run rebuild-regional-dashboard.yml --ref main -R "${{ github.repository }}"
 
 # Refresh after ResearchSpace publication import, 2026-10-12.

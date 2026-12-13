@@ -2395,7 +2395,7 @@
       var res = await fetch(url, {
         method: 'POST',
         headers: Object.assign({ 'Content-Type': 'application/json' }, ghHeaders(token)),
-        body: JSON.stringify({ ref: GH_BRANCH })
+        body: JSON.stringify(opts.inputs ? { ref: GH_BRANCH, inputs: opts.inputs } : { ref: GH_BRANCH })
       });
       if (res.status === 204) {
         state.lastDispatchAt = Date.now();
@@ -3021,6 +3021,15 @@
   }
 
   window.VaveLabScholarSubmissionAdmin={approvePhoto:approveScholarSubmissionPhoto_};
+  // News Story Submissions (js/tongan-news-admin.js): after an approval, start
+  // the Fiji refresh; the refresh then starts the Regional rebuild itself
+  // (then_regional input), so the page does not need to stay open.
+  // Resolves to 'started', 'no-token' or 'failed'.
+  window.VaveLabAdminRefreshAfterNews = async function () {
+    if (!getGhToken()) return 'no-token';
+    var ok = await dispatchRefresh({ silent: true, inputs: { force_commit: 'true', then_regional: 'true' } });
+    return ok ? 'started' : 'failed';
+  };
   // Scholar list for the News Story Submissions name search (js/tongan-news-admin.js).
   window.VaveLabAdminRoster = function () {
     return (state.scholars || []).filter(function (s) { return s['Scholar ID']; }).map(function (s) {
