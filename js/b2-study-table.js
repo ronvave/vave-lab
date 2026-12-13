@@ -307,5 +307,36 @@
     fitToolbar(bar);
   }
 
-  window.B2StudyTable = { flag: function (name, iso) { return flagEl({ name: name, iso: iso }); }, renderCountries: renderCountries, renderRegions: renderRegions, regionHost: regionHost, setTallies: setTallies };
+
+  // Country drill-down: the universities in one country, in the same
+  // two-column sortable table as the country list. Rows keep the
+  // .db-world-uni-row / __name classes so selection and the university filter
+  // behave as before. Used by the Fiji dashboard (Dec 2026).
+  function uniRow(u, opts) {
+    var row = document.createElement('div');
+    row.className = 'db-world-uni-row b2t__row b2t__row--uni';
+    row.setAttribute('role', 'row');
+    if (opts.selected && opts.selected === u.name) row.classList.add('is-filter-active');
+    var wrap = document.createElement('span');
+    wrap.className = 'b2t__name-cell';
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'db-world-uni-row__name is-clickable';
+    btn.textContent = u.name;
+    btn.setAttribute('aria-label', 'Filter panels below by ' + u.name);
+    btn.addEventListener('click', function () { if (opts.onSelect) opts.onSelect(u.name); });
+    wrap.appendChild(btn);
+    row.appendChild(wrap);
+    numCells(row, u);
+    return row;
+  }
+  function renderUniversities(host, unis, opts) {
+    if (!host) return;
+    opts = opts || {};
+    var list = sorted(unis || []);
+    columns(host, list, 'University', function (col, u) { col.appendChild(uniRow(u, opts)); },
+      function () { renderUniversities(host, unis, opts); });
+  }
+
+  window.B2StudyTable = { flag: function (name, iso) { return flagEl({ name: name, iso: iso }); }, renderCountries: renderCountries, renderUniversities: renderUniversities, renderRegions: renderRegions, regionHost: regionHost, setTallies: setTallies };
 })();

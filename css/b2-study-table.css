@@ -134,3 +134,14 @@
   .b2t-tally__icon svg { width: 34px; height: 26px; }
   .b2t-tally__num { font-size: 1.4rem; }
 }
+
+
+/* Country drill-down: universities use the same table (Fiji, Dec 2026). */
+.b2t .db-world-uni-row.b2t__row { border-bottom: 0; }
+.b2t .b2t__row--uni .db-world-uni-row__name {
+  appearance: none; background: none; border: 0; padding: 0; cursor: pointer; text-align: left;
+  display: inline; color: #0f4466; font: 700 1.05rem 'Source Sans Pro', sans-serif;
+  text-decoration: underline; text-decoration-color: rgba(15,68,102,0.35); text-underline-offset: 3px;
+}
+.b2t .b2t__row--uni .db-world-uni-row__name:hover { color: #0a2740; }
+.db-world-uni-list.b2t-host { margin-top: 10px; }

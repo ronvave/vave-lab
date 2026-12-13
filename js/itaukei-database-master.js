@@ -1762,7 +1762,18 @@
             `<span class="db-world-total">Total ${c.total}</span> ` +
             `· ${c.unis.length} ${c.unis.length === 1 ? 'university' : 'universities'}`;
         }
-        if (uniHost) {
+        if (uniHost && window.B2StudyTable && window.B2StudyTable.renderUniversities) {
+          const rows = c.unis.map(u => ({
+            name: u.university,
+            masters: u.mastersScholars.length,
+            phd: u.phdScholars.length,
+            unknown: (u.unknownScholars || []).length
+          })).sort((a, b) => (b.masters + b.phd + b.unknown) - (a.masters + a.phd + a.unknown) || a.name.localeCompare(b.name));
+          window.B2StudyTable.renderUniversities(uniHost, rows, {
+            selected: state.worldSelectedUniversity,
+            onSelect: name => selectWorldUniversity(name)
+          });
+        } else if (uniHost) {
           uniHost.innerHTML = '';
           c.unis.slice().sort((a, b) => {
             const at = a.phdScholars.length + a.mastersScholars.length + (a.unknownScholars || []).length;
