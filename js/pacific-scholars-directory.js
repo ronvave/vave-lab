@@ -221,6 +221,7 @@
       ${s.iso ? `<img class="db-scholar-card__flag" src="https://flagcdn.com/${esc(s.iso)}.svg" alt="Works in ${esc(s.wc)}" title="Works in ${esc(s.wc)}" loading="lazy" width="49" height="34">` : ''}
       ${s.orcid ? `<a class="db-scholar-card__orcid" href="https://orcid.org/${esc(s.orcid)}" target="_blank" rel="noopener noreferrer" title="Open ${esc(s.n)}\u2019s ORCID profile" aria-label="Open ${esc(s.n)}\u2019s ORCID profile">${ORCID}</a>` : `<span class="db-scholar-card__orcid is-missing" role="img" aria-label="ORCID profile not yet linked" title="ORCID profile not yet linked">${ORCID}</span>`}
       ${s.gs ? `<a class="db-scholar-card__gs" href="${esc(s.gs)}" target="_blank" rel="noopener noreferrer" title="Open ${esc(s.n)}\u2019s Google Scholar profile" aria-label="Open ${esc(s.n)}\u2019s Google Scholar profile">${GS}</a>` : `<span class="db-scholar-card__gs is-missing" role="img" aria-label="Google Scholar profile not yet linked" title="Google Scholar profile not yet linked">${GS}</span>`}
+      ${s.md ? '<span class="db-scholar-card__md" role="img" tabindex="0" data-tip="Medical Doctor" aria-label="Medical Doctor"></span>' : ''}
       <div class="db-scholar-card__body">
         <div class="db-scholar-card__photo-col${s.dec ? ' db-scholar-card__photo-col--is-deceased' : ''}">
           <div class="db-scholar-card__photo"><div class="db-scholar-card__initials">${esc(initials)}</div>${ph ? `<img src="${esc(ph)}" alt="Photo of ${esc(s.n)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : ''}</div>

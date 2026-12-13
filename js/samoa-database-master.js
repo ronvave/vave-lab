@@ -9088,6 +9088,7 @@
                 aria-disabled="true"
                 title="Google Scholar profile not yet linked"
                 aria-label="Google Scholar profile not yet linked">${GS_SVG}</span>`}
+      ${(r && r.medicalDoctor === true) ? '<span class="db-scholar-card__md" role="img" tabindex="0" data-tip="Medical Doctor" aria-label="Medical Doctor"></span>' : ''}
       <div class="db-scholar-card__body">
         ${photoHtml}
         <div class="db-scholar-card__info">

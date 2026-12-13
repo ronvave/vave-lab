@@ -1019,7 +1019,9 @@
         deceased:         isDeceased,
         // Retired checkbox in the Master Scholars tab (2026-10-25). A
         // deceased scholar shows the memorial band instead.
-        retired:          !isDeceased && /^(true|yes|y|1|x|retired)$/i.test(String(s['Retired'] == null ? '' : s['Retired']).trim())
+        retired:          !isDeceased && /^(true|yes|y|1|x|retired)$/i.test(String(s['Retired'] == null ? '' : s['Retired']).trim()),
+        // Medical Doctor tick box (Master Scholars tab): doctor icon on the card.
+        medicalDoctor:    /^(true|yes|y|1|x)$/i.test(String(s['Medical Doctor'] == null ? '' : s['Medical Doctor']).trim())
       };
     });
     return {

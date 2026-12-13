@@ -1,0 +1,16 @@
+/* Medical Doctor icon on scholar cards (country dashboards and Regional).
+   Shown when the Master Scholars "Medical Doctor" tick box is ticked.
+   The icon takes the far-right banner slot; flag, ORCID and Google Scholar
+   each move one slot left. Hover shows "Medical Doctor". */
+.db-scholar-card:has(.db-scholar-card__md) .db-scholar-card__flag,
+.db-scholar-card:has(.db-scholar-card__md) .db-scholar-card__orcid,
+.db-scholar-card:has(.db-scholar-card__md) .db-scholar-card__gs { margin-right: 44px; }
+.db-scholar-card__md { position: absolute; top: 18px; right: 18px; width: 34px; height: 34px; z-index: 3; cursor: help; }
+.db-scholar-card__md::before { content: ""; position: absolute; inset: 1px 0; background: #fff;
+  -webkit-mask: url("../img/medical-doctor-icon.png") center / contain no-repeat;
+          mask: url("../img/medical-doctor-icon.png") center / contain no-repeat; }
+.db-scholar-card__md::after { content: attr(data-tip); position: absolute; top: calc(100% + 8px); right: -12px;
+  background: #111; color: #fff; font: 600 13px/1 "DM Sans", system-ui, sans-serif; padding: 7px 10px; border-radius: 6px;
+  white-space: nowrap; box-shadow: 0 4px 12px rgba(0,0,0,.25); opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity .12s ease; }
+.db-scholar-card__md:hover::after, .db-scholar-card__md:focus-visible::after { opacity: 1; visibility: visible; }

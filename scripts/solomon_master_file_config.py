@@ -140,6 +140,7 @@ SCHOLAR_PUBLIC_FIELDS = [
     "Alive/Deceased",
     "Death Year",
     "Retired",
+    "Medical Doctor",
     "Photo URL",
     "Solomon Islander Status",
     "Roster Tier",
