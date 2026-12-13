@@ -2018,6 +2018,12 @@
     .db-scholar-card__gs svg { width: 22px; height: 22px; }
     .db-scholar-card__gs.is-missing { opacity: 0.55; box-shadow: none; cursor: not-allowed; }
     .db-scholar-card__gs.is-missing:hover { transform: none; background: #fff; }
+    /* Hide unlinked ORCID / Google Scholar icons; remaining icons slide right (2026-12-13). */
+    .db-scholar-card__orcid.is-missing, .db-scholar-card__gs.is-missing { display: none; }
+    .db-scholar-card:has(.db-scholar-card__gs.is-missing) .db-scholar-card__orcid { right: 18px; }
+    .db-scholar-card:has(.db-scholar-card__gs.is-missing) .db-scholar-card__flag,
+    .db-scholar-card:has(.db-scholar-card__orcid.is-missing) .db-scholar-card__flag { right: 62px; }
+    .db-scholar-card:has(.db-scholar-card__gs.is-missing):has(.db-scholar-card__orcid.is-missing) .db-scholar-card__flag { right: 18px; }
 
     /* Pagination controls */
     .db-pager {
