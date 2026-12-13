@@ -250,7 +250,10 @@
         prov = String(prov).trim();
         if (/unclass|unknown|not yet|^n\/?a$/i.test(prov)) prov = '';
         var dec = String(x['Alive / Deceased'] || x['Alive/Deceased'] || '').trim() === 'Deceased' || /\d{4}/.test(String(x['Year of Death'] || x['Death Year'] || '')) || !!(E[sid] || {}).yearOfDeath;
-        out[sid] = { n: nm, gn: (x['Given Names'] || '').trim(), fn: (x['Family Name'] || '').trim(), prov: prov, photo: (E[sid] || {}).photo || '', dec: dec };
+        // Solomon Islands cards read the Master Photo URL first, then the Admin
+        // photo (same order as the Solomon scholar cards).
+        var photo = GEO_KEY === 'solomon' ? (String(x['Photo URL'] || '').trim() || (E[sid] || {}).photo || '') : ((E[sid] || {}).photo || '');
+        out[sid] = { n: nm, gn: (x['Given Names'] || '').trim(), fn: (x['Family Name'] || '').trim(), prov: prov, photo: photo, dec: dec, dept: String(x['Department'] || '').trim() };
       });
       H.prof = out; return out;
     }, function () { H.prof = {}; return H.prof; });
@@ -290,6 +293,24 @@
     if (w.length) keep.push(w.shift());
     return keep.concat(w.map(function (x) { return firstLetter(x).toUpperCase() + '.'; }), [pr.fn]).join(' ');
   }
+  // Solomon Islands: the school, faculty, department, centre or office the
+  // role belongs to. Placeholders ("Not yet verified", "Academic leadership")
+  // are dropped; a missing unit falls back to the Department field (minus a
+  // trailing campus), then a unit named in the title, then, for a current
+  // role, the scholar's Department on the Scholars sheet.
+  var SLB_JUNK = /^(not yet verified|unverified|unknown|n\/?a|none|[a-z ]*leadership)$/i;
+  function slbUnit(r, pr) {
+    var u = String(r.unit || '').trim();
+    if (SLB_JUNK.test(u)) u = '';
+    if (u) return u;
+    var inst = String(r.inst || '').trim().toLowerCase();
+    var d = String(r.dept || '').trim().replace(/,\s*[^,]*\bcampus\b[^,]*$/i, '').trim();
+    if (d && !SLB_JUNK.test(d) && !/office of the vice|vice[- ]?chancellor|registry|\bcouncil\b/i.test(d) && d.toLowerCase() !== inst) return d;
+    var m = String(r.title || '').match(/\b((?:Faculty|School|Department|Centre|Center|Institute|College|Discipline|Division|Office) of [^;,()]+)/);
+    if (m && !/vice[- ]?chancellor/i.test(m[1])) return m[1].trim();
+    if (r.cur && pr && pr.dept && !SLB_JUNK.test(pr.dept)) return pr.dept;
+    return '';
+  }
   function holderCard(r, noRole, k) {
     var pr = (H.prof || {})[r.sid] || {};
     var name = pr.n || (P.scholars[r.sid] || {}).n || r.sid;
@@ -298,7 +319,10 @@
     var ini = name.split(/\s+/).map(function (w) { return firstLetter(w).toUpperCase(); }).filter(Boolean).slice(0, 2).join('');
     var role = noRole ? '' : (r.lead || r.title || '');
     var unit = k && k !== 'chancellor' && k !== 'vc' && r.unit ? r.unit : '';
-    var instHtml = CAREERS
+    if (GEO_KEY === 'solomon' && typeof k === 'string' && k !== 'chancellor' && k !== 'vc') unit = slbUnit(r, pr);
+    var instHtml = CAREERS && GEO_KEY === 'solomon' && !r.inst
+      ? (unit ? '<span class="cph-unit">' + esc(unit) + '</span>' : '')
+      : CAREERS
       ? '<b class="cph-uni">' + esc(uniNow(r.inst)) + '</b>' + (uniNow(r.inst) !== (r.inst || '') && !UNI_SHORT[uniNow(r.inst)] && !/^the\s/i.test(r.inst || '') ? ' <span class="cph-was">(formerly ' + esc(r.inst) + ')</span>' : '') + (unit ? ', <span class="cph-unit">' + esc(unit) + '</span>' : '')
       : (unit ? '<span class="cph-unit">' + esc(unit) + '</span>, ' : '') + esc(r.inst || '');
     var provHtml = pr.prov ? (CAREERS ? (GEO ? '<div class="cph-provp"><span>' + esc(pr.prov + GEO.suf) + '</span></div>' : '') : '<div class="cph-prov">' + esc(pr.prov) + ' Province</div>') : '';
