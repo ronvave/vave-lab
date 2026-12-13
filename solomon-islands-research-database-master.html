@@ -1274,6 +1274,14 @@
     .db-popup-scholar-header.is-phd { color: #228B22; }
     .db-popup-scholar-header.is-masters { color: #5f9c5f; }
     .db-popup-scholar-header.is-other { color: #888; }
+    /* Panel B2 popup: PhD and Masters headings as pills (Dec 2026). */
+    .db-popup-scholar-header.has-pill { margin: 10px 0 6px; }
+    .db-popup-pill { display: inline-flex; align-items: center; gap: 8px; min-width: 9.5em; box-sizing: border-box; padding: 4px 14px 4px 12px; border-radius: 999px; font-weight: 700; font-size: 0.95em; line-height: 1.3; }
+    .db-popup-pill__icon { width: 18px; height: 14px; flex: 0 0 auto; }
+    .db-popup-pill--phd { background: #7a2bb8; color: #fff; }
+    .db-popup-pill--masters { background: #93e07f; color: #0f4d12; }
+    /* B2 popup: semicolon sits right after each name (Dec 2026). */
+    .db-world-popup:not(.db-world-popup--work):not(.db-world-popup--b3) .db-scholar-list .db-scholar-sep { margin: 0 0.5em 0 0; }
     /* ---- B3 popup: two-tier citation list ---- */
     .db-popup-scholar-header.is-led { color: #712B13; }
     .db-popup-scholar-header.is-others { color: #8A6100; }
@@ -5270,7 +5278,7 @@
 <link rel="stylesheet" href="css/scholar-card-buttons.css?v=ef8453b7">
 <link rel="stylesheet" href="css/panel-d-firsts.css?v=8d7f5f75">
 <script src="js/b5-location-table.js?v=c774fc03" defer></script>
-<script src="js/solomon-database-master.js?v=d2b69d9d" defer></script>
+<script src="js/solomon-database-master.js?v=1bdaf339" defer></script>
 <script src="js/b2-pathways.js?v=2d86f6eb" defer></script>
 <script src="js/solomon-short-disciplines.js?v=cb602c3a" defer></script>
 <script src="js/short-disciplines-style.js?v=b8e766e3" defer></script>

@@ -2300,13 +2300,13 @@
     const sections = [];
     if (phdSorted.length) {
       sections.push(
-        `<div class="db-popup-scholar-header is-phd">PhD (${phdSorted.length}):</div>` +
+        `<div class="db-popup-scholar-header is-phd has-pill"><span class="db-popup-pill db-popup-pill--phd"><svg class="db-popup-pill__icon" viewBox="0 0 40 30" aria-hidden="true"><g fill="currentColor"><path d="M20 2 1 10.5 20 19l19-8.5z"/><path d="M8.5 15.2v6.6c0 2.9 5.1 5.2 11.5 5.2s11.5-2.3 11.5-5.2v-6.6L20 20.4z"/><path d="M35 12.3v8.2h1.6v-8.9z"/><circle cx="35.8" cy="22" r="1.9"/></g></svg>PhD (${phdSorted.length})</span></div>` +
         renderScholarNameList(phdSorted, 'phd')
       );
     }
     if (mastersSorted.length) {
       sections.push(
-        `<div class="db-popup-scholar-header is-masters">Masters (${mastersSorted.length}):</div>` +
+        `<div class="db-popup-scholar-header is-masters has-pill"><span class="db-popup-pill db-popup-pill--masters"><svg class="db-popup-pill__icon" viewBox="0 0 40 30" aria-hidden="true"><g fill="currentColor"><path d="M20 2 1 10.5 20 19l19-8.5z"/><path d="M8.5 15.2v6.6c0 2.9 5.1 5.2 11.5 5.2s11.5-2.3 11.5-5.2v-6.6L20 20.4z"/><path d="M35 12.3v8.2h1.6v-8.9z"/><circle cx="35.8" cy="22" r="1.9"/></g></svg>Masters (${mastersSorted.length})</span></div>` +
         renderScholarNameList(mastersSorted, 'masters')
       );
     }
