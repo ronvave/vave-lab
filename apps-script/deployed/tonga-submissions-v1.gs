@@ -53,6 +53,7 @@ var MAPPING = {
         // validation enforces the same enum.
         'Alive / Deceased':        { type: 'enum',   enum: ['Alive','Deceased','Unknown',''] },
         'Retired':                 { type: 'enum',   enum: ['TRUE','FALSE',''] },
+        'Medical Doctor':          { type: 'enum',   enum: ['TRUE','FALSE',''] },
         // Year of Death: four-digit year, blank for Alive or Unknown.
         // Sheet stores as text; server accepts 4-digit strings.
         'Year of Death':           { type: 'string', maxLen: 4, pattern: '^(\\d{4})?$' },

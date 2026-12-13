@@ -534,6 +534,22 @@
         });
       }
     })();
+    // Medical Doctor checkbox (Master "Medical Doctor" column, TRUE/FALSE),
+    // wired the same way as Retired: an untouched box is no change.
+    setMe('me-md', /^(true|yes|y|1|x)$/i.test(String(s['Medical Doctor'] == null ? '' : s['Medical Doctor']).trim()) ? 'true' : 'false');
+    (function () {
+      var hid = document.getElementById('me-md'), box = document.getElementById('me-md-box');
+      if (!hid || !box) return;
+      box.checked = hid.value === 'true';
+      if (!box._wired) {
+        box._wired = true;
+        box.addEventListener('change', function () {
+          var loaded = hid.getAttribute('data-loaded') || '';
+          var wasOn = loaded === 'true';
+          hid.value = box.checked === wasOn ? loaded : (box.checked ? 'TRUE' : 'FALSE');
+        });
+      }
+    })();
     setMe('me-year-of-death',  s['Year of Death'] || '');
     setMe('me-discipline',     s['Primary Discipline / Field'] || s['Discipline'] || s['Primary Discipline/Field'] || '');
     setMe('me-prov-paternal',  provPat);

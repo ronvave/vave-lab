@@ -395,6 +395,7 @@ var MAPPING = {
         'Birth Year':              { type: 'string', maxLen: 4, pattern: '^(\\d{4})?$' },
         'Alive/Deceased':          { type: 'enum',   enum: ['Alive','Deceased','Unknown',''] },
         'Retired':                 { type: 'enum',   enum: ['TRUE','FALSE',''] },
+        'Medical Doctor':          { type: 'enum',   enum: ['TRUE','FALSE',''] },
         'Death Year':              { type: 'string', maxLen: 4, pattern: '^(\\d{4})?$' },
         'Photo URL':               { type: 'url',    maxLen: 500 },
         // Administrative geography -- genuine 3-tier model (Village/
