@@ -2024,6 +2024,8 @@
     .db-scholar-card:has(.db-scholar-card__gs.is-missing) .db-scholar-card__flag,
     .db-scholar-card:has(.db-scholar-card__orcid.is-missing) .db-scholar-card__flag { right: 62px; }
     .db-scholar-card:has(.db-scholar-card__gs.is-missing):has(.db-scholar-card__orcid.is-missing) .db-scholar-card__flag { right: 18px; }
+    /* Doctor cards: slightly smaller banner title so it clears the flag when all four icons show. */
+    .db-scholar-card:has(.db-scholar-card__md) .db-scholar-card__conf-label { font-size: 16.5px; letter-spacing: 0.06em; }
 
     /* Pagination controls */
     .db-pager {
