@@ -1455,6 +1455,18 @@
     if (!host) return;
     const { confRows, provRows, totals } = buildB2ConfederacyRollup();
     const parts = [];
+    // Shared Panel B2 table look (Dec 2026); the bar/list layout below is
+    // kept as a fallback if the shared table script is missing.
+    if (window.B2StudyTable && window.B2StudyTable.renderConfView) {
+      const otherN = totals.other;
+      window.B2StudyTable.renderConfView(host, {
+        groupTitle: 'By Confederacy', groupHeader: 'Confederacy', rows: confRows, colors: CONF_COLORS,
+        untagged: { masters: totals.unmatchedMasters || 0, phd: totals.unmatchedPhd || 0 },
+        provTitle: 'By Province · descending by total', provHeader: 'Province', provRows: provRows,
+        noteHtml: otherN ? ('<p class="db-world-conf-list__note"><b>Note.</b> ' + otherN + ' other higher-degree ' + (otherN === 1 ? 'thesis is' : 'theses are') + ' not included in the Masters/PhD tally. The Untagged row shrinks as village and province fields are completed on the Scholars sheet.</p>') : ''
+      });
+      return;
+    }
 
     // "BY CONFEDERACY" label is appended with running totals for the
     // 3 confederacies only (untagged is called out separately below).

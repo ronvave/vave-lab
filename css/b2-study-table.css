@@ -145,3 +145,14 @@
 }
 .b2t .b2t__row--uni .db-world-uni-row__name:hover { color: #0a2740; }
 .db-world-uni-list.b2t-host { margin-top: 10px; }
+
+/* Grouped views (Confederacy & Province, Island Division, Clan, etc.) use the
+   same table (Dec 2026). */
+.b2t-groups.b2t-host {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; margin: 6px 0 14px;
+}
+.b2t .b2t__group-name {
+  display: flex; align-items: center; gap: 10px; color: #0f4466; font: 700 1.08rem 'Source Sans Pro', sans-serif;
+}
+.b2t__swatch { flex: 0 0 auto; width: 14px; height: 14px; border-radius: 4px; box-shadow: 0 0 0 1px rgba(0,0,0,.10); }
+.b2t .b2t__row--pinned { background: rgba(241,229,207,0.55); }

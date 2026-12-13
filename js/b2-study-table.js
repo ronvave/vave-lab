@@ -338,5 +338,64 @@
       function () { renderUniversities(host, unis, opts); });
   }
 
-  window.B2StudyTable = { flag: function (name, iso) { return flagEl({ name: name, iso: iso }); }, renderCountries: renderCountries, renderUniversities: renderUniversities, renderRegions: renderRegions, regionHost: regionHost, setTallies: setTallies };
+  // Grouped views (Confederacy & Province, Island Division, Clan, etc.):
+  // the same two-column sortable table, with a colour swatch per row.
+  // Names are plain text (these rows are not filters). `pinned` rows (e.g.
+  // Untagged) always stay at the end. Dec 2026.
+  function groupRow(g) {
+    var row = document.createElement('div');
+    row.className = 'b2t__row b2t__row--group' + (g.pinned ? ' b2t__row--pinned' : '');
+    row.setAttribute('role', 'row');
+    var cell = document.createElement('span');
+    cell.className = 'b2t__name-cell b2t__group-name';
+    var sw = document.createElement('span');
+    sw.className = 'b2t__swatch';
+    sw.style.background = g.color || '#94a3b8';
+    sw.setAttribute('aria-hidden', 'true');
+    cell.appendChild(sw);
+    cell.appendChild(document.createTextNode(g.name));
+    row.appendChild(cell);
+    numCells(row, g);
+    return row;
+  }
+  function renderGroups(host, rows, opts) {
+    if (!host) return;
+    opts = opts || {};
+    var main = [], pinned = [];
+    (rows || []).forEach(function (r) { (r.pinned ? pinned : main).push(r); });
+    var list = sorted(main).concat(pinned);
+    columns(host, list, opts.label || 'Name', function (col, g) { col.appendChild(groupRow(g)); },
+      function () { renderGroups(host, rows, opts); });
+  }
+  function esc2(s) { return esc(s); }
+  // Whole Confederacy-style view: label with totals, group table, optional
+  // second-level (province/district) table, optional note.
+  function renderConfView(host, o) {
+    if (!host) return;
+    var rows = (o.rows || []).slice().sort(function (a, b) { return totalOf(b) - totalOf(a) || String(a.name).localeCompare(String(b.name)); });
+    var t = rows.reduce(function (a, r) { return { m: a.m + num(r.masters), p: a.p + num(r.phd), t: a.t + totalOf(r) }; }, { m: 0, p: 0, t: 0 });
+    var html = '<div class="db-world-conf-list__label">' + esc2(o.groupTitle) + ' ' +
+      '<span class="db-world-conf-list__label-totals">Total ' + t.t + ' | Masters ' + t.m + ' | PhD ' + t.p + '</span></div>' +
+      '<div class="b2t-groups" data-b2g="groups"></div>';
+    if (o.provTitle) {
+      html += '<div class="db-world-conf-list__prov-label">' + esc2(o.provTitle) + '</div>';
+      html += (o.provRows && o.provRows.length) ? '<div class="b2t-groups" data-b2g="prov"></div>' : '<p class="db-conf-narrative">No provinces matched yet.</p>';
+    }
+    if (o.noteHtml) html += o.noteHtml;
+    host.innerHTML = html;
+    var colors = o.colors || {};
+    var gRows = rows.map(function (r) { return { name: r.name, masters: num(r.masters), phd: num(r.phd), total: totalOf(r), color: colors[r.name] || '#94a3b8' }; });
+    if (o.untagged) gRows.push({ name: 'Untagged', masters: num(o.untagged.masters), phd: num(o.untagged.phd), total: num(o.untagged.masters) + num(o.untagged.phd), color: '#94a3b8', pinned: true });
+    renderGroups(host.querySelector('[data-b2g="groups"]'), gRows, { label: o.groupHeader });
+    var ph = host.querySelector('[data-b2g="prov"]');
+    if (ph) renderGroups(ph, o.provRows.map(function (r) { return { name: r.name, masters: num(r.masters), phd: num(r.phd), total: totalOf(r), color: colors[r.conf] || '#94a3b8' }; }), { label: o.provHeader });
+  }
+  // Single-table grouped view (Clan, ʻĀiga, area council ...).
+  function renderGroupList(host, o) {
+    if (!host) return;
+    host.innerHTML = '<div class="db-world-conf-list__prov-label">' + esc2(o.title) + '</div><div class="b2t-groups" data-b2g="groups"></div>';
+    renderGroups(host.querySelector('[data-b2g="groups"]'), o.rows || [], { label: o.header });
+  }
+
+  window.B2StudyTable = { flag: function (name, iso) { return flagEl({ name: name, iso: iso }); }, renderCountries: renderCountries, renderUniversities: renderUniversities, renderRegions: renderRegions, renderGroups: renderGroups, renderConfView: renderConfView, renderGroupList: renderGroupList, regionHost: regionHost, setTallies: setTallies };
 })();

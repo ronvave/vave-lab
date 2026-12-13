@@ -1610,6 +1610,18 @@
     if (!host) return;
     const { confRows, provRows, totals } = buildB2ProvinceGroupRollup();
     const parts = [];
+    // Shared Panel B2 table look (Dec 2026); the bar/list layout below is
+    // kept as a fallback if the shared table script is missing.
+    if (window.B2StudyTable && window.B2StudyTable.renderConfView) {
+      const otherN = totals.other;
+      window.B2StudyTable.renderConfView(host, {
+        groupTitle: 'By Province', groupHeader: 'Province', rows: confRows, colors: CONF_COLORS,
+        untagged: { masters: totals.unmatchedMasters || 0, phd: totals.unmatchedPhd || 0 },
+        provTitle: null,
+        noteHtml: otherN ? ('<p class="db-world-conf-list__note"><b>Note.</b> ' + otherN + ' other higher-degree ' + (otherN === 1 ? 'thesis is' : 'theses are') + ' not included in the Masters/PhD tally. The Untagged row shrinks as village and province fields are completed on the Scholars sheet.</p>') : ''
+      });
+      return;
+    }
 
     // "BY CONFEDERACY" label is appended with running totals for the
     // 3 confederacies only (untagged is called out separately below).
@@ -1894,7 +1906,18 @@
             `<span class="db-world-total">Total ${c.total}</span> ` +
             `· ${c.unis.length} ${c.unis.length === 1 ? 'university' : 'universities'}`;
         }
-        if (uniHost) {
+        if (uniHost && window.B2StudyTable && window.B2StudyTable.renderUniversities) {
+          const rows = c.unis.map(u => ({
+            name: u.university,
+            masters: u.mastersScholars.length,
+            phd: u.phdScholars.length,
+            unknown: (u.unknownScholars || []).length
+          })).sort((a, b) => (b.masters + b.phd + b.unknown) - (a.masters + a.phd + a.unknown) || a.name.localeCompare(b.name));
+          window.B2StudyTable.renderUniversities(uniHost, rows, {
+            selected: state.worldSelectedUniversity,
+            onSelect: name => selectWorldUniversity(name)
+          });
+        } else if (uniHost) {
           uniHost.innerHTML = '';
           c.unis.slice().sort((a, b) => {
             const at = a.phdScholars.length + a.mastersScholars.length + (a.unknownScholars || []).length;

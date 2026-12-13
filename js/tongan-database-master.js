@@ -1514,6 +1514,18 @@
     if (!host) return;
     const { confRows, provRows, totals } = buildB2ConfederacyRollup();
     const parts = [];
+    // Shared Panel B2 table look (Dec 2026); the bar/list layout below is
+    // kept as a fallback if the shared table script is missing.
+    if (window.B2StudyTable && window.B2StudyTable.renderConfView) {
+      const otherN = totals.other;
+      window.B2StudyTable.renderConfView(host, {
+        groupTitle: 'By Island Division', groupHeader: 'Island Division', rows: confRows, colors: CONF_COLORS,
+        untagged: { masters: totals.unmatchedMasters || 0, phd: totals.unmatchedPhd || 0 },
+        provTitle: 'By Province · descending by total', provHeader: 'Province', provRows: provRows,
+        noteHtml: otherN ? ('<p class="db-world-conf-list__note"><b>Note.</b> ' + otherN + ' other higher-degree ' + (otherN === 1 ? 'thesis is' : 'theses are') + ' not included in the Masters/PhD tally. The Untagged row shrinks as village and province fields are completed on the Scholars sheet.</p>') : ''
+      });
+      return;
+    }
 
     // "BY CONFEDERACY" label is appended with running totals for the
     // 3 confederacies only (untagged is called out separately below).
@@ -1663,6 +1675,13 @@
         });
       });
     });
+    if (window.B2StudyTable && window.B2StudyTable.renderGroupList) {
+      window.B2StudyTable.renderGroupList(host, {
+        title: 'Completed degrees by paternal clan', header: 'Clan',
+        rows: CLANS.map((name, i) => { const c = counts.get(name); return { name, masters: c.masters, phd: c.phd, total: c.masters + c.phd, color: clanColor(i) }; })
+      });
+      return;
+    }
     const html = CLANS.map((name, i) => {
       const c = counts.get(name);
       return `<div class="db-world-conf-list__prov-row"><span class="db-world-conf-list__prov-swatch" style="background:${clanColor(i)}"></span><span class="db-world-conf-list__prov-name">${escapeHtml(name)}</span><span class="db-world-conf-list__counts"><b>M</b> ${c.masters}<span class="pipe"></span><b>PhD</b> ${c.phd}<span class="pipe"></span><span class="db-world-total">Total ${c.masters + c.phd}</span></span></div>`;
@@ -1841,7 +1860,18 @@
             `<span class="db-world-total">Total ${c.total}</span> ` +
             `· ${c.unis.length} ${c.unis.length === 1 ? 'university' : 'universities'}`;
         }
-        if (uniHost) {
+        if (uniHost && window.B2StudyTable && window.B2StudyTable.renderUniversities) {
+          const rows = c.unis.map(u => ({
+            name: u.university,
+            masters: u.mastersScholars.length,
+            phd: u.phdScholars.length,
+            unknown: (u.unknownScholars || []).length
+          })).sort((a, b) => (b.masters + b.phd + b.unknown) - (a.masters + a.phd + a.unknown) || a.name.localeCompare(b.name));
+          window.B2StudyTable.renderUniversities(uniHost, rows, {
+            selected: state.worldSelectedUniversity,
+            onSelect: name => selectWorldUniversity(name)
+          });
+        } else if (uniHost) {
           uniHost.innerHTML = '';
           c.unis.slice().sort((a, b) => {
             const at = a.phdScholars.length + a.mastersScholars.length + (a.unknownScholars || []).length;
