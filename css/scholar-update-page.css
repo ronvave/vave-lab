@@ -1,0 +1,29 @@
+/* Standalone verified Update info page (private edit link or ORCID). */
+body{margin:0;background:#e9e4d6;font-family:'DM Sans',system-ui,sans-serif;color:#18181b}
+.su-wrap{display:flex;justify-content:center;padding:32px 16px 60px}
+.su-card{width:100%;max-width:720px;background:#fff;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.15);padding:26px 30px}
+.su-title{font-family:'Cormorant Garamond',Georgia,serif;font-size:32px;font-weight:600;margin:0 0 4px}
+.su-pill{display:inline-block;background:#1f8a4c;color:#fff;border-radius:999px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:700;padding:3px 10px;margin-left:8px;vertical-align:6px}
+.su-sub{font-size:15px;color:#18181b;margin:0 0 14px}
+.su-ok{background:#e7f6ec;border-left:4px solid #1f8a4c;padding:10px 12px;border-radius:6px;font-size:14px;color:#14532d;margin-bottom:16px}
+.su-err{background:#fdecee;border-left:4px solid #b23a48;padding:10px 12px;border-radius:6px;font-size:14px;color:#7f1d1d;margin-bottom:16px}
+.su-card fieldset{border:1px solid #d4d4d8;border-radius:10px;padding:10px 14px 14px;margin:0 0 14px}
+.su-card fieldset.su-pat{border:2px solid #0f5c9b}
+.su-card fieldset.su-mat{border:2px solid #222}
+.su-card legend{font-weight:700;font-size:15px;padding:0 6px}
+.su-tag{display:inline-block;background:#5b3a17;color:#fff;border-radius:6px;padding:1px 8px;font-size:12px;font-weight:700;margin-left:6px}
+.su-g{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.su-full{grid-column:1/-1}
+.su-card label{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
+.su-card input[type=text],.su-card input[type=email],.su-card input[type=url],.su-card input[type=number],.su-card select,.su-card textarea{box-sizing:border-box;width:100%;border:1px solid #c4c4cc;border-radius:7px;padding:9px 10px;font:inherit;font-size:14px;background:#fff;color:#18181b}
+.su-card input[readonly]{background:#f3efe2}
+.su-card small,.su-small{display:block;font-size:12.5px;color:#18181b;margin-top:5px}
+.su-req{color:#b23a48}
+.su-check{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px}
+.su-check input{width:auto;margin:0}
+.su-act{display:flex;justify-content:flex-end;gap:10px;margin-top:6px}
+.su-btn{border-radius:8px;padding:10px 16px;font:inherit;font-weight:600;font-size:14px;border:1px solid transparent;cursor:pointer}
+.su-primary{background:#062f35;color:#fff}
+.su-primary[disabled]{opacity:.6;cursor:default}
+.su-ghost{background:#fff;color:#b23a48;border-color:#b23a48}
+.su-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}

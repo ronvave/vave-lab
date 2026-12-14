@@ -9185,8 +9185,9 @@
 
     const salutation = String(profile.salutation || '').trim();
     setVal('db-sf-salutation',   /^(Dr|Prof)$/i.test(salutation) ? salutation + '.' : salutation);
-    setVal('db-sf-village',      profile.village || '');
-    setVal('db-sf-paternal',     profile.paternalProvince || '');
+    // Family and home-place details are private (edit access): never pre-filled here.
+    setVal('db-sf-village',      '');
+    setVal('db-sf-paternal',     '');
     setVal('db-sf-title',        profile.title || '');
     { const rc = document.getElementById('db-sf-retired'); if (rc) rc.checked = profile.retired === true; }
     setVal('db-sf-institution',  profile.institution || '');

@@ -315,18 +315,22 @@ document.addEventListener('DOMContentLoaded', () => {
   function enhanceUpdateForm(){
     const modal=document.getElementById('db-submit-modal'),form=document.getElementById('db-submit-form');if(!modal||!form)return;
     const sid=inferOpenScholarId();if(sid)modal.dataset.scholarId=sid;const found=profileForOpenForm(sid,form);const p=found?.profile||{};
+    // Edit access (Fiji): family and home-place details are private. The public
+    // Update info form never pre-fills them; verified people use the private
+    // update page instead. Blank values are not submitted unless typed.
+    const geoPrivate=/itaukei-research-database-master/.test(location.pathname);const pg=geoPrivate?{}:p;
     if(form.dataset.scholarEnhanced==='1'){
       const set=(name,value)=>{const el=form.querySelector('[name="'+name+'"]');if(el&&el.type!=='file')el.value=value==null?'':String(value)};
-      set('paternal_province',clean(p.paternalProvince));set('paternal_district',clean(p.paternalDistrict));set('paternal_village',clean(p.paternalVillage));set('paternal_island',clean(p.paternalIsland));
-      set('maternal_province',clean(p.maternalProvince));set('maternal_district',clean(p.maternalDistrict));set('maternal_village',clean(p.maternalVillage));set('maternal_island',clean(p.maternalIsland));
-      set('paternal_confederacy',PROV_CONF[clean(p.paternalProvince)]||clean(p.paternalConfederacy));set('maternal_confederacy',PROV_CONF[clean(p.maternalProvince)]||clean(p.maternalConfederacy));set('gender',p.gender||'');
+      set('paternal_province',clean(pg.paternalProvince));set('paternal_district',clean(pg.paternalDistrict));set('paternal_village',clean(pg.paternalVillage));set('paternal_island',clean(pg.paternalIsland));
+      set('maternal_province',clean(pg.maternalProvince));set('maternal_district',clean(pg.maternalDistrict));set('maternal_village',clean(pg.maternalVillage));set('maternal_island',clean(pg.maternalIsland));
+      set('paternal_confederacy',PROV_CONF[clean(pg.paternalProvince)]||clean(pg.paternalConfederacy));set('maternal_confederacy',PROV_CONF[clean(pg.maternalProvince)]||clean(pg.maternalConfederacy));set('gender',p.gender||'');
       const master=p.masters||{},phd=p.phd||{};set('masters_university',master.university||p.mastersUniversity||'');set('masters_country',master.country||p.mastersCountry||'');set('masters_year',master.year||p.mastersYear||'');set('masters_thesis_url',master.url||'');
       set('phd_university',phd.university||p.phdUniversity||'');set('phd_country',phd.country||p.phdCountry||'');set('phd_year',phd.year||p.phdYear||'');set('phd_thesis_url',phd.url||'');
       form.querySelectorAll('input[type="file"]').forEach(el=>{el.value=''});form.dispatchEvent(new Event('scholar-form-ready'));return;
     }
     form.dataset.scholarEnhanced='1';
     const fieldsets=Array.from(form.querySelectorAll(':scope > fieldset'));const who=fieldsets.find(fs=>/who is submitting/i.test(fs.querySelector('legend')?.textContent||''));const scholar=fieldsets.find(fs=>/scholar profile/i.test(fs.querySelector('legend')?.textContent||''));const grad=fieldsets.find(fs=>/graduate studies/i.test(fs.querySelector('legend')?.textContent||''));
-    if(who){who.insertAdjacentElement('afterend',geoFieldset('Paternal',p));who.nextElementSibling.insertAdjacentElement('afterend',geoFieldset('Maternal',p))}
+    if(who){who.insertAdjacentElement('afterend',geoFieldset('Paternal',pg));who.nextElementSibling.insertAdjacentElement('afterend',geoFieldset('Maternal',pg))}
     if(scholar){
       // Remove legacy village/paternal fields from Scholar profile because they now live in lineage-specific blocks.
       scholar.querySelectorAll('input,select').forEach(el=>{const n=(el.name||'').toLowerCase(),id=(el.id||'').toLowerCase();if(n==='village'||n==='paternal_province'||id==='db-sf-village'||id==='db-sf-paternal'){const holder=el.closest('div');if(holder)holder.remove()}});

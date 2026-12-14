@@ -258,6 +258,7 @@ function doGet(e) {
     if (action === 'readScholarSubmissionAttachment') {
       return handleReadScholarSubmissionAttachment_(params);
     }
+    if (action === 'readEditAccessRequests') return handleReadEditAccessRequests_(params);
     if (action === 'readNewsSubmissions') return fijiNewsRead_(params);
     if (action === 'previewNewsLink') return fijiNewsPreview_(params);
     return jsonOut_({ status: 'bad_request', reason: 'unknown-action' }, 400);
@@ -415,6 +416,9 @@ function doPost(e) {
     // Public scholar geography submission is authenticated by the scholar's opaque 40-hex share token, not the Admin shared secret.
     if (action === 'submitPublicationGeography') return handlePublicPublicationGeographySubmission_(body);
     if (action === 'submitScholarProfileUpdate') return handlePublicScholarProfileSubmission_(body);
+    // Edit access (edit-access.gs): request a private link, or open the verified form.
+    if (action === 'submitEditAccessRequest') return handleSubmitEditAccessRequest_(body);
+    if (action === 'readVerifiedProfile') return handleReadVerifiedProfile_(body);
     // Public Panel A3 "Share a story" link: no secret; honeypot, timing and daily limits apply.
     if (action === 'submitNewsStory') return fijiNewsSubmit_(body);
     if (!checkAuth_(body)) return jsonOut_({ status: 'unauthorized' }, 401);
@@ -424,6 +428,7 @@ function doPost(e) {
     if (action === 'resolveScholarProfileSubmission') return handleResolveScholarProfileSubmission_(body);
     if (action === 'resolveNewsSubmission') return fijiNewsResolve_(body);
     if (action === 'banScholarSubmitter') return handleBanScholarSubmitter_(body);
+    if (action === 'resolveEditAccessRequest') return handleResolveEditAccessRequest_(body);
     if (action === 'ping')  return jsonOut_({ status: 'ok', pong: true, writeEnabled: true });
     return jsonOut_({ status: 'bad_request', reason: 'unknown-action' }, 400);
   } catch (err) {
@@ -867,10 +872,15 @@ function saveScholarSubmissionFiles_(ss, sid, submissionId, files) {
 
 function handlePublicScholarProfileSubmission_(body) {
   var ss = geoSs_(), sid = String(body.scholarId || '').toUpperCase(), token = String(body.shareToken || '').trim();
-  if (!validScholarShareToken_(ss, sid, token)) return jsonOut_({ status:'unauthorized', reason:'invalid-scholar-share-token' }, 401);
+  // Verified submissions (private link or ORCID, edit-access.gs) come from the
+  // standalone update page and replace the public share-token check. The
+  // private link is used up after the row is saved.
+  var verified = !!(body.editToken || body.orcidSession);
+  if (verified) { if (!eaVerify_(ss, { scholarId: sid, editToken: body.editToken, orcidSession: body.orcidSession })) return jsonOut_({ status:'unauthorized', reason:'verified-link-not-valid' }, 401); }
+  else if (!validScholarShareToken_(ss, sid, token)) return jsonOut_({ status:'unauthorized', reason:'invalid-scholar-share-token' }, 401);
   var name = String(body.submitterName || '').trim(), email = String(body.submitterEmail || '').trim(), rel = String(body.submitterRelationship || '').trim();
-  if (!name || !rel || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return jsonOut_({ status:'bad_request', reason:'valid-name-email-and-relationship-required' }, 400);
-  if (isScholarSubmitterBlocked_(ss,email)) return jsonOut_({status:'forbidden',reason:'submissions-from-this-email-are-blocked'},403);
+  if (!name || !rel || (!verified && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) || (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))) return jsonOut_({ status:'bad_request', reason:'valid-name-email-and-relationship-required' }, 400);
+  if (email && isScholarSubmitterBlocked_(ss,email)) return jsonOut_({status:'forbidden',reason:'submissions-from-this-email-are-blocked'},403);
   var now = new Date(), submissionId = 'SPS-' + Utilities.formatDate(now, TIMEZONE, 'yyyyMMddHHmmss') + '-' + Utilities.getUuid().slice(0,8);
   var fieldsJson, structuredJson;
   try {
@@ -884,9 +894,13 @@ function handlePublicScholarProfileSubmission_(body) {
     String(body.scholarName || '').slice(0,240), name.slice(0,160), email.slice(0,240), rel.slice(0,100),
     String(body.profileUrl || '').slice(0,700), fieldsJson, structuredJson, JSON.stringify(attachments), '', '', '', ''];
   var lock = LockService.getScriptLock(); lock.waitLock(LOCK_WAIT_MS);
-  try { var sh = ensureScholarSubmissionSheet_(ss); sh.getRange(sh.getLastRow()+1,1,1,SCHOLAR_SUBMISSION_HEADERS.length).setValues([row]); }
+  var verifiedLabel = '';
+  try {
+    if (verified) { verifiedLabel = eaConsumeForSubmission_(ss, body, sid) || ''; if (!verifiedLabel) return jsonOut_({ status:'unauthorized', reason:'verified-link-not-valid' }, 401); row[7] = (rel + ' · ' + verifiedLabel).slice(0,240); }
+    var sh = ensureScholarSubmissionSheet_(ss); sh.getRange(sh.getLastRow()+1,1,1,SCHOLAR_SUBMISSION_HEADERS.length).setValues([row]);
+  }
   finally { lock.releaseLock(); }
-  return jsonOut_({ status:'ok', submissionId:submissionId, queued:1, attachments:attachments.length });
+  return jsonOut_({ status:'ok', submissionId:submissionId, queued:1, attachments:attachments.length, verified: verifiedLabel });
 }
 
 function handleReadScholarProfileSubmissions_(params) {

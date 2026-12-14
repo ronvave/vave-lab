@@ -1,0 +1,240 @@
+/*
+ * Standalone verified Update info page (Fiji pilot).
+ *
+ * Opened two ways:
+ *   1. fiji-scholar-update.html#edit=<64 hex>   private link created in Admin
+ *   2. fiji-scholar-update.html?sid=ITK-Sxxxx&orcid=1  ORCID sign-in; ORCID
+ *      returns to this page with #access_token=...&state=ITK-Sxxxx
+ *
+ * Everything on file (including family and home-place details) comes from the
+ * Master through the Apps Script, and only after the server has accepted the
+ * link or the ORCID match. Nothing private is read from the public dashboard.
+ * Only fields the person changes are sent, and they go to the normal Admin
+ * review queue. A private link is used up by the first submission.
+ */
+(function () {
+  'use strict';
+  var CFG = {
+    fiji: {
+      idRe: /^ITK-S\d+$/i,
+      dashboard: 'itaukei-research-database-master.html',
+      dashboardName: 'Fiji Scholar Dashboard',
+      endpointFile: 'data/public-submit-endpoint.json',
+      provinces: { Ba: 'Kubuna', Lomaiviti: 'Kubuna', Naitasiri: 'Kubuna', Ra: 'Kubuna', Tailevu: 'Kubuna',
+        Kadavu: 'Burebasaga', 'Nadroga/Navosa': 'Burebasaga', Namosi: 'Burebasaga', Rewa: 'Burebasaga', Serua: 'Burebasaga',
+        Bua: 'Tovata', Cakaudrove: 'Tovata', Lau: 'Tovata', Macuata: 'Tovata' }
+    }
+  };
+  var root = document.getElementById('su-root');
+  var cfg = CFG[(root && root.dataset.country) || 'fiji'];
+  var auth = {}, baseline = {}, session = null;
+
+  function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function status(html, kind) { root.innerHTML = '<h1 class="su-title">Update info for this scholar</h1><div class="' + (kind === 'error' ? 'su-err' : 'su-ok') + '">' + html + '</div><p class="su-sub"><a href="' + cfg.dashboard + '">Go to the ' + esc(cfg.dashboardName) + '</a></p>'; }
+
+  var endpointPromise = null;
+  function endpointInfo() {
+    if (!endpointPromise) endpointPromise = fetch(cfg.endpointFile, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!/^https:\/\/script\.google\.com\//i.test(String(j.endpoint || ''))) throw new Error('Submission service is not configured.');
+      return j;
+    });
+    return endpointPromise;
+  }
+  function post(body) {
+    return endpointInfo().then(function (info) {
+      return fetch(info.endpoint, { method: 'POST', body: JSON.stringify(body), headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow' });
+    }).then(function (r) { return r.json(); });
+  }
+
+  var REASONS = {
+    'link-not-valid': 'This private link has expired, has already been used, or was cancelled. Please ask for a new one with Request edit access on the scholar\u2019s card.',
+    'orcid-does-not-match': 'The ORCID iD you signed in with does not match the ORCID iD on this scholar\u2019s profile. Family members, and scholars whose ORCID is not on the profile, can use Request edit access instead.',
+    'no-orcid-on-profile': 'This profile has no ORCID iD on file, so ORCID sign-in cannot be used. Please use Request edit access on the scholar\u2019s card instead.',
+    'orcid-sign-in-failed': 'ORCID sign-in did not complete. Please try again.',
+    'verified-link-not-valid': 'This link has already been used or has expired, so the update could not be sent. Please request a new link.'
+  };
+
+  // ------------------------------------------------------------------ start
+  function start() {
+    var hash = new URLSearchParams(location.hash.replace(/^#/, ''));
+    var qs = new URLSearchParams(location.search);
+    // Remove secrets from the address bar and history straight away.
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+
+    var edit = String(hash.get('edit') || '').toLowerCase();
+    if (/^[a-f0-9]{64}$/.test(edit)) { auth = { editToken: edit }; return open({ action: 'readVerifiedProfile', editToken: edit }); }
+
+    var orcidToken = hash.get('access_token'), state = String(hash.get('state') || '').toUpperCase();
+    if (orcidToken && cfg.idRe.test(state)) return open({ action: 'readVerifiedProfile', orcidAccessToken: orcidToken, scholarId: state });
+    if (hash.get('error')) return status(REASONS['orcid-sign-in-failed'], 'error');
+
+    var sid = String(qs.get('sid') || '').toUpperCase();
+    if (qs.get('orcid') === '1' && cfg.idRe.test(sid)) {
+      return endpointInfo().then(function (info) {
+        if (!info.orcidClientId) return status('ORCID sign-in is not switched on yet. Please use Request edit access on the scholar\u2019s card.', 'error');
+        var redirect = location.origin + location.pathname;
+        location.href = 'https://orcid.org/oauth/authorize?' + new URLSearchParams({
+          client_id: info.orcidClientId, response_type: 'token', scope: 'openid', redirect_uri: redirect, state: sid }).toString();
+      }).catch(function (e) { status(esc(e.message), 'error'); });
+    }
+    status('This page only opens from a private edit link or ORCID sign-in. To update a profile, open the scholar\u2019s card on the dashboard and choose Update info.', 'error');
+  }
+
+  function open(body) {
+    post(body).then(function (j) {
+      if (!j || j.status !== 'ok') return status(esc(REASONS[j && j.reason] || 'This link could not be checked. Please try again later.'), 'error');
+      session = j;
+      if (j.mode === 'orcid') {
+        auth = { orcidSession: j.orcidSession };
+        setTimeout(function () { status('This page closed after ' + (j.sessionMinutes || 30) + ' minutes. Please sign in with ORCID again if you still need to make changes.', 'error'); }, (j.sessionMinutes || 30) * 60000);
+      }
+      render(j);
+    }).catch(function () { status('The update service could not be reached. Please try again in a minute.', 'error'); });
+  }
+
+  // ------------------------------------------------------------------ form
+  function input(name, value, type, extra) { return '<input type="' + (type || 'text') + '" name="' + name + '" id="su-' + name + '" value="' + esc(value) + '"' + (extra || '') + '>'; }
+  function field(label, html, cls, help) { return '<div class="' + (cls || '') + '"><label>' + label + '</label>' + html + (help ? '<small>' + help + '</small>' : '') + '</div>'; }
+  function provSelect(name, value) {
+    var opts = '<option value="">(select)</option>' + Object.keys(cfg.provinces).map(function (p) { return '<option' + (p === value ? ' selected' : '') + '>' + esc(p) + '</option>'; }).join('');
+    if (value && !cfg.provinces[value]) opts += '<option selected>' + esc(value) + '</option>';
+    return '<select name="' + name + '" id="su-' + name + '">' + opts + '</select>';
+  }
+  function geo(which, f) {
+    var w = which.toLowerCase(), prov = f[w + '_province'] || '';
+    return '<fieldset class="su-' + (w === 'paternal' ? 'pat' : 'mat') + '"><legend>' + which + ' geography' + (w === 'maternal' ? '<span class="su-tag">private, on file</span>' : '') + '</legend><div class="su-g">' +
+      field(which + ' Province', provSelect(w + '_province', prov)) +
+      field(which + ' Confederacy (derived)', '<input type="text" readonly data-derived="' + w + '" value="' + esc(cfg.provinces[prov] || '') + '">') +
+      field(which + ' District', input(w + '_district', f[w + '_district'])) +
+      field(which + ' Village', input(w + '_village', f[w + '_village'])) +
+      field(which + ' Island', input(w + '_island', f[w + '_island'])) +
+      '</div>' + (w === 'maternal' ? '<small>Private. Used by the Vave Lab only and never shown on the public dashboard.</small>' : '') + '</fieldset>';
+  }
+  function degree(stage, key, f) {
+    return '<fieldset><legend>' + stage + '</legend><div class="su-g">' +
+      field(stage + ' \u2014 University', input(key + '_university', f[key + '_university'])) +
+      field(stage + ' \u2014 Country', input(key + '_country', f[key + '_country'])) +
+      field(stage + ' \u2014 Year completed', input(key + '_year', f[key + '_year'], 'number', ' min="1950" max="2035"')) +
+      field('Link to ' + stage + ' thesis / degree', input(key + '_thesis_url', f[key + '_thesis_url'], 'url', ' placeholder="https://\u2026"')) +
+      '</div></fieldset>';
+  }
+
+  function niceDay(ts) {
+    var d = new Date(String(ts || '').replace(' ', 'T'));
+    return isNaN(d) ? String(ts || '').slice(0, 10) : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+
+  function render(j) {
+    var f = j.fields || {}, isLink = j.mode === 'link';
+    var rel = isLink ? (j.relationship || '') : 'I am this scholar';
+    var banner = isLink
+      ? 'Verified by private link. It works for one update and expires ' + esc(niceDay(j.expires)) + '.'
+      : 'Verified through ORCID (' + esc(j.orcid) + ', matches this profile). This page closes after ' + (j.sessionMinutes || 30) + ' minutes.';
+    var sal = f.salutation || '';
+    root.innerHTML =
+      '<h1 class="su-title">Update info for this scholar<span class="su-pill">Verified</span></h1>' +
+      '<p class="su-sub">Updating the profile of <strong>' + esc(j.scholarName) + '</strong>. All details on file are pre-filled. Change only what needs correcting.</p>' +
+      '<div class="su-ok">' + banner + ' Changes are reviewed by the Vave Lab team before the profile is updated.</div>' +
+      '<form id="su-form" novalidate>' +
+      '<div class="su-hp" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>' +
+      '<fieldset><legend>Who is submitting this</legend><div class="su-g">' +
+        field('Your name <span class="su-req">*</span>', '<input type="text" id="su-yourname" maxlength="120" value="' + esc(isLink ? j.requesterName : '') + '">') +
+        field('Relationship', '<input type="text" id="su-rel" readonly value="' + esc(rel) + '">') +
+        field('Your email (optional)', '<input type="email" id="su-email" maxlength="200">', 'su-full', 'Only if you would like us to contact you about this update.') +
+      '</div></fieldset>' +
+      geo('Paternal', f) + geo('Maternal', f) +
+      '<fieldset><legend>Scholar profile</legend><div class="su-g">' +
+        field('Salutation', '<select name="salutation" id="su-salutation">' + ['', 'Dr.', 'Prof.', 'Mr.', 'Mrs.', 'Ms.'].map(function (s) { return '<option value="' + s + '"' + (s === sal ? ' selected' : '') + '>' + (s || '(none)') + '</option>'; }).join('') + (sal && ['Dr.', 'Prof.', 'Mr.', 'Mrs.', 'Ms.'].indexOf(sal) < 0 ? '<option selected>' + esc(sal) + '</option>' : '') + '</select>') +
+        field('Gender', '<select name="gender" id="su-gender">' + ['', 'Female', 'Male'].map(function (s) { return '<option value="' + s + '"' + (s === (f.gender || '') ? ' selected' : '') + '>' + (s || '(not stated)') + '</option>'; }).join('') + (f.gender && ['Female', 'Male'].indexOf(f.gender) < 0 ? '<option selected>' + esc(f.gender) + '</option>' : '') + '</select>') +
+        field('Professional title', input('title', f.title)) +
+        field('Department', input('department', f.department)) +
+        field('Institution', input('institution', f.institution), 'su-full') +
+        '<div class="su-full"><label class="su-check"><input type="checkbox" name="retired" value="Yes"' + (f.retired ? ' checked' : '') + '> Retired</label></div>' +
+        field('Faculty profile URL', input('profile_url', f.profile_url, 'url')) +
+        field('Google Scholar URL', input('google_scholar_url', f.google_scholar_url, 'url')) +
+        field('ORCID iD URL', input('orcid_url', f.orcid_url, 'url'), 'su-full') +
+        field('Attach a new photo (optional)', '<input type="file" name="photo_file" accept="image/*">', 'su-full') +
+      '</div></fieldset>' +
+      degree('Masters', 'masters', f) + degree('PhD', 'phd', f) +
+      '<fieldset><legend>Anything else</legend>' +
+        field('Publications file (optional)', '<input type="file" name="publications_file" accept=".bib,.enl,.enw,.ris,.txt,.xml">', '', 'BibTeX (.bib) is preferred; EndNote and RIS files are also fine.') +
+        '<div style="margin-top:10px">' + field('Anything else we should know?', '<textarea name="notes" rows="3"></textarea>') + '</div>' +
+      '</fieldset>' +
+      '<div id="su-msg"></div>' +
+      '<div class="su-act"><button type="button" class="su-btn su-ghost" id="su-cancel">' + (isLink ? 'Cancel' : 'Sign out') + '</button><button type="submit" class="su-btn su-primary" id="su-send">Send update for review</button></div>' +
+      '</form>';
+    var form = document.getElementById('su-form');
+    form.querySelectorAll('select[name$="_province"]').forEach(function (sel) {
+      sel.addEventListener('change', function () { var w = sel.name.split('_')[0]; form.querySelector('[data-derived="' + w + '"]').value = cfg.provinces[sel.value] || ''; });
+    });
+    baseline = snapshot(form);
+    document.getElementById('su-cancel').onclick = function () { auth = {}; status('No changes were sent. ' + (isLink ? 'Your private link still works until it expires.' : 'You are signed out.')); };
+    form.addEventListener('submit', function (ev) { ev.preventDefault(); send(form, j); });
+  }
+
+  function snapshot(form) {
+    var o = {};
+    form.querySelectorAll('[name]').forEach(function (el) {
+      if (el.type === 'file' || el.name === 'website') return;
+      o[el.name] = el.type === 'checkbox' ? (el.checked ? 'Yes' : '') : String(el.value || '').trim();
+    });
+    return o;
+  }
+
+  function fileToPayload(input) {
+    var file = input.files && input.files[0];
+    if (!file) return Promise.resolve(null);
+    if (file.size > 12 * 1024 * 1024) return Promise.reject(new Error(file.name + ' is larger than the 12 MB upload limit.'));
+    return new Promise(function (resolve, reject) {
+      var r = new FileReader();
+      r.onload = function () { resolve({ field: input.name, name: file.name, type: file.type || 'application/octet-stream', size: file.size, data: String(r.result || '').replace(/^data:[^,]*,/, '') }); };
+      r.onerror = function () { reject(new Error('Could not read ' + file.name)); };
+      r.readAsDataURL(file);
+    });
+  }
+
+  function msg(kind, text) { document.getElementById('su-msg').innerHTML = '<div class="' + (kind === 'error' ? 'su-err' : 'su-ok') + '">' + esc(text) + '</div>'; }
+
+  function send(form, j) {
+    var name = document.getElementById('su-yourname').value.trim();
+    var email = document.getElementById('su-email').value.trim();
+    if (!name) return msg('error', 'Please add your name before sending.');
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return msg('error', 'That email address does not look right.');
+    var now = snapshot(form), changed = {};
+    Object.keys(now).forEach(function (k) { if (now[k] !== baseline[k]) changed[k] = now[k]; });
+    var fileInputs = Array.prototype.slice.call(form.querySelectorAll('input[type=file]'));
+    var hasFiles = fileInputs.some(function (i) { return i.files && i.files.length; });
+    if (!Object.keys(changed).length && !hasFiles) return msg('error', 'Nothing has been changed yet.');
+    var btn = document.getElementById('su-send'); btn.disabled = true; btn.textContent = 'Sending\u2026';
+    var g = function (k) { return now[k] || ''; };
+    var structured = {
+      changedFieldsOnly: true, verified: j.mode, scholar_name: j.scholarName, scholar_slug: j.scholarId,
+      submitter: { name: name, email: email, relationship: document.getElementById('su-rel').value },
+      profile: { salutation: g('salutation'), gender: g('gender'), paternalProvince: g('paternal_province'), paternalDistrict: g('paternal_district'),
+        village: g('paternal_village'), paternalIsland: g('paternal_island'), maternalProvince: g('maternal_province'), maternalDistrict: g('maternal_district'),
+        maternalVillage: g('maternal_village'), maternalIsland: g('maternal_island'), title: g('title'), institution: g('institution'), department: g('department'),
+        profileUrl: g('profile_url'), googleScholarUrl: g('google_scholar_url'), orcidUrl: g('orcid_url'), retired: g('retired') === 'Yes' },
+      masters: { university: g('masters_university'), country: g('masters_country'), year: g('masters_year'), thesisUrl: g('masters_thesis_url') },
+      phd: { university: g('phd_university'), country: g('phd_country'), year: g('phd_year'), thesisUrl: g('phd_thesis_url') },
+      notes: g('notes'), submittedAt: new Date().toISOString()
+    };
+    Promise.all(fileInputs.map(fileToPayload)).then(function (files) {
+      return post(Object.assign({
+        action: 'submitScholarProfileUpdate', scholarId: j.scholarId, scholarName: j.scholarName,
+        profileUrl: location.origin + location.pathname.replace(/[^/]*$/, '') + cfg.dashboard,
+        submitterName: name, submitterEmail: email, submitterRelationship: document.getElementById('su-rel').value,
+        fields: changed, structuredSubmission: structured, files: files.filter(Boolean)
+      }, auth));
+    }).then(function (r) {
+      if (!r || r.status !== 'ok') throw new Error(REASONS[r && r.reason] || (r && (r.reason || r.error)) || 'The update could not be sent.');
+      auth = {};
+      status('Thank you. Your update for <strong>' + esc(j.scholarName) + '</strong> is in the Vave Lab review queue. The public profile changes after review.' +
+        (j.mode === 'link' ? ' This private link has now been used and will not open again.' : ''));
+    }).catch(function (e) {
+      btn.disabled = false; btn.textContent = 'Send update for review';
+      msg('error', e.message || 'The update could not be sent. Please try again.');
+    });
+  }
+
+  start();
+})();
