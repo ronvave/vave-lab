@@ -4479,7 +4479,7 @@
     wrap.classList.toggle('is-filtered', !!(conf || prov));
     // Update per-row selection marks in the currently rendered lists.
     wrap.querySelectorAll('[data-conf-row]').forEach(r => {
-      r.classList.toggle('is-selected', r.getAttribute('data-conf-row') === (conf || ''));
+      r.classList.toggle('is-selected', !!conf && r.getAttribute('data-conf-row') === conf);
     });
     wrap.querySelectorAll('[data-prov-row]').forEach(r => {
       r.classList.toggle('is-selected', r.getAttribute('data-prov-row') === (prov || ''));
@@ -4494,7 +4494,7 @@
     label.textContent = s || 'All sectors';
     wrap.classList.toggle('is-filtered', !!s);
     wrap.querySelectorAll('[data-sector-row]').forEach(r => {
-      r.classList.toggle('is-selected', r.getAttribute('data-sector-row') === (s || ''));
+      r.classList.toggle('is-selected', !!s && r.getAttribute('data-sector-row') === s);
     });
   }
 
@@ -4514,7 +4514,7 @@
     wrap.classList.toggle('is-filtered', !!(c || inst) || state.worldMode === 'work');
     wrap.classList.toggle('is-work-mode', state.worldMode === 'work');
     wrap.querySelectorAll('[data-work-country-row]').forEach(r => {
-      r.classList.toggle('is-selected', r.getAttribute('data-work-country-row') === (c || ''));
+      r.classList.toggle('is-selected', !!c && r.getAttribute('data-work-country-row') === c);
     });
     wrap.querySelectorAll('[data-work-inst-row]').forEach(r => {
       r.classList.toggle('is-selected', r.getAttribute('data-work-inst-row') === (inst || ''));
@@ -4608,6 +4608,7 @@
         open() {
           dropdowns.forEach(d => { if (d !== api) d.close(); });
           panel.hidden = false;
+          if (typeof api.onOpen === 'function') { try { api.onOpen(); } catch (_) {} }
           btn.setAttribute('aria-expanded', 'true');
           document.addEventListener('mousedown', outside, true);
           document.addEventListener('keydown', esc);
@@ -4639,6 +4640,10 @@
     const provList  = document.querySelector('[data-db-map-fs-conf-prov-list]');
     const provTitle = document.querySelector('[data-db-map-fs-conf-prov-title]');
     const confDd = wireDropdown(confWrap, confBtn, confPanel);
+    if (confDd) confDd.onOpen = () => {
+      if (confList) confList.querySelectorAll('.is-highlighted').forEach(el => el.classList.remove('is-highlighted'));
+      renderProvList(null);
+    };
 
     function renderConfList() {
       if (!confList) return;
@@ -4663,7 +4668,10 @@
       `).join('');
       confList.querySelectorAll('[data-conf-row]').forEach(row => {
         const key = row.getAttribute('data-conf-row');
-        row.addEventListener('mouseenter', () => renderProvList(key));
+        row.addEventListener('mouseenter', () => {
+          confList.querySelectorAll('[data-conf-row]').forEach(el => el.classList.toggle('is-highlighted', el === row && !!key));
+          renderProvList(key);
+        });
         row.addEventListener('click', () => {
           state.worldConfFilter = key || null;
           state.worldProvFilter = null;
@@ -4674,16 +4682,15 @@
         });
       });
       // Initial province column: reflect current selection.
-      renderProvList(state.worldConfFilter || 'Apia Urban Area');
+      // Side column stays hidden until a row is hovered.
+      renderProvList(null);
     }
 
     function renderProvList(confKey) {
       if (!provList || !provTitle) return;
       if (!confKey || confKey === 'Unclassified') {
         provTitle.textContent = confKey === 'Unclassified' ? 'Unclassified' : 'Provinces';
-        provList.innerHTML = confKey === 'Unclassified'
-          ? '<div style="padding:10px 12px;color:#71717a;font-size:0.9rem;">No province data available.</div>'
-          : '<div style="padding:10px 12px;color:#71717a;font-size:0.9rem;">Hover a confederacy to see its provinces.</div>';
+        provList.innerHTML = '';
         return;
       }
       provTitle.textContent = `Provinces in ${confKey}`;
@@ -4750,6 +4757,10 @@
     const workIList   = document.querySelector('[data-db-map-fs-work-inst-list]');
     const workITitle  = document.querySelector('[data-db-map-fs-work-inst-title]');
     const workDd = wireDropdown(workWrap, workBtn, workPanel);
+    if (workDd) workDd.onOpen = () => {
+      if (workCList) workCList.querySelectorAll('.is-highlighted').forEach(el => el.classList.remove('is-highlighted'));
+      renderWorkInstList('');
+    };
     // Clicking the work-dropdown button flips the map into Workplace mode
     // instantly. Any other dropdown (or the Reset button) flips it back to
     // Study mode. Cross-filters (confederacy / sector) stay applied
@@ -4790,7 +4801,10 @@
       `).join('');
       workCList.querySelectorAll('[data-work-country-row]').forEach(row => {
         const c = row.getAttribute('data-work-country-row');
-        row.addEventListener('mouseenter', () => renderWorkInstList(c));
+        row.addEventListener('mouseenter', () => {
+          workCList.querySelectorAll('[data-work-country-row]').forEach(el => el.classList.toggle('is-highlighted', el === row && !!c));
+          renderWorkInstList(c);
+        });
         row.addEventListener('click', () => {
           state.worldWorkCountry = c || null;
           state.worldWorkInst = null;
@@ -4814,14 +4828,14 @@
         });
       });
       // Populate the right column with a hint on first render.
-      renderWorkInstList(state.worldWorkCountry || '');
+      renderWorkInstList('');
     }
 
     function renderWorkInstList(country) {
       if (!workIList || !workITitle) return;
       if (!country) {
         workITitle.textContent = 'Institutions';
-        workIList.innerHTML = '<div style="padding:10px 12px;color:#71717a;font-size:0.9rem;">Hover a country to see its institutions.</div>';
+        workIList.innerHTML = '';
         return;
       }
       workITitle.textContent = `Institutions in ${country}`;
@@ -4863,6 +4877,10 @@
     const regionUTitle  = document.querySelector('[data-db-map-fs-region-uni-title]');
     const regionLabel   = document.querySelector('[data-db-map-fs-region-label]');
     const regionDd = (regionWrap && regionBtn && regionPanel) ? wireDropdown(regionWrap, regionBtn, regionPanel) : null;
+    if (regionDd) regionDd.onOpen = () => {
+      hoveredRegion = null; hoveredCountry = null;
+      try { renderRegionCountryList(null); renderRegionUniList(null); refreshRegionSelectionUi(); } catch (_) {}
+    };
 
     // Which region row the mouse is currently over. Determines what shows
     // in the middle (country) column. Country hover in turn drives the
@@ -4999,10 +5017,7 @@
           regionDd && regionDd.close();
         });
       });
-      // Default the middle column to the first available region on open.
-      if (!hoveredRegion && regionRows.length) {
-        hoveredRegion = regionRows[0].region;
-      }
+      // Side columns stay hidden until a region is hovered.
       renderRegionCountryList(hoveredRegion);
       renderRegionUniList(hoveredCountry);
     }
@@ -5011,7 +5026,7 @@
       if (!regionCList) return;
       if (!regionKey) {
         regionCTitle.textContent = 'Country';
-        regionCList.innerHTML = '<div style="padding:10px 12px;color:#52525b;font-size:0.9rem;">Hover a region to see its countries.</div>';
+        regionCList.innerHTML = '';
         return;
       }
       const { regionRows, unisByCountry } = computeRegionCounts();
@@ -5051,7 +5066,7 @@
       if (!regionUList) return;
       if (!countryName) {
         regionUTitle.textContent = 'University';
-        regionUList.innerHTML = '<div style="padding:10px 12px;color:#52525b;font-size:0.9rem;">Hover a country to see its universities.</div>';
+        regionUList.innerHTML = '';
         return;
       }
       const grad = state.graduateStudies || { worldPoints: [] };
@@ -8121,11 +8136,8 @@
     function open() {
       positionPanelBelow(root, panel);
       panel.classList.add('is-visible'); root.classList.add('is-open');
-      if (!hovR) {
-        hovR = [...tree.keys()][0] || null;
-        const cs = hovR ? [...tree.get(hovR).keys()] : [];
-        hovC = cs[0] || null;
-      }
+      // Side columns stay hidden until a region is hovered.
+      hovR = null; hovC = null;
       renderRegions(); renderCountries(); renderUnis();
       document.addEventListener('mousedown', closeOnOutside, true);
       document.addEventListener('keydown', onEsc);
@@ -8168,11 +8180,8 @@
       positionPanelBelow(root, panel);
       panel.classList.add('is-visible');
       root.classList.add('is-open');
-      // Default to first parent if no hover yet
-      if (!hoveredParent) {
-        const parents = filtered ? filtered.parents : [...tree.keys()];
-        if (parents.length) setHoveredParent(parents[0]);
-      }
+      // Side column stays hidden until a parent is hovered.
+      if (!filtered) { hoveredParent = null; }
       document.addEventListener('mousedown', closeOnOutside, true);
       document.addEventListener('keydown', onEsc);
     }
@@ -12058,7 +12067,7 @@
     function paintRegionList() {
       const auth = state.b3Filter.authorship;
       const allTotal = totalFor(recs, auth);
-      let html = `<button type="button" class="db-map-fs-conf__row ${!state.b3Filter.region ? 'is-active' : ''}" data-region-pick="">All regions <span class="db-map-fs-conf__row-count">${allTotal}</span></button>`;
+      let html = `<button type="button" class="db-map-fs-conf__row" data-region-pick="">All regions <span class="db-map-fs-conf__row-count">${allTotal}</span></button>`;
       regionOrder.forEach(region => {
         const subset = regionMap.get(region);
         const n = totalFor(subset, auth);
@@ -12071,7 +12080,7 @@
     function paintCountryList() {
       const auth = state.b3Filter.authorship;
       const subset = state.b3Filter.region ? (regionMap.get(state.b3Filter.region) || []) : recs;
-      let html = `<button type="button" class="db-map-fs-conf__row ${!state.b3Filter.country ? 'is-active' : ''}" data-country-pick="">All countries <span class="db-map-fs-conf__row-count">${totalFor(subset, auth)}</span></button>`;
+      let html = `<button type="button" class="db-map-fs-conf__row" data-country-pick="">All countries <span class="db-map-fs-conf__row-count">${totalFor(subset, auth)}</span></button>`;
       subset.slice().sort((a, b) => b.total - a.total).forEach(r => {
         const n = (auth === 'led') ? r.led.length : (auth === 'others') ? r.others.length : r.total;
         if (n === 0) return;

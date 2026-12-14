@@ -3978,6 +3978,34 @@
   <link rel="stylesheet" href="css/hawaii-panel-hero.css?v=7e2c1920">
   <link rel="stylesheet" href="css/hawaii-country-flags.css?v=8d11eeb4">
 <link rel="stylesheet" href="css/medical-doctor.css?v=35f3f497">
+  <style id="country-dropdown-brown">
+    /* Country dropdowns: side columns appear only on hover; brown selection. */
+    .db-map-fs-conf__panel .db-map-fs-conf__col:not(.db-map-fs-conf__col--conf):has(> .db-map-fs-conf__list:empty) { display: none; }
+    .dsf-combo-col:not(.dsf-combo-col--first):has(> [data-parent-col]:empty),
+    .dsf-combo-col:not(.dsf-combo-col--first):has(> [data-child-col]:empty) { display: none; }
+    .db-map-fs-conf__row:hover,
+    .db-map-fs-conf__row.is-highlighted { background: #976533; color: #ffffff !important; }
+    .db-map-fs-conf__row:hover *, .db-map-fs-conf__row.is-highlighted *,
+    .db-map-fs-conf__row.is-selected *, .db-map-fs-conf__row.is-active * { color: #ffffff !important; }
+    .db-map-fs-conf__row.is-active { background: #7a4f24; color: #ffffff !important; font-weight: 600; }
+    .db-map-fs-conf__row.is-selected { background: #7a4f24; color: #ffffff !important; font-weight: 600; }
+    .db-map-fs-conf__row.is-selected .db-map-fs-conf__row-count,
+    .db-map-fs-conf__row.is-selected .db-map-fs-conf__row-caret { color: #ffffff !important; }
+    .db-map-fs-conf__row:hover .db-map-fs-conf__row-count,
+    .db-map-fs-conf__row.is-highlighted .db-map-fs-conf__row-count,
+    .db-map-fs-conf__row:hover .db-map-fs-conf__row-caret,
+    .db-map-fs-conf__row.is-highlighted .db-map-fs-conf__row-caret { color: #ffffff !important; }
+    .dsf-combo-item:hover, .dsf-combo-item.is-highlighted { background: #976533; color: #ffffff !important; }
+    .dsf-combo-item:hover *, .dsf-combo-item.is-highlighted * { color: #ffffff !important; }
+    .dsf-combo-panel { min-width: 0; }
+    .dsf-combo-panel .dsf-combo-col--first:last-child,
+    .dsf-combo-panel:not(:has(> .dsf-combo-col:not(.dsf-combo-col--first):not(:has(> [data-parent-col]:empty)):not(:has(> [data-child-col]:empty)))) .dsf-combo-col--first { border-right: none; }
+    .cuc-ddm button:hover, .cuc-ddm button:focus-visible,
+    .cuc-fly:hover > button, .cuc-fly:focus-within > button { background: #976533; color: #ffffff !important; }
+    .dsf-combo-item:hover .dsf-combo-item__count, .dsf-combo-item.is-highlighted .dsf-combo-item__count,
+    .dsf-combo-item:hover .dsf-combo-caret, .dsf-combo-item.is-highlighted .dsf-combo-caret,
+    .cuc-ddm button:hover *, .cuc-fly:hover > button * { color: #ffffff !important; }
+  </style>
 </head>
 <body>
 
@@ -5512,7 +5540,7 @@
 <link rel="stylesheet" href="css/scholar-card-buttons.css?v=ef8453b7">
 <link rel="stylesheet" href="css/panel-d-firsts.css?v=8d7f5f75">
 <script src="js/b5-location-table.js?v=c774fc03" defer></script>
-<script src="js/hawaii-database-master.js?v=aecef5c3" defer></script>
+<script src="js/hawaii-database-master.js?v=28df3700" defer></script>
 <script src="js/b2-pathways.js?v=2d86f6eb" defer></script>
 <script src="js/dashboard-profile-link.js?v=98de6580" defer></script>
 <script src="js/panel-d-firsts.js?v=3a64f4ce" data-country="to" data-male-label="Kāne" data-female-label="Wahine" defer></script>
