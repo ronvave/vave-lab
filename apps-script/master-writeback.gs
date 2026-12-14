@@ -199,6 +199,8 @@ var MAPPING = {
       headerRow: 4,
       allowMultiRow: true,
       fields: {
+        // Admin "Masters by course work" tick box (js/admin-coursework.js).
+        'Study Mode':                  { type: 'string', maxLen: 80 },
         // Sheet-observed values: 'Master\u0027s' and 'PhD/Doctorate'. Keep
         // string to avoid rejecting existing rows.
         'Degree Stage':                { type: 'string', maxLen: 60 },

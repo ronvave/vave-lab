@@ -226,6 +226,8 @@ var MAPPING = {
       headerRow: 1,
       allowMultiRow: true,
       fields: {
+        // Admin "Masters by course work" tick box (js/admin-coursework.js).
+        'Study Mode':                  { type: 'string', maxLen: 80 },
         'Stage':                       { type: 'string', maxLen: 60 },
         'Degree Name':                 { type: 'string', maxLen: 200 },
         'Field/Discipline':            { type: 'string', maxLen: 200 },

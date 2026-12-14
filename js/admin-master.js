@@ -777,9 +777,11 @@
         var attrs = 'class="me-row-input" data-ws="Graduate Degrees" data-field="' + esc(f.name) + '" data-row="' + r.rowNumber + '" data-loaded="' + esc(val) + '"';
         html += '<div class="form-group"><label>' + esc(f.label) + '</label><input type="' + type + '" ' + attrs + ' value="' + esc(val) + '" /></div>';
       });
+      if (window.AdminCoursework) html += window.AdminCoursework.html(r, stage);
       html += '</div></div>';
     });
     container.innerHTML = html;
+    if (window.AdminCoursework) window.AdminCoursework.wire(container);
   }
 
   // Collect all master-editable inputs (me-* on Scholars + row-inputs on
