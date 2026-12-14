@@ -140,7 +140,40 @@ function eaPrefill_(ss, sid) {
     if (spec.key === 'retired') v = /^(true|yes)$/i.test(v) ? 'Yes' : '';
     out[spec.key] = v;
   });
-  return { scholarName: eaScholarName_(info), fields: out, orcid: eaOrcidOf_(info) };
+  // Same extras as the dashboard form: study mode and thesis titles.
+  if (gradRows._h) {
+    var tC = gradRows._h.indexOf('Thesis / Research Title'), mC = gradRows._h.indexOf('Study Mode');
+    out.masters_thesis_title = gradRows.master && tC >= 0 ? String(gradRows.master[tC] || '').trim() : '';
+    out.phd_thesis_title = gradRows.phd && tC >= 0 ? String(gradRows.phd[tC] || '').trim() : '';
+    out.masters_study_mode_raw = gradRows.master && mC >= 0 ? String(gradRows.master[mC] || '').trim() : '';
+  }
+  return { scholarName: eaScholarName_(info), fields: out, orcid: eaOrcidOf_(info), positions: eaPositions_(ss, sid) };
+}
+
+// Every position recorded for the scholar, including hidden ones, in the same
+// shape the dashboard's "Positions shown on your profile" list uses.
+function eaPositions_(ss, sid) {
+  var sh = ss.getSheetByName('Positions'); if (!sh || sh.getLastRow() < 5) return [];
+  var h = sh.getRange(4, 1, 1, sh.getLastColumn()).getDisplayValues()[0].map(function (x) { return String(x || '').trim(); });
+  var c = function (n) { return h.indexOf(n); };
+  var vals = sh.getRange(5, 1, sh.getLastRow() - 4, h.length).getDisplayValues(), out = [];
+  vals.forEach(function (r) {
+    var g = function (n) { var i = c(n); return i >= 0 ? String(r[i] || '').trim() : ''; };
+    if (g('Scholar ID').toUpperCase() !== String(sid).toUpperCase() || !g('Position ID')) return;
+    var verb = g('Academic / Professional Title (verbatim)'), std = g('Standardized Academic Rank'), lt = g('Leadership Title (verbatim)');
+    var st = g('Role Status').toLowerCase(), pda = g('Public Display Approved').toLowerCase();
+    var row = { id: g('Position ID'), title: verb || std, lead: lt && verb.toLowerCase().indexOf(lt.toLowerCase()) < 0 ? lt : '',
+      inst: g('Institution'), country: g('Country'), dept: g('Department / Unit'), start: g('Start Year'), end: g('End Year'),
+      cur: st.indexOf('current') === 0 || ['true', 'yes', 'y'].indexOf(st) >= 0 };
+    if (['false', 'no', 'n', '0'].indexOf(pda) >= 0) row.hide = true;
+    out.push(row);
+  });
+  out = out.map(function (r, i) { return [r, i]; }).sort(function (a, b) {
+    if (a[0].cur !== b[0].cur) return a[0].cur ? -1 : 1;
+    var ya = parseInt(a[0].start, 10) || 0, yb = parseInt(b[0].start, 10) || 0;
+    return ya !== yb ? yb - ya : a[1] - b[1];
+  }).map(function (x) { return x[0]; });
+  return out;
 }
 
 function eaOrcidOf_(info) {
@@ -161,8 +194,8 @@ function handleSubmitEditAccessRequest_(body) {
   if (!EA_ID_RE.test(sid)) return jsonOut_({ status: 'bad_request', reason: 'scholar-id' }, 400);
   if (!name || name.length > 160) return jsonOut_({ status: 'bad_request', reason: 'name-required' }, 400);
   if (EA_RELATIONSHIPS.indexOf(rel) < 0) return jsonOut_({ status: 'bad_request', reason: 'relationship' }, 400);
-  var isEmail = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(contact), isPhone = /^\+?[\d\s().-]{7,20}$/.test(contact);
-  if (!isEmail && !isPhone) return jsonOut_({ status: 'bad_request', reason: 'contact' }, 400);
+  // Email only (no phone numbers).
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(contact)) return jsonOut_({ status: 'bad_request', reason: 'contact' }, 400);
   if (!what) return jsonOut_({ status: 'bad_request', reason: 'what-required' }, 400);
   if (body.agreement !== true) return jsonOut_({ status: 'bad_request', reason: 'agreement-required' }, 400);
 
@@ -232,13 +265,13 @@ function handleReadVerifiedProfile_(body) {
     var session = eaNewToken_();
     CacheService.getScriptCache().put('ea-orcid-' + eaHash_(session), JSON.stringify({ sid: sid, orcid: orcid }), EA_ORCID_SESSION_MIN * 60);
     return jsonOut_({ status: 'ok', mode: 'orcid', orcid: orcid, orcidSession: session, scholarId: sid,
-      scholarName: pre.scholarName, fields: pre.fields, sessionMinutes: EA_ORCID_SESSION_MIN });
+      scholarName: pre.scholarName, fields: pre.fields, positions: pre.positions, sessionMinutes: EA_ORCID_SESSION_MIN });
   }
   var v = eaVerify_(ss, body);
   if (!v) return jsonOut_({ status: 'unauthorized', reason: 'link-not-valid' }, 401);
   var p = eaPrefill_(ss, v.sid);
   if (!p) return jsonOut_({ status: 'bad_request', reason: 'scholar-not-found' }, 400);
-  return jsonOut_({ status: 'ok', mode: v.mode, scholarId: v.sid, scholarName: p.scholarName, fields: p.fields,
+  return jsonOut_({ status: 'ok', mode: v.mode, scholarId: v.sid, scholarName: p.scholarName, fields: p.fields, positions: p.positions,
     expires: v.expires || '', requesterName: v.requesterName || '', relationship: v.relationship || '', orcid: v.orcid || '' });
 }
 

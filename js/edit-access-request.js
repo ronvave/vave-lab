@@ -49,7 +49,7 @@
     '.ea-dialog fieldset{border:1px solid #d4d4d8;border-radius:10px;padding:10px 14px 14px;margin:0 0 14px}',
     '.ea-dialog legend{font-weight:700;font-size:15px;padding:0 6px}',
     '.ea-dialog label{display:block;font-size:13px;font-weight:600;margin:8px 0 4px}',
-    '.ea-dialog input[type=text],.ea-dialog select,.ea-dialog textarea{box-sizing:border-box;width:100%;border:1px solid #c4c4cc;border-radius:7px;padding:9px 10px;font:inherit;font-size:14px;color:#18181b;background:#fff}',
+    '.ea-dialog input[type=text],.ea-dialog input[type=email],.ea-dialog select,.ea-dialog textarea{box-sizing:border-box;width:100%;border:1px solid #c4c4cc;border-radius:7px;padding:9px 10px;font:inherit;font-size:14px;color:#18181b;background:#fff}',
     '.ea-dialog small{display:block;font-size:12.5px;color:#18181b;margin-top:5px}',
     '.ea-dialog .ea-agree{display:flex;gap:9px;align-items:flex-start;font-weight:500;font-size:14px;margin:0}',
     '.ea-dialog .ea-agree input{margin-top:3px}',
@@ -130,8 +130,8 @@
       '<fieldset><legend>About you</legend>' +
         '<label for="ea-name">Your full name <span class="ea-req-star">*</span></label><input type="text" id="ea-name" maxlength="160">' +
         '<label for="ea-rel">Relationship to this scholar <span class="ea-req-star">*</span></label><select id="ea-rel"><option value="">Select one\u2026</option>' + RELS.map(function (r) { return '<option>' + esc(r) + '</option>'; }).join('') + '</select>' +
-        '<label for="ea-contact">How should we send your link? <span class="ea-req-star">*</span></label><input type="text" id="ea-contact" maxlength="200" placeholder="Email address or mobile number">' +
-        '<small>Email address or mobile number. Used only to send the link and deleted once your request is closed. It is never added to the scholar database.</small>' +
+        '<label for="ea-contact">Your email address <span class="ea-req-star">*</span></label><input type="email" id="ea-contact" maxlength="200" placeholder="name@example.com">' +
+        '<small>We email your private link to this address. It is used only to send the link and deleted once your request is closed. It is never added to the scholar database.</small>' +
       '</fieldset>' +
       '<fieldset><legend>Your request</legend>' +
         '<label for="ea-what">What would you like to update? <span class="ea-req-star">*</span></label><textarea id="ea-what" rows="3" maxlength="2000" placeholder="For example: add my maternal village, correct my current title, my father passed away in 2024"></textarea>' +
@@ -153,7 +153,7 @@
     var v = function (id) { return String((document.getElementById(id) || {}).value || '').trim(); };
     var name = v('ea-name'), rel = v('ea-rel'), contact = v('ea-contact'), what = v('ea-what');
     if (!name || !rel || !contact || !what) return err('Please fill in your name, relationship, how to send your link, and what you would like to update.');
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(contact) && !/^\+?[\d\s().-]{7,20}$/.test(contact)) return err('Please give a valid email address or mobile number (include the country code, for example +679).');
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(contact)) return err('Please give a valid email address, for example name@example.com.');
     if (!document.getElementById('ea-agree').checked) return err('Please tick the agreement box.');
     if (!current || !current.sid) return err('This scholar could not be identified. Please close this window and open the scholar card again.');
     var btn = reqModal.querySelector('[data-ea-send]'); btn.disabled = true; btn.textContent = 'Sending\u2026';
@@ -172,7 +172,7 @@
         '<div class="ea-done"><strong>Thank you.</strong> Your request to update the profile of <strong>' + esc(current.name) + '</strong> has been sent to the Vave Lab team.</div>' +
         '<p style="font-weight:700;margin:0 0 6px">What happens next</p><ol class="ea-steps">' +
         '<li>The team checks your request, usually within a few days.</li>' +
-        '<li>If approved, you receive a private link by email or text message.</li>' +
+        '<li>If approved, you receive a private link by email.</li>' +
         '<li>Open the link within 7 days to see and update the full profile.</li>' +
         '<li>Your changes are reviewed before they appear on the dashboard.</li></ol>' +
         '<p style="font-size:13.5px;margin:0 0 14px">Your contact details are deleted once your request is closed.</p>' +

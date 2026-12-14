@@ -108,15 +108,59 @@
       field(which + ' District', input(w + '_district', f[w + '_district'])) +
       field(which + ' Village', input(w + '_village', f[w + '_village'])) +
       field(which + ' Island', input(w + '_island', f[w + '_island'])) +
-      '</div>' + (w === 'maternal' ? '<small>Private. Used by the Vave Lab only and never shown on the public dashboard.</small>' : '') + '</fieldset>';
+      '</div>' + (w === 'maternal' ? '<small>' + (['province', 'district', 'village', 'island'].some(function (k) { return f['maternal_' + k]; }) ? '' : '<b>No maternal details are on file yet.</b> Please add them if you can. ') + 'Private. Used by the Vave Lab only and never shown on the public dashboard.</small>' : '') + '</fieldset>';
   }
+  var MODES = ['By thesis (research)', 'By coursework', 'By coursework and research project'];
+  function modeOf(raw) {
+    raw = String(raw || '').toLowerCase();
+    if (!raw) return '';
+    if (/coursework/.test(raw) && /research|project/.test(raw)) return MODES[2];
+    if (/coursework|course work/.test(raw)) return MODES[1];
+    if (/thesis|research/.test(raw)) return MODES[0];
+    return '';
+  }
+  function fileField(label, name, accept, help) { return field(label, '<input type="file" name="' + name + '" accept="' + accept + '">', '', help); }
+  // Same layout as the dashboard's Update info form (main.js + country-degrees.js).
   function degree(stage, key, f) {
-    return '<fieldset><legend>' + stage + '</legend><div class="su-g">' +
+    var ms = key === 'masters', title = f[key + '_thesis_title'] || '', url = f[key + '_thesis_url'] || '';
+    var mode = ms ? modeOf(f.masters_study_mode_raw) : '';
+    var hasDegree = f[key + '_university'] || f[key + '_year'];
+    var note = '';
+    if (hasDegree && !url && (!ms || (mode !== MODES[1] && mode !== MODES[2]))) {
+      note = '<div class="su-note su-full">' + (ms
+        ? '<b>This Master\u2019s degree has no thesis ' + (title ? 'link' : 'title or link') + ' yet.</b><br>If it was <b>by thesis (research)</b>, please add the thesis ' + (title ? 'link' : 'title and a link to the thesis') + '.<br>If it was <b>by coursework</b>, choose \u201cBy coursework\u201d below and upload a screenshot or PDF of your degree certificate or diploma.'
+        : '<b>PhDs are by research, so a thesis is expected.</b> ' + (title ? 'Please add a link to the thesis.' : 'Please add the thesis title and a link to the thesis.')) + '</div>';
+    }
+    var modeSel = ms ? field('How was this Master\u2019s completed?', '<select name="masters_study_mode" id="su-masters_study_mode"><option value="">Choose one</option>' +
+      MODES.map(function (m) { return '<option' + (m === mode ? ' selected' : '') + '>' + esc(m) + '</option>'; }).join('') + '</select>', 'su-full') : '';
+    return '<fieldset><legend>' + stage + '</legend><div class="su-g">' + note + modeSel +
+      field(stage + ' \u2014 Thesis title', input(key + '_thesis_title', title, 'text', ' placeholder="Full title of the thesis"'), 'su-full', ms ? 'Needed if the degree was by thesis or included a research project.' : '') +
       field(stage + ' \u2014 University', input(key + '_university', f[key + '_university'])) +
       field(stage + ' \u2014 Country', input(key + '_country', f[key + '_country'])) +
-      field(stage + ' \u2014 Year completed', input(key + '_year', f[key + '_year'], 'number', ' min="1950" max="2035"')) +
-      field('Link to ' + stage + ' thesis / degree', input(key + '_thesis_url', f[key + '_thesis_url'], 'url', ' placeholder="https://\u2026"')) +
+      field(stage + ' \u2014 Year completed', input(key + '_year', f[key + '_year'], 'number', ' min="1900" max="2100" step="1"')) +
+      field('Link to ' + stage + ' thesis / degree', input(key + '_thesis_url', url, 'url', ' placeholder="https://\u2026"'), '', 'Provide a direct university/repository link where possible.') +
+      fileField('Upload ' + stage + ' thesis PDF', key + '_thesis_pdf', 'application/pdf,.pdf', 'Optional PDF. The uploaded filename will be standardised using the Scholar ID and scholar name.') +
+      (ms ? '<div class="su-full">' + fileField('Degree certificate or diploma <span class="su-hint">Required if by coursework</span>', 'masters_degree_certificate', 'image/*,.pdf,application/pdf', 'A screenshot or PDF of the certificate. It is seen only by the Vave Lab review team to confirm the degree, and is never shown on the dashboard.') + '<p class="su-ferr" id="su-cert-err" hidden></p></div>' : '') +
       '</div></fieldset>';
+  }
+  function yearsOf(r) {
+    var s = r.start, e = r.end;
+    if (s && e) return s === e ? s : s + '\u2013' + e;
+    if (s) return r.cur ? 'since ' + s : 'from ' + s;
+    if (e) return 'until ' + e;
+    return '';
+  }
+  function positionsBlock(rows) {
+    if (!rows || !rows.length) return '';
+    return '<fieldset class="su-pos"><legend>Positions shown on your profile</legend>' +
+      '<p class="su-small" style="margin:0 0 10px">These are the positions recorded for this scholar. Untick any position you do not want shown on the public profile. Unticked positions are kept in the Master file and can be shown again later. Changes are reviewed before the profile is updated.</p>' +
+      '<div class="su-pos-tools"><button type="button" data-pos-all>Tick all</button><button type="button" data-pos-none>Untick all</button></div><ul class="su-pos-list">' +
+      rows.map(function (r) {
+        var sub = [r.dept, r.inst, r.country, yearsOf(r)].filter(Boolean).join(' \u00b7 ');
+        return '<li class="' + (r.hide ? 'is-off' : '') + '"><label><input type="checkbox" name="position_show__' + esc(r.id) + '" value="Yes"' + (r.hide ? '' : ' checked') + '>' +
+          '<span><span class="su-pos-t">' + esc((r.title || r.lead || 'Position') + (r.title && r.lead ? '; ' + r.lead : '')) + '</span>' + (sub ? '<span class="su-pos-s">' + esc(sub) + '</span>' : '') + '</span>' +
+          '<span class="su-pos-tag ' + (r.cur ? 'is-cur' : '') + '">' + (r.cur ? 'Current' : 'Past') + '</span></label></li>';
+      }).join('') + '</ul><p class="su-small" data-pos-count></p></fieldset>';
   }
 
   function niceDay(ts) {
@@ -131,33 +175,38 @@
       ? 'Verified by private link. It works for one update and expires ' + esc(niceDay(j.expires)) + '.'
       : 'Verified through ORCID (' + esc(j.orcid) + ', matches this profile). This page closes after ' + (j.sessionMinutes || 30) + ' minutes.';
     var sal = f.salutation || '';
+    var salOpts = ['', 'Dr.', 'Prof.', 'Mr.', 'Mrs.', 'Ms.'];
+    var genders = ['Male', 'Female', 'Other', 'Prefer not to say'];
     root.innerHTML =
       '<h1 class="su-title">Update info for this scholar<span class="su-pill">Verified</span></h1>' +
-      '<p class="su-sub">Updating the profile of <strong>' + esc(j.scholarName) + '</strong>. All details on file are pre-filled. Change only what needs correcting.</p>' +
+      '<p class="su-sub">Updating the profile of <strong>' + esc(j.scholarName) + '</strong>. Everything on file is pre-filled, including private family details. Change only what needs correcting.</p>' +
       '<div class="su-ok">' + banner + ' Changes are reviewed by the Vave Lab team before the profile is updated.</div>' +
       '<form id="su-form" novalidate>' +
       '<div class="su-hp" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>' +
       '<fieldset><legend>Who is submitting this</legend><div class="su-g">' +
         field('Your name <span class="su-req">*</span>', '<input type="text" id="su-yourname" maxlength="120" value="' + esc(isLink ? j.requesterName : '') + '">') +
-        field('Relationship', '<input type="text" id="su-rel" readonly value="' + esc(rel) + '">') +
-        field('Your email (optional)', '<input type="email" id="su-email" maxlength="200">', 'su-full', 'Only if you would like us to contact you about this update.') +
+        field('Your email (optional)', '<input type="email" id="su-email" maxlength="200">', '', 'Only if you would like us to contact you about this update.') +
+        field('Relationship to this scholar', '<input type="text" id="su-rel" readonly value="' + esc(rel) + '">', 'su-full') +
       '</div></fieldset>' +
       geo('Paternal', f) + geo('Maternal', f) +
       '<fieldset><legend>Scholar profile</legend><div class="su-g">' +
-        field('Salutation', '<select name="salutation" id="su-salutation">' + ['', 'Dr.', 'Prof.', 'Mr.', 'Mrs.', 'Ms.'].map(function (s) { return '<option value="' + s + '"' + (s === sal ? ' selected' : '') + '>' + (s || '(none)') + '</option>'; }).join('') + (sal && ['Dr.', 'Prof.', 'Mr.', 'Mrs.', 'Ms.'].indexOf(sal) < 0 ? '<option selected>' + esc(sal) + '</option>' : '') + '</select>') +
-        field('Gender', '<select name="gender" id="su-gender">' + ['', 'Female', 'Male'].map(function (s) { return '<option value="' + s + '"' + (s === (f.gender || '') ? ' selected' : '') + '>' + (s || '(not stated)') + '</option>'; }).join('') + (f.gender && ['Female', 'Male'].indexOf(f.gender) < 0 ? '<option selected>' + esc(f.gender) + '</option>' : '') + '</select>') +
+        field('Salutation', '<select name="salutation" id="su-salutation">' + salOpts.map(function (s) { return '<option value="' + s + '"' + (s === sal ? ' selected' : '') + '>' + (s || '(none)') + '</option>'; }).join('') + (sal && salOpts.indexOf(sal) < 0 ? '<option selected>' + esc(sal) + '</option>' : '') + '</select>') +
         field('Professional title', input('title', f.title)) +
-        field('Department', input('department', f.department)) +
         field('Institution', input('institution', f.institution), 'su-full') +
         '<div class="su-full"><label class="su-check"><input type="checkbox" name="retired" value="Yes"' + (f.retired ? ' checked' : '') + '> Retired</label></div>' +
+        field('Institution URL', input('institution_url', '', 'url', ' placeholder="https://\u2026"')) +
+        field('Department', input('department', f.department)) +
+        field('Department URL', input('department_url', '', 'url', ' placeholder="https://\u2026"')) +
         field('Faculty profile URL', input('profile_url', f.profile_url, 'url')) +
         field('Google Scholar URL', input('google_scholar_url', f.google_scholar_url, 'url')) +
-        field('ORCID iD URL', input('orcid_url', f.orcid_url, 'url'), 'su-full') +
-        field('Attach a new photo (optional)', '<input type="file" name="photo_file" accept="image/*">', 'su-full') +
+        field('ORCID iD URL', input('orcid_url', f.orcid_url, 'url')) +
+        field('High-resolution headshot (JPEG)', '<input type="file" name="photo_file" accept="image/jpeg,.jpg,.jpeg">', '', 'Please upload a clear, high-resolution headshot as a JPEG (.jpg or .jpeg).') +
+        field('Gender', '<select name="gender" id="su-gender"><option value="">(select)</option>' + genders.map(function (s) { return '<option' + (s === (f.gender || '') ? ' selected' : '') + '>' + s + '</option>'; }).join('') + (f.gender && genders.indexOf(f.gender) < 0 ? '<option selected>' + esc(f.gender) + '</option>' : '') + '</select>') +
       '</div></fieldset>' +
+      positionsBlock(j.positions) +
       degree('Masters', 'masters', f) + degree('PhD', 'phd', f) +
-      '<fieldset><legend>Anything else</legend>' +
-        field('Publications file (optional)', '<input type="file" name="publications_file" accept=".bib,.enl,.enw,.ris,.txt,.xml">', '', 'BibTeX (.bib) is preferred; EndNote and RIS files are also fine.') +
+      '<fieldset><legend>Publications to add</legend>' +
+        field('BibTeX or EndNote file', '<input type="file" name="publications_file" accept=".bib,.enl,.enw,.ris,.txt,.xml">', '', 'BibTeX (.bib) is preferred; EndNote and RIS files are also fine.') +
         '<div style="margin-top:10px">' + field('Anything else we should know?', '<textarea name="notes" rows="3"></textarea>') + '</div>' +
       '</fieldset>' +
       '<div id="su-msg"></div>' +
@@ -166,6 +215,31 @@
     var form = document.getElementById('su-form');
     form.querySelectorAll('select[name$="_province"]').forEach(function (sel) {
       sel.addEventListener('change', function () { var w = sel.name.split('_')[0]; form.querySelector('[data-derived="' + w + '"]').value = cfg.provinces[sel.value] || ''; });
+    });
+    var boxes = Array.prototype.slice.call(form.querySelectorAll('input[name^="position_show__"]'));
+    var recount = function () {
+      boxes.forEach(function (b) { b.closest('li').classList.toggle('is-off', !b.checked); });
+      var c = form.querySelector('[data-pos-count]'); if (c) { var on = boxes.filter(function (b) { return b.checked; }).length; c.textContent = on + ' of ' + boxes.length + ' position' + (boxes.length === 1 ? '' : 's') + ' will be shown.'; }
+    };
+    boxes.forEach(function (b) { b.addEventListener('change', recount); });
+    var all = form.querySelector('[data-pos-all]'), none = form.querySelector('[data-pos-none]');
+    if (all) all.onclick = function () { boxes.forEach(function (b) { b.checked = true; }); recount(); };
+    if (none) none.onclick = function () { boxes.forEach(function (b) { b.checked = false; }); recount(); };
+    recount();
+    // Standardise upload filenames: ScholarID-First Last-<label>.<ext>, as on the dashboard.
+    var person = String(j.scholarName || '').split(',').map(function (x) { return x.trim(); });
+    person = (person.length > 1 ? person[1] + ' ' + person[0] : person[0]).replace(/[\\/:*?"<>|]+/g, '').trim() || 'Scholar';
+    [['masters_thesis_pdf', 'Masters'], ['phd_thesis_pdf', 'PhD'], ['photo_file', ''], ['masters_degree_certificate', 'Masters-Certificate']].forEach(function (pair) {
+      var inp = form.querySelector('[name="' + pair[0] + '"]'); if (!inp) return;
+      inp.addEventListener('change', function () {
+        var fl = inp.files && inp.files[0]; if (!fl) return;
+        var ext = (fl.name.match(/\.[A-Za-z0-9]+$/) || [''])[0].toLowerCase();
+        var nn = j.scholarId + '-' + person + (pair[1] ? '-' + pair[1] : '') + ext;
+        try { var dt = new DataTransfer(); dt.items.add(new File([fl], nn, { type: fl.type, lastModified: fl.lastModified })); inp.files = dt.files; } catch (_) { return; }
+        var pv = inp.parentElement.querySelector('.su-rename'); if (!pv) { pv = document.createElement('small'); pv.className = 'su-rename'; inp.insertAdjacentElement('afterend', pv); }
+        pv.textContent = 'Will upload as: ' + nn;
+        if (pair[0] === 'masters_degree_certificate') { var er = document.getElementById('su-cert-err'); if (er) er.hidden = true; }
+      });
     });
     baseline = snapshot(form);
     document.getElementById('su-cancel').onclick = function () { auth = {}; status('No changes were sent. ' + (isLink ? 'Your private link still works until it expires.' : 'You are signed out.')); };
@@ -200,6 +274,20 @@
     var email = document.getElementById('su-email').value.trim();
     if (!name) return msg('error', 'Please add your name before sending.');
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return msg('error', 'That email address does not look right.');
+    // Coursework needs a certificate, as on the dashboard form.
+    var modeEl = form.querySelector('[name="masters_study_mode"]'), cert = form.querySelector('[name="masters_degree_certificate"]');
+    if (modeEl && cert && /^By coursework/.test(modeEl.value) && modeEl.value !== baseline.masters_study_mode && !(cert.files && cert.files.length)) {
+      var ce = document.getElementById('su-cert-err');
+      ce.textContent = 'Please attach a screenshot or PDF of your degree certificate or diploma, or change how the degree was completed.'; ce.hidden = false;
+      cert.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      return;
+    }
+    // Copy new degree details into the notes, the same way the dashboard does.
+    var lines = [], notesEl = form.querySelector('[name="notes"]');
+    if (modeEl && modeEl.value && modeEl.value !== baseline.masters_study_mode) lines.push('Masters study mode: ' + modeEl.value);
+    [['masters', 'Masters'], ['phd', 'PhD']].forEach(function (p) { var t = form.querySelector('[name="' + p[0] + '_thesis_title"]'); if (t && t.value.trim() && t.value.trim() !== baseline[p[0] + '_thesis_title']) lines.push(p[1] + ' thesis title: ' + t.value.trim()); });
+    if (cert && cert.files && cert.files.length) lines.push('Masters degree certificate attached');
+    if (notesEl) { var nv = String(notesEl.value || '').replace(/\n*\[Degree details\][\s\S]*$/, ''); notesEl.value = lines.length ? (nv ? nv + '\n\n' : '') + '[Degree details] ' + lines.join('. ') + '.' : nv; }
     var now = snapshot(form), changed = {};
     Object.keys(now).forEach(function (k) { if (now[k] !== baseline[k]) changed[k] = now[k]; });
     var fileInputs = Array.prototype.slice.call(form.querySelectorAll('input[type=file]'));
@@ -213,9 +301,9 @@
       profile: { salutation: g('salutation'), gender: g('gender'), paternalProvince: g('paternal_province'), paternalDistrict: g('paternal_district'),
         village: g('paternal_village'), paternalIsland: g('paternal_island'), maternalProvince: g('maternal_province'), maternalDistrict: g('maternal_district'),
         maternalVillage: g('maternal_village'), maternalIsland: g('maternal_island'), title: g('title'), institution: g('institution'), department: g('department'),
-        profileUrl: g('profile_url'), googleScholarUrl: g('google_scholar_url'), orcidUrl: g('orcid_url'), retired: g('retired') === 'Yes' },
-      masters: { university: g('masters_university'), country: g('masters_country'), year: g('masters_year'), thesisUrl: g('masters_thesis_url') },
-      phd: { university: g('phd_university'), country: g('phd_country'), year: g('phd_year'), thesisUrl: g('phd_thesis_url') },
+        institutionUrl: g('institution_url'), departmentUrl: g('department_url'), profileUrl: g('profile_url'), googleScholarUrl: g('google_scholar_url'), orcidUrl: g('orcid_url'), retired: g('retired') === 'Yes' },
+      masters: { university: g('masters_university'), country: g('masters_country'), year: g('masters_year'), thesisUrl: g('masters_thesis_url'), thesisTitle: g('masters_thesis_title'), studyMode: g('masters_study_mode') },
+      phd: { university: g('phd_university'), country: g('phd_country'), year: g('phd_year'), thesisUrl: g('phd_thesis_url'), thesisTitle: g('phd_thesis_title') },
       notes: g('notes'), submittedAt: new Date().toISOString()
     };
     Promise.all(fileInputs.map(fileToPayload)).then(function (files) {

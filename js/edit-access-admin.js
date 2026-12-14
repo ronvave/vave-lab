@@ -84,7 +84,7 @@
     } else if (r.Status === 'Approved') {
       h += link
         ? '<div class="ea-linkbox"><span class="ea-mono">' + esc(link.link) + '</span><button type="button" class="ea-b" data-ea-copy="' + esc(id) + '">Copy link</button><button type="button" class="ea-b" data-ea-copymsg="' + esc(id) + '">Copy email text</button></div>' +
-          '<p class="ea-small">Send this to ' + esc(r['Requester Name']) + ' yourself by email or text. It opens the verified Update info form for this scholar only, works once, and expires on ' + day(r['Link Expires At']) + '. This is the only time the link is shown. Their submission comes back to Scholar Update Submissions and the Change Log.</p>'
+          '<p class="ea-small">Send this to ' + esc(r['Requester Name']) + ' yourself by email. It opens the verified Update info form for this scholar only, works once, and expires on ' + day(r['Link Expires At']) + '. This is the only time the link is shown. Their submission comes back to Scholar Update Submissions and the Change Log.</p>'
         : '<p class="ea-small">The private link was shown once when you approved this request. If it was lost, cancel this link and ask the person to send a new request.</p>';
       h += '<div class="ea-act"><button type="button" class="ea-b decline" data-ea-cancel="' + esc(id) + '">Cancel link</button></div>';
     }
