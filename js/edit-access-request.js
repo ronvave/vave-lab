@@ -141,6 +141,8 @@
     new MutationObserver(function () {
       if (!modal.classList.contains('is-visible')) return;
       closeOriginal(modal);
+      // Read-only profile links (Share held for 2 seconds) never open an edit form.
+      if (document.body.classList.contains('scholar-view-only')) return;
       var s = currentScholar();
       if (!s.sid) { alert('This scholar could not be identified. Please refresh the page and try again.'); return; }
       if (isOwner()) ownerOpen(s); else openRequest(s);

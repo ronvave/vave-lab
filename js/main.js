@@ -235,6 +235,7 @@ document.addEventListener('DOMContentLoaded', () => {
   async function shareScholar(id,card,button,mode){
     let url=secureParentUrlFor(id);if(!url){if(!shareMapReady){button.disabled=true;button.setAttribute('aria-busy','true');button.innerHTML=SHARE_ICON+'<span>Preparing…</span>';try{await shareMapPromise}catch(_){}button.disabled=false;button.removeAttribute('aria-busy');button.innerHTML=SHARE_ICON+'<span>Share</span>'}url=publicPermalinkFor(id)}
     if(!url){window.alert('This scholar profile link is temporarily unavailable. Please refresh the page and try again.');return}
+    if(mode==='view'){try{const u=new URL(url);u.searchParams.set('view','1');url=u.href}catch(_){}}
     if(await copyScholarUrl(url)){flashCopied(button);if(mode==='view'&&window.VaveLabEditAccess&&window.VaveLabEditAccess.toast)window.VaveLabEditAccess.toast('<b>Profile link copied (view only).</b> It opens this scholar card on the dashboard, with no editable fields.');return}
     window.prompt('Clipboard access is blocked. Copy this scholar profile link:',url);
   }

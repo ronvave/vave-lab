@@ -25,6 +25,8 @@
       'use strict';
       var params = new URLSearchParams(location.search);
       var token = String(params.get('k') || '').trim();
+      // view=1: the owner's 2-second-hold Share link. Read-only profile: no Update info, no geotag fields.
+      var viewOnly = params.get('view') === '1';
       var finished = false;
       var readinessTimer;
       var deadline = setTimeout(function () {
@@ -76,7 +78,7 @@
 
         var frame = document.createElement('iframe');
         frame.title = 'iTaukei scholar profile';
-        frame.src = 'itaukei-research-database-master.html?p=' + encodeURIComponent(id) + '&share=1&k=' + encodeURIComponent(token) + '&v=20260920-admin-card-restore';
+        frame.src = 'itaukei-research-database-master.html?p=' + encodeURIComponent(id) + '&share=1&k=' + encodeURIComponent(token) + (viewOnly ? '&view=1' : '') + '&v=20260920-admin-card-restore';
         frame.setAttribute('allow', 'web-share; clipboard-write');
         frame.setAttribute('referrerpolicy', 'no-referrer');
         frame.setAttribute('aria-hidden', 'true');
@@ -123,6 +125,7 @@
         main.dataset.profileReviewEnhanced = '1';
 
         injectStyles(d);
+        if (viewOnly) { d.body.classList.add('scholar-view-only'); var ub = main.querySelector('.db-scholar-card [data-submit-info]'); if (ub) { ub.setAttribute('aria-hidden', 'true'); ub.tabIndex = -1; } }
 
         var profileEntry = findProfile(state, scholarId);
         var profile = profileEntry ? profileEntry.profile : {};
@@ -262,6 +265,8 @@
           .scholar-direct-intro p strong,.scholar-direct-intro a{color:#0b4f5c!important}
           .scholar-direct-intro .direct-review-callout,.scholar-direct-intro .direct-review-callout strong{color:#4b3a00!important}
           .scholar-direct-intro .direct-review-badge{color:#9a6500!important}
+          body.scholar-view-only .db-scholar-card [data-submit-info]{display:none!important}
+          .scholar-pubs-view__list{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:12px}
         `;
         d.head.appendChild(style);
       }
@@ -275,6 +280,10 @@
           '<p>You can provide missing paternal geography, current professional information, graduate-study details and publication information. You can also attach your latest <strong>CV</strong>, upload a <strong>high-resolution JPEG headshot</strong>, and provide either a direct link to or a PDF copy of your Master\u2019s and/or PhD thesis. <strong>Your CV will only be used to extract relevant information for this database, such as publications, awards, positions and related scholarly information. It will not be shared further and will not be displayed on the scholar dashboard.</strong></p>' +
           '<p><strong>Maternal information is optional.</strong> If you choose to provide it, it will be used only for internal research/database purposes and <strong>will not be displayed on the public dashboard or scholar profile.</strong></p>' +
           '<p>All submissions are reviewed before changes appear. After public launch, this permanent profile link can also be shared by the scholar, recruiters, collaborators, students and others who want a direct view of the scholar\u2019s profile.</p>';
+        if (viewOnly) {
+          // Read-only link: keep only the About paragraph; drop the review badge and the invitations to edit.
+          Array.prototype.slice.call(existingIntro.children).forEach(function (el, n) { if (!(el.tagName === 'P' && /About this database/.test(el.textContent))) el.remove(); });
+        }
       }
 
       function installSummaryPanelTextGuard(d, main) {
@@ -361,11 +370,31 @@
 
       function buildPublicationReview(d,main,state,scholarId,scholarName,items,source,expected) {
         if(main.querySelector('.scholar-pubs-review'))return;
+        if(viewOnly)return buildPublicationList(d,main,state,items,source,expected);
         var section=d.createElement('section');section.className='scholar-pubs-review';var head=d.createElement('div');head.className='scholar-pubs-review__head';var countText=items.length+(expected&&expected!==items.length?' of '+expected:'');
         head.innerHTML='<h2>Publications currently linked to this scholar</h2><p><span class="scholar-pubs-review__count">'+countText+' publications</span> are shown below using the same records, publication-type colors and working DOI/source links as the main dashboard.</p><p><strong class="scholar-geotag-highlight">Please help us geotag your research</strong>. For each thesis, book, book chapter, journal article or report, you can identify the Fiji province or provinces where the study was undertaken. Use <strong>Fiji \u2014 general/national study</strong> where the work concerns Fiji broadly and is not tied to a particular province. Where relevant, you can also identify another Pacific Island country or territory where the research was undertaken. For research undertaken outside the Pacific, use <strong>Other countries</strong>. Choose how many countries or areas you want to add, then enter one UN M49 country or area per field. Entries that are not in the UN M49 list are rejected.</p><p>Geotagging allows publications to appear when the database is filtered by province. This means provincial governments and other stakeholders \u2014 including Non-Government Organizations (NGOs), Civil Society Organizations (CSOs), and local communities themselves \u2014 can more easily find research undertaken in their province and, where useful, draw on that information in planning and decision making. Geographic suggestions are reviewed before they are added to the database.</p>';
         section.appendChild(head);var list=d.createElement('ol');list.className='scholar-pubs-review__list';section.appendChild(list);var sourceNodes=Array.prototype.slice.call(source.children);var dirty=new Map();
         items.forEach(function(item,idx){var template=sourceNodes[idx]||null;var node=compactPublicationCard(d,item,template);var editor=buildGeoEditor(d,state,item,dirty);node.appendChild(editor);integrateGeoControlsIntoPublicationCard(node,editor);list.appendChild(node);});
         section.appendChild(buildGeoSubmit(d,scholarId,scholarName,dirty));main.appendChild(section);
+      }
+
+      // Read-only list for view=1 links: the same publication cards as the dashboard's filtered list for this scholar.
+      function buildPublicationList(d,main,state,items,source,expected) {
+        var section=d.createElement('section');section.className='scholar-pubs-review scholar-pubs-view';var head=d.createElement('div');head.className='scholar-pubs-review__head';var countText=items.length+(expected&&expected!==items.length?' of '+expected:'');
+        head.innerHTML='<h2>Publications by this scholar</h2><p><span class="scholar-pubs-review__count">'+countText+' publications</span>, newest first.</p>';
+        section.appendChild(head);var list=d.createElement('ol');list.className='db-item-list scholar-pubs-view__list';section.appendChild(list);
+        var nodes=Array.prototype.slice.call(source.children);var norm=function(t){return String(t||'').replace(/\s+/g,' ').trim().toLowerCase();};var byTitle=new Map();nodes.forEach(function(n){var t=n.querySelector('.db-item__title');if(t&&!byTitle.has(norm(t.textContent)))byTitle.set(norm(t.textContent),n);});
+        items.forEach(function(item,idx){var node=byTitle.get(norm(item.title))||nodes[idx];if(!node)return;var c=node.cloneNode(true);addGeographyPins(d,c,item);c.querySelectorAll('input,select,textarea,button,form,details,[contenteditable]').forEach(function(n){n.remove();});c.querySelectorAll('a').forEach(function(a){var t=String(a.textContent||'').trim(),h=String(a.getAttribute('href')||'');if(/^ZOTERO\b/i.test(t)){a.remove();return;}if(/zotero\.org/i.test(h)){var sp=d.createElement('span');sp.textContent=t;a.replaceWith(sp);}});list.appendChild(c);});
+        main.appendChild(section);
+      }
+
+      // Approved Master geography as red pins, placed before the discipline tags (same as the dashboard list).
+      function addGeographyPins(d,li,item) {
+        var tags=li.querySelector('.db-item__tags');if(!tags){tags=d.createElement('div');tags.className='db-item__tags';li.appendChild(tags);}
+        var have=new Set();Array.prototype.slice.call(tags.children).forEach(function(t){var x=String(t.textContent||'').trim();if(/^\u{1F4CD}/u.test(x))have.add(x.replace(/^\u{1F4CD}\s*/u,''));});
+        var labels=(item._masterProvinces||[]).slice();if(item._masterFijiNational||(item._masterCountries||[]).indexOf('Fiji')>=0)labels.push('Fiji');(item._masterCountries||[]).forEach(function(c){if(c!=='Fiji')labels.push(c);});
+        var first=tags.firstChild;labels.forEach(function(l){if(have.has(l))return;have.add(l);var sp=d.createElement('span');sp.className='db-item__badge db-item__badge--tag';sp.textContent='\u{1F4CD} '+l;tags.insertBefore(sp,first);});
+        if(!tags.children.length)tags.remove();
       }
 
       function compactPublicationCard(d,item,template) {
