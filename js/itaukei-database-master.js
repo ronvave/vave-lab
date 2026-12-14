@@ -4561,7 +4561,7 @@
     wrap.classList.toggle('is-filtered', !!(conf || prov));
     // Update per-row selection marks in the currently rendered lists.
     wrap.querySelectorAll('[data-conf-row]').forEach(r => {
-      r.classList.toggle('is-selected', r.getAttribute('data-conf-row') === (conf || ''));
+      r.classList.toggle('is-selected', !!conf && r.getAttribute('data-conf-row') === conf);
     });
     wrap.querySelectorAll('[data-prov-row]').forEach(r => {
       r.classList.toggle('is-selected', r.getAttribute('data-prov-row') === (prov || ''));
@@ -4576,7 +4576,7 @@
     label.textContent = s || 'All sectors';
     wrap.classList.toggle('is-filtered', !!s);
     wrap.querySelectorAll('[data-sector-row]').forEach(r => {
-      r.classList.toggle('is-selected', r.getAttribute('data-sector-row') === (s || ''));
+      r.classList.toggle('is-selected', !!s && r.getAttribute('data-sector-row') === s);
     });
   }
 
@@ -4596,7 +4596,7 @@
     wrap.classList.toggle('is-filtered', !!(c || inst) || state.worldMode === 'work');
     wrap.classList.toggle('is-work-mode', state.worldMode === 'work');
     wrap.querySelectorAll('[data-work-country-row]').forEach(r => {
-      r.classList.toggle('is-selected', r.getAttribute('data-work-country-row') === (c || ''));
+      r.classList.toggle('is-selected', !!c && r.getAttribute('data-work-country-row') === c);
     });
     wrap.querySelectorAll('[data-work-inst-row]').forEach(r => {
       r.classList.toggle('is-selected', r.getAttribute('data-work-inst-row') === (inst || ''));
@@ -11770,7 +11770,7 @@
     function paintRegionList() {
       const auth = state.b3Filter.authorship;
       const allTotal = totalFor(recs, auth);
-      let html = `<button type="button" class="db-map-fs-conf__row ${!state.b3Filter.region ? 'is-active' : ''}" data-region-pick="">All regions <span class="db-map-fs-conf__row-count">${allTotal}</span></button>`;
+      let html = `<button type="button" class="db-map-fs-conf__row" data-region-pick="">All regions <span class="db-map-fs-conf__row-count">${allTotal}</span></button>`;
       regionOrder.forEach(region => {
         const subset = regionMap.get(region);
         const n = totalFor(subset, auth);
@@ -11783,7 +11783,7 @@
     function paintCountryList() {
       const auth = state.b3Filter.authorship;
       const subset = state.b3Filter.region ? (regionMap.get(state.b3Filter.region) || []) : recs;
-      let html = `<button type="button" class="db-map-fs-conf__row ${!state.b3Filter.country ? 'is-active' : ''}" data-country-pick="">All countries <span class="db-map-fs-conf__row-count">${totalFor(subset, auth)}</span></button>`;
+      let html = `<button type="button" class="db-map-fs-conf__row" data-country-pick="">All countries <span class="db-map-fs-conf__row-count">${totalFor(subset, auth)}</span></button>`;
       subset.slice().sort((a, b) => b.total - a.total).forEach(r => {
         const n = (auth === 'led') ? r.led.length : (auth === 'others') ? r.others.length : r.total;
         if (n === 0) return;
