@@ -73,6 +73,7 @@
     var h = '<article class="ea-card' + (r.Status === 'Approved' ? ' ok' : '') + '" data-ea-card="' + esc(id) + '">' +
       '<div class="ea-ch"><b>' + esc(r['Scholar Name']) + ' <span style="font-weight:400">' + esc(r['Scholar ID']) + '</span></b>' + statusPill(r) + '</div>' +
       '<div class="ea-kv"><span>Requested by</span><span>' + esc(r['Requester Name']) + '</span><span>Relationship</span><span>' + esc(r.Relationship) + '</span>' +
+      (/^\[Personal email\]/.test(r['Helps Confirm'] || '') ? '<span>Email type</span><span style="grid-column:2/5"><b style="color:#9a3412">Personal email, not institutional.</b> Check the explanation below before approving.</span>' : '') +
       '<span>Send link to</span><span><span data-ea-contact="' + esc(id) + '">' + esc(mask(contact)) + '</span>' + (contact ? '<button type="button" class="ea-show" data-ea-show="' + esc(id) + '">show</button>' : '') + '</span>' +
       '<span>Scholar status</span><span>' + esc(scholarStatus) + '</span></div>' +
       '<div class="ea-quote"><strong>Wants to update:</strong> ' + esc(r['What To Update']) + '</div>' +
@@ -80,11 +81,11 @@
       '<span>Agreement ticked</span><span>' + esc(r.Agreement || 'Yes') + '</span><span>Other requests</span><span>' + (r.otherRequests ? r.otherRequests + ' for this scholar' : 'None for this scholar') + '</span>' +
       (r['Admin Note'] ? '<span>Admin note</span><span style="grid-column:2/5">' + esc(r['Admin Note']) + '</span>' : '') + '</div>';
     if (r.Status === 'Waiting') {
-      h += '<div class="ea-act"><button type="button" class="ea-b" data-ea-ask="' + esc(id) + '">Ask a question</button><button type="button" class="ea-b decline" data-ea-decline="' + esc(id) + '">Decline</button><button type="button" class="ea-b approve" data-ea-approve="' + esc(id) + '">Approve and create link</button></div>';
+      h += '<div class="ea-act"><button type="button" class="ea-b" data-ea-ask="' + esc(id) + '">Ask a question</button><button type="button" class="ea-b decline" data-ea-decline="' + esc(id) + '">Decline</button><button type="button" class="ea-b approve" data-ea-approve="' + esc(id) + '">Approve and email link</button></div>';
     } else if (r.Status === 'Approved') {
       h += link
         ? '<div class="ea-linkbox"><span class="ea-mono">' + esc(link.link) + '</span><button type="button" class="ea-b" data-ea-copy="' + esc(id) + '">Copy link</button><button type="button" class="ea-b" data-ea-copymsg="' + esc(id) + '">Copy email text</button></div>' +
-          '<p class="ea-small">Send this to ' + esc(r['Requester Name']) + ' yourself by email. It opens the verified Update info form for this scholar only, works once, and expires on ' + day(r['Link Expires At']) + '. This is the only time the link is shown. Their submission comes back to Scholar Update Submissions and the Change Log.</p>'
+          '<p class="ea-small">' + (link.emailed ? '<b style="color:#14532d">Emailed to ' + esc(link.to || 'the requester') + ' from your Google account.</b> You do not need to send it yourself. ' : '<b style="color:#9a3412">The email could not be sent' + (link.err ? ' (' + esc(link.err) + ')' : '') + '.</b> Send this to ' + esc(r['Requester Name']) + ' yourself with Copy email text. ') + 'It opens the verified Update info form for this scholar only, works once, and expires on ' + day(r['Link Expires At']) + '. This is the only time the link is shown. Their submission comes back to Scholar Update Submissions and the Change Log.</p>'
         : '<p class="ea-small">The private link was shown once when you approved this request. If it was lost, cancel this link and ask the person to send a new request.</p>';
       h += '<div class="ea-act"><button type="button" class="ea-b decline" data-ea-cancel="' + esc(id) + '">Cancel link</button></div>';
     }
@@ -94,7 +95,7 @@
   function message(r, link) {
     var first = String(r['Requester Name'] || '').split(/\s+/)[0] || 'there';
     return 'Bula ' + first + ',\n\nThank you for your request to update the profile of ' + r['Scholar Name'] + ' on the Fiji Scholar Dashboard. Here is your private link:\n\n' + link.link +
-      '\n\nThe link works once and expires on ' + day(link.expires) + '. It opens the full Update info form, including the family and home-place details we hold. Your changes are reviewed by the Vave Lab team before they appear on the dashboard.\n\nVinaka vakalevu,\nRon Vave\nVave Lab';
+      '\n\nThe link works once and expires on ' + day(link.expires) + '. It opens the full Update info form, including the family and home-place details we hold. Your changes are reviewed by the Country collaboration team before they appear on the dashboard.\n\nVinaka vakalevu,\nRon Vave\nVave Lab';
   }
 
   async function copy(text, btn) {
@@ -118,13 +119,13 @@
 
   async function approve(id, btn) {
     var r = rowsById[id];
-    if (!confirm('Approve this request and create a private link for ' + r['Requester Name'] + ' to update ' + r['Scholar Name'] + '\u2019s profile?')) return;
-    btn.disabled = true; btn.textContent = 'Creating link\u2026';
+    if (!confirm('Approve this request and email a private link to ' + r['Requester Name'] + ' so they can update ' + r['Scholar Name'] + '\u2019s profile?')) return;
+    btn.disabled = true; btn.textContent = 'Creating and emailing link\u2026';
     try {
       var j = await apiPost({ action: 'resolveEditAccessRequest', requestId: id, decision: 'approve', reviewedBy: 'Ron Vave (admin)' });
-      freshLinks[id] = { link: j.link, expires: j.expires };
+      freshLinks[id] = { link: j.link, expires: j.expires, emailed: !!j.emailed, err: j.emailError || '', to: j.contact || '' };
       view = 'Approved'; await load(id);
-    } catch (e) { btn.disabled = false; btn.textContent = 'Approve and create link'; alert('The link was not created: ' + e.message); }
+    } catch (e) { btn.disabled = false; btn.textContent = 'Approve and email link'; alert('The link was not created: ' + e.message); }
   }
 
   async function resolve(id, decision, question) {
@@ -165,7 +166,7 @@
     tabs.insertBefore(btn, before || null);
     var panel = document.createElement('div');
     panel.className = 'tab-panel'; panel.id = 'tab-edit-access';
-    panel.innerHTML = '<div class="card"><h2>Edit Access Requests</h2><p class="meta" style="color:#18181b">Requests from the Request edit access form on the Fiji dashboard. Approving creates a private, single-use link that expires after 7 days. Contact details are deleted when a request is closed.</p>' +
+    panel.innerHTML = '<div class="card"><h2>Edit Access Requests</h2><p class="meta" style="color:#18181b">Requests from the Request edit access form on the Fiji dashboard. Approving creates a private, single-use link that expires after 7 days and emails it to the requester from your Google account. Full edit links you copy from the Share button also appear under Approved, so you can cancel them. Contact details are deleted when a request is closed.</p>' +
       '<div class="ea-tabs"><button type="button" class="ea-tab on" data-ea-view="Waiting">Waiting<span class="ea-cnt" id="ea-wait-count" style="display:none"></span></button><button type="button" class="ea-tab" data-ea-view="Approved">Approved, link active</button><button type="button" class="ea-tab" data-ea-view="Closed">Closed</button>' +
       '<button type="button" class="btn-secondary" id="ea-refresh" style="margin-left:auto">Refresh</button><span id="ea-state" class="row-count" style="color:#18181b"></span></div><div id="ea-list"></div></div>';
     var changelog = $('#tab-changelog');

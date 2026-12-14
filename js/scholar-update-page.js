@@ -150,17 +150,30 @@
     if (e) return 'until ' + e;
     return '';
   }
+  function posRow(r, key, isNew) {
+    var nm = function (f) { return (isNew ? 'position_new__' : 'position_edit__') + key + '__' + f; };
+    var title = isNew ? '' : (r.rawTitle || r.title || '');
+    return '<div class="su-pr' + (r.hide ? ' is-off' : '') + (isNew ? ' is-new' : '') + '"' + (isNew ? '' : ' data-pid="' + esc(r.id) + '"') + '>' +
+      '<input type="text" name="' + nm('title') + '" value="' + esc(title) + '" placeholder="Position title" aria-label="Position title">' +
+      '<input type="text" name="' + nm('inst') + '" value="' + esc(isNew ? '' : r.inst) + '" placeholder="Institution" aria-label="Institution">' +
+      '<input type="text" inputmode="numeric" maxlength="4" name="' + nm('start') + '" value="' + esc(isNew ? '' : r.start) + '" placeholder="Year" aria-label="Start year">' +
+      '<input type="text" inputmode="numeric" maxlength="4" name="' + nm('end') + '" value="' + esc(isNew ? '' : r.end) + '" placeholder="\u2013" aria-label="End year">' +
+      '<span class="su-pc"><input type="checkbox" name="' + nm('cur') + '" value="Yes"' + (!isNew && r.cur ? ' checked' : '') + ' aria-label="Current"></span>' +
+      '<span class="su-pc">' + (isNew ? '<button type="button" class="su-prm" data-pos-remove title="Remove this new position" aria-label="Remove">\u00d7</button>'
+        : '<input type="checkbox" name="position_show__' + esc(r.id) + '" value="Yes"' + (r.hide ? '' : ' checked') + ' aria-label="Show on profile">') + '</span>' +
+      (!isNew && (r.lead || r.dept) ? '<div class="su-pextra">' + esc([r.lead ? 'Leadership: ' + r.lead : '', r.dept].filter(Boolean).join(' \u00b7 ')) + '</div>' : '') +
+      '</div>';
+  }
   function positionsBlock(rows) {
-    if (!rows || !rows.length) return '';
-    return '<fieldset class="su-pos"><legend>Positions shown on your profile</legend>' +
-      '<p class="su-small" style="margin:0 0 10px">These are the positions recorded for this scholar. Untick any position you do not want shown on the public profile. Unticked positions are kept in the Master file and can be shown again later. Changes are reviewed before the profile is updated.</p>' +
-      '<div class="su-pos-tools"><button type="button" data-pos-all>Tick all</button><button type="button" data-pos-none>Untick all</button></div><ul class="su-pos-list">' +
-      rows.map(function (r) {
-        var sub = [r.dept, r.inst, r.country, yearsOf(r)].filter(Boolean).join(' \u00b7 ');
-        return '<li class="' + (r.hide ? 'is-off' : '') + '"><label><input type="checkbox" name="position_show__' + esc(r.id) + '" value="Yes"' + (r.hide ? '' : ' checked') + '>' +
-          '<span><span class="su-pos-t">' + esc((r.title || r.lead || 'Position') + (r.title && r.lead ? '; ' + r.lead : '')) + '</span>' + (sub ? '<span class="su-pos-s">' + esc(sub) + '</span>' : '') + '</span>' +
-          '<span class="su-pos-tag ' + (r.cur ? 'is-cur' : '') + '">' + (r.cur ? 'Current' : 'Past') + '</span></label></li>';
-      }).join('') + '</ul><p class="su-small" data-pos-count></p></fieldset>';
+    rows = rows || [];
+    return '<fieldset class="su-pos"><legend>Positions (editable)</legend>' +
+      '<p class="su-small" style="margin:0 0 10px">Change any title, institution or year, tick Current, or untick Show to hide a position from the public profile. Hidden positions stay in the Master file. Only changed rows are sent, and they are reviewed before the profile is updated.</p>' +
+      (rows.length ? '<div class="su-pos-tools"><button type="button" data-pos-all>Show all</button><button type="button" data-pos-none>Hide all</button></div>' : '') +
+      '<div class="su-ptable"><div class="su-ph"><span>Position title</span><span>Institution</span><span>Start</span><span>End</span><span>Current</span><span>Show</span></div>' +
+      '<div data-pos-rows>' + rows.map(function (r) { return posRow(r, r.id, false); }).join('') + '</div><div data-pos-new></div></div>' +
+      (rows.length ? '' : '<p class="su-small">No positions are recorded yet.</p>') +
+      '<button type="button" class="su-addp" data-pos-add>+ Add a position</button>' +
+      '<p class="su-small" data-pos-count></p></fieldset>';
   }
 
   function niceDay(ts) {
@@ -171,16 +184,18 @@
   function render(j) {
     var f = j.fields || {}, isLink = j.mode === 'link';
     var rel = isLink ? (j.relationship || '') : 'I am this scholar';
-    var banner = isLink
+    var banner = j.owner
+      ? '<b>Owner view.</b> Full profile from the Fiji Master, including private family details and all positions.'
+      : isLink
       ? 'Verified by private link. It works for one update and expires ' + esc(niceDay(j.expires)) + '.'
       : 'Verified through ORCID (' + esc(j.orcid) + ', matches this profile). This page closes after ' + (j.sessionMinutes || 30) + ' minutes.';
     var sal = f.salutation || '';
     var salOpts = ['', 'Dr.', 'Prof.', 'Mr.', 'Mrs.', 'Ms.'];
     var genders = ['Male', 'Female', 'Other', 'Prefer not to say'];
     root.innerHTML =
-      '<h1 class="su-title">Update info for this scholar<span class="su-pill">Verified</span></h1>' +
+      '<h1 class="su-title">Update info for this scholar<span class="su-pill">' + (j.owner ? 'Owner' : 'Verified') + '</span></h1>' +
       '<p class="su-sub">Updating the profile of <strong>' + esc(j.scholarName) + '</strong>. Everything on file is pre-filled, including private family details. Change only what needs correcting.</p>' +
-      '<div class="su-ok">' + banner + ' Changes are reviewed by the Vave Lab team before the profile is updated.</div>' +
+      '<div class="' + (j.owner ? 'su-owner' : 'su-ok') + '">' + banner + (j.owner ? '' : ' Changes are reviewed by the Country collaboration team before the profile is updated.') + '</div>' +
       '<form id="su-form" novalidate>' +
       '<div class="su-hp" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>' +
       '<fieldset><legend>Who is submitting this</legend><div class="su-g">' +
@@ -216,15 +231,23 @@
     form.querySelectorAll('select[name$="_province"]').forEach(function (sel) {
       sel.addEventListener('change', function () { var w = sel.name.split('_')[0]; form.querySelector('[data-derived="' + w + '"]').value = cfg.provinces[sel.value] || ''; });
     });
-    var boxes = Array.prototype.slice.call(form.querySelectorAll('input[name^="position_show__"]'));
+    var showBoxes = function () { return Array.prototype.slice.call(form.querySelectorAll('input[name^="position_show__"]')); };
     var recount = function () {
-      boxes.forEach(function (b) { b.closest('li').classList.toggle('is-off', !b.checked); });
-      var c = form.querySelector('[data-pos-count]'); if (c) { var on = boxes.filter(function (b) { return b.checked; }).length; c.textContent = on + ' of ' + boxes.length + ' position' + (boxes.length === 1 ? '' : 's') + ' will be shown.'; }
+      var boxes = showBoxes();
+      boxes.forEach(function (b) { b.closest('.su-pr').classList.toggle('is-off', !b.checked); });
+      var added = form.querySelectorAll('.su-pr.is-new').length;
+      var c = form.querySelector('[data-pos-count]'); if (c) { var on = boxes.filter(function (b) { return b.checked; }).length; c.textContent = (boxes.length ? on + ' of ' + boxes.length + ' position' + (boxes.length === 1 ? '' : 's') + ' will be shown.' : '') + (added ? ' ' + added + ' new position' + (added === 1 ? '' : 's') + ' to add.' : ''); }
     };
-    boxes.forEach(function (b) { b.addEventListener('change', recount); });
+    form.addEventListener('change', function (e) { if (/^position_show__/.test(e.target.name || '')) recount(); });
     var all = form.querySelector('[data-pos-all]'), none = form.querySelector('[data-pos-none]');
-    if (all) all.onclick = function () { boxes.forEach(function (b) { b.checked = true; }); recount(); };
-    if (none) none.onclick = function () { boxes.forEach(function (b) { b.checked = false; }); recount(); };
+    if (all) all.onclick = function () { showBoxes().forEach(function (b) { b.checked = true; }); recount(); };
+    if (none) none.onclick = function () { showBoxes().forEach(function (b) { b.checked = false; }); recount(); };
+    var newCount = 0, addBtn = form.querySelector('[data-pos-add]');
+    if (addBtn) addBtn.onclick = function () {
+      newCount++; var holder = form.querySelector('[data-pos-new]'); holder.insertAdjacentHTML('beforeend', posRow({}, String(newCount), true));
+      var row = holder.lastElementChild; row.querySelector('[data-pos-remove]').onclick = function () { row.remove(); recount(); };
+      row.querySelector('input').focus(); recount();
+    };
     recount();
     // Standardise upload filenames: ScholarID-First Last-<label>.<ext>, as on the dashboard.
     var person = String(j.scholarName || '').split(',').map(function (x) { return x.trim(); });
@@ -288,8 +311,15 @@
     [['masters', 'Masters'], ['phd', 'PhD']].forEach(function (p) { var t = form.querySelector('[name="' + p[0] + '_thesis_title"]'); if (t && t.value.trim() && t.value.trim() !== baseline[p[0] + '_thesis_title']) lines.push(p[1] + ' thesis title: ' + t.value.trim()); });
     if (cert && cert.files && cert.files.length) lines.push('Masters degree certificate attached');
     if (notesEl) { var nv = String(notesEl.value || '').replace(/\n*\[Degree details\][\s\S]*$/, ''); notesEl.value = lines.length ? (nv ? nv + '\n\n' : '') + '[Degree details] ' + lines.join('. ') + '.' : nv; }
+    var badYear = Array.prototype.slice.call(form.querySelectorAll('input[name$="__start"],input[name$="__end"]')).filter(function (el) { return el.value.trim() && !/^\d{4}$/.test(el.value.trim()); })[0];
+    if (badYear) { badYear.focus(); return msg('error', 'Please use a four-digit year for position start and end years, for example 2019.'); }
+    var noTitle = Array.prototype.slice.call(form.querySelectorAll('.su-pr.is-new')).filter(function (r) { var t = r.querySelector('input[name$="__title"]'); return !t.value.trim() && Array.prototype.slice.call(r.querySelectorAll('input[type=text]')).some(function (i) { return i.value.trim(); }); })[0];
+    if (noTitle) { noTitle.querySelector('input').focus(); return msg('error', 'Please add a title for each new position, or remove it.'); }
     var now = snapshot(form), changed = {};
-    Object.keys(now).forEach(function (k) { if (now[k] !== baseline[k]) changed[k] = now[k]; });
+    Object.keys(now).forEach(function (k) {
+      if (/^position_new__/.test(k)) { var m = k.match(/^position_new__(\d+)__/); if (m && now['position_new__' + m[1] + '__title']) changed[k] = now[k]; return; }
+      if (now[k] !== baseline[k]) changed[k] = now[k];
+    });
     var fileInputs = Array.prototype.slice.call(form.querySelectorAll('input[type=file]'));
     var hasFiles = fileInputs.some(function (i) { return i.files && i.files.length; });
     if (!Object.keys(changed).length && !hasFiles) return msg('error', 'Nothing has been changed yet.');

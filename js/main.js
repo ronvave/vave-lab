@@ -220,10 +220,22 @@ document.addEventListener('DOMContentLoaded', () => {
     return legacyClipboardCopy(url);
   }
 
-  async function shareScholar(id,card,button){
+  async function copyEditLink(id,button){
+    const EA=window.VaveLabEditAccess;if(!EA)return shareScholar(id,null,button);
+    button.disabled=true;button.innerHTML=SHARE_ICON+'<span>Creating\u2026</span>';
+    const linkP=EA.createLink(String(id).toUpperCase(),'share');let copied=false;
+    // ClipboardItem with a promise keeps the click's permission while the link is created.
+    if(window.ClipboardItem&&navigator.clipboard&&typeof navigator.clipboard.write==='function'){try{await navigator.clipboard.write([new ClipboardItem({'text/plain':linkP.then(u=>new Blob([u],{type:'text/plain'}))})]);copied=true}catch(_){}}
+    let url='';try{url=await linkP}catch(e){button.disabled=false;button.innerHTML=SHARE_ICON+'<span>Share</span>';window.alert('The full edit link could not be created: '+e.message+'.');return}
+    button.disabled=false;if(!copied)copied=await copyScholarUrl(url);
+    if(copied){flashCopied(button);if(EA.toast)EA.toast('<b>Full edit link copied.</b> Send it only to this scholar. It opens their full Update info form, works once, and expires in 7 days.');return}
+    button.innerHTML=SHARE_ICON+'<span>Share</span>';window.prompt('Clipboard access is blocked. Copy this full edit link (send it only to this scholar):',url);
+  }
+
+  async function shareScholar(id,card,button,mode){
     let url=secureParentUrlFor(id);if(!url){if(!shareMapReady){button.disabled=true;button.setAttribute('aria-busy','true');button.innerHTML=SHARE_ICON+'<span>Preparing…</span>';try{await shareMapPromise}catch(_){}button.disabled=false;button.removeAttribute('aria-busy');button.innerHTML=SHARE_ICON+'<span>Share</span>'}url=publicPermalinkFor(id)}
     if(!url){window.alert('This scholar profile link is temporarily unavailable. Please refresh the page and try again.');return}
-    if(await copyScholarUrl(url)){flashCopied(button);return}
+    if(await copyScholarUrl(url)){flashCopied(button);if(mode==='view'&&window.VaveLabEditAccess&&window.VaveLabEditAccess.toast)window.VaveLabEditAccess.toast('<b>Profile link copied (view only).</b> It opens this scholar card on the dashboard, with no editable fields.');return}
     window.prompt('Clipboard access is blocked. Copy this scholar profile link:',url);
   }
 
@@ -231,7 +243,14 @@ document.addEventListener('DOMContentLoaded', () => {
     if(!card||card.querySelector('[data-scholar-share]'))return;const updateBtn=card.querySelector('[data-submit-info]');if(!updateBtn)return;const id=idForCard(card);if(!id)return;
     const share=document.createElement('button');share.type='button';share.className='db-scholar-card__submit db-scholar-card__share';share.setAttribute('data-scholar-share',id);share.setAttribute('title',shareMapReady?'Copy this scholar profile link':'Preparing scholar profile link');share.setAttribute('aria-label','Copy direct link to this scholar profile');share.setAttribute('aria-live','polite');share.innerHTML=SHARE_ICON+'<span>Share</span>';
     if(!shareMapReady&&!secureParentUrlFor(id)){share.disabled=true;share.setAttribute('aria-busy','true')}
-    share.addEventListener('click',ev=>{ev.preventDefault();ev.stopPropagation();shareScholar(id,card,share)});updateBtn.insertAdjacentElement('afterend',share);syncShareSize(updateBtn,share);
+    // Owner only (Fiji Admin key saved in this browser): quick click copies a full
+    // edit link; holding 2 seconds copies the view-only profile link.
+    let downAt=0,pointerHandled=false;const ownerNow=()=>!!(window.VaveLabEditAccess&&window.VaveLabEditAccess.isOwner());
+    share.addEventListener('pointerdown',ev=>{if(ev.button!==0||!ownerNow())return;downAt=Date.now();share.classList.remove('is-holding');void share.offsetWidth;share.classList.add('is-holding')});
+    const endHold=ev=>{if(!downAt)return;const held=Date.now()-downAt;downAt=0;share.classList.remove('is-holding');if(ev.type!=='pointerup')return;pointerHandled=true;ev.preventDefault();ev.stopPropagation();if(held>=2000)shareScholar(id,card,share,'view');else copyEditLink(id,share)};
+    share.addEventListener('pointerup',endHold);share.addEventListener('pointercancel',endHold);share.addEventListener('pointerleave',endHold);
+    share.addEventListener('contextmenu',ev=>{if(ownerNow())ev.preventDefault()});
+    share.addEventListener('click',ev=>{ev.preventDefault();ev.stopPropagation();if(pointerHandled){pointerHandled=false;return}if(ownerNow()){copyEditLink(id,share);return}shareScholar(id,card,share)});updateBtn.insertAdjacentElement('afterend',share);syncShareSize(updateBtn,share);
   }
 
   function scanCards(){document.querySelectorAll('.db-scholar-card').forEach(ensureShareButton)}

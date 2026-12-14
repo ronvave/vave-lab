@@ -429,6 +429,7 @@ function doPost(e) {
     if (action === 'resolveNewsSubmission') return fijiNewsResolve_(body);
     if (action === 'banScholarSubmitter') return handleBanScholarSubmitter_(body);
     if (action === 'resolveEditAccessRequest') return handleResolveEditAccessRequest_(body);
+    if (action === 'createOwnerEditLink') return handleCreateOwnerEditLink_(body);
     if (action === 'ping')  return jsonOut_({ status: 'ok', pong: true, writeEnabled: true });
     return jsonOut_({ status: 'bad_request', reason: 'unknown-action' }, 400);
   } catch (err) {
@@ -1018,6 +1019,60 @@ function positionDisplayChanges_(ss, sid, fields, includeRecorded) {
   return out;
 }
 
+// Update info form: editable positions (2026-12-14).
+//   position_edit__<Position ID>__<title|inst|start|end|cur> = new value
+//   position_new__<n>__<title|inst|start|end|cur>            = a new position
+// Edits propose single-cell changes on that Positions row; a new position
+// proposes one appendRow change (positions-append.gs) for Admin to approve.
+var POS_EDIT_FIELDS = { title: 'Academic / Professional Title (verbatim)', inst: 'Institution', start: 'Start Year', end: 'End Year', cur: 'Role Status' };
+var POS_EDIT_LABELS = { title: 'Position title', inst: 'Institution', start: 'Start year', end: 'End year', cur: 'Current / past' };
+function posCurValue_(v) { return /^(yes|on|true|1)$/i.test(String(v || '').trim()) ? 'Current' : 'Historical'; }
+function positionEditChanges_(ss, sid, fields) {
+  var keys = Object.keys(fields || {}), edits = {}, adds = {};
+  keys.forEach(function (k) {
+    var m = k.match(/^position_edit__(.+)__(title|inst|start|end|cur)$/);
+    if (m) { (edits[m[1]] = edits[m[1]] || {})[m[2]] = String(fields[k] == null ? '' : fields[k]).trim(); return; }
+    m = k.match(/^position_new__(\d+)__(title|inst|start|end|cur)$/);
+    if (m) (adds[m[1]] = adds[m[1]] || {})[m[2]] = String(fields[k] == null ? '' : fields[k]).trim();
+  });
+  if (!Object.keys(edits).length && !Object.keys(adds).length) return [];
+  var sh = ss.getSheetByName('Positions'), out = [];
+  var headers = sh ? sh.getRange(4, 1, 1, sh.getLastColumn()).getDisplayValues()[0].map(function (h) { return String(h || '').trim(); }) : [];
+  var idCol = headers.indexOf('Position ID'), sidCol = headers.indexOf('Scholar ID');
+  var last = sh ? sh.getLastRow() : 0, vals = (sh && last >= 5) ? sh.getRange(5, 1, last - 4, headers.length).getDisplayValues() : [];
+  Object.keys(edits).forEach(function (pid) {
+    var idx = -1; for (var i = 0; i < vals.length; i++) if (String(vals[i][idCol]).trim() === pid) { idx = i; break; }
+    var bad = idx < 0 ? 'Position not found in Master' : (String(vals[idx][sidCol]).trim() !== sid ? 'Position belongs to another scholar' : '');
+    var r = idx >= 0 ? vals[idx] : [], tc = headers.indexOf(POS_EDIT_FIELDS.title), ic = headers.indexOf('Institution');
+    var name = [r[tc] || '', r[ic] || ''].filter(String).join(', ') || pid;
+    Object.keys(edits[pid]).forEach(function (f) {
+      var col = headers.indexOf(POS_EDIT_FIELDS[f]), current = col >= 0 && idx >= 0 ? String(r[col] || '').trim() : '';
+      var proposed = edits[pid][f];
+      if (f === 'cur') {
+        proposed = posCurValue_(proposed);
+        if ((proposed === 'Current') === /^current/i.test(current)) return;   // no real change
+      } else if (normalizeForCompare_(current) === normalizeForCompare_(proposed)) return;
+      if (/^(start|end)$/.test(f) && proposed && !/^\d{4}$/.test(proposed)) { out.push({ key: 'position_edit__' + pid + '__' + f, label: 'Position ' + name + ': ' + POS_EDIT_LABELS[f], worksheet: 'Positions', field: POS_EDIT_FIELDS[f], currentValue: current, newValue: proposed, writable: false, reason: 'Year must be four digits' }); return; }
+      var writable = !bad && col >= 0, reason = bad || (col < 0 ? 'Master field not found' : '');
+      if (writable && sh.getRange(idx + 5, col + 1).getFormula()) { writable = false; reason = 'Computed field; update its source field in Master'; }
+      out.push({ key: 'position_edit__' + pid + '__' + f, label: 'Position ' + name + ' (' + pid + '): ' + POS_EDIT_LABELS[f], worksheet: 'Positions',
+        field: POS_EDIT_FIELDS[f], rowNumber: idx >= 0 ? idx + 5 : null, currentValue: current, newValue: proposed, writable: writable, reason: reason });
+    });
+  });
+  Object.keys(adds).sort(function (a, b) { return a - b; }).forEach(function (n) {
+    var a = adds[n]; if (!a.title) return;
+    var f = { 'Academic / Professional Title (verbatim)': a.title, 'Role Status': posCurValue_(a.cur), 'Public Display Approved': 'TRUE' };
+    if (a.inst) f['Institution'] = a.inst;
+    var ok = true, reason = '';
+    ['start', 'end'].forEach(function (k) { if (a[k]) { if (/^\d{4}$/.test(a[k])) f[POS_EDIT_FIELDS[k]] = a[k]; else { ok = false; reason = 'Year must be four digits'; } } });
+    var years = a.start ? (a.start + (a.end ? '\u2013' + a.end : (f['Role Status'] === 'Current' ? '\u2013present' : ''))) : '';
+    var summary = [a.title, a.inst, years].filter(String).join(' \u00b7 ');
+    out.push({ key: 'position_new__' + n, label: 'Add a new position', worksheet: 'Positions', op: 'appendRow', fields: f,
+      currentValue: '(new position)', newValue: summary, writable: ok, reason: reason });
+  });
+  return out;
+}
+
 function buildScholarSubmissionChanges_(ss, submission) {
   var fields=parseJsonObject_(submission['Submitted Fields JSON']), structured=parseJsonObject_(submission['Structured Submission JSON']), changedOnly=structured.changedFieldsOnly===true, sid=String(submission['Scholar ID']||''), out=[];
   var scholarSheet=ss.getSheetByName('Scholars'), scholarCfg=MAPPING.worksheets.Scholars, scholarInfo=locateRow_(scholarSheet,scholarCfg,{scholarId:sid});
@@ -1050,6 +1105,7 @@ function buildScholarSubmissionChanges_(ss, submission) {
     out.push({key:spec.key,label:spec.label,worksheet:spec.ws,field:spec.field,rowNumber:rowNumber,currentValue:current,newValue:proposed,writable:writable,reason:reason});
   });
   positionDisplayChanges_(ss, sid, fields, false).forEach(function (c) { out.push(c); });
+  positionEditChanges_(ss, sid, fields).forEach(function (c) { out.push(c); });
   // These are deliberately retained as visible manual-review changes because
   // they live in the GitHub enrichment sidecar, not in a Master Sheet column.
   // Sidecar URLs cannot be compared with the Master sheet. New submissions

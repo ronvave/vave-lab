@@ -13,7 +13,8 @@
  *                              with a valid private link or a matching ORCID
  *   Admin (shared secret):
  *     readEditAccessRequests   the Admin "Edit Access Requests" queue
- *     resolveEditAccessRequest approve (creates link), decline, cancel link, close
+ *     resolveEditAccessRequest approve (creates link and emails it), decline, cancel link, close
+ *     createOwnerEditLink      owner's Update info, and the Share button quick click
  *
  * Privacy rules
  *   - The private link token is shown to Admin once. Only its SHA-256 hash is
@@ -37,6 +38,18 @@ var EA_LINK_DAYS = 7;
 var EA_ORCID_SESSION_MIN = 30;
 var EA_ID_RE = /^ITK-S\d+$/i;
 var EA_DASHBOARD_URL = 'https://ronvave.github.io/vave-lab/fiji-scholar-update.html';
+var EA_OWNER_REL = 'Owner (Vave Lab administrator)';
+var EA_OWNER_LINK_DAYS = 1;          // owner's own Update info link
+// Personal email providers. A request from one of these needs a short
+// explanation or proof, because a work or university address is the
+// preferred proof that the requester is the scholar.
+var EA_FREE_DOMAINS = ['gmail.com','googlemail.com','yahoo.com','yahoo.co.nz','yahoo.com.au','ymail.com','rocketmail.com',
+  'hotmail.com','hotmail.co.nz','hotmail.co.uk','outlook.com','live.com','live.com.au','msn.com','icloud.com','me.com','mac.com',
+  'aol.com','protonmail.com','proton.me','gmx.com','gmx.net','mail.com','zoho.com','yandex.com','qq.com','163.com','connect.com.fj','xtra.co.nz'];
+function eaIsPersonalEmail_(email) {
+  var d = String(email || '').toLowerCase().split('@')[1] || '';
+  return EA_FREE_DOMAINS.indexOf(d) >= 0;
+}
 
 function eaSheet_(ss) {
   var sh = ss.getSheetByName(EA_SHEET);
@@ -162,7 +175,7 @@ function eaPositions_(ss, sid) {
     if (g('Scholar ID').toUpperCase() !== String(sid).toUpperCase() || !g('Position ID')) return;
     var verb = g('Academic / Professional Title (verbatim)'), std = g('Standardized Academic Rank'), lt = g('Leadership Title (verbatim)');
     var st = g('Role Status').toLowerCase(), pda = g('Public Display Approved').toLowerCase();
-    var row = { id: g('Position ID'), title: verb || std, lead: lt && verb.toLowerCase().indexOf(lt.toLowerCase()) < 0 ? lt : '',
+    var row = { id: g('Position ID'), title: verb || std, rawTitle: verb, rawStatus: g('Role Status'), lead: lt && verb.toLowerCase().indexOf(lt.toLowerCase()) < 0 ? lt : '',
       inst: g('Institution'), country: g('Country'), dept: g('Department / Unit'), start: g('Start Year'), end: g('End Year'),
       cur: st.indexOf('current') === 0 || ['true', 'yes', 'y'].indexOf(st) >= 0 };
     if (['false', 'no', 'n', '0'].indexOf(pda) >= 0) row.hide = true;
@@ -193,9 +206,13 @@ function handleSubmitEditAccessRequest_(body) {
   var contact = String(body.contact || '').trim(), what = String(body.whatToUpdate || '').trim();
   if (!EA_ID_RE.test(sid)) return jsonOut_({ status: 'bad_request', reason: 'scholar-id' }, 400);
   if (!name || name.length > 160) return jsonOut_({ status: 'bad_request', reason: 'name-required' }, 400);
+  if (!rel) rel = 'I am this scholar';   // public form is for the scholar themself
   if (EA_RELATIONSHIPS.indexOf(rel) < 0) return jsonOut_({ status: 'bad_request', reason: 'relationship' }, 400);
   // Email only (no phone numbers).
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(contact)) return jsonOut_({ status: 'bad_request', reason: 'contact' }, 400);
+  var personal = eaIsPersonalEmail_(contact), proof = String(body.helpsConfirm || '').trim();
+  if (personal && proof.length < 15) return jsonOut_({ status: 'bad_request', reason: 'personal-email-needs-reason' }, 400);
+  if (personal) proof = '[Personal email] ' + proof;
   if (!what) return jsonOut_({ status: 'bad_request', reason: 'what-required' }, 400);
   if (body.agreement !== true) return jsonOut_({ status: 'bad_request', reason: 'agreement-required' }, 400);
 
@@ -212,7 +229,7 @@ function handleSubmitEditAccessRequest_(body) {
     if (waiting >= 3) return jsonOut_({ status: 'rate_limited', reason: 'already-waiting' }, 429);
     var now = new Date(), id = 'EAR-' + Utilities.formatDate(now, TIMEZONE, 'yyyyMMddHHmmss') + '-' + Utilities.getUuid().slice(0, 6);
     var row = [id, eaNow_(), 'Waiting', sid, eaScholarName_(info), name, rel, contact.slice(0, 200),
-      what.slice(0, 2000), String(body.helpsConfirm || '').trim().slice(0, 1000), 'Yes', '', '', '', '', '', ''];
+      what.slice(0, 2000), proof.slice(0, 1000), 'Yes', '', '', '', '', '', ''];
     sh.getRange(sh.getLastRow() + 1, 1, 1, row.length).setValues([row]);
     cache.put(dayKey, String(dayCount + 1), 21600);
   } finally { lock.releaseLock(); }
@@ -272,7 +289,8 @@ function handleReadVerifiedProfile_(body) {
   var p = eaPrefill_(ss, v.sid);
   if (!p) return jsonOut_({ status: 'bad_request', reason: 'scholar-not-found' }, 400);
   return jsonOut_({ status: 'ok', mode: v.mode, scholarId: v.sid, scholarName: p.scholarName, fields: p.fields, positions: p.positions,
-    expires: v.expires || '', requesterName: v.requesterName || '', relationship: v.relationship || '', orcid: v.orcid || '' });
+    expires: v.expires || '', requesterName: v.requesterName || '', relationship: v.relationship || '', orcid: v.orcid || '',
+    owner: v.relationship === EA_OWNER_REL });
 }
 
 // Called by handlePublicScholarProfileSubmission_ when a verified submission
@@ -294,6 +312,7 @@ function handleReadEditAccessRequests_(params) {
   var ss = geoSs_(), sh = eaSheet_(ss), rows = eaRows_(sh); eaExpireOld_(sh, rows);
   var want = String(params.status || '').trim();
   var groups = { Waiting: ['Waiting'], Approved: ['Approved'], Closed: ['Declined', 'Cancelled', 'Used', 'Expired', 'Closed'] };
+  rows = rows.filter(function (r) { return r.Relationship !== EA_OWNER_REL; });  // owner's own Update info links stay out of the queue
   var out = rows.filter(function (r) { return !want || (groups[want] || [want]).indexOf(r.Status) >= 0; }).map(function (r) {
     var o = {}; EA_HEADERS.forEach(function (h) { if (h !== 'Token Hash') o[h] = r[h]; });
     var info = eaScholarRow_(ss, r['Scholar ID']);
@@ -328,8 +347,14 @@ function handleResolveEditAccessRequest_(body) {
         'Reviewed By': who, 'Reviewed At': eaNow_(), 'Admin Note': note });
       appendChangeLog_(ss, EA_SHEET, r['Scholar ID'], id, 'Waiting', 'Approved (link until ' + expText + ')');
       // The token itself is returned once and never stored.
-      return jsonOut_({ status: 'ok', decision: 'approve', link: EA_DASHBOARD_URL + '#edit=' + token,
-        expires: expText, contact: r['Contact (deleted when closed)'], requesterName: r['Requester Name'], scholarName: r['Scholar Name'] });
+      var link = EA_DASHBOARD_URL + '#edit=' + token, contact = r['Contact (deleted when closed)'], mailed = false, mailError = '';
+      if (body.sendEmail !== false && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(contact)) {
+        try { eaSendLinkEmail_(contact, r['Requester Name'], r['Scholar Name'], link, expText); mailed = true;
+          eaSetCells_(sh, r._row, { 'Admin Note': (note ? note + ' ' : '') + '[Link emailed ' + eaNow_() + ']' }); }
+        catch (mailErr) { mailError = String(mailErr && mailErr.message || mailErr); }
+      }
+      return jsonOut_({ status: 'ok', decision: 'approve', link: link, emailed: mailed, emailError: mailError,
+        expires: expText, contact: contact, requesterName: r['Requester Name'], scholarName: r['Scholar Name'] });
     }
     var next = { decline: 'Declined', cancel: 'Cancelled', close: 'Closed' }[decision];
     if (decision === 'decline' && r.Status !== 'Waiting') return jsonOut_({ status: 'bad_request', reason: 'not-waiting' }, 409);
@@ -339,4 +364,45 @@ function handleResolveEditAccessRequest_(body) {
     appendChangeLog_(ss, EA_SHEET, r['Scholar ID'], id, r.Status, next);
     return jsonOut_({ status: 'ok', decision: decision });
   } finally { lock.releaseLock(); }
+}
+
+// ------------------------- EMAIL ------------------------------------------
+
+function eaSendLinkEmail_(to, name, scholarName, link, expText) {
+  var first = String(name || '').trim().split(/\s+/)[0] || 'there';
+  var exp = String(expText || '').slice(0, 10);
+  var body = 'Bula ' + first + ',\n\n' +
+    'Your request to update the scholar profile of ' + scholarName + ' on the Fiji Scholar Dashboard has been approved.\n\n' +
+    'Open this private link to see and update the full profile:\n' + link + '\n\n' +
+    'The link works for one update and expires on ' + exp + '. Please do not forward it. ' +
+    'Your changes are reviewed by the Country collaboration team before the profile is updated.\n\n' +
+    'Vinaka,\nVave Lab, University of Hawaii at Manoa';
+  MailApp.sendEmail({ to: to, subject: 'Your private link to update your Fiji Scholar Dashboard profile', body: body, name: 'Vave Lab' });
+}
+
+// ------------------------- ADMIN: owner links ------------------------------
+// The dashboard owner (Admin secret in the browser) can create a private edit
+// link without a request:
+//   purpose 'owner'  opens the owner's own full Update info form (1 day)
+//   purpose 'share'  a quick click on Share; sent by the owner to a scholar
+//                    they know (7 days, one use)
+function handleCreateOwnerEditLink_(body) {
+  var sid = String(body.scholarId || '').toUpperCase(), purpose = String(body.purpose || '') === 'share' ? 'share' : 'owner';
+  if (!EA_ID_RE.test(sid)) return jsonOut_({ status: 'bad_request', reason: 'scholar-id' }, 400);
+  var ss = geoSs_(), info = eaScholarRow_(ss, sid);
+  if (!info) return jsonOut_({ status: 'bad_request', reason: 'scholar-not-found' }, 400);
+  var days = purpose === 'share' ? EA_LINK_DAYS : EA_OWNER_LINK_DAYS;
+  var lock = LockService.getScriptLock(); lock.waitLock(LOCK_WAIT_MS);
+  try {
+    var sh = eaSheet_(ss), token = eaNewToken_(), now = new Date(), exp = new Date(now.getTime() + days * 86400000);
+    var expText = Utilities.formatDate(exp, TIMEZONE, 'yyyy-MM-dd HH:mm:ss');
+    var id = 'EAR-' + Utilities.formatDate(now, TIMEZONE, 'yyyyMMddHHmmss') + '-' + Utilities.getUuid().slice(0, 6);
+    var rel = purpose === 'share' ? 'I am this scholar' : EA_OWNER_REL;
+    var row = [id, eaNow_(), 'Approved', sid, eaScholarName_(info), purpose === 'share' ? '' : ACTOR_LABEL, rel, '',
+      purpose === 'share' ? 'Full edit link copied from the Share button by the owner' : 'Owner opened Update info',
+      '', 'Yes', eaHash_(token), expText, '', ACTOR_LABEL, eaNow_(), purpose === 'share' ? 'Share link (sent by owner)' : 'Owner Update info'];
+    sh.getRange(sh.getLastRow() + 1, 1, 1, row.length).setValues([row]);
+    if (purpose === 'share') appendChangeLog_(ss, EA_SHEET, sid, id, '', 'Share edit link created (until ' + expText + ')');
+  } finally { lock.releaseLock(); }
+  return jsonOut_({ status: 'ok', link: EA_DASHBOARD_URL + '#edit=' + token, expires: expText, purpose: purpose });
 }

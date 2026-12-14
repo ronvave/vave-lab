@@ -46,3 +46,18 @@ body{margin:0;background:#e9e4d6;font-family:'DM Sans',system-ui,sans-serif;colo
 .su-pos-s{display:block;font-size:12.5px;color:#111;line-height:1.35;margin-top:2px}
 .su-pos-tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap;margin-top:1px;background:#eceff1;color:#111}
 .su-pos-tag.is-cur{background:#e3f4ea;color:#14532d}
+/* Editable positions (2026-12-14) */
+.su-ptable{border:1px solid #d5dde0;border-radius:10px;padding:8px 10px;background:#fff;max-height:460px;overflow:auto}
+.su-ph,.su-pr{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1.6fr) 62px 62px 52px 44px;gap:6px;align-items:center}
+.su-ph{font-size:12px;font-weight:700;color:#111;padding:0 0 6px;position:sticky;top:-8px;background:#fff;z-index:1}
+.su-ph span:nth-child(n+5){text-align:center}
+.su-pr{padding:5px 0;border-top:1px solid #eef2f3}
+.su-pr input[type=text]{box-sizing:border-box;width:100%;font-size:13px;padding:6px 7px}
+.su-pc{display:flex;justify-content:center}
+.su-pc input{width:16px;height:16px;margin:0}
+.su-pr.is-off input[type=text]{text-decoration:line-through;color:#555;background:#f6f6f6}
+.su-pr.is-new{background:#f3f8fc}
+.su-pextra{grid-column:1/-1;font-size:12px;color:#111;margin:-1px 0 2px 2px}
+.su-prm{border:1px solid #b23a48;color:#b23a48;background:#fff;border-radius:6px;width:26px;height:26px;cursor:pointer;font-size:16px;line-height:1}
+.su-addp{margin-top:10px;border:1px dashed #1d5fa8;color:#1d5fa8;background:#fff;border-radius:7px;padding:6px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.su-owner{background:#e8f1fb;border-left:4px solid #1d5fa8;padding:10px 12px;border-radius:6px;font-size:14px;color:#18181b;margin-bottom:14px}
