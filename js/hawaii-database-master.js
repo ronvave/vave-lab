@@ -2466,6 +2466,14 @@
     const photoHtml = profile.photo
       ? `<div class="db-popup-scholar-detail__photo" style="background-image:url('${escapeAttr(profile.photo)}')" aria-hidden="true"></div>`
       : '';
+    // Coursework Master's (Study Mode in the Master file) show the same brown
+    // pill as the scholar card Degrees tab instead of a missing-title note.
+    const cd = window.CountryDegrees;
+    const isCw = !rec.title && rec.level !== 'phd' && profile.scholarId && cd && cd.isCourseworkMasters &&
+      cd.isCourseworkMasters(profile.scholarId, (point && point.university) || rec.university || '');
+    const thesisLine = isCw
+      ? `<div class="db-popup-scholar-detail__thesis is-cw"><span class="cdeg-pill is-cw">Masters by course work</span></div>`
+      : `<div class="db-popup-scholar-detail__thesis">${escapeHtml(title)}</div>`;
     // Name / degree / year row ("First Last (PhD): 2021").
     const nameLabel = escapeHtml(shortenScholarName(nm));
     const nameLine  = year
@@ -2476,7 +2484,7 @@
       `<div class="db-popup-scholar-detail__body">` +
         `<div class="db-popup-scholar-detail__name">${nameLine}</div>` +
         villageLine +
-        `<div class="db-popup-scholar-detail__thesis">${escapeHtml(title)}</div>` +
+        thesisLine +
       `</div>`
     );
   }
