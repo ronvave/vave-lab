@@ -35,3 +35,4 @@ form .dfx-note.dfx :is(b,strong),.dfx-note b{color:#C62828!important}
 .dfx-file input{width:100%;font-weight:400}
 .dfx-field .dfx-error{margin:2px 0 0;color:#C62828;font-weight:800;font-size:.92rem}
 .db-popup-scholar-detail__thesis.is-cw{font-style:normal;margin-top:4px}
+.db-popup-scholar-detail__degree{color:#111;font-size:.92em;margin-top:2px}

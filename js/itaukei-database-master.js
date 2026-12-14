@@ -2424,10 +2424,12 @@
     // Coursework Master's (Study Mode in the Master file) show the same brown
     // pill as the scholar card Degrees tab instead of a missing-title note.
     const cd = window.CountryDegrees;
-    const isCw = !rec.title && rec.level !== 'phd' && profile.scholarId && cd && cd.isCourseworkMasters &&
-      cd.isCourseworkMasters(profile.scholarId, (point && point.university) || rec.university || '');
+    const cwDeg = (!rec.title && rec.level !== 'phd' && profile.scholarId && cd && cd.courseworkMastersDegree)
+      ? cd.courseworkMastersDegree(profile.scholarId, (point && point.university) || rec.university || '') : null;
+    const isCw = cwDeg !== null && cwDeg !== undefined;
     const thesisLine = isCw
-      ? `<div class="db-popup-scholar-detail__thesis is-cw"><span class="cdeg-pill is-cw">Masters by course work</span></div>`
+      ? (cwDeg ? `<div class="db-popup-scholar-detail__degree">${escapeHtml(cwDeg)}</div>` : '') +
+        `<div class="db-popup-scholar-detail__thesis is-cw"><span class="cdeg-pill is-cw">Masters by course work</span></div>`
       : `<div class="db-popup-scholar-detail__thesis">${escapeHtml(title)}</div>`;
     // Name / degree / year row ("First Last (PhD): 2021").
     const nameLabel = escapeHtml(shortenScholarName(nm));

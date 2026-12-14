@@ -373,16 +373,26 @@
   }, true);
   // Map popup helper (B2): true when the scholar's Master's at this university
   // is recorded as coursework in the Master file. Loads the data on first use.
-  function isCourseworkMasters(sid, uni) {
+  function courseworkMastersRow(sid, uni) {
     sid = String(sid || '').toUpperCase();
-    if (!D) { load().catch(function () {}); return false; }
+    if (!D) { load().catch(function () {}); return null; }
     var ms = (bySid[sid] || []).filter(function (g) { return stage(g) === 'ms'; });
-    if (!ms.length) return false;
+    if (!ms.length) return null;
     var u = norm(uni), at = u ? ms.filter(function (g) { return norm(val(g, 'C_Uni name')) === u || norm(val(g, 'O_Uni name')) === u; }) : [];
     var rows = at.length ? at : ms;
-    return rows.some(function (g) { return mode(g) === 'cw'; }) && (at.length > 0 || rows.every(function (g) { return mode(g) === 'cw'; }));
+    if (!at.length && !rows.every(function (g) { return mode(g) === 'cw'; })) return null;
+    return rows.filter(function (g) { return mode(g) === 'cw'; })[0] || null;
   }
-  window.CountryDegrees = { enhanceForm: enhanceForm, isCourseworkMasters: isCourseworkMasters };
+  function isCourseworkMasters(sid, uni) { return !!courseworkMastersRow(sid, uni); }
+  // Degree name as shown on the Degrees tab ("Master of Business Analytics");
+  // '' when the Master file only says "Master's".
+  function courseworkMastersDegree(sid, uni) {
+    var g = courseworkMastersRow(sid, uni);
+    if (!g) return null;
+    var q = val(g, 'Degree / Qualification');
+    return /^(phd|phd doctorate|doctorate|master s|masters|master)$/.test(norm(q)) ? '' : q;
+  }
+  window.CountryDegrees = { enhanceForm: enhanceForm, isCourseworkMasters: isCourseworkMasters, courseworkMastersDegree: courseworkMastersDegree };
 
   var queued = false;
   var mo = new MutationObserver(function (muts) {
