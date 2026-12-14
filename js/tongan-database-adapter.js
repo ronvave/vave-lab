@@ -1765,6 +1765,8 @@
       var vt = /phd|doctor/i.test(degreeText) ? 'thesisPhd' :
                (/master/i.test(degreeText) ? 'thesisMasters' : null);
       if (!vt) return;
+      // A coursework Master's with no thesis title is not a thesis.
+      if (vt === 'thesisMasters' && !title && /^coursework/i.test(String(g['Study Mode'] || '').trim())) return;
 
       var bucket = idx[sid];
       if (!bucket) {
