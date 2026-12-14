@@ -376,7 +376,7 @@ function eaSendLinkEmail_(to, name, scholarName, link, expText) {
     'Open this private link to see and update the full profile:\n' + link + '\n\n' +
     'The link works for one update and expires on ' + exp + '. Please do not forward it. ' +
     'Your changes are reviewed by the Country collaboration team before the profile is updated.\n\n' +
-    'Vinaka,\nVave Lab, University of Hawaii at Manoa';
+    'Vinaka,\nVave Lab, University of Hawaiʻi at Mānoa';
   MailApp.sendEmail({ to: to, subject: 'Your private link to update your Fiji Scholar Dashboard profile', body: body, name: 'Vave Lab' });
 }
 

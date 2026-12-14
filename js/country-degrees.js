@@ -371,7 +371,18 @@
     var form = ev.target, modal = document.getElementById('db-submit-modal');
     if (form && form.id === 'db-submit-form') enhanceForm(form, { sid: modal && modal.dataset.scholarId, fillYear: true });
   }, true);
-  window.CountryDegrees = { enhanceForm: enhanceForm };
+  // Map popup helper (B2): true when the scholar's Master's at this university
+  // is recorded as coursework in the Master file. Loads the data on first use.
+  function isCourseworkMasters(sid, uni) {
+    sid = String(sid || '').toUpperCase();
+    if (!D) { load().catch(function () {}); return false; }
+    var ms = (bySid[sid] || []).filter(function (g) { return stage(g) === 'ms'; });
+    if (!ms.length) return false;
+    var u = norm(uni), at = u ? ms.filter(function (g) { return norm(val(g, 'C_Uni name')) === u || norm(val(g, 'O_Uni name')) === u; }) : [];
+    var rows = at.length ? at : ms;
+    return rows.some(function (g) { return mode(g) === 'cw'; }) && (at.length > 0 || rows.every(function (g) { return mode(g) === 'cw'; }));
+  }
+  window.CountryDegrees = { enhanceForm: enhanceForm, isCourseworkMasters: isCourseworkMasters };
 
   var queued = false;
   var mo = new MutationObserver(function (muts) {
