@@ -66,3 +66,11 @@
   .sct-icon{width:38px;height:38px}.sct-icon svg{width:30px;height:30px}
   .sct-title{font-size:1rem}.sct-meta{font-size:.86rem}.sct-sub{font-size:.8rem}
   .sct-count{min-width:30px;height:30px;font-size:.92rem}.sct-chev{width:34px;height:34px}.sct-chev svg{width:16px;height:16px}}
+
+/* Research-keyword search: "Matched on" box (same look as Regional) */
+.db-scholar-card .mo-box{margin:8px 14px 2px;padding:8px 10px;border:1px solid #e3c768;border-left:4px solid #c99a1e;background:#fff8e1;border-radius:6px;font-size:12.5px;line-height:1.4;color:#000;text-align:left}
+.db-scholar-card .mo-h{font-weight:700;font-size:11.5px;letter-spacing:.03em;text-transform:uppercase;color:#7a5a00;margin-bottom:3px}
+.db-scholar-card .mo-r{margin:2px 0}.db-scholar-card .mo-r b{font-weight:600}
+.db-scholar-card .mo-box mark{background:#ffe08a;color:#000;padding:0 1px;border-radius:2px}
+.db-scholar-card .mo-more{color:#000;font-weight:600;white-space:nowrap}
+.db-scholar-card .mo-of{color:#000}

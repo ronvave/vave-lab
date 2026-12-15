@@ -214,12 +214,14 @@
     const re = new RegExp('(\\p{L}*(?:' + ws.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')\\p{L}*)', 'giu');
     const mark = t => esc(t).replace(re, '<mark>$1</mark>');
     const short = (t, n) => t.length > n ? t.slice(0, n - 1).replace(/\s+\S*$/, '') + '\u2026' : t;
+    // Keep the matching word in view when a long title is shortened.
+    const snip = (t, n) => { const f = fold(t); let i = -1; ws.forEach(w => { const j = f.indexOf(w); if (j >= 0 && (i < 0 || j < i)) i = j; }); if (i < 0 || i <= n - 20) return short(t, n); let a = t.lastIndexOf(' ', Math.max(0, i - 35)) + 1; return '\u2026' + short(t.slice(a), n); };
     const rows = [];
     const kw = ((X[s.id] || {}).kw || []).filter(hit); if (kw.length) rows.push(['Research keywords', kw.slice(0, 3).map(mark).join(', ')]);
     [['Field', s.fld], ['Department', s.dept], ['Position', s.role], ['Institution', s.inst]].forEach(([l, v]) => { if (hit(v)) rows.push([l, mark(v)]); });
     const disc = (s.s || []).filter(hit); if (disc.length) rows.push(['Discipline', disc.map(mark).join(', ')]);
     const tp = (s.p || []).filter(i => hit(P[i].ti)), ap = (s.p || []).filter(i => !hit(P[i].ti) && hit(P[i].k));
-    if (tp.length) { const p = P[tp[0]]; rows.push([tp.length === 1 ? 'Publication title' : `${tp.length} publication titles`, `${mark(short(p.ti, 90))}${p.y ? ' (' + p.y + ')' : ''}${tp.length > 1 ? ` <span class="mo-more">+ ${tp.length - 1} more</span>` : ''}`]); }
+    if (tp.length) { const p = P[tp[0]]; rows.push([tp.length === 1 ? 'Publication title' : `${tp.length} publication titles`, `${mark(snip(p.ti, 90))}${p.y ? ' (' + p.y + ')' : ''}${tp.length > 1 ? ` <span class="mo-more">+ ${tp.length - 1} more</span>` : ''}`]); }
     if (ap.length) {
       const p = P[ap[0]], w = (p.k || '').split(' ').filter(x => ws.some(v => x.includes(v))).slice(0, 2);
       rows.push([ap.length === 1 ? 'Abstract only' : `${ap.length} abstracts only`, `<i>${esc(short(p.ti, 70))}</i>${p.y ? ' (' + p.y + ')' : ''} mentions ${w.map(x => '<mark>' + esc(x) + '</mark>').join(', ')}${ap.length > 1 ? ` <span class="mo-more">+ ${ap.length - 1} more</span>` : ''}`]);

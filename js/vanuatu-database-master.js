@@ -8927,6 +8927,36 @@
     }));
   }
 
+
+  // Research-keyword search: "Matched on" box showing why this card matched
+  // (same look as the Regional Directory). Shown only while a search is on.
+  function renderMatchedOn(r) {
+    const q = (state.scholarKeywordSearch || '').trim().toLowerCase();
+    if (!q) return '';
+    const esc = s => escapeHtml(String(s == null ? '' : s));
+    const hit = t => !!t && String(t).toLowerCase().includes(q);
+    const qre = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const re = new RegExp('(\\p{L}*' + qre + '\\p{L}*)', 'giu');
+    const mark = t => esc(t).replace(re, '<mark>$1</mark>');
+    const short = (t, n) => { t = String(t); return t.length > n ? t.slice(0, n - 1).replace(/\s+\S*$/, '') + '\u2026' : t; };
+    const snip = (t, n) => { t = String(t).replace(/\s+/g, ' '); const i = t.toLowerCase().indexOf(q); if (i < 0 || i + q.length <= n - 12) return short(t, n); let a = Math.max(0, i - Math.floor((n - q.length) / 2)); a = t.lastIndexOf(' ', a) + 1; const out = t.slice(a); return (a ? '\u2026' : '') + short(out, n); };
+    const rows = [];
+    const ins = (state.scholarInsights || {})[r.name] || null;
+    const kw = ins && Array.isArray(ins.keywords) ? ins.keywords.filter(hit) : [];
+    if (kw.length) rows.push(['Research keywords', kw.slice(0, 3).map(mark).join(', ')]);
+    [['Institution', r.institution], ['Department', r.department], ['Position', r.title]].forEach(([l, v]) => { if (hit(v)) rows.push([l, mark(v)]); });
+    const items = ((state.snapshot && state.snapshot.items) || []).filter(it => { const s = state.scholarByItem && state.scholarByItem.get(it.key); return s && s.has(r.name); });
+    const tp = items.filter(it => hit(it.title));
+    if (tp.length) { const it = tp[0]; rows.push([tp.length === 1 ? 'Publication title' : `${tp.length} publication titles`, `${mark(snip(it.title, 90))}${it.year ? ' (' + it.year + ')' : ''}${tp.length > 1 ? ` <span class="mo-more">+ ${tp.length - 1} more</span>` : ''}`]); }
+    const jp = items.filter(it => !hit(it.title) && (hit(it.publicationTitle) || hit(it.university) || (Array.isArray(it.tags) && it.tags.some(hit))));
+    if (jp.length) { const it = jp[0]; const src = hit(it.publicationTitle) ? it.publicationTitle : hit(it.university) ? it.university : it.tags.find(hit); rows.push([jp.length === 1 ? 'Journal or tag' : `${jp.length} journals or tags`, `${mark(snip(src, 70))} <span class="mo-of">in</span> <i>${esc(short(it.title || '', 60))}</i>${jp.length > 1 ? ` <span class="mo-more">+ ${jp.length - 1} more</span>` : ''}`]); }
+    const abs = (state.scholarAbstractTerms || {})[r.name];
+    if (!tp.length && hit(abs)) { const terms = String(abs).split(/\s*[;,|\u2022]\s*|\s{2,}/).filter(hit).slice(0, 3); rows.push(['Abstracts only', terms.length ? terms.map(mark).join(', ') : mark(snip(abs, 80))]); }
+    const sm = ins && ins.summary ? String(ins.summary).replace(/<[^>]*>/g, ' ') : '';
+    if (hit(sm)) rows.push(['Research summary (AI)', mark(snip(sm, 110))]);
+    if (!rows.length) return '';
+    return `<div class="mo-box"><div class="mo-h">Matched \u201c${esc((state.scholarKeywordSearch || '').trim())}\u201d on</div>${rows.slice(0, 3).map(([l, v]) => `<div class="mo-r"><b>${esc(l)}:</b> ${v}</div>`).join('')}</div>`;
+  }
   function renderScholarCard(r) {
     const active = state.filter.scholar === r.name;
     const salutation = r.salutation || '';
@@ -9119,6 +9149,7 @@
           ${lastUpdate ? `<div class="db-scholar-card__updated">Last update: <em>${escapeHtml(lastUpdate)}</em></div>` : ''}
         </div>
       </div>
+      ${renderMatchedOn(r)}
       ${renderScholarInsightBlock(r)}
       <div class="db-scholar-card__stats">
         <div class="db-scholar-card__stat"><span class="db-scholar-card__stat-num">${r.total}</span><span class="db-scholar-card__stat-label">Publication${r.total === 1 ? '' : 's'}</span></div>
