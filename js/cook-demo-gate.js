@@ -66,7 +66,7 @@
   var BAKED_PASSCODE = atob('TWl0aWFyb2Nvb2sxIQ==');
 
   // Human-facing collaborator password, separate from the data-encryption key.
-  var COLLABORATOR_PASSCODE = atob('MVhfYml0RTNiSWZMUjBWNnE2dW5YX2lK');
+  var COLLABORATOR_PASSCODE = atob('TWl0aWFybzY4MmNvbGxhYjEh');
 
   // HMAC signing key for demo tokens. Base64 of a fixed random 32-byte
   // string, embedded here for the same trade-off reason. If someone
