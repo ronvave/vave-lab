@@ -352,3 +352,9 @@
 .nw-tp--Publication { background: #7b4fb3; border-color: #7b4fb3; }
 .nw-tp--Thesis      { background: #c2185b; border-color: #c2185b; }
 .nw-tp--Event       { background: #455a64; border-color: #455a64; }
+
+/* List items: pills on their own row across the top, then photo, name and details. */
+.nw__li--pills { row-gap: 6px; }
+.nw__li--pills .nw__lpills { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.nw__li--pills .nw__lpills .nw__tpill { display: inline-block; margin: 0; }
+.nw__li--pills .nw__lpills .nw__lpill { margin-left: 0; vertical-align: 0; }

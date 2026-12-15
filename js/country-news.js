@@ -520,7 +520,7 @@
       '<div class="nw__body">' +
       '<span class="nw__chips"><span class="nw__chip nw__chip--' + esc(it.cat) + tpClass(it) + '">' + esc(label(it)) + '</span>' +
       (soon ? '<span class="nw__chip nw__chip--soon">Upcoming</span>' : '') +
-      (it.sub ? '<span class="nw__chip nw__chip--sub ' + ptClass(it.sub) + '">' + esc(it.sub) + '</span>' : '') + '</span>' +
+      (it.sub ? '<span class="nw__chip nw__chip--sub ' + ptClass(it.sub) + '">' + esc(subText(it.sub)) + '</span>' : '') + '</span>' +
       '<h3 class="nw__title">' + esc(it.head) + '</h3>' +
       src +
       (cards ? '<div class="pn-acs' + (n >= 7 ? ' pn-acs--4' : '') + '">' + peopleCards(it) + '</div>'
@@ -585,13 +585,27 @@
     });
     return out ? '<span class="pn-lflags">' + out + '</span>' : '';
   }
+  // Short second-pill label for theses: "Masters" or "PhD".
+  function subText(sub) {
+    var t = String(sub || '');
+    if (/thesis|dissertation/i.test(t)) {
+      if (/master/i.test(t)) return 'Masters';
+      if (/ph\.?\s*d|doctor/i.test(t)) return 'PhD';
+    }
+    return t;
+  }
   function listHtml(items) {
     return items.map(function (it, k) {
       var pub = typeOf(it) === 'Publication';
-      return '<button type="button" class="nw__li" data-k="' + k + '">' + imgHtml(it, 'nw__av') +
-        '<span class="nw__li-text"><span class="nw__lt">' + (TYPE_PILLS ? '<span class="nw__tpill' + tpClass(it) + '">' + esc(it.ev && window.VLEvent ? window.VLEvent.listLabel(it) : label(it)) + '</span>' : '') + listFlags(it) + (it.sub
-          ? '<span class="pn-lname">' + esc(listName(it, shortName(it.name))) + '</span> <span class="nw__lpill ' + ptClass(it.sub) + '">' + esc(it.sub) + '</span>'
-          : '<span class="pn-lname">' + esc(listName(it, it.name)) + '</span>' + (TYPE_PILLS ? '' : ' · ' + esc(it.ev && window.VLEvent ? window.VLEvent.listLabel(it) : label(it)))) + '</span>' +
+      var typeTxt = esc(it.ev && window.VLEvent ? window.VLEvent.listLabel(it) : label(it));
+      // Pills sit on their own row across the top of the item, above the photo and name.
+      var pills = (TYPE_PILLS ? '<span class="nw__tpill' + tpClass(it) + '">' + typeTxt + '</span>' : '') +
+        (it.sub ? '<span class="nw__lpill ' + ptClass(it.sub) + '">' + esc(subText(it.sub)) + '</span>' : '');
+      return '<button type="button" class="nw__li' + (pills ? ' nw__li--pills' : '') + '" data-k="' + k + '">' +
+        (pills ? '<span class="nw__lpills">' + pills + '</span>' : '') + imgHtml(it, 'nw__av') +
+        '<span class="nw__li-text"><span class="nw__lt">' + listFlags(it) +
+          '<span class="pn-lname">' + esc(listName(it, it.name)) + '</span>' +
+          (TYPE_PILLS || it.sub ? '' : ' · ' + typeTxt) + '</span>' +
         '<span class="nw__ls">' + (it.ev && window.VLEvent ? [esc(window.VLEvent.listMeta(it))] : isEvent(it) ? [it.when || dateLabel(it), it.where].filter(Boolean).map(esc) : [it.outlet ? (pub ? '<i class="pn-outlet">' + esc(it.outlet) + '</i>' : esc(it.outlet)) : '', esc(dateLabel(it))].filter(Boolean)).join(' · ') + '</span></span>' + ico('chev') + '</button>';
     }).join('');
   }
