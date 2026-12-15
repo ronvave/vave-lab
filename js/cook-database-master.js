@@ -1207,7 +1207,7 @@
         ? `Cook Islands scholars completed ${fmt(itTheses)} theses (${pct(itTheses, x.itWorks)}% of Cook Islands-involved works) \u2014 ${fmt(x.itPhd)} PhD and ${fmt(x.itMasters)} Master\u2019s \u2014 across ${fmt(x.gradUnis)} universities in ${fmt(x.gradCountries)} countries.`
         : `Cook Islands scholars completed ${fmt(x.itPhd)} PhD and ${fmt(x.itMasters)} Master\u2019s theses across ${fmt(x.gradUnis)} universities in ${fmt(x.gradCountries)} countries.`);
     setText('[data-insight="geo"]',
-      `Cook Islands scholarship extends across ${fmt(x.gradCountries)} countries and connects with all 12 islands of the Cook Islands.`);
+      `Cook Islands scholarship extends across ${fmt(x.gradCountries)} countries.`);
   }
 
   // ============ MAP ============
