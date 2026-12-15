@@ -1,7 +1,7 @@
 /* Cook Islands scholar sharing and reviewed submissions. No admin credentials here. */
 (function(){
 'use strict';
-const ENDPOINT='https://script.google.com/macros/s/REPLACE_WITH_COOK_DEPLOYMENT/exec';
+const ENDPOINT='https://script.google.com/macros/s/AKfycbyHwELD4WC5PgCVb5HUouNYyPdwsGzDTmeb6wiMwV4brUQAfP_ZJPMsHUjo4yTAjEzxJQ/exec';
 const CLANS=window.COOK_CLANS||[];
 const DIVISIONS=['Southern Group',"Northern Group"];
 const PACIFIC=['American Samoa','Australia','Cook Islands','Fiji','French Polynesia','Guam','Kiribati','Marshall Islands','Micronesia (Federated States of)','Nauru','New Caledonia','New Zealand','Niue','Northern Mariana Islands','Palau','Papua New Guinea','Pitcairn','Samoa','Solomon Islands','Tokelau','Tuvalu','Vanuatu','Wallis and Futuna'];

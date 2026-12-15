@@ -1,0 +1,800 @@
+{
+"README": [
+[
+"Cook Islands Scholarly Database — Master File"
+],
+[
+"Build status"
+],
+[],
+[
+"Section",
+"Guidance"
+]
+],
+"Scholar Profile Submissions": [
+[
+"Cook Islands Scholarly Database — Scholar Profile Submissions"
+],
+[
+"INITIALIZED v0.1 — EMPTY COUNTRY TABLE; inherited Fiji data are quarantined in REF Fiji tabs."
+],
+[],
+[
+"Submission ID",
+"Submitted At",
+"Status",
+"Scholar ID",
+"Scholar Name",
+"Submitter Name",
+"Submitter Email (private)",
+"Relationship",
+"Profile URL",
+"Changed Fields JSON",
+"Structured Submission JSON",
+"Attachments JSON",
+"Review Notes",
+"Reviewed By",
+"Reviewed At",
+"Resolution",
+"Submitter Block Status",
+"Block Reason",
+"Provenance Source",
+"Country Project"
+]
+],
+"Scholars": [
+[
+"Cook Islands Scholarly Database — Scholars"
+],
+[
+"INITIALIZED v0.1 — EMPTY COUNTRY TABLE; inherited Fiji data are quarantined in REF Fiji tabs."
+],
+[],
+[
+"Scholar ID",
+"Scholar Name",
+"Salutation",
+"Family Name",
+"Given Names",
+"Gender",
+"Year of Birth",
+"Living Status",
+"Year of Death",
+"Identity Verification Status",
+"Identity Evidence",
+"Identity Source URL",
+"Identity Last Checked",
+"Paternal Island Group",
+"Paternal Island",
+"Paternal Island Council / Puna",
+"Paternal Village / Tapere",
+"Maternal Island Group",
+"Maternal Island",
+"Maternal Island Council / Puna",
+"Maternal Village / Tapere",
+"Lineage / Provenance Notes",
+"Birth / Upbringing Geography",
+"Primary Discipline / Field",
+"Current Title / Role",
+"Current Institution",
+"Institution Country",
+"Current Department / Unit",
+"Highest Completed Degree",
+"Current PG Status",
+"Degree Episodes",
+"International Degree Episodes",
+"Home-Country Degree Episodes",
+"Funding Episodes",
+"Awards Count",
+"Linked Publication Count",
+"First-Author Publication Count",
+"Current Leadership Category",
+"Current Leadership Level",
+"Current Profile URL",
+"ORCID",
+"Google Scholar URL",
+"Public Display Approved",
+"Review Status",
+"Roster Tier",
+"Source Basis",
+"Name Variants / Aliases",
+"Record Notes",
+"Scholar Share Token",
+"Preferred Family Name",
+"Paternal Lineage (clan etc.)",
+"Maternal Lineage",
+"Current Institution ID",
+"Gold Medals / Prizes Count",
+"Photo URL",
+"Identity Source ID",
+"Created At",
+"Created By",
+"Updated At",
+"Updated By",
+"Medical Doctor"
+]
+],
+"Publications": [
+[
+"Cook Islands Scholarly Database — Publications"
+],
+[
+"INITIALIZED v0.1 — EMPTY COUNTRY TABLE; inherited Fiji data are quarantined in REF Fiji tabs."
+],
+[],
+[
+"Publication ID",
+"Title",
+"Publication Type",
+"Year",
+"Authors — Full Ordered List",
+"Container / Journal",
+"Volume",
+"Issue",
+"Pages",
+"Publisher / Institution",
+"DOI",
+"Handle / ISBN",
+"Primary URL",
+"Open Access URL",
+"Abstract",
+"Keywords",
+"Indexed Keywords",
+"Language",
+"Country Focus",
+"About Country?",
+"Methodology Tags",
+"Peer Reviewed",
+"Citation Count",
+"Citation Source",
+"Citation Checked Date",
+"Dedup Key",
+"Dedup Status",
+"Verification Status",
+"Source ID",
+"Date Added",
+"Last Checked",
+"Record Notes",
+"Public Display Approved",
+"Lead Author Name",
+"Verified Indigenous Scholar Linked?",
+"Verified Indigenous Lead?",
+"Research Geography Count",
+"Affiliations",
+"Funding Statement",
+"License",
+"BibTeX Key",
+"Entry Type",
+"Publication Status",
+"Thesis Level",
+"Record Source",
+"Source Database / Repository",
+"Discovery URL",
+"Merged Into",
+"Created At",
+"Created By",
+"Updated At",
+"Updated By"
+]
+],
+"Review Queue": [
+[
+"Cook Islands Scholarly Database — Review Queue"
+],
+[
+"Candidates and unresolved degree-verification cases only. Nothing enters verified public totals until reviewed and approved."
+],
+[],
+[
+"Candidate ID",
+"Entity Type",
+"Entity ID",
+"Candidate / Field",
+"Proposed Value",
+"Current Value",
+"Status",
+"Evidence",
+"Source URL",
+"Source Type",
+"Submitted At",
+"Reviewed By",
+"Reviewed At",
+"Resolution",
+"Notes",
+"Source ID",
+"Field"
+]
+],
+"Publication Geography Submissions": [
+[
+"Cook Islands Scholarly Database — Publication Geography Submissions"
+],
+[
+"INITIALIZED v0.1 — EMPTY COUNTRY TABLE; inherited Fiji data are quarantined in REF Fiji tabs."
+],
+[],
+[
+"Submission ID",
+"Submitted At",
+"Status",
+"Publication ID",
+"Publication Title",
+"Submitter Name",
+"Submitter Email (private)",
+"Geography Type",
+"Country",
+"State",
+"Island",
+"Hamlet",
+"Village / Community",
+"Evidence",
+"Source URL",
+"Review Notes",
+"Reviewed By",
+"Reviewed At",
+"Resolution",
+"Country Project",
+"Scholar ID",
+"Proposed Locations JSON",
+"Proposed Pacific Countries",
+"Proposed Other Countries"
+]
+],
+"Graduate Degrees": [
+[
+"Cook Islands Scholarly Database — Graduate Degrees"
+],
+[
+"INITIALIZED v0.1 — EMPTY COUNTRY TABLE; inherited Fiji data are quarantined in REF Fiji tabs."
+],
+[],
+[
+"Degree ID",
+"Scholar ID",
+"Degree Level",
+"Degree Name",
+"Field / Discipline",
+"Broad Discipline",
+"Original University Name (O_Uni)",
+"Canonical University Name (C_Uni)",
+"University Country",
+"Start Year",
+"Completion Year",
+"Completion Status",
+"Thesis / Dissertation Title",
+"Thesis URL / Handle",
+"Repository URL",
+"Supervisor(s)",
+"Funding Known?",
+"Funding Notes",
+"Evidence",
+"Source URL",
+"Source Type",
+"Verification Status",
+"Last Checked",
+"Record Notes",
+"Public Display Approved",
+"Evidence Source ID",
+"Created At",
+"Updated At",
+"Country Project",
+"Short Discipline",
+"Institution ID",
+"City",
+"Region",
+"International?",
+"Duration (years)",
+"Thesis Publication ID",
+"Funding ID",
+"Created By",
+"Updated By"
+]
+],
+"Scholarships & Funding": [
+[
+"Cook Islands Scholarly Database — Scholarships & Funding"
+],
+[
+"INITIALIZED v0.1 — EMPTY COUNTRY TABLE; inherited Fiji data are quarantined in REF Fiji tabs."
+],
+[],
+[
+"Funding ID",
+"Scholar ID",
+"Funding Type",
+"Scholarship / Funder Name",
+"Program",
+"Degree ID",
+"Award Year",
+"Start Year",
+"End Year",
+"Amount (public only)",
+"Currency",
+"Host Institution",
+"Host Country",
+"Purpose",
+"Evidence",
+"Source URL",
+"Source Type",
+"Verification Status",
+"Last Checked",
+"Record Notes",
+"Public Display Approved",
+"Country Project",
+"Funder Country / System",
+"Career Stage",
+"Whole Degree?",
+"Confidence",
+"Host Institution ID",
+"Evidence Source ID",
+"Created At",
+"Created By",
+"Updated At",
+"Updated By"
+]
+],
+"Awards & Honours": [
+[
+"Cook Islands Scholarly Database — Awards & Honours"
+],
+[
+"INITIALIZED v0.1 — EMPTY COUNTRY TABLE; inherited Fiji data are quarantined in REF Fiji tabs."
+],
+[],
+[
+"Award ID",
+"Scholar ID",
+"Award / Honour",
+"Awarding Body",
+"Category",
+"Year",
+"Country",
+"Related Degree ID",
+"Related Publication ID",
+"Evidence",
+"Source URL",
+"Source Type",
+"Verification Status",
+"Last Checked",
+"Record Notes",
+"Public Display Approved",
+"Evidence Source ID",
+"Created At",
+"Country Project",
+"Gold Medal / Prize?",
+"Career Stage",
+"Counts Toward Award Total?",
+"Created By",
+"Updated At",
+"Updated By"
+]
+],
+"Positions": [
+[
+"Cook Islands Scholarly Database — Positions"
+],
+[
+"INITIALIZED v0.1 — EMPTY COUNTRY TABLE; inherited Fiji data are quarantined in REF Fiji tabs."
+],
+[],
+[
+"Position ID",
+"Scholar ID",
+"Title (verbatim)",
+"Institution",
+"Department / Unit",
+"Institution Country",
+"Start Year",
+"End Year",
+"Role Status",
+"Employment Type",
+"Leadership Category",
+"Leadership Level",
+"Profile URL",
+"Evidence",
+"Source URL",
+"Source Type",
+"Verification Status",
+"Last Verified",
+"Record Notes",
+"Public Display Approved",
+"Evidence Source ID",
+"Created At",
+"Country Project",
+"Institution ID",
+"Standardized Academic Rank",
+"Leadership Title (verbatim)",
+"Created By",
+"Updated At",
+"Updated By"
+]
+],
+"Authorship": [
+[
+"Cook Islands Scholarly Database — Authorship"
+],
+[
+"INITIALIZED v0.1 — EMPTY COUNTRY TABLE; inherited Fiji data are quarantined in REF Fiji tabs."
+],
+[],
+[
+"Authorship ID",
+"Publication ID",
+"Scholar ID",
+"Author Position",
+"Author Name as Published",
+"Corresponding Author?",
+"Lead / First Author?",
+"Affiliation at Publication",
+"Match Basis",
+"Verification Status",
+"Reconciliation Notes",
+"Country Project",
+"Evidence Source ID",
+"Created At",
+"Created By",
+"Updated At",
+"Updated By"
+]
+],
+"Research Geography": [
+[
+"Cook Islands Scholarly Database — Research Geography"
+],
+[
+"INITIALIZED v0.1 — EMPTY COUNTRY TABLE; inherited Fiji data are quarantined in REF Fiji tabs."
+],
+[],
+[
+"Geography Record ID",
+"Publication ID",
+"Scholar ID (optional)",
+"Geography Type",
+"Country",
+"Island Group",
+"Island",
+"Island Council / Puna",
+"Village / Tapere",
+"Latitude",
+"Longitude",
+"Multi-Attribution Group ID",
+"Coding Basis / Evidence",
+"Source URL / Note",
+"Verification Status",
+"Last Checked",
+"Public Display Approved",
+"Record Notes",
+"Sensitivity",
+"Evidence Source ID",
+"Created At",
+"Created By",
+"Updated At",
+"Updated By"
+]
+],
+"Institutions": [
+[
+"Cook Islands Scholarly Database — Institutions"
+],
+[
+"INITIALIZED v0.1 — EMPTY COUNTRY TABLE; inherited Fiji data are quarantined in REF Fiji tabs."
+],
+[],
+[
+"Institution ID",
+"Original Name / Alias",
+"Canonical Institution (C_Uni)",
+"Institution Type",
+"Country",
+"City / Locality",
+"Latitude",
+"Longitude",
+"Website",
+"Name Status",
+"Source URL",
+"Last Checked",
+"Record Notes",
+"Active",
+"Country Project",
+"Region",
+"Source ID",
+"Created At",
+"Created By",
+"Updated At",
+"Updated By"
+]
+],
+"Source Register": [
+[
+"Cook Islands Scholarly Database — Source Register"
+],
+[
+"INITIALIZED v0.1 — EMPTY COUNTRY TABLE; inherited Fiji data are quarantined in REF Fiji tabs."
+],
+[],
+[
+"Source ID",
+"Source Name / Citation",
+"Source Type",
+"URL",
+"Repository / Institution",
+"Country",
+"Coverage / Purpose",
+"Reliability Tier",
+"Accessed Date",
+"Imported Date",
+"Record Count",
+"Notes",
+"DOI / Handle",
+"Archive URL",
+"Used For",
+"Confidentiality",
+"Created At",
+"Created By",
+"Updated At",
+"Updated By"
+]
+],
+"Lookups": [
+[
+"Cook Islands Scholarly Database — Lookups"
+],
+[
+"INITIALIZED v0.1 — EMPTY COUNTRY TABLE; inherited Fiji data are quarantined in REF Fiji tabs."
+],
+[],
+[
+"Lookup Type",
+"Canonical Value",
+"Alias / Alternative Spelling",
+"Parent Type",
+"Parent Canonical Value",
+"Country",
+"ISO / Subdivision Code",
+"Active",
+"Source URL",
+"Notes"
+]
+],
+"Change Log": [
+[
+"Cook Islands Scholarly Database — Change Log"
+],
+[
+"INITIALIZED v0.1 — EMPTY COUNTRY TABLE; inherited Fiji data are quarantined in REF Fiji tabs."
+],
+[],
+[
+"Change ID",
+"Changed At (UTC)",
+"Changed By",
+"Entity Type",
+"Entity ID",
+"Field / Action",
+"Old Value",
+"New Value",
+"Source / Reason",
+"Approval / Notes",
+"Deployment Version",
+"Sheet"
+]
+],
+"Dashboard": [
+[
+"Cook Islands Scholarly Database — Population Readiness Dashboard"
+],
+[
+"Live counts are calculated only from clean operational tables."
+],
+[],
+[
+"Metric",
+"Value",
+"Readiness interpretation"
+]
+],
+"Data Dictionary": [
+[
+"Cook Islands Scholarly Database — Data Dictionary"
+],
+[
+"One row per operational field. Country labels and privacy rules govern data entry and public export."
+],
+[],
+[
+"Tab",
+"Column Letter",
+"Column",
+"Type",
+"Required",
+"Public?",
+"Description",
+"Relationship / Rule",
+"Validation Source",
+"Example / Format",
+"Privacy Note",
+"Status",
+"Vocabulary",
+"Derived?"
+]
+],
+"QA Checks": [
+[
+"Cook Islands Scholarly Database — Automated Integrity Checks"
+],
+[
+"Status and counts recalculate automatically as data are entered."
+],
+[],
+[
+"Check ID",
+"Integrity Check",
+"Status",
+"Issue Count",
+"Affected Table",
+"Severity",
+"Rule",
+"Repair Guidance",
+"Last Run",
+"Notes"
+]
+],
+"Public Export Config": [
+[
+"Cook Islands Scholarly Database — Public Export Allowlist"
+],
+[
+"Default-deny privacy model: only explicitly allowed fields may enter sanitized public snapshots."
+],
+[],
+[
+"Table",
+"Field",
+"Publicly Exportable",
+"Condition",
+"Reason / Privacy Rule",
+"Transformer Action",
+"Default",
+"Last Reviewed",
+"Reviewer",
+"Notes"
+]
+],
+"Scholar Submission Blocklist": [
+[
+"Cook Islands Master — Scholar Submission Blocklist"
+],
+[
+"Submitters blocked from the public update forms. Private; never exported."
+],
+[],
+[
+"Email (private)",
+"Submitter Name",
+"Blocked At",
+"Blocked By",
+"Source Submission ID",
+"Reason",
+"Status"
+]
+],
+"Non-Completed Degrees": [
+[
+"Cook Islands Master — Non-Completed Degrees"
+],
+[
+"Enrolments, in-progress and discontinued study. One row per degree attempt. Never counted as completed."
+],
+[],
+[
+"Non-Completed Degree ID",
+"Scholar ID",
+"Degree Level",
+"Degree Name",
+"Field / Discipline",
+"Broad Discipline",
+"Short Discipline",
+"Institution ID",
+"Original University Name (O_Uni)",
+"Canonical University Name (C_Uni)",
+"University Country",
+"City",
+"Region",
+"International?",
+"Start Year",
+"Completion Year",
+"Completion Status",
+"Duration (years)",
+"Thesis / Dissertation Title",
+"Thesis Publication ID",
+"Thesis URL / Handle",
+"Supervisor(s)",
+"Funding ID",
+"Evidence Source ID",
+"Verification Status",
+"Last Checked",
+"Last Documented Year",
+"Non-Completion Status",
+"Reason / Outcome",
+"Record Notes",
+"Public Display Approved",
+"Created At",
+"Created By",
+"Updated At",
+"Updated By"
+]
+],
+"Part-Cook Islands Māori": [
+[
+"Cook Islands Master — Part-Cook Islands Māori"
+],
+[
+"Scholars of part-community heritage. Same columns as Scholars plus Part-Identity Evidence and Parent / Line. Excluded from Indigenous totals."
+],
+[],
+[
+"Scholar ID",
+"Scholar Name",
+"Salutation",
+"Family Name",
+"Given Names",
+"Preferred Family Name",
+"Gender",
+"Year of Birth",
+"Living Status",
+"Year of Death",
+"Identity Verification Status",
+"Identity Evidence",
+"Identity Source ID",
+"Identity Last Checked",
+"Paternal Geo L1",
+"Paternal Geo L2",
+"Paternal Geo L3",
+"Paternal Village / Community",
+"Paternal Lineage (clan etc.)",
+"Maternal Geo L1",
+"Maternal Geo L2",
+"Maternal Geo L3",
+"Maternal Village / Community",
+"Maternal Lineage",
+"Lineage / Provenance Notes",
+"Birth / Upbringing Geography",
+"Primary Discipline / Field",
+"Current Title / Role",
+"Current Institution ID",
+"Current Institution",
+"Institution Country",
+"Current Department / Unit",
+"Highest Completed Degree",
+"Current PG Status",
+"Degree Episodes",
+"International Degree Episodes",
+"Home-Country Degree Episodes",
+"Funding Episodes",
+"Awards Count",
+"Gold Medals / Prizes Count",
+"Linked Publication Count",
+"First-Author Publication Count",
+"Current Leadership Category",
+"Current Leadership Level",
+"Current Profile URL",
+"ORCID",
+"Google Scholar URL",
+"Photo URL",
+"Roster Tier",
+"Review Status",
+"Source Basis",
+"Name Variants / Aliases",
+"Record Notes",
+"Scholar Share Token",
+"Public Display Approved",
+"Created At",
+"Created By",
+"Updated At",
+"Updated By",
+"Part-Identity Evidence",
+"Parent / Line"
+]
+]
+}
