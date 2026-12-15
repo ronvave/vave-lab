@@ -195,6 +195,38 @@
     </div>`;
   }
 
+
+  // Panel D word search: "Matched on" box (why this card matched) and
+  // relevance (how many of the scholar's publications mention the words).
+  const qWords = () => fold(F.q || '').split(/\s+/).map(w => w.replace(/"/g, '')).filter(Boolean);
+  const qHit = (t, ws) => !!t && ws.some(w => fold(t).includes(w));
+  function relevance(s, ws) {
+    if (s._rq === F.q) return s._r;
+    const pubs = (s.p || []).filter(i => qHit(P[i].ti, ws) || qHit(P[i].k, ws)).length;
+    const prof = [s.fld, s.dept, s.role, s.inst, ...(s.s || []), ...((X[s.id] || {}).kw || [])].filter(t => qHit(t, ws)).length;
+    s._rq = F.q; s._r = [pubs, prof];
+    return s._r;
+  }
+  function matchedOn(s) {
+    if (!F.q || F.only) return '';
+    const ws = qWords(); if (!ws.length) return '';
+    const hit = t => qHit(t, ws);
+    const re = new RegExp('(\\p{L}*(?:' + ws.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')\\p{L}*)', 'giu');
+    const mark = t => esc(t).replace(re, '<mark>$1</mark>');
+    const short = (t, n) => t.length > n ? t.slice(0, n - 1).replace(/\s+\S*$/, '') + '\u2026' : t;
+    const rows = [];
+    const kw = ((X[s.id] || {}).kw || []).filter(hit); if (kw.length) rows.push(['Research keywords', kw.slice(0, 3).map(mark).join(', ')]);
+    [['Field', s.fld], ['Department', s.dept], ['Position', s.role], ['Institution', s.inst]].forEach(([l, v]) => { if (hit(v)) rows.push([l, mark(v)]); });
+    const disc = (s.s || []).filter(hit); if (disc.length) rows.push(['Discipline', disc.map(mark).join(', ')]);
+    const tp = (s.p || []).filter(i => hit(P[i].ti)), ap = (s.p || []).filter(i => !hit(P[i].ti) && hit(P[i].k));
+    if (tp.length) { const p = P[tp[0]]; rows.push([tp.length === 1 ? 'Publication title' : `${tp.length} publication titles`, `${mark(short(p.ti, 90))}${p.y ? ' (' + p.y + ')' : ''}${tp.length > 1 ? ` <span class="mo-more">+ ${tp.length - 1} more</span>` : ''}`]); }
+    if (ap.length) {
+      const p = P[ap[0]], w = (p.k || '').split(' ').filter(x => ws.some(v => x.includes(v))).slice(0, 2);
+      rows.push([ap.length === 1 ? 'Abstract only' : `${ap.length} abstracts only`, `<i>${esc(short(p.ti, 70))}</i>${p.y ? ' (' + p.y + ')' : ''} mentions ${w.map(x => '<mark>' + esc(x) + '</mark>').join(', ')}${ap.length > 1 ? ` <span class="mo-more">+ ${ap.length - 1} more</span>` : ''}`]);
+    }
+    if (!rows.length) return '';
+    return `<div class="mo-box"><div class="mo-h">Matched \u201c${esc(F.q)}\u201d on</div>${rows.slice(0, 3).map(([l, v]) => `<div class="mo-r"><b>${esc(l)}:</b> ${v}</div>`).join('')}</div>`;
+  }
   function card(s) {
     const cc = C[s.c], band = BAND[s.c] || BAND.FSM;
     const words = s.n.split(/\s+/).filter(w => /^\p{L}/u.test(w));
@@ -238,6 +270,7 @@
           ${degLine ? `<div class="db-scholar-card__updated">${esc(degLine)}</div>` : ''}
         </div>
       </div>
+      ${matchedOn(s)}
       ${insightBlock(s, ex)}
       ${positionsBlock(s)}
       <div class="db-scholar-card__stats"><div class="stat"><b>${(s.p || []).length}</b><span>Publications</span></div><div class="stat"><b class="accent">${s.fa || 0}</b><span>First-authored</span></div></div>
@@ -257,7 +290,15 @@
         : (a, b) => ord(a.c) - ord(b.c) || a._o - b._o;
       shown = shown.slice().sort(cmp);
     }
-    const sl = q('sortlabel'); if (sl) sl.textContent = SORT_LABEL[SORT];
+    // A word search with the default sort ranks by relevance: most
+    // publications mentioning the words first, then profile and keyword
+    // matches, then total publications.
+    const byRel = SORT === 'pubs' && F.q && !F.only && qWords().length;
+    if (byRel) {
+      const ws = qWords();
+      shown = shown.slice().sort((a, b) => { const ra = relevance(a, ws), rb = relevance(b, ws); return rb[0] - ra[0] || rb[1] - ra[1] || (b.p || []).length - (a.p || []).length || a._o - b._o; });
+    }
+    const sl = q('sortlabel'); if (sl) sl.textContent = byRel ? `Sorted by relevance: most publications on \u201c${F.q}\u201d first` : SORT_LABEL[SORT];
     const pages = Math.max(1, Math.ceil(shown.length / PAGE));
     page = Math.min(Math.max(1, page), pages);
     const grid = q('grid');
