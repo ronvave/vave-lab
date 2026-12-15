@@ -48,7 +48,6 @@
       const lab = document.createElement('label');
       lab.className = 'ps-po-chk';
       lab.innerHTML = `<input type="checkbox" checked value="${esc(t)}">${esc(t)}`;
-      if (t === 'Report') lab.title = "Reports are counted in Fiji's Master file only";
       row.appendChild(lab);
     });
     row.insertAdjacentHTML('beforeend', '<button type="button" class="ps-po-link" data-po-types="all">Select all</button><button type="button" class="ps-po-link" data-po-types="none">Clear</button>');

@@ -36,7 +36,10 @@
     }
     items = P.map((p, i) => {
       const sch = by[i].sch;
-      const cs = order.filter(c => sch.some(s => s.c === c));
+      // No linked scholar: flag and Country filter come from the Master(s) that
+      // hold the publication (p.c); REG = Pacific-wide list.
+      const cs = sch.length ? order.filter(c => sch.some(s => s.c === c))
+        : order.filter(c => (p.c || []).includes(c)).concat((p.c || []).includes('REG') && !(p.c || []).some(c => order.includes(c)) ? ['REG'] : []);
       const disc = [...new Set(sch.flatMap(s => s.s || []))];
       const yr = p.y || null;
       const journal = (p.j && !/^\d{4}$/.test(p.j)) ? p.j : '';
@@ -64,15 +67,17 @@
     else if (F.decade === 'none') { if (it.yr) return false; }
     else if (F.decade && !(it.yr && !it.forth && Math.floor(it.yr / 10) * 10 === +F.decade)) return false;
     if (F.fa === 'first' && !it.first) return false;
-    if (F.fa === 'co' && it.first) return false;
+    if (F.fa === 'co' && (it.first || !it.sch.length)) return false;
     if (F.q) { const words = fold(F.q).split(/\s+/).filter(Boolean); if (!words.every(w => it.key.includes(w))) return false; }
     return true;
   }
 
   function flagHtml(it) {
     return it.cs.map(c => {
+      if (c === 'REG') return '<span class="pub-badge pub-badge--reg" title="Pacific-wide publication, or about a country without its own database">Pacific-wide</span>';
       const names = it.sch.filter(s => s.c === c).map(s => s.n);
-      const title = `${C[c] ? C[c].name : c} scholar${names.length > 1 ? 's' : ''}: ${names.join(', ')}`;
+      const title = names.length ? `${C[c] ? C[c].name : c} scholar${names.length > 1 ? 's' : ''}: ${names.join(', ')}`
+        : `${C[c] ? C[c].name : c} publication (no linked scholar)`;
       return `<img class="pub-flag" src="img/regional/flags/${c.toLowerCase()}.png" alt="${esc(title)}" title="${esc(title)}" width="26" height="26" loading="lazy">`;
     }).join('');
   }
@@ -236,7 +241,7 @@
     const typeOrder = ['journalArticle', 'book', 'bookSection', 'thesisPhd', 'thesisMasters', 'report', 'other'];
     const n = k => items.filter(it => it.type === k).length;
     q('f-type').innerHTML = '<option value="">All types</option>' + typeOrder.filter(n).map(k => `<option value="${k}">${esc(TYPE[k].p)} (${n(k).toLocaleString()})</option>`).join('');
-    q('f-country').innerHTML = '<option value="">All countries</option>' + order.map(c => [c, items.filter(it => it.cs.includes(c)).length]).filter(([, k]) => k).map(([c, k]) => `<option value="${c}">${esc(C[c].name)} (${k.toLocaleString()})</option>`).join('');
+    q('f-country').innerHTML = '<option value="">All countries</option>' + order.map(c => [c, items.filter(it => it.cs.includes(c)).length]).filter(([, k]) => k).map(([c, k]) => `<option value="${c}">${esc(C[c].name)} (${k.toLocaleString()})</option>`).join('') + ((k => k ? `<option value="REG">Pacific-wide (${k.toLocaleString()})</option>` : '')(items.filter(it => it.cs.includes('REG')).length));
     const discs = (window.PSDirectoryDisciplines || []).filter(d => items.some(it => it.disc.includes(d)));
     q('f-disc').innerHTML = '<option value="">All disciplines</option>' + discs.map(d => `<option>${esc(d)}</option>`).join('');
     const decs = [...new Set(items.filter(it => it.yr).map(it => Math.floor(it.yr / 10) * 10))].sort((a, b) => b - a);

@@ -204,8 +204,9 @@ def abstract_words(text):
     return out
 
 
-def build_directory(dumps, country_meta):
+def build_directory(dumps, country_meta, regional=None):
     scholars, pubs, pub_index = [], [], {}
+    pub_src = defaultdict(set)  # pub index -> Master codes that hold it
     abs_terms = defaultdict(set)  # pub index -> abstract words (search only)
     counts = Counter()
     # "Explain their research" kept in the Master itself (countries without
@@ -266,6 +267,7 @@ def build_directory(dumps, country_meta):
                     pb=first(r, 'Publisher / Institution / School', 'Publisher / Institution')[:200],
                     doi=doi, u=first(r, 'URL', 'Primary URL') if not doi else '', x=1 if bad else 0))
             local[pid] = pub_index[key]
+            pub_src[pub_index[key]].add(code)
             # Search-only abstract words for Panels D and E. The abstract itself is
             # never published: only its distinct content words, sorted (no word
             # order), for the six counted publication types.
@@ -382,12 +384,46 @@ def build_directory(dumps, country_meta):
             rec['_k'] = fold(fam) + ' ' + fold(rec['n'])
             scholars.append(rec)
             counts[(code, 'included')] += 1
-    # Keep only publications linked to an included scholar, then re-index.
-    used = sorted({i for sc in scholars for i in sc.get('p', [])})
+    # Pacific-wide publications (and countries without a Master) from the
+    # Regional sheet: listed in Panel E with code REG, never linked or counted.
+    if regional:
+        for r in b.table(regional, 'Publications', 'Publication ID'):
+            if fold(r.get('Verification Status')) == 'excluded' or fold(r.get('Dedup Status')) == 'duplicate':
+                continue
+            if 'Public Display Approved' in r and fold(r.get('Public Display Approved')) == 'false':
+                continue
+            title = norm(r.get('Title'))
+            if not title:
+                continue
+            t = PUBTYPE.get(fold(first(r, 'Publication Type', 'Entry Type')), 'other')
+            y = b.year_of(r.get('Year'))
+            doi = norm(r.get('DOI'))
+            m = re.search(r'10\.\d{4,9}/\S+', doi)
+            doi = m.group(0).rstrip('.,;') if m else ''
+            key = ('doi:' + doi.lower()) if doi else ('t:' + fold(title) + '|' + str(y or ''))
+            if key not in pub_index:
+                pub_index[key] = len(pubs)
+                pubs.append(dict(
+                    t=t, ti=title[:400], y=y or None, a=first(r, 'Authors — Full Ordered List')[:400], more=0,
+                    j=first(r, 'Container / Journal')[:200], pb=first(r, 'Publisher / Institution')[:200],
+                    doi=doi, u=first(r, 'Primary URL') if not doi else '', x=0))
+            pub_src[pub_index[key]].add('REG')
+    # Publications linked to an included scholar come first, in index order.
+    # Country publications with no linked scholar follow (counted types only,
+    # no broken records). They carry `c`, the Master codes that hold them, so
+    # Panel E can flag them and find them with the Country filter. Approved
+    # 2026-12-14: country-specific items count for that country even without
+    # a linked scholar.
+    linked = {i for sc in scholars for i in sc.get('p', [])}
+    order_codes = [c[0] for c in country_meta]
+    extra = [i for i in range(len(pubs)) if i not in linked and pubs[i]['t'] != 'other' and not pubs[i]['x']]
+    for i in extra:
+        pubs[i]['c'] = sorted(pub_src[i], key=lambda c: order_codes.index(c) if c in order_codes else 99)
+    used = sorted(linked) + extra
     remap = {old: new for new, old in enumerate(used)}
     for i, words in abs_terms.items():
         pubs[i]['k'] = ' '.join(sorted(words))
-    pubs = [{k: v for k, v in pubs[i].items() if v not in ('', None, 0)} for i in used]
+    pubs = [{k: v for k, v in pubs[i].items() if v not in ('', None, 0, [])} for i in used]
     for sc in scholars:
         if 'p' in sc:
             sc['p'] = [remap[i] for i in sc['p']]

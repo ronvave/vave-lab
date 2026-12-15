@@ -96,13 +96,20 @@ INSTITUTION_REGION = [
     (r'tacoma|washington', 'North America', 'United States'),
 ]
 
-# Headline publication categories, matching each country's own Master
-# Dashboard sheet: Fiji uses six (incl. Report); every other country uses five.
+# Headline publication categories: the six types every country dashboard
+# shows (Panel G). Reports count for every country (approved 2026-12-14;
+# previously Fiji only).
 ELIGIBLE_PUB = {
     'journal article': 'Journal article', 'master s thesis': "Master's thesis",
     'phd thesis': 'PhD thesis', 'book chapter': 'Book chapter', 'book': 'Book',
 }
-FIJI_EXTRA_PUB = {'report': 'Report'}
+REPORT_PUB = {'report': 'Report'}
+FIJI_EXTRA_PUB = REPORT_PUB  # kept for older imports
+
+# Pacific-wide publications and countries without a scholar Master (Papua New
+# Guinea, Nauru, Niue, ...). Kiribati Publications column layout. Read only for
+# the Panel E publications list; never counted for a country.
+REGIONAL_PUBS = ('REG', 'Regional Pacific-wide Publications', '1cu2kGDNdcgK-raOPgzbKSgg2CZC7xA8enVhd15Sg-i0')
 
 
 def vanuatu_short_discipline(d):
@@ -314,7 +321,7 @@ def build_country(code, name, dump):
             continue
         if fold(r.get('Verification Status')) == 'excluded' or fold(r.get('Dedup Status')) == 'duplicate':
             continue
-        label = ELIGIBLE_PUB.get(t) or (FIJI_EXTRA_PUB.get(t) if code == 'FJI' else None)
+        label = ELIGIBLE_PUB.get(t) or REPORT_PUB.get(t)
         if not label:
             ptype_counts['(excluded type) ' + (t or 'blank')] += 1
             continue
@@ -512,6 +519,9 @@ def pull_sa(dump_dir: Path, sheets, drive):
         json.dump({'titles': titles, 'data': {t: v.get('values', []) for t, v in zip(want, vr)}}, open(dump_dir / f'{code}.json', 'w'))
         meta[code] = drive.files().get(fileId=sid, fields='modifiedTime,name', supportsAllDrives=True).execute()
         print('pulled', code, flush=True)
+    vr = sheets.spreadsheets().values().batchGet(spreadsheetId=REGIONAL_PUBS[2], ranges=['Publications']).execute()['valueRanges']
+    json.dump({'titles': ['Publications'], 'data': {'Publications': vr[0].get('values', [])}}, open(dump_dir / 'REG.json', 'w'))
+    print('pulled REG (Pacific-wide publications)', flush=True)
     json.dump(meta, open(dump_dir / 'meta.json', 'w'), indent=1)
 
 
@@ -540,14 +550,18 @@ def pull(dump_dir: Path):
                   open(dump_dir / f'{code}.json', 'w'))
         meta[code] = f
         print('pulled', code, flush=True)
+    vr = json.loads(subprocess.run(['gws', 'sheets', 'spreadsheets', 'values', 'get', '--params', json.dumps(
+        {'spreadsheetId': REGIONAL_PUBS[2], 'range': 'Publications'})], capture_output=True, text=True, check=True).stdout)
+    json.dump({'titles': ['Publications'], 'data': {'Publications': vr.get('values', [])}}, open(dump_dir / 'REG.json', 'w'))
+    print('pulled REG (Pacific-wide publications)', flush=True)
     json.dump(meta, open(dump_dir / 'meta.json', 'w'), indent=1)
 
 
-def directory_section(dumps):
+def directory_section(dumps, regional=None):
     """Regional scholar directory, gzip + base64 inside the encrypted bundle."""
     import base64, gzip
     from regional_directory import build_directory
-    d = build_directory(dumps, COUNTRIES)
+    d = build_directory(dumps, COUNTRIES, regional=regional)
     raw = json.dumps(d, ensure_ascii=False, separators=(',', ':')).encode()
     return dict(gz=base64.b64encode(gzip.compress(raw, 9, mtime=0)).decode(), n=len(d['scholars']))
 
@@ -613,7 +627,7 @@ def main():
         firsts=sorted(first_list, key=lambda m: (m['year'], m['code'], m['stage'], m['gender'])),
         positions=build_positions(dumps),
         posCards=card_positions(dumps),
-        directory=directory_section(dumps),
+        directory=directory_section(dumps, json.load(open(d / 'REG.json')) if (d / 'REG.json').exists() else None),
         studyMap=build_study_map(dumps, COUNTRIES),
         news=news_section(dumps),
         coauthor=coauthor_section(dumps),
