@@ -3014,4 +3014,14 @@
     $('#pf-insights-json').addEventListener('input', updateInsightsPreview);
   }
   window.CookSubmissionAdmin={approvePhoto:approveScholarSubmissionPhoto_,refresh:dispatchRefresh};
+  // Scholar list for the News Story Submissions name search (js/cook-news-admin.js).
+  window.VaveLabAdminRoster = function () {
+    return (state.scholars || []).filter(function (s) { return s['Scholar ID']; }).map(function (s) {
+      var given = String(s['Given Names'] || '').trim(), family = String(s['Family Name'] || '').trim();
+      var name = given && family ? given + ' ' + family : String(s['Scholar Name'] || '').trim();
+      return { id: String(s['Scholar ID']).toUpperCase(), name: name,
+        aliases: [s['Scholar Name'], s['Preferred Family Name'], s['Name Variants / Aliases']].filter(Boolean).join(' '),
+        inst: String(s['Current Institution'] || '').trim() };
+    });
+  };
 })();
