@@ -32,7 +32,7 @@ jobs:
         id: rotate
         env:
           VAVELAB_COOK_PASSCODE: ${{ secrets.VAVELAB_COOK_PASSCODE }}
-          VAVELAB_COOK_COLLABORATOR_PASSCODE: ${{ secrets.VAVELAB_COOK_COLLABORATOR_PASSCODE }}
+          VAVELAB_COOK_COLLAB_PASSCODE: ${{ secrets.VAVELAB_COOK_COLLABORATOR_PASSCODE }}
         run: |
           out=$(python3 scripts/country_kit/rotate_country_passcode.py cook)
           echo "$out"
