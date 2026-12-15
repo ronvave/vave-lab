@@ -296,6 +296,9 @@ def build(key: str, dump: Path, cache=None):
     for tsheet in TONGA_SHEETS:
         gsheet = cfg["partTab"] if tsheet == "Part-Tongan" else tsheet
         header_t = tonga_pub_headers(cfg) if tsheet == "Publications" else th.get(tsheet, [[], [], [], []])[3]
+        if tsheet == "Graduate Degrees" and "Study Mode" not in header_t:
+            # Admin "Masters by course work" tick box column (added after the Tonga snapshot).
+            header_t = list(header_t) + ["Study Mode"]
         header_new = [rename(h, cfg, "other") if h not in cfg["divisionList"] + cfg["districtList"] else h
                       for h in header_t]
         src = gov.get(gsheet) or []
