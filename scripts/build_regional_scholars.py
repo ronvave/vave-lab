@@ -471,7 +471,11 @@ def _sa_clients():
     creds = Credentials.from_service_account_info(json.loads(raw), scopes=[
         'https://www.googleapis.com/auth/spreadsheets.readonly',
         'https://www.googleapis.com/auth/drive.metadata.readonly'])
-    return build('sheets', 'v4', credentials=creds, cache_discovery=False), build('drive', 'v3', credentials=creds, cache_discovery=False)
+    # Large Masters (Fiji, Tonga) can take over the 60 s default socket timeout.
+    import httplib2
+    from google_auth_httplib2 import AuthorizedHttp
+    mk = lambda: AuthorizedHttp(creds, http=httplib2.Http(timeout=240))
+    return build('sheets', 'v4', http=mk(), cache_discovery=False), build('drive', 'v3', http=mk(), cache_discovery=False)
 
 
 def pull_gated(dump_dir: Path, code, sa_info=None):
@@ -515,11 +519,11 @@ def pull_sa(dump_dir: Path, sheets, drive):
             continue
         titles = [s['properties']['title'] for s in sheets.spreadsheets().get(spreadsheetId=sid, fields='sheets.properties.title').execute()['sheets']]
         want = [t for t in titles if t in ('Scholars', 'Graduate Degrees', 'Publications', 'Authorship', 'Positions', 'Institutions', 'News') or t.startswith('Part-')]
-        vr = sheets.spreadsheets().values().batchGet(spreadsheetId=sid, ranges=want).execute()['valueRanges']
+        vr = sheets.spreadsheets().values().batchGet(spreadsheetId=sid, ranges=want).execute(num_retries=3)['valueRanges']
         json.dump({'titles': titles, 'data': {t: v.get('values', []) for t, v in zip(want, vr)}}, open(dump_dir / f'{code}.json', 'w'))
         meta[code] = drive.files().get(fileId=sid, fields='modifiedTime,name', supportsAllDrives=True).execute()
         print('pulled', code, flush=True)
-    vr = sheets.spreadsheets().values().batchGet(spreadsheetId=REGIONAL_PUBS[2], ranges=['Publications']).execute()['valueRanges']
+    vr = sheets.spreadsheets().values().batchGet(spreadsheetId=REGIONAL_PUBS[2], ranges=['Publications']).execute(num_retries=3)['valueRanges']
     json.dump({'titles': ['Publications'], 'data': {'Publications': vr[0].get('values', [])}}, open(dump_dir / 'REG.json', 'w'))
     print('pulled REG (Pacific-wide publications)', flush=True)
     json.dump(meta, open(dump_dir / 'meta.json', 'w'), indent=1)
