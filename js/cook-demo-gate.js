@@ -63,7 +63,7 @@
   // prompt. See the module comment for the trade-off note. Kept as
   // base64 so a casual grep of the passcode doesn't hit; anyone with
   // devtools can still recover it. This is by design.
-  var BAKED_PASSCODE = atob('OThGaFY1MnRhTVFkTEt3VVhDZTFuYXF1');
+  var BAKED_PASSCODE = atob('TWl0aWFyb2Nvb2sxIQ==');
 
   // Human-facing collaborator password, separate from the data-encryption key.
   var COLLABORATOR_PASSCODE = atob('MVhfYml0RTNiSWZMUjBWNnE2dW5YX2lK');
