@@ -55,7 +55,7 @@
   function match(it) {
     if (LINK) {
       if (!it.sch.some(x => LINK.ids.has(x.id))) return false;
-      if (!LINK.words.every(w => it.key.includes(w))) return false;
+      if (LINK.test ? !LINK.test(it.key) : !LINK.words.every(w => it.key.includes(w))) return false;
     }
     if (F.type && it.type !== F.type) return false;
     if (F.country && !it.cs.includes(F.country)) return false;
@@ -211,8 +211,8 @@
     released = '';
     const words = fold(qq).split(/\s+/).filter(Boolean).map(w => w.replace(/"/g, ''));
     const ids = new Set(o.ids || []);
-    if (LINK && LINK.q === qq && LINK.ids.size === ids.size && [...ids].every(x => LINK.ids.has(x))) return;
-    LINK = { q: qq, words, ids };
+    if (LINK && LINK.q === qq && LINK.k === (o.key || qq) && LINK.ids.size === ids.size && [...ids].every(x => LINK.ids.has(x))) return;
+    LINK = { q: qq, k: o.key || qq, words, ids, test: typeof o.test === 'function' ? o.test : null };
     render();
   }
 

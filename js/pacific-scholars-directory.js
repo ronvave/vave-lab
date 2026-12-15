@@ -72,6 +72,10 @@
   let root, S = [], P = [], X = {}, C = {}, order = [], shown = [], page = 1;
   const F = { country: '', disc: '', degree: '', gender: '', work: '', region: '', sector: '', expl: '', q: '', only: '' };
   let SORT = 'pubs';
+  // Concept-aware search (js/scholar-search.js): exact toggle, removed chips, tips open.
+  const SS = window.ScholarSearch;
+  const XQ = { exact: false, off: new Set(), tips: false };
+  const parseQ = () => SS.parse(F.q, XQ);
   const SORT_LABEL = { pubs: 'Sorted by publications, most first', fa: 'Sorted by first-authored publications, most first', name: 'Sorted by name, A to Z', country: 'Sorted by country, then publications' };
   const LABEL = { country: 'Country', disc: 'Discipline', degree: 'Degree', gender: 'Gender', work: 'Work region', region: 'Study region', sector: 'Sector', expl: 'Research explanation', q: 'Search', only: 'Shared scholar' };
   const IDS = { country: 'f-country', disc: 'f-disc', degree: 'f-degree', gender: 'f-gender', sector: 'f-sector', expl: 'f-expl', q: 'q' };
@@ -113,7 +117,7 @@
     if (F.region && !(F.region.includes('|') ? (s.sc || []).includes(F.region) : (s.r || []).includes(F.region))) return false;
     if (F.sector && s.sec !== F.sector) return false;
     if (F.expl) { const has = !!(X[s.id] && String(X[s.id].sm || '').trim()); if ((F.expl === 'yes') !== has) return false; }
-    if (F.q) { const h = hay(s); if (!fold(F.q).split(/\s+/).filter(Boolean).every(w => h.includes(w.replace(/"/g, '')))) return false; }
+    if (F.q) { if (!SS.test(hay(s), parseQ())) return false; }
     return true;
   }
 
@@ -198,24 +202,24 @@
 
   // Panel D word search: "Matched on" box (why this card matched) and
   // relevance (how many of the scholar's publications mention the words).
-  const qWords = () => fold(F.q || '').split(/\s+/).map(w => w.replace(/"/g, '')).filter(Boolean);
-  const qHit = (t, ws) => !!t && ws.some(w => fold(t).includes(w));
-  function relevance(s, ws) {
-    if (s._rq === F.q) return s._r;
-    const pubs = (s.p || []).filter(i => qHit(P[i].ti, ws) || qHit(P[i].k, ws)).length;
-    const prof = [s.fld, s.dept, s.role, s.inst, ...(s.s || []), ...((X[s.id] || {}).kw || [])].filter(t => qHit(t, ws)).length;
-    s._rq = F.q; s._r = [pubs, prof];
-    return s._r;
+  // Relevance while a word search is on: publications that match (title
+  // matches and topic words count more than abstract-only or second-tier
+  // matches), then profile and keyword matches.
+  function relevance(s) {
+    const Q = parseQ(); if (s._rq === Q.key) return s._r;
+    let pubs = 0;
+    (s.p || []).forEach(i => { const a = SS.hit(P[i].ti, Q); if (a) pubs += SS.weight(a); else { const b = SS.hit(P[i].k, Q); if (b) pubs += SS.weight(b) / 2; } });
+    const prof = [s.fld, s.dept, s.role, s.inst, ...(s.s || []), ...((X[s.id] || {}).kw || [])].reduce((n, t) => n + SS.weight(SS.hit(t, Q)), 0);
+    s._rq = Q.key; s._r = [pubs, prof]; return s._r;
   }
   function matchedOn(s) {
     if (!F.q || F.only) return '';
-    const ws = qWords(); if (!ws.length) return '';
-    const hit = t => qHit(t, ws);
-    const re = new RegExp('(\\p{L}*(?:' + ws.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')\\p{L}*)', 'giu');
-    const mark = t => esc(t).replace(re, '<mark>$1</mark>');
+    const Q = parseQ(); if (!Q.active) return '';
+    const hit = t => !!SS.hit(t, Q);
+    const mark = t => SS.mark(t, Q);
     const short = (t, n) => t.length > n ? t.slice(0, n - 1).replace(/\s+\S*$/, '') + '\u2026' : t;
     // Keep the matching word in view when a long title is shortened.
-    const snip = (t, n) => { const f = fold(t); let i = -1; ws.forEach(w => { const j = f.indexOf(w); if (j >= 0 && (i < 0 || j < i)) i = j; }); if (i < 0 || i <= n - 20) return short(t, n); let a = t.lastIndexOf(' ', Math.max(0, i - 35)) + 1; return '\u2026' + short(t.slice(a), n); };
+    const snip = (t, n) => { const i = SS.firstIndex(t, Q); if (i < 0 || i <= n - 20) return short(t, n); let a = t.lastIndexOf(' ', Math.max(0, i - 35)) + 1; return '\u2026' + short(t.slice(a), n); };
     const rows = [];
     const kw = ((X[s.id] || {}).kw || []).filter(hit); if (kw.length) rows.push(['Research keywords', kw.slice(0, 3).map(mark).join(', ')]);
     [['Field', s.fld], ['Department', s.dept], ['Position', s.role], ['Institution', s.inst]].forEach(([l, v]) => { if (hit(v)) rows.push([l, mark(v)]); });
@@ -223,11 +227,11 @@
     const tp = (s.p || []).filter(i => hit(P[i].ti)), ap = (s.p || []).filter(i => !hit(P[i].ti) && hit(P[i].k));
     if (tp.length) { const p = P[tp[0]]; rows.push([tp.length === 1 ? 'Publication title' : `${tp.length} publication titles`, `${mark(snip(p.ti, 90))}${p.y ? ' (' + p.y + ')' : ''}${tp.length > 1 ? ` <span class="mo-more">+ ${tp.length - 1} more</span>` : ''}`]); }
     if (ap.length) {
-      const p = P[ap[0]], w = (p.k || '').split(' ').filter(x => ws.some(v => x.includes(v))).slice(0, 2);
+      const p = P[ap[0]], w = SS.words(p.k, Q, 2);
       rows.push([ap.length === 1 ? 'Abstract only' : `${ap.length} abstracts only`, `<i>${esc(short(p.ti, 70))}</i>${p.y ? ' (' + p.y + ')' : ''} mentions ${w.map(x => '<mark>' + esc(x) + '</mark>').join(', ')}${ap.length > 1 ? ` <span class="mo-more">+ ${ap.length - 1} more</span>` : ''}`]);
     }
     if (!rows.length) return '';
-    return `<div class="mo-box"><div class="mo-h">Matched \u201c${esc(F.q)}\u201d on</div>${rows.slice(0, 3).map(([l, v]) => `<div class="mo-r"><b>${esc(l)}:</b> ${v}</div>`).join('')}</div>`;
+    return `<div class="mo-box"><div class="mo-h">Matched \u201c${esc(SS.label(Q))}\u201d on</div>${rows.slice(0, 3).map(([l, v]) => `<div class="mo-r"><b>${esc(l)}:</b> ${v}</div>`).join('')}</div>`;
   }
   function card(s) {
     const cc = C[s.c], band = BAND[s.c] || BAND.FSM;
@@ -295,12 +299,14 @@
     // A word search with the default sort ranks by relevance: most
     // publications mentioning the words first, then profile and keyword
     // matches, then total publications.
-    const byRel = SORT === 'pubs' && F.q && !F.only && qWords().length;
+    const byRel = SORT === 'pubs' && F.q && !F.only && parseQ().active;
     if (byRel) {
-      const ws = qWords();
-      shown = shown.slice().sort((a, b) => { const ra = relevance(a, ws), rb = relevance(b, ws); return rb[0] - ra[0] || rb[1] - ra[1] || (b.p || []).length - (a.p || []).length || a._o - b._o; });
+      shown = shown.slice().sort((a, b) => { const ra = relevance(a), rb = relevance(b); return rb[0] - ra[0] || rb[1] - ra[1] || (b.p || []).length - (a.p || []).length || a._o - b._o; });
     }
-    const sl = q('sortlabel'); if (sl) sl.textContent = byRel ? `Sorted by relevance: most publications on \u201c${F.q}\u201d first` : SORT_LABEL[SORT];
+    const sl = q('sortlabel'); if (sl) sl.textContent = byRel ? `Sorted by relevance: strongest match to \u201c${SS.label(parseQ())}\u201d first` : SORT_LABEL[SORT];
+    let xb = root.querySelector('#psd-xq');
+    if (!xb) { xb = document.createElement('div'); xb.id = 'psd-xq'; xb.className = 'ss-bar'; q('chips').before(xb); }
+    SS.bar(xb, F.only ? '' : F.q, XQ, () => render());
     const pages = Math.max(1, Math.ceil(shown.length / PAGE));
     page = Math.min(Math.max(1, page), pages);
     const grid = q('grid');
@@ -315,7 +321,7 @@
     // Panel E follows a Panel D word search: it lists the matching scholars'
     // publications that themselves mention the words (Ron 2026-11-25).
     if (window.PSPublications && window.PSPublications.follow) {
-      try { window.PSPublications.follow(F.q && !F.only ? { q: F.q, ids: shown.map(s => s.id) } : null); } catch (e) { console.error(e); }
+      try { window.PSPublications.follow(F.q && !F.only ? { q: F.q, key: parseQ().key, test: t => SS.test(t, parseQ()), ids: shown.map(s => s.id) } : null); } catch (e) { console.error(e); }
     }
   }
 

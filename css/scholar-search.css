@@ -1,0 +1,21 @@
+/* Shared expansion bar for concept-aware search (js/scholar-search.js). */
+.ss-bar:empty{display:none}
+.ss-bar{margin:10px 0 6px;padding:10px 14px;background:#fff;border:1px solid #d9cbb0;border-left:4px solid #0e7490;border-radius:8px;font-size:13.5px;color:#000}
+.ss-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.ss-interp b{font-weight:700}.ss-note{margin-left:6px;padding:1px 8px;border-radius:10px;background:#fde68a;font-size:12px}
+.ss-tools{display:flex;gap:14px;align-items:center}
+.ss-exact{display:flex;gap:6px;align-items:center;cursor:pointer;font-size:13px}
+.ss-tipsbtn{background:none;border:0;color:#0e7490;text-decoration:underline;cursor:pointer;font-size:13px;padding:0}
+.ss-chips{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ss-lab{font-weight:600;margin-right:2px}
+.ss-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 4px 2px 10px;border-radius:14px;font-size:12.5px;border:1px solid}
+.ss-core,.ss-local{background:#e0f2f1;border-color:#80cbc4}.ss-hazards{background:#fff3e0;border-color:#ffcc80}
+.ss-chip button{border:0;background:rgba(0,0,0,.08);border-radius:50%;width:17px;height:17px;line-height:15px;font-size:13px;cursor:pointer;padding:0;color:#000}
+.ss-reset{border:0;background:none;color:#0e7490;text-decoration:underline;cursor:pointer;font-size:12.5px}
+.ss-tips{display:none;margin-top:10px;padding:10px 12px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px}
+.ss-tips-open .ss-tips{display:block}.ss-tips-h{font-weight:700;margin-bottom:4px}
+.ss-tips td{padding:3px 12px 3px 0;vertical-align:top;font-size:13px}.ss-tips code{background:#e2e8f0;padding:1px 6px;border-radius:4px;white-space:nowrap}
+.ss-bar[hidden]{display:none}
+.ss-related{background:#fff3e0;border-color:#ffcc80}
+.ss-sort{margin-left:8px;color:#000;font-size:12.5px}
+.ss-bar .ss-interp{color:#000}

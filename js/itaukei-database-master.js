@@ -7005,6 +7005,7 @@
   state.scholarProvFilter = '';  // '', '__untagged__', or a province name
   state.scholarNameSearch = '';  // free-text name search (case-insensitive substring)
   state.scholarKeywordSearch = ''; // research-keyword search across insights + publications
+  state.ssOpts = { exact: false, off: new Set(), tips: false }; // concept-aware search options (js/scholar-search.js)
   state.scholarSectorFilter = ''; // '' or one of SECTORS
   state.scholarDisciplineFilter = new Set();  // AND across checked disciplines
   state.scholarStudyRegion = '';   // world region selected in the Study combo
@@ -7414,14 +7415,37 @@
     // their publication abstracts. Case-insensitive substring so
     // "funeral" surfaces work on funerary practices, "systematic literature
     // review" surfaces SLR authors, etc.
-    const kwQ = (state.scholarKeywordSearch || '').trim().toLowerCase();
-    if (kwQ) {
+    // Concept-aware (2026-12-14): whole words with word endings, topic
+    // expansion, AND / OR / NOT and quotation marks (js/scholar-search.js).
+    // While a search is on, cards are ranked by relevance: publications whose
+    // titles match count most, then journals or tags, then profile and
+    // keyword matches; ties keep the publication order.
+    const kwQ = (state.scholarKeywordSearch || '').trim();
+    const SSx = window.ScholarSearch;
+    if (kwQ && SSx) {
+      const Q = SSx.parse(kwQ, state.ssOpts);
       const kwTextByName = buildScholarKeywordText(rows, enrichedByName);
-      rows = rows.filter(r => {
-        const blob = kwTextByName.get(r.name) || '';
-        return blob.includes(kwQ);
-      });
+      rows = rows.filter(r => SSx.test(kwTextByName.get(r.name) || '', Q));
+      if (Q.active) {
+        const keep = new Set(rows.map(r => r.name)), score = new Map();
+        ((state.snapshot && state.snapshot.items) || []).forEach(it => {
+          const sch = state.scholarByItem && state.scholarByItem.get(it.key); if (!sch || !sch.size) return;
+          let w = SSx.weight(SSx.hit(it.title, Q));
+          if (!w) w = SSx.weight(SSx.hit([it.publicationTitle, it.university, (it.tags || []).join(' ')].filter(Boolean).join(' \u2022 '), Q)) / 2;
+          if (w) sch.forEach(n => { if (keep.has(n)) score.set(n, (score.get(n) || 0) + w); });
+        });
+        rows.forEach(r => {
+          const ins = (state.scholarInsights || {})[r.name] || {};
+          const prof = [...(Array.isArray(ins.keywords) ? ins.keywords : []), r.institution, r.department, r.title].reduce((n, t) => n + SSx.weight(SSx.hit(t, Q)), 0);
+          score.set(r.name, (score.get(r.name) || 0) * 10 + prof);
+        });
+        rows = rows.map((r, i) => [r, i]).sort((a, b) => (score.get(b[0].name) || 0) - (score.get(a[0].name) || 0) || a[1] - b[1]).map(x => x[0]);
+      }
+    } else if (kwQ) {
+      const kwTextByName = buildScholarKeywordText(rows, enrichedByName);
+      rows = rows.filter(r => (kwTextByName.get(r.name) || '').includes(kwQ.toLowerCase()));
     }
+    renderScholarSearchBar();
     // Sector — matched on the profile's sector field (auto-seeded in admin)
     const secF = state.scholarSectorFilter;
     if (secF) {
@@ -8873,16 +8897,16 @@
 
   // Research-keyword search: "Matched on" box showing why this card matched
   // (same look as the Regional Directory). Shown only while a search is on.
+  // Uses the shared concept-aware search (js/scholar-search.js).
   function renderMatchedOn(r) {
-    const q = (state.scholarKeywordSearch || '').trim().toLowerCase();
-    if (!q) return '';
+    const SS = window.ScholarSearch;
+    const Q = SS ? SS.parse((state.scholarKeywordSearch || '').trim(), state.ssOpts) : null;
+    if (!Q || !Q.active) return '';
     const esc = s => escapeHtml(String(s == null ? '' : s));
-    const hit = t => !!t && String(t).toLowerCase().includes(q);
-    const qre = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const re = new RegExp('(\\p{L}*' + qre + '\\p{L}*)', 'giu');
-    const mark = t => esc(t).replace(re, '<mark>$1</mark>');
+    const hit = t => !!t && !!SS.hit(String(t), Q);
+    const mark = t => SS.mark(t, Q);
     const short = (t, n) => { t = String(t); return t.length > n ? t.slice(0, n - 1).replace(/\s+\S*$/, '') + '\u2026' : t; };
-    const snip = (t, n) => { t = String(t).replace(/\s+/g, ' '); const i = t.toLowerCase().indexOf(q); if (i < 0 || i + q.length <= n - 12) return short(t, n); let a = Math.max(0, i - Math.floor((n - q.length) / 2)); a = t.lastIndexOf(' ', a) + 1; const out = t.slice(a); return (a ? '\u2026' : '') + short(out, n); };
+    const snip = (t, n) => { t = String(t).replace(/\s+/g, ' '); const i = SS.firstIndex(t, Q); if (i < 0 || i <= n - 25) return short(t, n); let a = Math.max(0, i - 35); a = t.lastIndexOf(' ', a) + 1; return (a ? '\u2026' : '') + short(t.slice(a), n); };
     const rows = [];
     const ins = (state.scholarInsights || {})[r.name] || null;
     const kw = ins && Array.isArray(ins.keywords) ? ins.keywords.filter(hit) : [];
@@ -8898,7 +8922,22 @@
     const sm = ins && ins.summary ? String(ins.summary).replace(/<[^>]*>/g, ' ') : '';
     if (hit(sm)) rows.push(['Research summary (AI)', mark(snip(sm, 110))]);
     if (!rows.length) return '';
-    return `<div class="mo-box"><div class="mo-h">Matched \u201c${esc((state.scholarKeywordSearch || '').trim())}\u201d on</div>${rows.slice(0, 3).map(([l, v]) => `<div class="mo-r"><b>${esc(l)}:</b> ${v}</div>`).join('')}</div>`;
+    return `<div class="mo-box"><div class="mo-h">Matched \u201c${esc(SS.label(Q))}\u201d on</div>${rows.slice(0, 3).map(([l, v]) => `<div class="mo-r"><b>${esc(l)}:</b> ${v}</div>`).join('')}</div>`;
+  }
+
+  // Expansion bar under Panel F's research-keyword box: how the search was
+  // read, related-term chips, Exact words only and Search tips.
+  function renderScholarSearchBar() {
+    const SS = window.ScholarSearch;
+    const input = document.querySelector('[data-scholar-keyword-search]');
+    if (!SS || !input) return;
+    let el = document.querySelector('[data-scholar-search-bar]');
+    if (!el) {
+      const row = input.closest('.dsf-row') || input.parentNode;
+      el = document.createElement('div'); el.className = 'ss-bar'; el.setAttribute('data-scholar-search-bar', '');
+      row.parentNode.insertBefore(el, row.nextSibling);
+    }
+    SS.bar(el, (state.scholarKeywordSearch || '').trim(), state.ssOpts, () => { state.scholarPage = 1; renderLeaders(); }, 'Sorted by relevance');
   }
   function renderScholarCard(r) {
     const active = state.filter.scholar === r.name;
