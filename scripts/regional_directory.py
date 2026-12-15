@@ -204,6 +204,34 @@ def abstract_words(text):
     return out
 
 
+PLACEHOLDER_TITLE = re.compile(r'^(not yet verified|not verified|n/?a|none|unknown|tbc|tba|-+)$', re.I)
+
+
+def degrees_tab(rows, sid, thesis_link):
+    """Scholar card Degrees tab (same fields as the country cards' Degrees tab):
+    s stage (phd / ms), u university, cn country, y year or 'In progress',
+    q qualification, t thesis title, l thesis link, m study mode (th / cw / cwr)."""
+    out = []
+    for lv, r in rows:
+        ip = 'in progress' in fold(r.get('Completion Status'))
+        y = '' if ip else norm(first(r, 'Finish / Completion Year', 'Graduation Year', 'Completion Year', 'End Year', 'Year / Status'))
+        y = 'In progress' if ip else (y if re.fullmatch(r'\d{4}', y) else '')
+        q = norm(first(r, 'Degree / Qualification', 'Degree Name'))
+        if fold(re.sub(r'[^A-Za-z ]', ' ', q)).split() in (['phd'], ['phd', 'doctorate'], ['doctorate'], ['master', 's'], ['masters'], ['master']):
+            q = ''
+        t = norm(first(r, 'Thesis / Research Title', 'Thesis Title', 'Thesis / Dissertation Title'))
+        t = '' if PLACEHOLDER_TITLE.match(t) else t
+        m = fold(r.get('Study Mode'))
+        m = ('cwr' if re.search(r'research|project|dissertation', m) else 'cw') if m.startswith('coursework') else ('th' if m.startswith('thesis') or t else '')
+        tid = norm(r.get('Thesis Publication ID'))
+        lk = (thesis_link.get(tid) or thesis_link.get((sid.upper(), fold(t))) or '') if t else ''
+        d = dict(s='phd' if lv in ('P', 'PD') else 'ms',
+                 u=norm(first(r, 'C_Uni name', 'Canonical University Name (C_Uni)', 'Institution Name (Current)', 'Institution Name (Original)')),
+                 cn=norm(first(r, 'Country', 'University Country')), y=y, q=q[:200], t=t[:400], l=lk, m=m)
+        out.append({k: v for k, v in d.items() if v})
+    out.sort(key=lambda d: (0 if d.get('y') == 'In progress' else 1, -(int(d['y']) if d.get('y', '').isdigit() else 0)))
+    return out
+
 def build_directory(dumps, country_meta, regional=None):
     scholars, pubs, pub_index = [], [], {}
     pub_src = defaultdict(set)  # pub index -> Master codes that hold it
@@ -220,12 +248,16 @@ def build_directory(dumps, country_meta, regional=None):
             inst_names[norm(r.get('Institution ID'))] = first(r, 'Canonical Name', 'Canonical Institution (C_Uni)', 'Original Name / Alias')
         # Degrees per scholar
         deg_by = defaultdict(list)
+        dg_rows = defaultdict(list)   # Degrees tab: completed and in progress
+        thesis_link = {}              # Publication ID, (sid, title) or title -> thesis URL
         for r in b.table(dump, 'Graduate Degrees', 'Degree ID'):
             if fold(r.get('Verification Status')) == 'excluded':
                 continue
             lv = b.level(r)
             if lv and b.completed(r):
                 deg_by[norm(r.get('Scholar ID'))].append((lv, r))
+            if lv and (b.completed(r) or 'in progress' in fold(r.get('Completion Status'))):
+                dg_rows[norm(r.get('Scholar ID'))].append((lv, r))
         # Publications
         P = b.table(dump, 'Publications', 'Publication ID / BibTeX Key') or b.table(dump, 'Publications', 'Publication ID')
         local = {}
@@ -267,6 +299,14 @@ def build_directory(dumps, country_meta, regional=None):
                     pb=first(r, 'Publisher / Institution / School', 'Publisher / Institution')[:200],
                     doi=doi, u=first(r, 'URL', 'Primary URL') if not doi else '', x=1 if bad else 0))
             local[pid] = pub_index[key]
+            if 'thesis' in fold(' '.join([first(r, 'Publication Type', 'Type', 'Entry Type'), norm(r.get('Thesis Level'))])):
+                lk = first(r, 'URL', 'Primary URL')
+                lk = lk if HTTPS.match(lk) or lk.startswith('http://') else (('https://doi.org/' + doi) if doi else '')
+                if lk:
+                    thesis_link[pid] = lk
+                    lsid = norm(r.get('Auth_Lead Scholar ID')).upper()
+                    if lsid:
+                        thesis_link[(lsid, fold(title))] = lk
             pub_src[pub_index[key]].add(code)
             # Search-only abstract words for Panels D and E. The abstract itself is
             # never published: only its distinct content words, sorted (no word
@@ -334,6 +374,7 @@ def build_directory(dumps, country_meta, regional=None):
             iu, du = first(r, 'Institution URL'), first(r, 'Department URL')
             iu, du = (iu if HTTPS.match(iu) else ''), (du if HTTPS.match(du) else '')
             ps = sorted(auth.get(sid, set()))
+            dg = degrees_tab(dg_rows.get(sid, []), sid, thesis_link)
             rec = dict(id=sid, c=code, n=display_name(code, r))
             # Title shown once, before the name: a leading academic / clerical
             # title inside the Master name ("Professor X", "Revd Dr X") is
@@ -372,7 +413,7 @@ def build_directory(dumps, country_meta, regional=None):
             opt = dict(sal=sal, g={'female': 'F', 'male': 'M'}.get(g, ''), dec=1 if deceased(r) else 0, ret=1 if retired(r) and not deceased(r) else 0, md=1 if medical_doctor(r) else 0,
                        geo=line, loc=loc, role=role, inst=inst, dept=dept, wc=wc, iso=iso, d=lv, r=regions,
                        s=disc, fld=field, sec=sector, wr=wr, sc=study_c, yb=yb, yd=yd, orcid=orcid_m.group(1) if orcid_m else '', gs=gs,
-                       p=ps, fa=len(fa.get(sid, set()) & set(ps)), f=sorted(fa.get(sid, set()) & set(ps)), pu=pu, ph=ph, iu=iu, du=du)
+                       dg=dg, p=ps, fa=len(fa.get(sid, set()) & set(ps)), f=sorted(fa.get(sid, set()) & set(ps)), pu=pu, ph=ph, iu=iu, du=du)
             rec.update({k: v for k, v in opt.items() if v not in ('', [], 0, None)})
             # Tick-box leftovers (TRUE / FALSE) are never keywords or summaries.
             kw = [k.strip()[:80] for k in re.split(r'\s*;\s*', first(r, 'Research Keywords (semicolon-separated)'))

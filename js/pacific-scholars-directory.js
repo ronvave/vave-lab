@@ -171,6 +171,84 @@
       </div>
     </div>`;
   }
+  // Degrees tab, as on the country cards (js/country-degrees.js): Master's and
+  // PhD rows from Graduate Degrees, in progress first, then newest. No
+  // thesis-link flags here: Update info lives on the country dashboards.
+  const ISO3 = { 'fiji': 'FJI', 'australia': 'AUS', 'new zealand': 'NZL', 'aotearoa new zealand': 'NZL', 'united kingdom': 'GBR', 'united states': 'USA', 'united states of america': 'USA', 'usa': 'USA',
+    'canada': 'CAN', 'japan': 'JPN', 'china': 'CHN', 'taiwan': 'TWN', 'south korea': 'KOR', 'republic of korea': 'KOR', 'korea': 'KOR', 'india': 'IND', 'indonesia': 'IDN', 'malaysia': 'MYS',
+    'philippines': 'PHL', 'thailand': 'THA', 'singapore': 'SGP', 'sweden': 'SWE', 'norway': 'NOR', 'denmark': 'DNK', 'finland': 'FIN', 'netherlands': 'NLD', 'germany': 'DEU', 'france': 'FRA',
+    'italy': 'ITA', 'spain': 'ESP', 'portugal': 'PRT', 'malta': 'MLT', 'ireland': 'IRL', 'belgium': 'BEL', 'switzerland': 'CHE', 'austria': 'AUT', 'russia': 'RUS', 'israel': 'ISR',
+    'south africa': 'ZAF', 'trinidad and tobago': 'TTO', 'jamaica': 'JAM', 'papua new guinea': 'PNG', 'tonga': 'TON', 'samoa': 'WSM', 'solomon islands': 'SLB', 'vanuatu': 'VUT',
+    'kiribati': 'KIR', 'tuvalu': 'TUV', 'nauru': 'NRU', 'cook islands': 'COK', 'niue': 'NIU', 'marshall islands': 'MHL', 'palau': 'PLW', 'federated states of micronesia': 'FSM',
+    'micronesia': 'FSM', 'guam': 'GUM', 'new caledonia': 'NCL', 'french polynesia': 'PYF', 'cuba': 'CUB', 'brazil': 'BRA', 'mexico': 'MEX' };
+  const CAP = '<svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20 7 37 15 20 23 3 15Z"/><path fill="currentColor" opacity=".85" d="M10 19v7c0 3 4.5 6 10 6s10-3 10-6v-7l-10 4.7Z"/><rect x="32.5" y="15" width="2.2" height="11" rx="1.1" fill="currentColor"/></svg>';
+  function degreesBlock(s) {
+    const rows = s.dg || [];
+    if (!rows.length) return '';
+    const id = 'psd-deg-' + String(s.id).replace(/[^A-Za-z0-9_-]/g, '_');
+    const nCw = rows.filter(g => g.m === 'cw' || g.m === 'cwr').length;
+    const items = rows.map(g => {
+      const lab = g.s === 'phd' ? 'PhD /<br>Doctorate' : 'Master\u2019s';
+      const cc = ISO3[String(g.cn || '').trim().toLowerCase()] || '';
+      const head = (g.u ? `<b>${esc(g.u)}</b>${cc ? ` <span class="cdeg-cc" title="${esc(g.cn)}">${cc}</span>` : ''}` : '') + (g.u && g.y ? ' \u00b7 ' : '') + (g.y ? esc(g.y) : '');
+      const pill = g.m === 'cw' ? (g.s === 'ms' ? 'Masters by course work' : 'By coursework') : g.m === 'cwr' ? 'By coursework and research project' : g.m === 'th' ? 'By thesis' : '';
+      return `<li class="cdeg-item is-${g.s}"><div class="cdeg-item__stage">${CAP}<span>${lab}</span></div><div class="cdeg-item__body">` +
+        (head ? `<div class="cdeg-item__head">${head}</div>` : '') +
+        (g.q ? `<div class="cdeg-item__qual">${esc(g.q)}</div>` : '') +
+        (g.t ? `<div class="cdeg-item__thesis">${g.l ? `<a href="${esc(g.l)}" target="_blank" rel="noopener" title="Open the thesis">${esc(g.t)}</a>` : esc(g.t)}</div>` : '') +
+        (pill ? `<div class="cdeg-item__pill"><span class="cdeg-pill ${g.m === 'th' ? 'is-th' : 'is-cw'}">${pill}</span></div>` : '') + '</div></li>';
+    }).join('');
+    return `<div class="db-scholar-card__insight-wrap cdeg-wrap">
+      <button type="button" class="db-scholar-card__insight-btn cdeg-btn" data-insight-btn aria-expanded="false" aria-controls="${id}" data-total="${rows.length}" data-cw="${nCw}">
+        <span class="db-scholar-card__insight-btn-label">Degrees</span>
+        <span class="db-scholar-card__insight-btn-tag">(${rows.length})</span>
+        <span class="db-scholar-card__insight-btn-chev" aria-hidden="true">\u25be</span>
+      </button>
+      <div class="db-scholar-card__insight cdeg-panel" id="${id}" hidden>
+        <div class="cdeg-heading"><span>Degrees recorded in the Master file</span></div>
+        <ul class="cdeg-list">${items}</ul>
+      </div>
+    </div>`;
+  }
+  // In the news tab, as on the country cards: shared (reviewed) Panel A2
+  // stories that name this scholar, newest first. Database-generated new
+  // thesis and publication items are left out, as on the country cards.
+  let NEWS = {};
+  const NEWS_LABEL = { Thesis: 'New thesis', Publication: 'New publication', Defense: 'Thesis defense' };
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const newsDate = it => { const m = /^(\d{4})-(\d{2})(?:-(\d{2}))?/.exec(String(it.date || '')); return m ? `${m[3] ? +m[3] + ' ' : ''}${MON[+m[2] - 1]} ${m[1]}` : String(it.date || ''); };
+  function indexNews(items) {
+    NEWS = {};
+    (Array.isArray(items) ? items : []).filter(it => !it.auto && it.url && it.head).slice()
+      .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))
+      .forEach(it => {
+        const ids = new Set((Array.isArray(it.ppl) && it.ppl.length ? it.ppl.map(p => p[1]) : [it.sid]).filter(Boolean));
+        ids.forEach(id => { (NEWS[id] = NEWS[id] || []).push(it); });
+      });
+  }
+  function newsBlock(s) {
+    const rows = NEWS[s.id] || [];
+    if (!rows.length) return '';
+    const id = 'psd-news-' + String(s.id).replace(/[^A-Za-z0-9_-]/g, '_');
+    const items = rows.map(it => {
+      const ev = /^(Event|Webinar|Defense)$/.test(it.type || '');
+      const sub = (ev ? [it.when || newsDate(it), it.where] : [it.outlet, newsDate(it)]).filter(Boolean).map(esc).join(' \u00b7 ');
+      return `<li class="cnews-item"><span class="cnews-pill">${esc(NEWS_LABEL[it.cat] || it.cat || 'News')}</span>` +
+        `<div class="cnews-item__text"><a class="cnews-item__title" href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.head)}</a>` +
+        `<div class="cnews-item__sub">${sub}</div></div></li>`;
+    }).join('');
+    return `<div class="db-scholar-card__insight-wrap cnews-wrap">
+      <button type="button" class="db-scholar-card__insight-btn cnews-btn" data-insight-btn aria-expanded="false" aria-controls="${id}">
+        <span class="db-scholar-card__insight-btn-label">In the news</span>
+        <span class="db-scholar-card__insight-btn-tag">(${rows.length})</span>
+        <span class="db-scholar-card__insight-btn-chev" aria-hidden="true">\u25be</span>
+      </button>
+      <div class="db-scholar-card__insight cnews-panel" id="${id}" hidden>
+        <div class="db-scholar-card__insight-heading">News stories about this scholar</div>
+        <ul class="cnews-list">${items}</ul>
+      </div>
+    </div>`;
+  }
   function insightBlock(s, ex) {
     const kw = ex.kw || [], sm = ex.sm || '';
     const id = esc(s.id);
@@ -279,6 +357,8 @@
       ${matchedOn(s)}
       ${insightBlock(s, ex)}
       ${positionsBlock(s)}
+      ${degreesBlock(s)}
+      ${newsBlock(s)}
       <div class="db-scholar-card__stats"><div class="stat"><b>${(s.p || []).length}</b><span>Publications</span></div><div class="stat"><b class="accent">${s.fa || 0}</b><span>First-authored</span></div></div>
       ${chips ? `<div class="db-scholar-card__types">${chips}</div>` : ''}
       <div class="card-foot">${dash}</div>
@@ -484,7 +564,7 @@
     if (!root || !panel || !D || !D.directory) return;
     try {
       const dir = await unpack(D.directory);
-      S = dir.scholars || []; P = dir.pubs || []; X = D.cardExtras || {}; POS = D.posCards || {};
+      S = dir.scholars || []; P = dir.pubs || []; X = D.cardExtras || {}; POS = D.posCards || {}; indexNews(D.news && D.news.items);
       // Rule: like the country cards, only the six main publication types count.
       // Other outputs (conference papers, misc, unpublished, etc.) are left out of
       // card totals, first-authored counts, chips, sorting, search and Panel E.
