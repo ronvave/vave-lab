@@ -189,6 +189,13 @@
   function subTags(sk, it) { return sk.tags ? sk.tags(it) : (it[sk.field] ? [it[sk.field]] : []); }
   function label(it) { return LABEL[it.cat] || it.cat; }
   function typeOf(it) { var t = it.type || 'News'; return (t === 'Webinar' || t === 'Defense') ? 'Event' : t; }
+  // Solid colour pill per news type (same colours as the country A3 panels).
+  function tpKey(it) {
+    var t = typeOf(it);
+    if (t === 'Publication' || t === 'Thesis' || t === 'Event') return t;
+    return /^[A-Za-z]+$/.test(it.cat || '') ? it.cat : 'News';
+  }
+  function tpClass(it) { return ' nw-tp nw-tp--' + tpKey(it); }
   function isEvent(it) { return !!TIMED[typeOf(it)]; }
   function today() {
     var d = new Date();
@@ -299,7 +306,7 @@
     var cards = isCards(it), n = cards ? storyPeople(it).length : 0;
     return (cards ? '' : '<div class="nw__img-wrap">' + imgHtml(it, 'nw__img') + credit + '</div>') +
       '<div class="nw__body">' +
-      '<span class="nw__chips"><span class="nw__chip nw__chip--' + esc(it.cat) + '">' + esc(label(it)) + '</span>' +
+      '<span class="nw__chips"><span class="nw__chip nw__chip--' + esc(it.cat) + tpClass(it) + '">' + esc(label(it)) + '</span>' +
       (soon ? '<span class="nw__chip nw__chip--soon">Upcoming</span>' : '') +
       (it.sub ? '<span class="nw__chip nw__chip--sub ' + ptClass(it.sub) + '">' + esc(it.sub) + '</span>' : '') + '</span>' +
       '<h3 class="nw__title">' + esc(it.head) + '</h3>' +
@@ -380,9 +387,9 @@
     return items.map(function (it, k) {
       var flags = '<span class="pn-lflags">' + it.c.map(function (c) { return flag(c, 'pn-flag pn-flag--s'); }).join('') + '</span>';
       return '<button type="button" class="nw__li" data-k="' + k + '">' + imgHtml(it, 'nw__av') +
-        '<span class="nw__li-text"><span class="nw__lt">' + flags + (it.sub
+        '<span class="nw__li-text"><span class="nw__lt">' + '<span class="nw__tpill' + tpClass(it) + '">' + esc(it.ev && window.VLEvent ? window.VLEvent.listLabel(it) : label(it)) + '</span>' + flags + (it.sub
           ? '<span class="pn-lname">' + esc(shortName(it.name)) + '</span> <span class="nw__lpill ' + ptClass(it.sub) + '">' + esc(it.sub) + '</span>'
-          : '<span class="pn-lname">' + esc(it.name) + '</span> · ' + esc(it.ev && window.VLEvent ? window.VLEvent.listLabel(it) : label(it))) + '</span>' +
+          : '<span class="pn-lname">' + esc(it.name) + '</span>') + '</span>' +
         '<span class="nw__ls">' + (it.ev && window.VLEvent ? [esc(window.VLEvent.listMeta(it))] : isEvent(it) ? [it.when || dateLabel(it), it.where].filter(Boolean).map(esc) : [it.outlet ? (typeOf(it) === 'Publication' ? '<i class="pn-outlet">' + esc(it.outlet) + '</i>' : esc(it.outlet)) : '', esc(dateLabel(it))].filter(Boolean)).join(' · ') + '</span></span>' + ico('chev') + '</button>';
     }).join('');
   }
@@ -603,6 +610,7 @@
       }).join('') + '</div>' +
       '<div class="pn-rows" data-pn-chart></div></div>';
     root.classList.add('nw--foot-under');
+    root.classList.add('nw--tp');
 
     root.querySelectorAll('[data-pn-c]').forEach(function (b) {
       b.addEventListener('click', function () { A.on[b.dataset.pnC] = !A.on[b.dataset.pnC]; refresh(true); });
