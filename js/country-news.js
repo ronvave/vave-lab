@@ -46,6 +46,9 @@
   // Stories by 2+ database scholars show every scholar's photo side by side
   // (up to 4 tiles; the last tile notes how many more). Opt-in per page.
   var SPLIT = !!(me && me.dataset.splitPhotos);
+  // data-type-pills: solid colour pill per news type (Fiji A3), shown on the
+  // featured story and above each name in the side list.
+  var TYPE_PILLS = !!(me && me.dataset.typePills);
   var MAX_FACES = 4;
   // data-all-rounds: in "All", a scholar with several new theses or
   // publications fills one slot only; their items take turns, one per round
@@ -464,6 +467,12 @@
   var LABEL = { Thesis: 'New thesis', Publication: 'New publication', Defense: 'Thesis defense' };
   var TIMED = { Defense: 1, Event: 1 };
   function label(it) { return LABEL[it.cat] || it.cat; }
+  function tpKey(it) {
+    var t = typeOf(it);
+    if (t === 'Publication' || t === 'Thesis' || t === 'Event') return t;
+    return /^[A-Za-z]+$/.test(it.cat || '') ? it.cat : 'News';
+  }
+  function tpClass(it) { return TYPE_PILLS ? ' nw-tp nw-tp--' + tpKey(it) : ''; }
   // News, New theses and New publications: the selected button turns into a
   // dropdown of its sub-types (same as the Regional A2 panel).
   var SUB_LABEL = { Appointment: 'Appointments', Award: 'Awards', Graduation: 'Graduations', Milestone: 'Milestones', Research: 'Research', News: 'Other news' };
@@ -509,7 +518,7 @@
     var src = '<div class="nw__meta pn-src">' + meta.filter(Boolean).map(function (m) { return pub && m === it.outlet ? '<i class="pn-outlet">' + esc(m) + '</i>' : esc(m); }).join(' · ') + '</div>';
     return (cards ? '' : '<div class="nw__img-wrap">' + imgHtml(it, 'nw__img') + credit + '</div>') +
       '<div class="nw__body">' +
-      '<span class="nw__chips"><span class="nw__chip nw__chip--' + esc(it.cat) + '">' + esc(label(it)) + '</span>' +
+      '<span class="nw__chips"><span class="nw__chip nw__chip--' + esc(it.cat) + tpClass(it) + '">' + esc(label(it)) + '</span>' +
       (soon ? '<span class="nw__chip nw__chip--soon">Upcoming</span>' : '') +
       (it.sub ? '<span class="nw__chip nw__chip--sub ' + ptClass(it.sub) + '">' + esc(it.sub) + '</span>' : '') + '</span>' +
       '<h3 class="nw__title">' + esc(it.head) + '</h3>' +
@@ -580,9 +589,9 @@
     return items.map(function (it, k) {
       var pub = typeOf(it) === 'Publication';
       return '<button type="button" class="nw__li" data-k="' + k + '">' + imgHtml(it, 'nw__av') +
-        '<span class="nw__li-text"><span class="nw__lt">' + listFlags(it) + (it.sub
+        '<span class="nw__li-text"><span class="nw__lt">' + (TYPE_PILLS ? '<span class="nw__tpill' + tpClass(it) + '">' + esc(it.ev && window.VLEvent ? window.VLEvent.listLabel(it) : label(it)) + '</span>' : '') + listFlags(it) + (it.sub
           ? '<span class="pn-lname">' + esc(listName(it, shortName(it.name))) + '</span> <span class="nw__lpill ' + ptClass(it.sub) + '">' + esc(it.sub) + '</span>'
-          : '<span class="pn-lname">' + esc(listName(it, it.name)) + '</span> · ' + esc(it.ev && window.VLEvent ? window.VLEvent.listLabel(it) : label(it))) + '</span>' +
+          : '<span class="pn-lname">' + esc(listName(it, it.name)) + '</span>' + (TYPE_PILLS ? '' : ' · ' + esc(it.ev && window.VLEvent ? window.VLEvent.listLabel(it) : label(it)))) + '</span>' +
         '<span class="nw__ls">' + (it.ev && window.VLEvent ? [esc(window.VLEvent.listMeta(it))] : isEvent(it) ? [it.when || dateLabel(it), it.where].filter(Boolean).map(esc) : [it.outlet ? (pub ? '<i class="pn-outlet">' + esc(it.outlet) + '</i>' : esc(it.outlet)) : '', esc(dateLabel(it))].filter(Boolean)).join(' · ') + '</span></span>' + ico('chev') + '</button>';
     }).join('');
   }
@@ -646,6 +655,7 @@
       '</p>';
     if (FOOT_UNDER) root.classList.add('nw--foot-under');
     root.classList.add('cn');
+    if (TYPE_PILLS) root.classList.add('nw--tp');
     root.querySelector('[data-news-body]').innerHTML =
       '<div class="nw__bar"><div class="nw__types" role="group" aria-label="Show announcements">' +
       TYPES.map(function (t) {

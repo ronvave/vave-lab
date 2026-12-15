@@ -338,3 +338,17 @@
 /* Note under the category buttons (Regional A2 and country A3) */
 .nw__hint { flex-basis: 100%; margin: -4px 0 0; }
 .nw__hint > span { display: inline-block; padding: 5px 12px; border-radius: 8px; background: rgba(255,255,255,.92); box-shadow: 0 1px 2px rgba(0,0,0,.12); font: 400 .85rem/1.45 Arial, Helvetica, sans-serif; color: #111; }
+
+/* ---------- Type pills (data-type-pills, Fiji A3): one solid colour per news type ---------- */
+.nw__tpill { display: table; margin: 0 0 3px; padding: 1px 9px; border-radius: 999px; font: 700 .68rem/1.5 Arial, Helvetica, sans-serif; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; }
+.nw--tp .nw__chip.nw-tp { padding: 3px 11px; font-size: .74rem; letter-spacing: .05em; }
+.nw-tp { background: #1f6fd1; border: 1px solid #1f6fd1; color: #fff !important; }
+.nw-tp--News        { background: #1f6fd1; border-color: #1f6fd1; }
+.nw-tp--Research    { background: #228B22; border-color: #228B22; }
+.nw-tp--Graduation  { background: #e07a1f; border-color: #e07a1f; }
+.nw-tp--Appointment { background: #8a4b14; border-color: #8a4b14; }
+.nw-tp--Milestone   { background: #0b7479; border-color: #0b7479; }
+.nw-tp--Award       { background: #b8860b; border-color: #b8860b; }
+.nw-tp--Publication { background: #7b4fb3; border-color: #7b4fb3; }
+.nw-tp--Thesis      { background: #c2185b; border-color: #c2185b; }
+.nw-tp--Event       { background: #455a64; border-color: #455a64; }
