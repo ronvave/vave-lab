@@ -53,7 +53,7 @@ PIPELINE_FILES = [
 ]
 
 # Class names / paths defined in shared CSS/JS that must keep their Tonga spelling.
-PROTECT = ["tonga-share", "Pacific/Tongatapu", "Rarotonga"]
+PROTECT = ["tonga-share", "Pacific/Tongatapu", "Rarotonga", "tonga-c1b-monstera"]
 OTHER_COUNTRIES = ["Fiji", "Samoa", "Vanuatu", "Solomon", "Kiribati", "Tuvalu", "Nauru", "Niue",
                    "New Zealand", "Australia", "Papua New Guinea", "Marshall", "Palau", "Hawai"]
 
@@ -119,6 +119,10 @@ def gender(text: str, cfg: dict | None = None) -> str:
     m, f = gl["male"], gl["female"]
     for a, b in (("Tangata", m), ("Fefine", f), ("tangata", m.lower()), ("fefine", f.lower())):
         text = re.sub(r"\b" + a + r"\b", b, text)
+    # English-only labels: "Male (Male)" -> "Male"
+    for w in {m, f, "Male", "Female"}:
+        text = text.replace(f"{w} ({w})", w)
+        text = text.replace(f"{w} <span>({w})</span>", w)
     return text
 
 
@@ -305,6 +309,7 @@ def finish(text: str, cfg: dict) -> str:
     text = re.sub(r"https://script\.google\.com/macros/s/AKfyc[\w-]+/exec",
                   f"https://script.google.com/macros/s/REPLACE_WITH_{cfg['KEY']}_DEPLOYMENT/exec", text)
     text = text.replace('data-flag="ton"', f'data-flag="{cfg["iso3"]}"')
+    text = text.replace("img/regional/flags-rect/ton.webp", f"img/regional/flags-rect/{cfg['iso3']}.webp")
     n = len(cfg["districtList"])
     text = re.sub(r"(assert len\(PROVINCES\) == )23", lambda m: m.group(1) + str(n), text)
     lv = cfg["levels"]["district"]["plural"]

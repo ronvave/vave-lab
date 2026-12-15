@@ -67,8 +67,18 @@ def art(cfg: dict, out: Path):
     tw = int(h * 144 / 200)
     flag.crop(((w - tw) // 2, 0, (w - tw) // 2 + tw, h)).resize((144, 200), Image.LANCZOS).save(d / "flag-fingerprint.webp")
     hdr = Image.open(ROOT / cfg["art"]["header"]).convert("RGB")
-    for name, size in (("panel-header-sea.webp", (2000, 357)), ("panel-header-whale.webp", (2665, 724)),
-                       ("panel-header-b2-emblem.webp", (1500, 389))):
+    # Sea header: whole picture fitted to the header height on the right, so the
+    # figure stays inside the area the hero JS keeps clear of text (1.55 x height).
+    for name, (tw, th) in (("panel-header-sea.webp", (2000, 357)), ("panel-header-whale.webp", (2665, 724)),
+                           ("panel-header-b2-emblem.webp", (1500, 389))):
+        fit = hdr.resize((int(hdr.width * th / hdr.height), th), Image.LANCZOS)
+        bg = hdr.resize((tw, th), Image.LANCZOS).filter(ImageFilter.GaussianBlur(28))
+        fw = max(1, fit.width // 4)
+        mask = Image.linear_gradient("L").rotate(90, expand=True).resize((fw, th))
+        full = Image.new("L", fit.size, 255); full.paste(mask, (0, 0))
+        bg.paste(fit, (tw - fit.width, 0), full)
+        bg.save(d / name, quality=82)
+    for name, size in ():
         tw, th = size
         sw, sh = hdr.size
         scale = max(tw / sw, th / sh)

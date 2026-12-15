@@ -16,6 +16,7 @@ on:
       - Refresh Samoan Master File snapshot
       - Refresh Vanuatu Master File snapshot
       - Refresh Native Hawaiian Master File snapshot
+      - Refresh Cook Islands Master File snapshot
     types: [completed]
     branches: [main]
 
