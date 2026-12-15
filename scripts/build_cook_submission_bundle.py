@@ -93,6 +93,40 @@ function cookResetEmptyQueueHeaders_(sh, headers) {
   sh.getRange(4, 1, 1, n).clearContent();
   sh.getRange(4, 1, 1, headers.length).setValues([headers]);
 }
+// The Cook Islands Master restricts some columns to its own wording (data
+// validation). Values are shown to the code in its usual wording and written
+// back in the Master's wording.
+var COOK_VALUE_MAP_ = {
+  'Scholars': {
+    'Alive / Deceased': {'Alive': 'Living'},
+    'Gender': {'Unknown': 'Unknown / verify'}
+  },
+  'Graduate Degrees': {
+    'Degree Stage': {'PhD/Doctorate': 'PhD / Doctorate'},
+    'Completion Status': {'In Progress': 'In progress', 'Withdrawn': 'Withdrawn / Not completed', 'Incomplete': 'Withdrawn / Not completed'}
+  },
+  'Non-Completed Degrees': {
+    'Degree Stage': {'PhD/Doctorate': 'PhD / Doctorate'}
+  },
+  'Positions': {
+    'Role Status': {'Past': 'Former'}
+  }
+};
+function cookWriteValue_(sheetName, field, v) {
+  var m = (COOK_VALUE_MAP_[sheetName] || {})[field];
+  if (!m || v == null) return v;
+  var s = String(v).trim();
+  for (var k in m) if (k.toLowerCase() === s.toLowerCase()) return m[k];
+  return v;
+}
+function cookReadValue_(sheetName, field, v) {
+  var m = (COOK_VALUE_MAP_[sheetName] || {})[field];
+  if (!m || v == null) return v;
+  var s = String(v).trim(), first = null;
+  for (var k in m) if (m[k] === s && first === null) first = k;
+  return first === null ? v : first;
+}
+function samoaWriteValue_(sheetName, field, v) { return cookWriteValue_(sheetName, field, v); } // used by the shared Positions append
 var COOK_ENTITY_TYPES_ = {'Scholars':'Scholar','Graduate Degrees':'Graduate Degree','Positions':'Position','Publications':'Publication',
   'Authorship':'Authorship','Research Geography':'Research Geography','Awards & Honours':'Award','Scholarships & Funding':'Funding'};
 '''
@@ -168,6 +202,20 @@ for side in ('Paternal', 'Maternal'):
     backend = sub_once(backend,
         "        'Clan %s': { type: 'enum', enum: (typeof COOK_CLANS_ !== 'undefined' ? COOK_CLANS_ : []).concat(['']) },\n" % side,
         "        'Clan %s': { type: 'string', maxLen: 200 }, // Island Council / Puna\n" % side)
+# Master wording for restricted columns (read in code wording, write in Master wording)
+backend = sub_once(backend,
+    "        if (h) obj[h] = normalizeForRead_(all[r][k]);",
+    "        if (h) obj[h] = normalizeForRead_(cookReadValue_(ws, h, all[r][k]));")
+backend = sub_once(backend,
+    "var currentRaw    = col ? sheet.getRange(rowInfo.row, col).getValue() : '';",
+    "var currentRaw    = col ? cookReadValue_(ws, field, sheet.getRange(rowInfo.row, col).getValue()) : '';")
+backend = sub_once(backend,
+    "sheet.getRange(rowInfo.row, col).setValue(cookLiteral_(newValue));",
+    "sheet.getRange(rowInfo.row, col).setValue(cookLiteral_(cookWriteValue_(ws, field, newValue)));")
+backend = sub_once(backend,
+    "var h=cookCanonHeaders_(name,sh.getRange(4,1,1,n).getDisplayValues()[0]);\n  var rows=sh.getLastRow()>4?sh.getRange(5,1,sh.getLastRow()-4,n).getDisplayValues():[];",
+    "var h=cookCanonHeaders_(name,sh.getRange(4,1,1,n).getDisplayValues()[0]);\n  var rows=sh.getLastRow()>4?sh.getRange(5,1,sh.getLastRow()-4,n).getDisplayValues():[];\n"
+    "  var vm=COOK_VALUE_MAP_[name];if(vm)h.forEach(function(f,i){if(vm[f])rows.forEach(function(r){r[i]=cookReadValue_(name,f,r[i]);});});")
 # Masters by course work tick box
 backend = sub_once(backend,
     "        'Degree Stage':                { type: 'string', maxLen: 60 },\n",
@@ -202,6 +250,7 @@ backend = sub_once(backend,
 
 review = (root / 'apps-script/cook-review-v5.gs').read_text()
 review = sub_once(review, "kind==='degree'?'COK-D':'COK-POS'", "kind==='degree'?'COK-D':'COK-POS-'")
+review = sub_once(review, "cell.setValue(cookLiteral_(values[h]));", "cell.setValue(cookLiteral_(cookWriteValue_(sheetName,h,values[h])));")
 
 verifier = (root / 'apps-script/vendor/tonga-jwt.gs').read_text().replace('TongaJWT', 'CookJWT')
 events = (root / 'apps-script/news-events.gs').read_text() + '\n' + (root / 'apps-script/positions-append.gs').read_text()
