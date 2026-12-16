@@ -144,6 +144,13 @@
 
         var card = main.querySelector('.db-scholar-card');
         if (!card) return;
+        if (!viewOnly && !d.querySelector('.scholar-update-bar')) {
+          var updateBar = d.createElement('div');
+          updateBar.className = 'scholar-update-bar';
+          updateBar.textContent = 'Click on Update info below in order to update your scholar profile.';
+          updateBar.style.cssText = 'background:#000;color:#fff;font-weight:700;font-size:17px;text-align:center;padding:10px 16px;border-radius:10px;margin:0 0 22px;font-family:"DM Sans",Arial,sans-serif;';
+          card.parentNode.insertBefore(updateBar, card);
+        }
 
         installSummaryPanelTextGuard(d, main);
         styleSummaryMetrics(d, main, card);

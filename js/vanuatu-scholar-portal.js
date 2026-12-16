@@ -191,6 +191,7 @@ async function renderShared(state,renderCard,renderItem){
   const text=el('div',null,hero);text.className='tph-text';el('div','VANUATU GRADUATES — GLOBAL DATABASE',text).className='db-section__label';
   el('p',`The database currently records ${value('theses')} Master’s and PhD theses completed by ${value('scholars')} ni-Vanuatu scholars across ${value('unis')} universities in ${value('countries')} countries, comprising ${value('masters')} Master’s theses and ${value('phd')} PhD theses.`,text).className='db-section__hint';
   const tiles=source.querySelector('[data-b2-kpis]');if(tiles)summary.append(tiles.cloneNode(true));}
+ const updateBar=el('div','Click on Update info below in order to update your scholar profile.',main);updateBar.className='scholar-update-bar';updateBar.style.cssText='background:#000;color:#fff;font-weight:700;font-size:17px;text-align:center;padding:10px 16px;border-radius:10px;margin:0 -36px 22px;';
  const card=renderCard(row);main.append(card);card.title='Scholar profile';
  const ids=new Set((state.master.authorship||[]).filter(a=>a['Scholar ID']===scholarId).map(a=>a['Publication ID / BibTeX Key']));const items=state.snapshot.items.filter(it=>ids.has(it._masterPublicationId));
  const pubHead=el('section',null,main);pubHead.className='vanuatu-portal-intro vanuatu-publications-head';el('h2','Publications currently linked to this scholar',pubHead);
