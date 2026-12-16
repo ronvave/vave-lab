@@ -102,7 +102,7 @@
       var yr = years(r);
       var sub = [r.dept, r.inst, r.country].filter(Boolean).map(esc).join(' · ');
       return '<li class="cpos-item"><span class="cpos-pill ' + (r.cur ? 'is-cur">Current' : 'is-past">Past') + '</span>' +
-        '<div class="cpos-item__text"><div class="cpos-item__title">' + title + '</div>' +
+        '<div class="cpos-item__text"><div class="cpos-item__title">' + title + (yr ? ' <span class="cpos-item__yr">' + esc(yr) + '</span>' : '') + '</div>' +
         (sub ? '<div class="cpos-item__sub">' + sub + '</div>' : '') + '</div></li>';
     }).join('');
     var nCur = rows.filter(function (r) { return r.cur; }).length;
