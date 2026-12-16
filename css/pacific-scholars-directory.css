@@ -183,7 +183,7 @@
 #ps-dir .psd-pos__role { font-weight: 700; color: #1a35d8; }
 #ps-dir .psd-pos__yr { font-weight: 400; color: #111; margin-left: 0.3em; }
 #ps-dir .psd-pos__place { font-size: 0.84rem; line-height: 1.4; color: #111; margin-top: 1px; }
-#ps-dir .psd-pos__inst { font-weight: 700; color: #7a1531; }
+#ps-dir .psd-pos__list .psd-pos__inst { font-weight: 700; color: #7a1531 !important; }
 #ps-dir .psd-pos__sub { font-size: 0.8rem; line-height: 1.35; color: #111; margin-top: 1px; }
 #ps-dir .psd-pos__cc { display: inline-block; vertical-align: 1px; padding: 0 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; line-height: 1.5; color: #fff; background: #4b5b73; }
 #ps-dir .psd-pos__cc--g { background: #2c9a3c; } #ps-dir .psd-pos__cc--a { background: #d99a00; } #ps-dir .psd-pos__cc--p { background: #7b3fb5; }
