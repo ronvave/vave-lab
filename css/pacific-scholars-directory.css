@@ -179,8 +179,15 @@
 #ps-dir .psd-pos__list { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 8px; }
 #ps-dir .psd-pos__item { display: flex; gap: 8px; align-items: flex-start; }
 #ps-dir .psd-pos__text { min-width: 0; }
-#ps-dir .psd-pos__title { font-weight: 600; font-size: 0.88rem; line-height: 1.3; color: #1f2a37; }
-#ps-dir .psd-pos__sub { font-size: 0.8rem; line-height: 1.35; color: #5b6673; margin-top: 1px; }
+#ps-dir .psd-pos__title { font-size: 0.9rem; line-height: 1.3; color: #111; }
+#ps-dir .psd-pos__role { font-weight: 700; color: #1a35d8; }
+#ps-dir .psd-pos__yr { font-weight: 400; color: #111; margin-left: 0.3em; }
+#ps-dir .psd-pos__place { font-size: 0.84rem; line-height: 1.4; color: #111; margin-top: 1px; }
+#ps-dir .psd-pos__inst { font-weight: 700; color: #7a1531; }
+#ps-dir .psd-pos__sub { font-size: 0.8rem; line-height: 1.35; color: #111; margin-top: 1px; }
+#ps-dir .psd-pos__cc { display: inline-block; vertical-align: 1px; padding: 0 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; line-height: 1.5; color: #fff; background: #4b5b73; }
+#ps-dir .psd-pos__cc--g { background: #2c9a3c; } #ps-dir .psd-pos__cc--a { background: #d99a00; } #ps-dir .psd-pos__cc--p { background: #7b3fb5; }
+#ps-dir .psd-pos__cc--b { background: #1f5fbf; } #ps-dir .psd-pos__cc--n { background: #233a6b; } #ps-dir .psd-pos__cc--t { background: #0f7c80; } #ps-dir .psd-pos__cc--r { background: #b23a3a; }
 #ps-dir .psd-pos__pill { flex: 0 0 auto; margin-top: 1px; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.02em; text-transform: uppercase; padding: 2px 7px; border-radius: 999px; line-height: 1.4; min-width: 64px; text-align: center; box-sizing: border-box; }
 #ps-dir .psd-pos__pill.is-cur { background: #0e7c86; color: #fff; }
 #ps-dir .psd-pos__pill.is-past { background: #eceef0; color: #5b6673; border: 1px solid #d5d9de; }

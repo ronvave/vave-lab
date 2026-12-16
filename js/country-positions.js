@@ -95,15 +95,31 @@
     }).map(function (x) { return x[0]; });
   }
 
+  var ISO3 = { 'fiji': 'FJI', 'australia': 'AUS', 'new zealand': 'NZL', 'aotearoa new zealand': 'NZL', 'united kingdom': 'GBR',
+    'united states': 'USA', 'united states of america': 'USA', 'usa': 'USA', 'canada': 'CAN', 'japan': 'JPN', 'china': 'CHN', 'taiwan': 'TWN',
+    'south korea': 'KOR', 'republic of korea': 'KOR', 'korea': 'KOR', 'india': 'IND', 'indonesia': 'IDN', 'malaysia': 'MYS', 'philippines': 'PHL',
+    'thailand': 'THA', 'singapore': 'SGP', 'sweden': 'SWE', 'norway': 'NOR', 'denmark': 'DNK', 'finland': 'FIN', 'netherlands': 'NLD',
+    'germany': 'DEU', 'france': 'FRA', 'italy': 'ITA', 'spain': 'ESP', 'portugal': 'PRT', 'malta': 'MLT', 'ireland': 'IRL', 'belgium': 'BEL',
+    'switzerland': 'CHE', 'austria': 'AUT', 'russia': 'RUS', 'israel': 'ISR', 'south africa': 'ZAF', 'trinidad and tobago': 'TTO', 'jamaica': 'JAM',
+    'papua new guinea': 'PNG', 'tonga': 'TON', 'samoa': 'WSM', 'solomon islands': 'SLB', 'vanuatu': 'VUT', 'kiribati': 'KIR', 'tuvalu': 'TUV',
+    'nauru': 'NRU', 'cook islands': 'COK', 'niue': 'NIU', 'marshall islands': 'MHL', 'palau': 'PLW', 'federated states of micronesia': 'FSM',
+    'micronesia': 'FSM', 'guam': 'GUM', 'new caledonia': 'NCL', 'french polynesia': 'PYF', 'cuba': 'CUB', 'brazil': 'BRA', 'mexico': 'MEX' };
+  function iso3(c) { return ISO3[String(c || '').trim().toLowerCase()] || ''; }
+  var CC_TONE = { NZL: 'g', AUS: 'a', PNG: 'p', USA: 'b', GBR: 'n', FJI: 't', CAN: 'r', JPN: 'r' };
+  function ccTone(cc) { return CC_TONE[cc] || 's'; }
+
   function cardHtml(sid, rows) {
     var id = 'cpos-' + sid.replace(/[^A-Za-z0-9_-]/g, '_');
     var items = sortRows(rows).map(function (r) {
       var title = [r.title, r.lead].filter(Boolean).map(esc).join('; ');
       var yr = years(r);
-      var sub = [r.dept, r.inst, r.country].filter(Boolean).map(esc).join(' · ');
+      var cc = iso3(r.country);
+      var place = (r.inst ? '<b class="cpos-item__inst">' + esc(r.inst) + '</b>' : '') +
+        (cc ? (r.inst ? ' \u00b7 ' : '') + '<span class="cpos-cc cpos-cc--' + ccTone(cc) + '" title="' + esc(r.country) + '">' + cc + '</span>' : (r.country ? (r.inst ? ' \u00b7 ' : '') + esc(r.country) : ''));
       return '<li class="cpos-item"><span class="cpos-pill ' + (r.cur ? 'is-cur">Current' : 'is-past">Past') + '</span>' +
-        '<div class="cpos-item__text"><div class="cpos-item__title">' + title + (yr ? ' <span class="cpos-item__yr">' + esc(yr) + '</span>' : '') + '</div>' +
-        (sub ? '<div class="cpos-item__sub">' + sub + '</div>' : '') + '</div></li>';
+        '<div class="cpos-item__text"><div class="cpos-item__title"><span class="cpos-item__role">' + title + '</span>' + (yr ? ' <span class="cpos-item__yr">' + esc(yr) + '</span>' : '') + '</div>' +
+        (place ? '<div class="cpos-item__place">' + place + '</div>' : '') +
+        (r.dept ? '<div class="cpos-item__sub">' + esc(r.dept) + '</div>' : '') + '</div></li>';
     }).join('');
     var nCur = rows.filter(function (r) { return r.cur; }).length;
     return '<button type="button" class="db-scholar-card__insight-btn cpos-btn" aria-expanded="false" aria-controls="' + id + '">' +

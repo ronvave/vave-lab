@@ -156,8 +156,9 @@
     if (!rows.length) return '';
     const id = String(s.id).replace(/[^A-Za-z0-9_-]/g, '_'), nCur = rows.filter(r => r.cur).length;
     const items = rows.map(r => {
-      const sub = [r.d, r.i, r.c, posYears(r)].filter(Boolean).map(esc).join(' \u00b7 ');
-      return `<li class="psd-pos__item"><span class="psd-pos__pill ${r.cur ? 'is-cur">Current' : 'is-past">Past'}</span><div class="psd-pos__text"><div class="psd-pos__title">${esc(r.t)}${r.l ? `; ${esc(r.l)}` : ''}</div>${sub ? `<div class="psd-pos__sub">${sub}</div>` : ''}</div></li>`;
+      const yr = posYears(r), cc = ISO3[String(r.c || '').trim().toLowerCase()] || '';
+      const place = (r.i ? `<b class="psd-pos__inst">${esc(r.i)}</b>` : '') + (cc ? `${r.i ? ' \u00b7 ' : ''}<span class="psd-pos__cc psd-pos__cc--${({NZL:'g',AUS:'a',PNG:'p',USA:'b',GBR:'n',FJI:'t',CAN:'r',JPN:'r'})[cc] || 's'}" title="${esc(r.c)}">${cc}</span>` : (r.c ? `${r.i ? ' \u00b7 ' : ''}${esc(r.c)}` : ''));
+      return `<li class="psd-pos__item"><span class="psd-pos__pill ${r.cur ? 'is-cur">Current' : 'is-past">Past'}</span><div class="psd-pos__text"><div class="psd-pos__title"><span class="psd-pos__role">${esc(r.t)}${r.l ? `; ${esc(r.l)}` : ''}</span>${yr ? ` <span class="psd-pos__yr">${esc(yr)}</span>` : ''}</div>${place ? `<div class="psd-pos__place">${place}</div>` : ''}${r.d ? `<div class="psd-pos__sub">${esc(r.d)}</div>` : ''}</div></li>`;
     }).join('');
     return `<div class="db-scholar-card__insight-wrap psd-pos">
       <button type="button" class="db-scholar-card__insight-btn psd-pos__btn" data-insight-btn aria-expanded="false" aria-controls="psd-pos-${id}">

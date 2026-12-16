@@ -7,9 +7,15 @@
 .cpos-list { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 8px; }
 .cpos-item { display: flex; gap: 8px; align-items: flex-start; }
 .cpos-item__text { min-width: 0; }
-.cpos-item__title { font-weight: 600; font-size: 0.88rem; line-height: 1.3; color: var(--color-text); }
-.cpos-item__yr { font-weight: 400; margin-left: 0.25em; }
-.cpos-item__sub { font-size: 0.8rem; line-height: 1.35; color: var(--color-text-muted); margin-top: 1px; }
+.cpos-item__title { font-size: 0.9rem; line-height: 1.3; color: #111; }
+.cpos-item__role { font-weight: 700; color: #1a35d8; }
+.cpos-item__yr { font-weight: 400; color: #111; margin-left: 0.3em; }
+.cpos-item__place { font-size: 0.84rem; line-height: 1.4; color: #111; margin-top: 1px; }
+.cpos-item__inst { font-weight: 700; color: #7a1531; }
+.cpos-item__sub { font-size: 0.8rem; line-height: 1.35; color: #111; margin-top: 1px; }
+.cpos-cc { display: inline-block; vertical-align: 1px; padding: 0 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; line-height: 1.5; color: #fff; background: #4b5b73; }
+.cpos-cc--g { background: #2c9a3c; } .cpos-cc--a { background: #d99a00; } .cpos-cc--p { background: #7b3fb5; }
+.cpos-cc--b { background: #1f5fbf; } .cpos-cc--n { background: #233a6b; } .cpos-cc--t { background: #0f7c80; } .cpos-cc--r { background: #b23a3a; }
 .cpos-pill {
   flex: 0 0 auto; margin-top: 1px;
   font-size: 0.68rem; font-weight: 700; letter-spacing: 0.02em; text-transform: uppercase;
