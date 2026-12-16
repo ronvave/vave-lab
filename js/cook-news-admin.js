@@ -160,7 +160,7 @@
     if (MULTI) {
       var pw = el('div', null, grid, 'tnews-f tnews-pick');
       var pl = el('span', 'Scholar (type a first, middle or last name)', pw); pl.id = 'tnews-pick-l-' + row['Submission ID'];
-      pick = el('input', null, pw); pick.type = 'search'; pick.autocomplete = 'off'; pick.placeholder = 'e.g. Ame, Raogo or Tuisavusavu';
+      pick = el('input', null, pw); pick.type = 'search'; pick.autocomplete = 'off'; pick.placeholder = host.getAttribute('data-name-example') || 'e.g. Ame, Raogo or Tuisavusavu';
       pick.setAttribute('role', 'combobox'); pick.setAttribute('aria-expanded', 'false'); pick.setAttribute('aria-labelledby', pl.id);
       picks = el('ul', null, pw, 'tnews-pick-list'); picks.setAttribute('role', 'listbox'); picks.hidden = true;
       el('small', 'Choose a name to add their Scholar ID. Add each scholar the story names.', pw);
