@@ -3811,6 +3811,9 @@
     .dsf-chip--unclass     { background: #d1e8ea; color: #062f35; }
     .dsf-chip--southerngroup      .dsf-chip__dot { background: #0891b2; }
     .dsf-chip--northerngroup     .dsf-chip__dot { background: #eab308; }
+    .dsf-chip.is-zero { opacity: .6; }
+    .dsf-island-zero { margin-left: auto; border: 1px solid #c9d3dc; background: #fff; color: #111; border-radius: 999px; padding: 4px 12px; font: inherit; font-size: .8rem; cursor: pointer; }
+    .dsf-island-zero[aria-pressed="true"] { background: #0b4f5c; color: #fff; border-color: #0b4f5c; }
     .dsf-chip--unclass    .dsf-chip__dot { background: #062f35; }
 
     /* ---- Results II — publication-type breakdown of currently-filtered scholars ---- */
@@ -4979,10 +4982,6 @@
             <span class="dsf-input__caret">▾</span>
           </button>
 
-          <select class="dsf-input dsf-input--select" data-scholar-clan aria-label="Filter by paternal puna">
-            <option value="">All Puna</option>
-          </select>
-
           <select class="dsf-input dsf-input--select" data-scholar-sector aria-label="Filter by sector">
             <option value="">All sectors</option>
           </select>
@@ -5065,10 +5064,12 @@
           </div>
         </div>
 
-        <div class="dsf-summary dsf-summary--clans" data-scholar-clan-summary>
-          <strong>Puna</strong>
-          <span class="dsf-chip dsf-chip--total" title="Scholars with a recorded paternal puna">Total: <span data-count-clans-total>0</span></span>
-          <div class="dsf-summary__chips" data-scholar-clan-chips></div>
+        <!-- Island / Atoll summary (distinct scholars by verified home island) -->
+        <div class="dsf-summary dsf-summary--islands" data-scholar-island-summary>
+          <strong>Island / Atoll</strong>
+          <span class="dsf-chip dsf-chip--total" title="Scholars shown, by verified home island">Total: <span data-count-islands-total>0</span></span>
+          <div class="dsf-summary__chips" data-scholar-island-chips></div>
+          <button type="button" class="dsf-island-zero" data-island-zero aria-pressed="false">Show islands with no scholars</button>
         </div>
 
         <!-- Results II — publication-type breakdown of the filtered scholars' works -->
@@ -5474,7 +5475,7 @@
 <link rel="stylesheet" href="css/panel-d-firsts.css?v=8d7f5f75">
 <script src="js/b5-location-table.js?v=c774fc03" defer></script>
 <script src="js/scholar-search.js?v=f4a3698d" defer></script>
-<script src="js/cook-database-master.js?v=e2983a10" defer></script>
+<script src="js/cook-database-master.js?v=427c1b0c" defer></script>
 <script src="js/b2-pathways.js?v=2d86f6eb" defer></script>
 <script src="js/dashboard-profile-link.js?v=98de6580" defer></script>
 <script src="js/panel-d-firsts.js?v=3a64f4ce" data-country="to" defer></script>

@@ -7429,7 +7429,7 @@
     if (provF === '__untagged__') {
       rows = rows.filter(r => !r._prov);
     } else if (provF) {
-      rows = rows.filter(r => r._prov === provF);
+      rows = rows.filter(r => panelFIsland(r) === provF || r._prov === provF);
     }
     if (state.scholarClanFilter) {
       rows = rows.filter(r => paternalClan(r) === state.scholarClanFilter);
@@ -7634,6 +7634,38 @@
       }).join('');
     }
 
+    const islandBar = document.querySelector('[data-scholar-island-summary]');
+    if (islandBar) {
+      const grp = state.scholarConfFilter;
+      const groups = grp && PANEL_F_ISLANDS[grp] ? [grp] : (grp === '__untagged__' ? [] : Object.keys(PANEL_F_ISLANDS));
+      const counts = new Map();
+      let unclassIsl = 0;
+      (rows || []).forEach(r => {
+        const isl = panelFIsland(r);
+        if (isl) counts.set(isl, (counts.get(isl) || 0) + 1); else unclassIsl += 1;
+      });
+      const showZero = !!state.scholarShowZeroIslands;
+      const chips = [];
+      groups.forEach(g => {
+        const cls = g === 'Southern Group' ? 'dsf-chip--southerngroup' : 'dsf-chip--northerngroup';
+        PANEL_F_ISLANDS[g].map(n => [n, counts.get(n) || 0])
+          .filter(([, n]) => n > 0 || showZero)
+          .sort((a, b) => (b[1] - a[1]) || a[0].localeCompare(b[0]))
+          .forEach(([name, n]) => chips.push(`<span class="dsf-chip ${cls}${n ? '' : ' is-zero'}" title="${escapeAttr(g)}"><span class="dsf-chip__dot"></span> ${escapeHtml(PANEL_F_ISLAND_LABEL[name] || name)}: ${n}</span>`));
+      });
+      chips.push(`<span class="dsf-chip dsf-chip--unclass" title="No verified home island recorded"><span class="dsf-chip__dot"></span> Unclassified: ${unclassIsl}</span>`);
+      islandBar.querySelector('[data-count-islands-total]').textContent = String((rows || []).length);
+      const chipHost = islandBar.querySelector('[data-scholar-island-chips]');
+      const zb = islandBar.querySelector('[data-island-zero]');
+      chipHost.innerHTML = chips.join('');
+      if (zb) chipHost.appendChild(zb);
+      if (zb && !zb._wired) {
+        zb._wired = true;
+        zb.addEventListener('click', () => { state.scholarShowZeroIslands = !state.scholarShowZeroIslands; renderLeaders(); });
+      }
+      if (zb) { zb.setAttribute('aria-pressed', String(showZero)); zb.textContent = showZero ? 'Hide islands with no scholars' : 'Show islands with no scholars'; }
+    }
+
     // ---- Results II — sum publication types across the shown scholars ----
     // Each scholar row already carries a `types` object built by
     // deriveScholarRows(). We aggregate them and only show chips for
@@ -7796,11 +7828,31 @@
       .map(([c, us]) => [c, [...us].sort((a, b) => a.localeCompare(b))]));
   }
 
+  // Panel F geography: the 15 named islands and atolls (Cook Islands 2021
+  // Census, Table 1). Palmerston sits in the Southern Group here, following
+  // the geographic scheme; the census tabulates it with the Northern Islands.
+  // Keys match the Master file values (e.g. 'Penrhyn / Tongareva').
+  const PANEL_F_ISLANDS = {
+    'Southern Group': ['Rarotonga', 'Aitutaki', 'Mangaia', 'Atiu', 'Mauke', 'Mitiaro', 'Palmerston', 'Manuae', 'Takutea'],
+    'Northern Group': ['Pukapuka', 'Nassau', 'Manihiki', 'Rakahanga', 'Penrhyn / Tongareva', 'Suwarrow']
+  };
+  const PANEL_F_ISLAND_LABEL = { 'Atiu': 'Atiu (Enuamanu)', 'Penrhyn / Tongareva': 'Penrhyn (Tongareva)' };
+  function panelFIsland(row) {
+    const k = geographyKey(row && row._prov).toLowerCase();
+    if (!k) return '';
+    for (const g of Object.keys(PANEL_F_ISLANDS)) {
+      const hit = PANEL_F_ISLANDS[g].find(n => geographyKey(n).toLowerCase() === k || geographyKey(PANEL_F_ISLAND_LABEL[n] || '').toLowerCase() === k || (n === 'Penrhyn / Tongareva' && /^(penrhyn|tongareva)$/.test(k)));
+      if (hit) return hit;
+    }
+    return '';
+  }
+  state.scholarShowZeroIslands = false;
+
   function buildConfProvTree() {
     // Same shape as country → unis: confederacy → alphabetized provinces.
     const tree = new Map();
-    ['Southern Group',"Northern Group"].sort().forEach(c => {
-      tree.set(c, (CONFEDERACY_PROVINCES[c] || []).slice().sort((a, b) => a.localeCompare(b)));
+    ['Southern Group', 'Northern Group'].forEach(c => {
+      tree.set(c, (PANEL_F_ISLANDS[c] || []).slice().sort((a, b) => a.localeCompare(b)));
     });
     // 'Unclassified' is anchored at the bottom — clicking it filters for
     // iTaukei scholars whose paternal province info isn't yet known.
@@ -7827,7 +7879,7 @@
   // ============================================================
   function initTwoColumnCombo({
     root, input, panel, colParent, colChild, colChildHeader,
-    tree, parentLabelSingular, buildLabel, onSelect, isActive
+    tree, parentLabelSingular, buildLabel, onSelect, isActive, childLabel
   }) {
     let hoveredParent = null;
     let filtered = null; // { parents: [], childrenByParent: Map }
@@ -7894,7 +7946,7 @@
       kids.forEach(kid => {
         const el = document.createElement('div');
         el.className = 'dsf-combo-item';
-        el.innerHTML = `<span class="dsf-combo-item__label">${escapeHtml(kid)}</span>`;
+        el.innerHTML = `<span class="dsf-combo-item__label">${escapeHtml(childLabel ? childLabel(kid) : kid)}</span>`;
         el.addEventListener('click', () => {
           onSelect({ parent: hoveredParent, child: kid });
           close();
@@ -7999,15 +8051,16 @@
       const combo = initTwoColumnCombo({
         root: confRoot, input: null, panel: confPanel,
         colParent: colP, colChild: colC, colChildHeader: colCH,
-        tree, parentLabelSingular: 'Provinces',
+        tree, parentLabelSingular: 'Islands', childLabel: (k) => PANEL_F_ISLAND_LABEL[k] || k,
         buildLabel: () => 'All Island Groups',
         isActive: () => {
           const c = state.scholarConfFilter, p = state.scholarProvFilter;
           // Map the internal '__untagged__' sentinel back to the friendly label.
           const cDisplay = c === '__untagged__' ? 'Unclassified' : c;
-          if (cDisplay && p) return { active: true, value: `${cDisplay} › ${p}` };
+          const pDisplay = PANEL_F_ISLAND_LABEL[p] || p;
+          if (cDisplay && p) return { active: true, value: `${cDisplay} › ${pDisplay}` };
           if (cDisplay) return { active: true, value: cDisplay };
-          if (p) return { active: true, value: p };
+          if (p) return { active: true, value: pDisplay };
           return { active: false, value: '' };
         },
         onSelect: ({ parent, child }) => {
@@ -8198,7 +8251,7 @@
         state.scholarNameSearch = '';
         state.scholarKeywordSearch = '';
         state.scholarConfFilter = ''; state.scholarProvFilter = '';
-        state.scholarClanFilter = '';
+        state.scholarClanFilter = ''; state.scholarShowZeroIslands = false;
         state.scholarSectorFilter = '';
         state.scholarDisciplineFilter.clear();
         state.scholarStudyCountry = ''; state.scholarStudyUni = '';
