@@ -99,7 +99,8 @@
     var id = 'cpos-' + sid.replace(/[^A-Za-z0-9_-]/g, '_');
     var items = sortRows(rows).map(function (r) {
       var title = [r.title, r.lead].filter(Boolean).map(esc).join('; ');
-      var sub = [r.dept, r.inst, r.country, years(r)].filter(Boolean).map(esc).join(' · ');
+      var yr = years(r);
+      var sub = [r.dept, r.inst, r.country].filter(Boolean).map(esc).join(' · ');
       return '<li class="cpos-item"><span class="cpos-pill ' + (r.cur ? 'is-cur">Current' : 'is-past">Past') + '</span>' +
         '<div class="cpos-item__text"><div class="cpos-item__title">' + title + '</div>' +
         (sub ? '<div class="cpos-item__sub">' + sub + '</div>' : '') + '</div></li>';
