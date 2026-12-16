@@ -11,7 +11,7 @@
 .cpos-item__role { font-weight: 700; color: #1a35d8; }
 .cpos-item__yr { font-weight: 400; color: #111; margin-left: 0.3em; }
 .cpos-item__place { font-size: 0.84rem; line-height: 1.4; color: #111; margin-top: 1px; }
-.cpos-list .cpos-item__inst { font-weight: 700; color: #7a1531 !important; }
+.cpos-list .cpos-item__place b.cpos-item__inst { font-weight: 700; color: #7a1531 !important; }
 .cpos-item__sub { font-size: 0.8rem; line-height: 1.35; color: #111; margin-top: 1px; }
 .cpos-cc { display: inline-block; vertical-align: 1px; padding: 0 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; line-height: 1.5; color: #fff; background: #4b5b73; }
 .cpos-cc--g { background: #2c9a3c; } .cpos-cc--a { background: #d99a00; } .cpos-cc--p { background: #7b3fb5; }
