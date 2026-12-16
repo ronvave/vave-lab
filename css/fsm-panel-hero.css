@@ -131,11 +131,11 @@ summary.tph-hero { padding-top: 14px !important; padding-bottom: 14px !important
    height; the whale runs under the panel badge with the small island just to
    the left of it, and the open sea fades in gradually across the header. */
 .tph-hero > .tph-art {
-  width: auto; left: auto; aspect-ratio: 2665 / 724;
-  background-image: url("../img/fsm/panel-header-whale.webp?v=2");
+  width: auto; left: auto; aspect-ratio: 4300 / 724;
+  background-image: url("../img/fsm/panel-header-whale.webp?v=3");
   background-size: 100% 100%; background-position: right center;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.12) 18%, rgba(0,0,0,.35) 34%, rgba(0,0,0,.7) 48%, #000 58%);
-          mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.12) 18%, rgba(0,0,0,.35) 34%, rgba(0,0,0,.7) 48%, #000 58%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.15) 10%, rgba(0,0,0,.42) 22%, rgba(0,0,0,.75) 34%, #000 44%);
+          mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.15) 10%, rgba(0,0,0,.42) 22%, rgba(0,0,0,.75) 34%, #000 44%);
 }
 /* Panel D has seven cards in one row: slightly smaller so labels fit. */
 .tph-panel .db-panel-d-kpis { gap: 10px; }
