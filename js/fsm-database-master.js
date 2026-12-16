@@ -5671,6 +5671,7 @@
     confs.forEach(cf => {
       const provInCf = provs.filter(p => p.confederacy === cf)
         .map(p => ({ name: p.name, total: perProvTotal.get(p.name) || 0 }))
+        .filter(p => p.total > 0)   // show only municipalities with information
         .sort((a,b) => b.total - a.total);
       const sub = divisionRows.get(cf)?.total || 0;
       const unassigned = divisionOnly.get(cf) || 0;
@@ -5684,7 +5685,7 @@
         </div>
         <div class="db-conf-panel__stripe" style="background:${CONF_COLORS[cf]};"></div>
         <div class="db-conf-panel__provs"></div>
-        <p class="db-conf-panel__foot">${provInCf.length} municipalities · ${sub} distinct publications${unassigned ? ` · ${unassigned} with no municipality specified` : ''}. A publication may appear in more than one municipality.</p>
+        <p class="db-conf-panel__foot">${provInCf.length ? `${provInCf.length} ${provInCf.length === 1 ? 'municipality' : 'municipalities'} with publications · ` : ''}${sub} distinct ${sub === 1 ? 'publication' : 'publications'}${unassigned ? ` · ${unassigned} with no municipality specified` : ''}.${provInCf.length ? ' A publication may appear in more than one municipality.' : ''}</p>
       `;
       const inner = panel.querySelector('.db-conf-panel__provs');
       provInCf.forEach(p => {
