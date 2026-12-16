@@ -1759,8 +1759,16 @@
       var vt = /phd|doctor/i.test(degreeText) ? 'thesisPhd' :
                (/master/i.test(degreeText) ? 'thesisMasters' : null);
       if (!vt) return;
-      // A coursework Master's with no thesis title is not a thesis.
-      if (vt === 'thesisMasters' && !title && /^coursework/i.test(String(g['Study Mode'] || '').trim())) return;
+      // Professional doctorates (MD, JD, OD and similar) are not PhD theses.
+      var levelText = String(g['Degree Stage'] || g['Degree Level'] || '').trim();
+      var qualText = String(g['Degree / Qualification'] || '');
+      if (vt === 'thesisPhd' && (/professional/i.test(levelText) ||
+          /juris doctor|doctor of (medicine|optometry|dental|pharmacy|osteopathic|veterinary)/i.test(qualText))) return;
+      // FSM (2026-12-16 Ron directive): a Master's degree adds a Master's
+      // thesis only when the Master file records a thesis title. Untitled
+      // Master's degrees are often coursework degrees, and the FSM Master has
+      // no Study Mode column to tell them apart.
+      if (vt === 'thesisMasters' && !title) return;
 
       var bucket = idx[sid];
       if (!bucket) {
