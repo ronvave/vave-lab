@@ -1,0 +1,62 @@
+[data-fsm-queue]{min-width:0;color:#062f35}
+[data-fsm-queue] h2{font-size:1.35rem}
+.fsm-queue-helper{font-size:.85rem;color:#6b7280;margin:8px 0 16px}
+.fsm-queue-toolbar,.fsm-bulk-controls,.fsm-review-actions,.fsm-selection-controls{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.fsm-queue-count{margin-left:auto;font-size:.82rem;color:#6b7280}
+[data-fsm-queue] button,[data-fsm-queue] select{font:inherit;font-size:.85rem;padding:8px 12px;border:1px solid #e2e0d4;border-radius:6px;background:white;color:#062f35;cursor:pointer}
+[data-fsm-queue] button:disabled,[data-fsm-queue] input:disabled{opacity:.55;cursor:not-allowed}
+[data-fsm-queue] :focus-visible{outline:3px solid #0e7490;outline-offset:2px}
+[data-fsm-queue] .fsm-approve{background:#166534;color:white;border-color:#166534}
+[data-fsm-queue] .fsm-reject{background:#991b1b;color:white;border-color:#991b1b}
+.fsm-ban{margin-right:auto}
+.fsm-review{background:white;border:1px solid #e2e0d4;border-left:4px solid #d97706;border-radius:8px;padding:16px;margin:14px 0;min-width:0;overflow-wrap:anywhere}
+.fsm-review--reviewed,.fsm-review--approved{border-left-color:#16a34a}.fsm-review--rejected{border-left-color:#b91c1c}
+.fsm-review-heading{display:flex;gap:12px;align-items:flex-start}.fsm-review-heading>div{min-width:0;flex:1}.fsm-review-heading h3{font-family:inherit;font-weight:700;font-size:1rem;margin:0 0 4px}
+.fsm-status-pill{font-size:.75rem;border:1px solid #e2e0d4;border-radius:999px;padding:2px 8px;background:#f8fafc}
+.fsm-submitter,.fsm-review .meta{font-size:.82rem;color:#6b7280}.fsm-submitter{margin:10px 0}
+.fsm-selection-controls{margin:10px 0}.fsm-review summary{font-weight:700;cursor:pointer;margin:10px 0}
+.fsm-review table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.86rem}.fsm-review th,.fsm-review td{padding:9px;text-align:left;vertical-align:top;border-bottom:1px solid #e2e0d4;overflow-wrap:anywhere;white-space:pre-wrap}.fsm-review th:first-child{width:42px;box-sizing:border-box}.fsm-review td:nth-child(2){font-weight:700}.fsm-review td:nth-child(3){color:#6b7280}.fsm-review td:nth-child(4){font-weight:700;color:#b91c1c}
+.fsm-positive{color:#166534;font-size:.85rem}.fsm-queue-status{white-space:pre-wrap;font-size:.85rem;margin:12px 0}.fsm-queue-status:empty{display:none}.fsm-error{color:#991b1b;background:#fff1f2;padding:10px;border-radius:6px;font-size:.85rem}
+.fsm-note-label{display:block;font-size:.85rem;margin:14px 0 8px}.fsm-review textarea,.fsm-attachment input[type=text]{display:block;width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #dbe4e8;border-radius:6px;font:inherit}.fsm-review textarea{min-height:60px;margin-top:5px}
+.fsm-submission-badge{display:inline-block;background:#b23a48;color:#fff;border-radius:999px;padding:1px 7px;margin-left:5px;font-size:.7rem;font-weight:700}.fsm-submission-badge[hidden],.fsm-bulk-controls[hidden]{display:none}
+.fsm-attachments{margin-top:14px;padding:12px;background:#f8fafc;border-radius:8px}.fsm-attachment{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;margin:9px 0;padding:10px;border:1px solid #dbe4e8;border-radius:8px;background:#fff;overflow-wrap:anywhere}.fsm-attachment>input{margin-top:5px}.fsm-attachment label{display:block;font-size:.82rem;margin:8px 0}.fsm-attachment select{max-width:100%;display:block}.fsm-attachment-preview{margin:8px 0;color:#6b7280}.fsm-attachment-preview img{display:block;max-width:min(280px,100%);max-height:280px;border-radius:8px;border:1px solid #ccd6da;object-fit:contain;background:#fff}
+.fsm-geography-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;font-size:.84rem;margin:12px 0}.fsm-location-chip{display:inline-block;border:1px solid #d8d8ce;border-radius:999px;padding:2px 7px;margin:2px;font-size:.75rem;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
+@media(max-width:600px){.fsm-geography-grid{grid-template-columns:1fr}.fsm-review-heading{flex-wrap:wrap}.fsm-review{padding:12px}.fsm-review table{font-size:.8rem}.fsm-review th,.fsm-review td{padding:8px 4px}.fsm-review th:first-child{width:32px}.fsm-queue-toolbar{align-items:flex-start}.fsm-review-actions button{flex:1}.fsm-ban{margin-right:0}}
+/* The existing FSM shell must not force the queue outside a narrow viewport. */
+.tabs{flex-wrap:wrap}
+@media(max-width:600px){main.wrap{padding:16px 12px}header.topbar{padding:14px 12px;flex-wrap:wrap;gap:10px}header.topbar .actions{flex-wrap:wrap}.card[data-fsm-queue]{padding:12px}}
+
+/* Private attachment proposal review */
+.fsm-attachment-analysis{margin-top:20px;padding:18px;border:1px solid #c7d8d9;border-radius:8px;background:#f7fbfa}
+.fsm-attachment-analysis h4{font-size:1.1rem;margin:0 0 8px}
+.fsm-analysis-summary{font-weight:600;color:#06464c}
+.fsm-analysis-item{background:#fff;border:1px solid #d7dfdf;border-radius:6px;padding:16px;margin:14px 0}
+.fsm-analysis-item input[type=checkbox]{margin-right:10px}
+.fsm-attachment-analysis pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow:auto;font:inherit;font-size:.9em;background:#f1f4f3;padding:12px}
+.fsm-attachment-analysis details{margin:8px 0}
+.fsm-attachment-analysis summary{cursor:pointer;font-weight:600}
+.fsm-proposal-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:12px}
+.fsm-proposal-form label{display:flex;flex-direction:column;gap:5px}
+.fsm-proposal-form input,.fsm-proposal-form select{padding:8px;width:100%;border:1px solid #b9c7c8;border-radius:4px}
+.fsm-attachment-analysis td{overflow-wrap:anywhere;vertical-align:top}
+/* Attachment comparisons have three content columns, without a checkbox column. */
+.fsm-review .fsm-attachment-analysis th:first-child{width:20%}
+.fsm-review .fsm-attachment-analysis th:nth-child(2),.fsm-review .fsm-attachment-analysis th:nth-child(3){width:40%}
+.fsm-review .fsm-attachment-analysis td:nth-child(2){font-weight:400;color:#475569}
+.fsm-review .fsm-attachment-analysis td:nth-child(3){font-weight:600;color:#06464c}
+
+.fsm-review .fsm-recorded-fields th:first-child{width:18%}
+.fsm-analysis-group{border-left:4px solid #0e7490;padding:4px 0 4px 14px;margin:18px 0}.fsm-analysis-group>h5{margin:0 0 6px;font-size:.95rem;color:#06464c;text-transform:none}
+.fsm-analysis-item details table{width:100%;border-collapse:collapse;font-size:.85rem;margin-top:6px}.fsm-analysis-item details td{border-top:1px solid #e3e8e8;padding:4px 6px;vertical-align:top}
+.fsm-analysis-item pre{white-space:pre-wrap;font-size:.8rem;background:#f6f8f8;padding:8px;border-radius:4px;max-height:220px;overflow:auto}
+.fsm-proposal-form textarea{padding:8px;width:100%;border:1px solid #b9c7c8;border-radius:4px;font:inherit}
+.fsm-geo-select{border:1px solid #d7dfdf;border-radius:6px;padding:10px 14px;margin:10px 0;display:flex;flex-wrap:wrap;gap:8px 18px}.fsm-geo-select legend{font-weight:600;color:#06464c;padding:0 4px}.fsm-geo-select label{display:flex;align-items:center;gap:6px;font-size:.88rem}.fsm-geo-select .meta{flex-basis:100%;margin:2px 0 0}
+
+/* Why a scholar submission is still Pending */
+.fsm-remaining{margin:14px 0;padding:12px 14px;border:1px solid #d9a441;border-left:5px solid #b7791f;border-radius:6px;background:#fff8ea}
+.fsm-remaining>summary{font-weight:700;cursor:pointer;color:#7a4b00}
+.fsm-remaining-item{display:block;margin:6px 0;line-height:1.4}
+.fsm-remaining input[type=text]{display:block;width:100%;max-width:640px;margin:4px 0 10px;padding:6px 8px;font:inherit}
+.fsm-finish{margin:10px 0 12px;padding:10px 12px;background:#eef7f1;border:1px solid #9fcdb0;border-radius:6px}
+.fsm-finish p{margin:0 0 8px}
+.fsm-finish-button{font-weight:700}
