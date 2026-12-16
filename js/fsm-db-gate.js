@@ -65,7 +65,7 @@
   //                                          200,000 iters, 32 bytes)
   var VERIFIER_SALT = new TextEncoder().encode('vavelab-db-verifier-v1');
   var VERIFIER_HASH_HEX =
-    '0cc9d5499946ae0ad189a3caf94e57d9dddc1a4572b0711e62bc3d9e3b5d4515';
+    'c3cb21e810eeee7d5ff48221ab5fec5d71673f1e9ef16564e3486ce0d5847bc3';
 
   // Every file the FSM database fetches. Maps the plaintext .json URL
   // that fsm-database-adapter.js / admin-fsm-master.js request onto

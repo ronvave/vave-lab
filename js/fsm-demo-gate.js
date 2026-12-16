@@ -63,10 +63,10 @@
   // prompt. See the module comment for the trade-off note. Kept as
   // base64 so a casual grep of the passcode doesn't hit; anyone with
   // devtools can still recover it. This is by design.
-  var BAKED_PASSCODE = atob('QllmSFhieGUzakNqMDgxb2dLSEYtREw1');
+  var BAKED_PASSCODE = atob('TXVyaWNhdHVtNjkxIQ==');
 
   // Human-facing collaborator password, separate from the data-encryption key.
-  var COLLABORATOR_PASSCODE = atob('a2o3RXpwRFhDT2dkaldOYXJ0X3FCMFFz');
+  var COLLABORATOR_PASSCODE = atob('TmFubWFkb2w2OTEh');
 
   // HMAC signing key for demo tokens. Base64 of a fixed random 32-byte
   // string, embedded here for the same trade-off reason. If someone
