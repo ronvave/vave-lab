@@ -16,15 +16,15 @@
 
   const COLORS = {
     FJI: '#2f86d6', TON: '#e0464f', SLB: '#14a99a', VUT: '#e9a40f', WSM: '#3a63d8', FSM: '#7b4fd8',
-    KIR: '#13a9c4', MHL: '#d93a7a', TUV: '#22a663', COK: '#a463e6', PLW: '#ef7d1a', HAW: '#9c3b1b',
+    KIR: '#13a9c4', MHL: '#d93a7a', TUV: '#22a663', COK: '#a463e6', PLW: '#ef7d1a', HAW: '#9c3b1b', ASM: '#1f4e9c',
   };
-  const SHORT = { FJI: 'Fiji', TON: 'Tonga', SLB: 'Solomon Is.', VUT: 'Vanuatu', WSM: 'Samoa', FSM: 'FSM', KIR: 'Kiribati', MHL: 'Marshall Is.', TUV: 'Tuvalu', COK: 'Cook Is.', PLW: 'Palau', HAW: 'Hawaiʻi' };
+  const SHORT = { FJI: 'Fiji', TON: 'Tonga', SLB: 'Solomon Is.', VUT: 'Vanuatu', WSM: 'Samoa', FSM: 'FSM', KIR: 'Kiribati', MHL: 'Marshall Is.', TUV: 'Tuvalu', COK: 'Cook Is.', PLW: 'Palau', HAW: 'Hawaiʻi', ASM: 'Am. Samoa' };
   const CARD_SUB = {};
   // Card titles. Long names get a smaller size so every title stays on one line.
   const CARD_NAME = { FSM: 'FSM' };
   const CARD_LONG = {};
   // Crop point for each card photo (x y), matched to the approved mock-up.
-  const CARD_FOCUS = { FJI: '40% 50%', TON: '50% 45%', VUT: '45% 55%', SLB: '45% 60%', WSM: '50% 22%', COK: '45% 25%', MHL: '30% 50%', FSM: '55% 45%', TUV: '50% 50%', KIR: '25% 35%', PLW: '50% 60%', HAW: '50% 55%' };
+  const CARD_FOCUS = { FJI: '40% 50%', TON: '50% 45%', VUT: '45% 55%', SLB: '45% 60%', WSM: '50% 22%', COK: '45% 25%', MHL: '30% 50%', FSM: '55% 45%', TUV: '50% 50%', KIR: '25% 35%', PLW: '50% 60%', HAW: '50% 55%', ASM: '50% 50%' };
   const METRICS = {
     scholars: { key: 'scholars', label: 'Scholars', unit: 'Indigenous scholars', def: 'Scholars = unique Indigenous scholar on each country\u2019s included roster.' },
     phd: { key: 'phd', label: 'PhDs', unit: 'completed PhDs / doctorates', def: 'PhDs = completed PhD and doctorate degree records held by those scholars.' },
@@ -334,12 +334,12 @@
   }
 
   // ================= A1 COUNTRY CARDS =================
-  const GREET = { TON: 'M\u0101l\u014d e lelei', FJI: 'Bula vinaka', WSM: 'Talofa lava', SLB: 'Halo olgeta', VUT: 'Halo', COK: 'Kia orana', FSM: 'Kaselehlie', KIR: 'Mauri', TUV: 'Talofa', MHL: 'Iakwe', PLW: 'Alii', HAW: 'Aloha' };
+  const GREET = { TON: 'M\u0101l\u014d e lelei', FJI: 'Bula vinaka', WSM: 'Talofa lava', SLB: 'Halo olgeta', VUT: 'Halo', COK: 'Kia orana', FSM: 'Kaselehlie', KIR: 'Mauri', TUV: 'Talofa', MHL: 'Iakwe', PLW: 'Alii', HAW: 'Aloha', ASM: 'Talofa lava' };
   const B_HEAD = { scholars: 'Indigenous Scholars by Country', phd: 'Completed PhDs by Country', masters: "Completed Master's by Country" };
   const B_UNIT = { scholars: 'Indigenous scholars', phd: 'completed PhDs', masters: "completed Master's" };
   const B_MINI = { scholars: 'Scholars', phd: 'PhDs', masters: "Master's" };
   // A1 cards only: short names so every country fits on one line.
-  const B_NAME = { FSM: 'FSM', SLB: 'Solomon Is', COK: 'Cook Is', MHL: 'Marshall Is' };
+  const B_NAME = { FSM: 'FSM', ASM: 'Am. Samoa', SLB: 'Solomon Is', COK: 'Cook Is', MHL: 'Marshall Is' };
   function renderCards(olSel, titleSel, photo = false) {
     const ol = $(olSel); if (!ol) return;
     const m = METRICS[state.metric];
@@ -1000,7 +1000,7 @@
 
   // ----- Mock-ups B (where positions are held) and C (highest academic rank) -----
   const WR = { scale: 'pct' };
-  const HOMEN = { FJI: 'Fiji', TON: 'Tonga', SLB: 'Solomon Islands', WSM: 'Samoa', VUT: 'Vanuatu', TUV: 'Tuvalu', KIR: 'Kiribati', PLW: 'Palau', COK: 'Cook Islands', MHL: 'Marshall Islands', FSM: 'Federated States of Micronesia', HAW: 'Hawaiʻi' };
+  const HOMEN = { FJI: 'Fiji', TON: 'Tonga', SLB: 'Solomon Islands', WSM: 'Samoa', VUT: 'Vanuatu', TUV: 'Tuvalu', KIR: 'Kiribati', PLW: 'Palau', COK: 'Cook Islands', MHL: 'Marshall Islands', FSM: 'Federated States of Micronesia', HAW: 'Hawaiʻi', ASM: 'American Samoa' };
   const RANKC = { prof: '#0a2d52', assoc: '#145a8a', senlec: '#1f86b8', asst: '#19b5c4', lec: '#5fd0d6', asstlec: '#9fe2e3', rf: '#e0a52a', adj: '#b3bfcc' };
   const RANKDARK = new Set(['lec', 'asstlec', 'adj']);
   let posGroups = [];

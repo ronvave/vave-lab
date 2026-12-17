@@ -1,0 +1,128 @@
+{
+  "key": "asm",
+  "KEY": "ASM",
+  "prefix": "ASM",
+  "iso3": "asm",
+  "iso2": "as",
+  "masterId": "1wd-i_Fc4dvgGgbt9kAVTJgT9jNC-Auafydg0P7rLB-o",
+  "masterTitle": "American_Samoa_Scholars_Master_File",
+  "country": "American Samoa",
+  "countryValue": "American Samoa",
+  "countryInSentence": "American Samoa",
+  "countryPossessive": "American Samoa's",
+  "adjective": "American Samoan",
+  "adjectiveUpper": "AMERICAN SAMOAN",
+  "dashboardTitle": "American Samoan Scholar Dashboard",
+  "partTab": "Part-American Samoan",
+  "levels": {
+    "division": {
+      "singular": "District",
+      "plural": "Districts"
+    },
+    "district": {
+      "singular": "County",
+      "plural": "Counties"
+    },
+    "clan": {
+      "singular": "Lineage",
+      "plural": "Lineages"
+    },
+    "village": {
+      "singular": "Village",
+      "plural": "Villages"
+    }
+  },
+  "lineage": {
+    "paternal": "Paternal",
+    "maternal": "Maternal"
+  },
+  "divisions": {
+    "Eastern District": [
+      "Vaifanua",
+      "Saʻole",
+      "Sua",
+      "Maʻopūtasi",
+      "Ituʻau"
+    ],
+    "Western District": [
+      "Leasina",
+      "Tualatai",
+      "Tualauta",
+      "Lealataua"
+    ],
+    "Manuʻa District": [
+      "Taʻū",
+      "Faleasao",
+      "Fitiuta",
+      "Ofu",
+      "Olosega"
+    ],
+    "Unorganized atolls": [
+      "Swains Island",
+      "Rose Atoll"
+    ]
+  },
+  "divisionNote": "Districts and counties follow the US Census Bureau county list for American Samoa (Eastern, Western and Manuʻa Districts, plus the unorganized atolls Swains Island and Rose Atoll).",
+  "map": {
+    "bounds": [
+      [
+        -14.65,
+        -171.15
+      ],
+      [
+        -11.0,
+        -168.1
+      ]
+    ],
+    "center": [
+      -14.3,
+      -170.4
+    ],
+    "zoom": 9
+  },
+  "geojson": {
+    "source": "geoboundaries",
+    "file": "/tmp/kit/asm/asm_adm3.geojson",
+    "nameProp": "shapeName",
+    "aliases": {
+      "Sa'ole": "Saʻole",
+      "Ma'oputasi": "Maʻopūtasi",
+      "Maopūtasi": "Maʻopūtasi",
+      "Maoputasi": "Maʻopūtasi",
+      "Ta'u": "Taʻū",
+      "Tau": "Taʻū",
+      "Ituau": "Ituʻau",
+      "Rose Island": "Rose Atoll",
+      "Swains": "Swains Island",
+      "Eastern": "Eastern District",
+      "Western": "Western District",
+      "Manuʻa": "Manuʻa District",
+      "Manua": "Manuʻa District",
+      "Manu'a": "Manuʻa District",
+      "Manu'a District": "Manuʻa District",
+      "Manua District": "Manuʻa District"
+    },
+    "attribution": "geoBoundaries gbOpen ASM ADM3 (US Census Bureau MAF/TIGER county subdivisions), public domain."
+  },
+  "art": {
+    "header": "img/regional/asm.webp",
+    "headerCredit": "Pago Pago Harbor, Tavita Togia, National Park Service (public domain, Wikimedia Commons)",
+    "flag": "img/regional/flags/asm.png"
+  },
+  "people": "American Samoan",
+  "genderLabels": {
+    "male": "Tāne",
+    "female": "Fafine"
+  },
+  "citation": "Vave, R. (2026). American Samoan Scholar Dashboard. Vave Lab, University of Hawaiʻi at Mānoa.",
+  "intro": "The American Samoan Scholars Database & Dashboard is a sister project to the Tongan and Fijian Scholars Databases & Dashboards, curated by <a href=\"index.html\">Assistant Professor Ron Vave</a> at the University of Hawaiʻi at Mānoa. It highlights the scholarly research and contributions of American Samoan postgraduates and researchers, in American Samoa and around the world.",
+  "timezone": "Pacific/Pago_Pago",
+  "aliasExclude": {
+    "District Paternal": [
+      "Paternal Island"
+    ],
+    "District Maternal": [
+      "Maternal Island"
+    ]
+  }
+}

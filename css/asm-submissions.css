@@ -1,0 +1,62 @@
+[data-asm-queue]{min-width:0;color:#062f35}
+[data-asm-queue] h2{font-size:1.35rem}
+.asm-queue-helper{font-size:.85rem;color:#6b7280;margin:8px 0 16px}
+.asm-queue-toolbar,.asm-bulk-controls,.asm-review-actions,.asm-selection-controls{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.asm-queue-count{margin-left:auto;font-size:.82rem;color:#6b7280}
+[data-asm-queue] button,[data-asm-queue] select{font:inherit;font-size:.85rem;padding:8px 12px;border:1px solid #e2e0d4;border-radius:6px;background:white;color:#062f35;cursor:pointer}
+[data-asm-queue] button:disabled,[data-asm-queue] input:disabled{opacity:.55;cursor:not-allowed}
+[data-asm-queue] :focus-visible{outline:3px solid #0e7490;outline-offset:2px}
+[data-asm-queue] .asm-approve{background:#166534;color:white;border-color:#166534}
+[data-asm-queue] .asm-reject{background:#991b1b;color:white;border-color:#991b1b}
+.asm-ban{margin-right:auto}
+.asm-review{background:white;border:1px solid #e2e0d4;border-left:4px solid #d97706;border-radius:8px;padding:16px;margin:14px 0;min-width:0;overflow-wrap:anywhere}
+.asm-review--reviewed,.asm-review--approved{border-left-color:#16a34a}.asm-review--rejected{border-left-color:#b91c1c}
+.asm-review-heading{display:flex;gap:12px;align-items:flex-start}.asm-review-heading>div{min-width:0;flex:1}.asm-review-heading h3{font-family:inherit;font-weight:700;font-size:1rem;margin:0 0 4px}
+.asm-status-pill{font-size:.75rem;border:1px solid #e2e0d4;border-radius:999px;padding:2px 8px;background:#f8fafc}
+.asm-submitter,.asm-review .meta{font-size:.82rem;color:#6b7280}.asm-submitter{margin:10px 0}
+.asm-selection-controls{margin:10px 0}.asm-review summary{font-weight:700;cursor:pointer;margin:10px 0}
+.asm-review table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.86rem}.asm-review th,.asm-review td{padding:9px;text-align:left;vertical-align:top;border-bottom:1px solid #e2e0d4;overflow-wrap:anywhere;white-space:pre-wrap}.asm-review th:first-child{width:42px;box-sizing:border-box}.asm-review td:nth-child(2){font-weight:700}.asm-review td:nth-child(3){color:#6b7280}.asm-review td:nth-child(4){font-weight:700;color:#b91c1c}
+.asm-positive{color:#166534;font-size:.85rem}.asm-queue-status{white-space:pre-wrap;font-size:.85rem;margin:12px 0}.asm-queue-status:empty{display:none}.asm-error{color:#991b1b;background:#fff1f2;padding:10px;border-radius:6px;font-size:.85rem}
+.asm-note-label{display:block;font-size:.85rem;margin:14px 0 8px}.asm-review textarea,.asm-attachment input[type=text]{display:block;width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #dbe4e8;border-radius:6px;font:inherit}.asm-review textarea{min-height:60px;margin-top:5px}
+.asm-submission-badge{display:inline-block;background:#b23a48;color:#fff;border-radius:999px;padding:1px 7px;margin-left:5px;font-size:.7rem;font-weight:700}.asm-submission-badge[hidden],.asm-bulk-controls[hidden]{display:none}
+.asm-attachments{margin-top:14px;padding:12px;background:#f8fafc;border-radius:8px}.asm-attachment{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;margin:9px 0;padding:10px;border:1px solid #dbe4e8;border-radius:8px;background:#fff;overflow-wrap:anywhere}.asm-attachment>input{margin-top:5px}.asm-attachment label{display:block;font-size:.82rem;margin:8px 0}.asm-attachment select{max-width:100%;display:block}.asm-attachment-preview{margin:8px 0;color:#6b7280}.asm-attachment-preview img{display:block;max-width:min(280px,100%);max-height:280px;border-radius:8px;border:1px solid #ccd6da;object-fit:contain;background:#fff}
+.asm-geography-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;font-size:.84rem;margin:12px 0}.asm-location-chip{display:inline-block;border:1px solid #d8d8ce;border-radius:999px;padding:2px 7px;margin:2px;font-size:.75rem;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
+@media(max-width:600px){.asm-geography-grid{grid-template-columns:1fr}.asm-review-heading{flex-wrap:wrap}.asm-review{padding:12px}.asm-review table{font-size:.8rem}.asm-review th,.asm-review td{padding:8px 4px}.asm-review th:first-child{width:32px}.asm-queue-toolbar{align-items:flex-start}.asm-review-actions button{flex:1}.asm-ban{margin-right:0}}
+/* The existing American Samoa shell must not force the queue outside a narrow viewport. */
+.tabs{flex-wrap:wrap}
+@media(max-width:600px){main.wrap{padding:16px 12px}header.topbar{padding:14px 12px;flex-wrap:wrap;gap:10px}header.topbar .actions{flex-wrap:wrap}.card[data-asm-queue]{padding:12px}}
+
+/* Private attachment proposal review */
+.asm-attachment-analysis{margin-top:20px;padding:18px;border:1px solid #c7d8d9;border-radius:8px;background:#f7fbfa}
+.asm-attachment-analysis h4{font-size:1.1rem;margin:0 0 8px}
+.asm-analysis-summary{font-weight:600;color:#06464c}
+.asm-analysis-item{background:#fff;border:1px solid #d7dfdf;border-radius:6px;padding:16px;margin:14px 0}
+.asm-analysis-item input[type=checkbox]{margin-right:10px}
+.asm-attachment-analysis pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow:auto;font:inherit;font-size:.9em;background:#f1f4f3;padding:12px}
+.asm-attachment-analysis details{margin:8px 0}
+.asm-attachment-analysis summary{cursor:pointer;font-weight:600}
+.asm-proposal-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:12px}
+.asm-proposal-form label{display:flex;flex-direction:column;gap:5px}
+.asm-proposal-form input,.asm-proposal-form select{padding:8px;width:100%;border:1px solid #b9c7c8;border-radius:4px}
+.asm-attachment-analysis td{overflow-wrap:anywhere;vertical-align:top}
+/* Attachment comparisons have three content columns, without a checkbox column. */
+.asm-review .asm-attachment-analysis th:first-child{width:20%}
+.asm-review .asm-attachment-analysis th:nth-child(2),.asm-review .asm-attachment-analysis th:nth-child(3){width:40%}
+.asm-review .asm-attachment-analysis td:nth-child(2){font-weight:400;color:#475569}
+.asm-review .asm-attachment-analysis td:nth-child(3){font-weight:600;color:#06464c}
+
+.asm-review .asm-recorded-fields th:first-child{width:18%}
+.asm-analysis-group{border-left:4px solid #0e7490;padding:4px 0 4px 14px;margin:18px 0}.asm-analysis-group>h5{margin:0 0 6px;font-size:.95rem;color:#06464c;text-transform:none}
+.asm-analysis-item details table{width:100%;border-collapse:collapse;font-size:.85rem;margin-top:6px}.asm-analysis-item details td{border-top:1px solid #e3e8e8;padding:4px 6px;vertical-align:top}
+.asm-analysis-item pre{white-space:pre-wrap;font-size:.8rem;background:#f6f8f8;padding:8px;border-radius:4px;max-height:220px;overflow:auto}
+.asm-proposal-form textarea{padding:8px;width:100%;border:1px solid #b9c7c8;border-radius:4px;font:inherit}
+.asm-geo-select{border:1px solid #d7dfdf;border-radius:6px;padding:10px 14px;margin:10px 0;display:flex;flex-wrap:wrap;gap:8px 18px}.asm-geo-select legend{font-weight:600;color:#06464c;padding:0 4px}.asm-geo-select label{display:flex;align-items:center;gap:6px;font-size:.88rem}.asm-geo-select .meta{flex-basis:100%;margin:2px 0 0}
+
+/* Why a scholar submission is still Pending */
+.asm-remaining{margin:14px 0;padding:12px 14px;border:1px solid #d9a441;border-left:5px solid #b7791f;border-radius:6px;background:#fff8ea}
+.asm-remaining>summary{font-weight:700;cursor:pointer;color:#7a4b00}
+.asm-remaining-item{display:block;margin:6px 0;line-height:1.4}
+.asm-remaining input[type=text]{display:block;width:100%;max-width:640px;margin:4px 0 10px;padding:6px 8px;font:inherit}
+.asm-finish{margin:10px 0 12px;padding:10px 12px;background:#eef7f1;border:1px solid #9fcdb0;border-radius:6px}
+.asm-finish p{margin:0 0 8px}
+.asm-finish-button{font-weight:700}

@@ -18,6 +18,7 @@ on:
       - Refresh Native Hawaiian Master File snapshot
       - Refresh Cook Islands Master File snapshot
       - Refresh FSM Master File snapshot
+      - Refresh American Samoan Master File snapshot
     types: [completed]
     branches: [main]
 

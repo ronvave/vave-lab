@@ -82,7 +82,9 @@ def rename(text: str, cfg: dict, kind: str) -> str:
             out.append(line)
             continue
         holds = {}
-        protect = PROTECT + [n for n in cfg["divisionList"] + cfg["districtList"] if "tonga" in n.lower()]
+        protect = PROTECT + sorted([n for n in cfg["divisionList"] + cfg["districtList"]
+                                   if "tonga" in n.lower() or re.search(r"\b(District|Division|Clan|Kolo)s?\b", n)],
+                                  key=len, reverse=True)
         for i, p in enumerate(protect):
             tok = f"\x00P{i}\x00"
             if p in line:
@@ -135,12 +137,39 @@ LABELS = [
 
 
 def _label_sub(s: str, cfg: dict, lower_too=True) -> str:
+    # Place names that contain a level word ("Eastern District") stay as they are.
+    names = sorted([n for n in cfg["divisionList"] + cfg["districtList"]
+                    if re.search(r"\b(District|Division|Clan|Kolo)s?\b", n)], key=len, reverse=True)
+    if names and any(n in s for n in names):
+        holds = {}
+        for i, n in enumerate(names):
+            if n in s:
+                tok = f"\x01L{i}\x01"
+                holds[tok] = n
+                s = s.replace(n, tok)
+        s = _label_sub_inner(s, cfg, lower_too)
+        for tok, n in holds.items():
+            s = s.replace(tok, n)
+        return s
+    return _label_sub_inner(s, cfg, lower_too)
+
+
+def _label_sub_inner(s: str, cfg: dict, lower_too=True) -> str:
     lv = cfg["levels"]
+    # Replace through placeholders so one level's new label (e.g. "District"
+    # for American Samoa's top level) is not relabelled again by a later rule.
+    reps = []
     for pat, lvl, form in LABELS:
         rep = lv[lvl][form]
-        s = re.sub(r"\b" + pat + r"\b", rep, s)
+        reps.append(rep)
+        tok = f"\x02{len(reps) - 1}\x02"
+        s = re.sub(r"\b" + pat + r"\b", tok, s)
         if lower_too and pat != "Kolo":
-            s = re.sub(r"(?<![\w-])" + pat.lower() + r"(?![\w-])", rep.lower(), s)
+            reps.append(rep.lower())
+            tok = f"\x02{len(reps) - 1}\x02"
+            s = re.sub(r"(?<![\w-])" + pat.lower() + r"(?![\w-])", tok, s)
+    for i, rep in enumerate(reps):
+        s = s.replace(f"\x02{i}\x02", rep)
     s = s.replace("Paternal", cfg["lineage"]["paternal"]).replace("Maternal", cfg["lineage"]["maternal"]) \
         if cfg["lineage"]["paternal"] != "Paternal" else s
     return s

@@ -1,0 +1,768 @@
+{
+ "README": [
+  [
+   "American Samoa Scholars — Master File"
+  ],
+  [
+   "Relational structure, research scope, confidentiality, and verification conventions."
+  ],
+  [],
+  [
+   "Section",
+   "Guidance"
+  ]
+ ],
+ "Scholars": [
+  [
+   "American Samoa Scholars — Master Scholar Record"
+  ],
+  [
+   "One row per verified scholar of American Samoan ancestry; stable ASM-S IDs link degrees, funding, positions, and publications."
+  ],
+  [],
+  [
+   "Scholar ID",
+   "Scholar Name",
+   "Title / Salutation",
+   "Family Name",
+   "Given Names",
+   "Gender",
+   "Year of Birth",
+   "Alive / Deceased",
+   "Year of Death",
+   "Paternal District",
+   "Paternal County",
+   "Paternal Village",
+   "Paternal Island",
+   "Paternal Ancestral Community",
+   "Maternal District",
+   "Maternal County",
+   "Maternal Island",
+   "Maternal Village",
+   "Ancestry / Identity Evidence Notes",
+   "Primary Discipline / Field",
+   "Current Title / Role",
+   "Current Institution",
+   "Institution Country",
+   "Current Department / Unit",
+   "Highest Completed Degree",
+   "Current PG Status",
+   "Degree Episodes",
+   "International Degree Episodes",
+   "American Samoa Degree Episodes",
+   "Funding Episodes",
+   "Awards Count",
+   "Gold Medals / Prizes Count",
+   "Linked Publication Count",
+   "First-Author Publication Count",
+   "Current Leadership Category",
+   "Current Leadership Level",
+   "Current Profile URL",
+   "ORCID / Researcher ID",
+   "Google Scholar URL",
+   "Review Status",
+   "Roster Tier",
+   "Source Basis",
+   "BibTeX Author Match (roster)",
+   "BibTeX Author Occurrences (roster)",
+   "Name Variants / Aliases",
+   "Record Notes",
+   "Scholar Share Token",
+   "Scholar Share URL",
+   "",
+   "",
+   "Preferred Family Name",
+   "Identity Verification Status",
+   "Identity Evidence",
+   "Identity Source ID",
+   "Identity Last Checked",
+   "Paternal Lineage (clan etc.)",
+   "Maternal Lineage",
+   "Birth / Upbringing Geography",
+   "Current Institution ID",
+   "Photo URL",
+   "Public Display Approved",
+   "Created At",
+   "Created By",
+   "Updated At",
+   "Updated By",
+   "Retired",
+   "Medical Doctor"
+  ]
+ ],
+ "Review Queue": [
+  [
+   "American Samoa — Scholar Review Queue"
+  ],
+  [
+   "Candidates pending identity, ancestry, or postgraduate qualification verification are retained separately from confirmed scholars."
+  ],
+  [],
+  [
+   "Scholar ID",
+   "Scholar Name",
+   "Gender",
+   "Review Status",
+   "Review Notes",
+   "Roster Tier",
+   "In Core 265?",
+   "Source Basis",
+   "BibTeX Author Match",
+   "BibTeX Author Occurrences",
+   "Name Variants / Aliases"
+  ]
+ ],
+ "Publications": [
+  [
+   "Publications & Theses — American Samoa"
+  ],
+  [
+   "One publication per row, including works by verified scholars; link records using the Authorship bridge."
+  ],
+  [],
+  [
+   "Publication ID / BibTeX Key",
+   "Entry Type",
+   "Publication Type",
+   "Title",
+   "Year",
+   "Journal / Book Title",
+   "Publisher / Institution / School",
+   "DOI",
+   "URL",
+   "Keywords",
+   "Abstract",
+   "Tagged American Samoa?",
+   "Tagged American Samoan Scholar?",
+   "Thesis Level",
+   "Linked American Samoan Scholar Count",
+   "Auth_Lead Scholar ID",
+   "Co-Auth_Scholar IDs",
+   "Record Source",
+   "Source Database / Repository",
+   "Discovery / Source URL",
+   "Deduplication Key",
+   "Bibliographic Lead Author",
+   "Bibliographic Author Count",
+   "BibTeX Key",
+   "Publication Status",
+   "Authors — Full Ordered List",
+   "Volume",
+   "Issue",
+   "Pages",
+   "Handle / ISBN",
+   "Open Access URL",
+   "Language",
+   "About Country?",
+   "Dedup Status",
+   "Merged Into",
+   "Verification Status",
+   "Source ID",
+   "Last Checked",
+   "Record Notes",
+   "Public Display Approved",
+   "Created At",
+   "Created By",
+   "Updated At",
+   "Updated By"
+  ]
+ ],
+ "Dashboard": [
+  [
+   "American Samoa Scholars — Dashboard"
+  ],
+  [
+   "Live indicators; initially zero until American Samoa records are verified."
+  ],
+  [],
+  [
+   "Verified Scholars",
+   "23"
+  ]
+ ],
+ "Graduate Degrees": [
+  [
+   "Graduate Degrees & Theses — American Samoa"
+  ],
+  [
+   "One row per graduate-degree episode; completed, in-progress, and uncertain qualifications must be distinguished."
+  ],
+  [],
+  [
+   "Degree ID",
+   "Scholar ID",
+   "Scholar Name",
+   "Degree Stage",
+   "Degree / Qualification",
+   "Short Discipline",
+   "Field / Discipline",
+   "Broad discipline",
+   "C_Uni name",
+   "O_Uni name",
+   "Country",
+   "International from American Samoa?",
+   "City",
+   "Region",
+   "Year / Status",
+   "Completion Status",
+   "Thesis / Research Title",
+   "Thesis / Repository URL",
+   "Evidence URL 1",
+   "Evidence URL 2",
+   "Verification",
+   "Notes",
+   "Start Year",
+   "Finish / Completion Year",
+   "Duration (years)",
+   "Study Date Evidence / Notes",
+   "Institution ID",
+   "Thesis Publication ID",
+   "Supervisor(s)",
+   "Funding ID",
+   "Last Checked",
+   "Public Display Approved",
+   "Created At",
+   "Created By",
+   "Updated At",
+   "Updated By",
+   "Study Mode"
+  ]
+ ],
+ "Non-Completed Degrees": [
+  [
+   "Uncompleted / Completion-Unverified Degrees"
+  ],
+  [
+   "Do not count completion-unverified graduate study as awarded degrees; non-completion requires explicit evidence."
+  ],
+  [],
+  [
+   "Non-Completed Degree ID",
+   "Scholar ID",
+   "Scholar Name",
+   "Degree Stage",
+   "Degree / Qualification Pursued",
+   "Field / Discipline",
+   "Institution",
+   "Country",
+   "International from American Samoa?",
+   "City",
+   "Region",
+   "Start Year",
+   "Last Documented Year",
+   "Non-Completion Status",
+   "Reason / Outcome",
+   "Evidence URL 1",
+   "Evidence URL 2",
+   "Verification",
+   "Notes",
+   "Broad Discipline",
+   "Short Discipline",
+   "Institution ID",
+   "Original University Name (O_Uni)",
+   "Completion Year",
+   "Completion Status",
+   "Duration (years)",
+   "Thesis / Dissertation Title",
+   "Thesis Publication ID",
+   "Thesis URL / Handle",
+   "Supervisor(s)",
+   "Funding ID",
+   "Last Checked",
+   "Public Display Approved",
+   "Created At",
+   "Created By",
+   "Updated At",
+   "Updated By"
+  ]
+ ],
+ "Scholarships & Funding": [
+  [
+   "Scholarships, Fellowships & Funding — American Samoa"
+  ],
+  [
+   "One evidence-backed funding episode per row linked to a scholar and, where possible, a degree."
+  ],
+  [],
+  [
+   "Funding ID",
+   "Scholar ID",
+   "Scholar Name",
+   "Degree Stage / Career Stage",
+   "Degree Year / Status",
+   "University / Host",
+   "Destination Country",
+   "Award Year(s)",
+   "Scholarship / Fellowship / Funding",
+   "Sponsor / Funder",
+   "Funder Country / System",
+   "Funding Type",
+   "Whole Degree?",
+   "Confidence",
+   "Evidence URL 1",
+   "Evidence URL 2",
+   "Evidence Note",
+   "",
+   "Degree ID",
+   "Program",
+   "Start Year",
+   "End Year",
+   "Amount (public only)",
+   "Currency",
+   "Verification Status",
+   "Record Notes",
+   "Public Display Approved",
+   "Created At",
+   "Created By",
+   "Updated At",
+   "Updated By"
+  ]
+ ],
+ "Awards & Honours": [
+  [
+   "Awards & Honours — American Samoa"
+  ],
+  [
+   "One verified recognition event per row."
+  ],
+  [],
+  [
+   "Award ID",
+   "Scholar ID",
+   "Scholar Name",
+   "Award Year",
+   "Award / Recognition",
+   "Category",
+   "Gold Medal / Prize?",
+   "Qualification / Career Stage",
+   "Awarding Body",
+   "Country",
+   "Verification Status",
+   "Source URL",
+   "Verification Note",
+   "Counts Toward Award Total?",
+   "",
+   "Related Degree ID",
+   "Related Publication ID",
+   "Public Display Approved",
+   "Created At",
+   "Created By",
+   "Updated At",
+   "Updated By"
+  ]
+ ],
+ "Positions": [
+  [
+   "Academic & University Leadership Positions — American Samoa"
+  ],
+  [
+   "Preserve academic rank separately from university leadership roles."
+  ],
+  [],
+  [
+   "Position ID",
+   "Scholar ID",
+   "Scholar Name",
+   "Institution",
+   "Country",
+   "Department / Unit",
+   "Academic / Professional Title (verbatim)",
+   "Standardized Academic Rank",
+   "Leadership Title (verbatim)",
+   "Standardized Leadership Category",
+   "Leadership Level",
+   "Role Status",
+   "Start Year",
+   "End Year",
+   "Source URL",
+   "Evidence / Notes",
+   "Last Verified",
+   "",
+   "Institution ID",
+   "Employment Type",
+   "Profile URL",
+   "Verification Status",
+   "Record Notes",
+   "Public Display Approved",
+   "Created At",
+   "Created By",
+   "Updated At",
+   "Updated By"
+  ]
+ ],
+ "M>PhD mobility": [
+  [
+   "Master's-to-PhD Mobility — American Samoa"
+  ],
+  [
+   "Link verified master's and doctorate episodes without guessing missing dates or institutions."
+  ],
+  [],
+  [
+   "Scholar ID",
+   "Degree(s)",
+   "scholar_id",
+   "scholar",
+   "last",
+   "first",
+   "New?",
+   "m_uni",
+   "m_in",
+   "m_city",
+   "m_country",
+   "m_region",
+   "m_lon",
+   "m_lat",
+   "m_year",
+   "m_title",
+   "p_uni",
+   "p_in",
+   "p_city",
+   "p_country",
+   "p_region",
+   "p_lon",
+   "p_lat",
+   "p_year",
+   "p_title",
+   "Info link1",
+   "Info link2",
+   "Notes"
+  ]
+ ],
+ "Mobility Summary": [
+  [
+   "American Samoa — Graduate Mobility Summary"
+  ],
+  [
+   "Rebuild summaries only from verified American Samoa graduate-degree episodes."
+  ],
+  [],
+  [
+   "Destination country",
+   "Degree episodes",
+   "International from American Samoa?",
+   "",
+   "Mobility measure",
+   "Episodes"
+  ]
+ ],
+ "Authorship": [
+  [
+   "American Samoa Scholar ↔ Publication Authorship Bridge"
+  ],
+  [
+   "One verified scholar-publication relationship per row, including authorship order."
+  ],
+  [],
+  [
+   "Authorship ID",
+   "Scholar ID",
+   "Scholar Name",
+   "Publication ID / BibTeX Key",
+   "Author Name as Recorded",
+   "Author Position",
+   "Is First Author?",
+   "",
+   "Corresponding Author?",
+   "Affiliation at Publication",
+   "Match Basis",
+   "Verification Status",
+   "Evidence Source ID",
+   "Reconciliation Notes",
+   "Created At",
+   "Created By",
+   "Updated At",
+   "Updated By"
+  ]
+ ],
+ "Degree Publication Metrics": [
+  [
+   "American Samoa — Degree and Publication Metrics"
+  ],
+  [
+   "Derived indicators to be rebuilt from American Samoa scholar, degree, and authorship records."
+  ],
+  [],
+  [
+   "Degree ID",
+   "Scholar ID",
+   "Scholar Name",
+   "Gender",
+   "Degree Stage",
+   "Degree / Qualification",
+   "Field / Discipline",
+   "Institution",
+   "Country",
+   "Start Year",
+   "Finish Year",
+   "Duration (years)",
+   "Completion Status",
+   "Career Journal Articles",
+   "Career Lead Articles",
+   "Career Co-authored Articles",
+   "During Degree — Any",
+   "During Degree — Lead",
+   "During Degree — Co-author",
+   "After Degree — Any",
+   "After Degree — Lead",
+   "After Degree — Co-author",
+   "First 5y After — Any",
+   "First 5y After — Lead",
+   "First 5y After — Co-author",
+   "First Journal Article Year",
+   "Years Finish → First Post-degree Article",
+   "Lead Share of Career Articles",
+   "Timing / Completeness Flag",
+   "Method Note"
+  ]
+ ],
+ "Research Geography": [
+  [
+   "Research Geography — American Samoa"
+  ],
+  [
+   "Code research location by island, district/county, and village when supported by publication evidence."
+  ],
+  [],
+  [
+   "Geography Record ID",
+   "Publication ID / BibTeX Key",
+   "Scholar ID (optional)",
+   "Geography Type",
+   "Country",
+   "American Samoa District",
+   "County",
+   "Village / Site",
+   "Island / Geographic Area",
+   "Coding Basis / Evidence",
+   "Source URL / Note",
+   "Verification",
+   "Last Checked",
+   "",
+   "Latitude",
+   "Longitude",
+   "Sensitivity",
+   "Multi-Attribution Group ID",
+   "Public Display Approved",
+   "Record Notes",
+   "Created At",
+   "Created By",
+   "Updated At",
+   "Updated By"
+  ]
+ ],
+ "Institutions": [
+  [
+   "Institutions — American Samoa"
+  ],
+  [
+   "Universities and other study/work institutions linked from scholar records."
+  ],
+  [],
+  [
+   "Institution",
+   "Country",
+   "Study Source?",
+   "Work Source?",
+   "Degree Episodes",
+   "Current Position Records",
+   "Total Link Records",
+   "Region",
+   "Longitude",
+   "Latitude",
+   "Institution ID",
+   "Original Name / Alias",
+   "Institution Type",
+   "City / Locality",
+   "Website",
+   "Name Status",
+   "Active",
+   "Source ID",
+   "Record Notes",
+   "Created At",
+   "Created By",
+   "Updated At",
+   "Updated By"
+  ]
+ ],
+ "Source Register": [
+  [
+   "American Samoa — Evidence & Source Register"
+  ],
+  [
+   "Record public source URLs, reliability, retrieval dates and provenance."
+  ],
+  [],
+  [
+   "Source ID",
+   "Source Type",
+   "Reference",
+   "Used For",
+   "Confidentiality",
+   "Notes",
+   "URL",
+   "DOI / Handle",
+   "Repository / Institution",
+   "Country",
+   "Reliability Tier",
+   "Accessed Date",
+   "Archive URL",
+   "Created At",
+   "Created By",
+   "Updated At",
+   "Updated By"
+  ]
+ ],
+ "Lookups": [
+  [
+   "American Samoa — Controlled Vocabularies"
+  ],
+  [
+   "Lookup values must reflect American Samoan geographic and identity categories, not Fiji."
+  ],
+  [
+   "Gender",
+   "Alive / Deceased",
+   "",
+   "",
+   "",
+   "",
+   "American Samoa Districts",
+   "",
+   "District",
+   "Island / Area"
+  ],
+  [
+   "Female",
+   "Alive / current record",
+   "Keep — verified American Samoan ancestry",
+   "Master's",
+   "0 - None",
+   "Journal Article",
+   "Eastern District",
+   "",
+   "Eastern District",
+   "Tutuila"
+  ]
+ ],
+ "Change Log": [
+  [
+   "American Samoa — Change Log"
+  ],
+  [
+   "Record the evidence and rationale for verified edits and merges."
+  ],
+  [],
+  [
+   "Version",
+   "Date",
+   "Change",
+   "Scope / Impact",
+   "Source"
+  ]
+ ],
+ "Coauthor Network": [
+  [
+   "American Samoa — Coauthor Network"
+  ],
+  [
+   "Derived links to be built from verified authorship records."
+  ],
+  [],
+  [
+   "Network Summary",
+   "Value"
+  ]
+ ],
+ "Data Dictionary": [
+  [
+   "American Samoa — Data Dictionary"
+  ],
+  [
+   "Tab, field, datatype, controlled vocabulary, provenance and disclosure rules."
+  ],
+  [],
+  [
+   "Tab",
+   "Column",
+   "Type",
+   "Required?",
+   "Vocabulary",
+   "Derived?",
+   "Public?",
+   "Description"
+  ]
+ ],
+ "QA Checks": [
+  [
+   "American Samoa — Quality Assurance Checks"
+  ],
+  [
+   "Run consistency checks on scholar IDs, evidence, degrees, and authorship."
+  ],
+  [],
+  [
+   "Check ID",
+   "Integrity Check",
+   "Status",
+   "Issue Count",
+   "Affected Table",
+   "Severity",
+   "Rule",
+   "Repair Guidance",
+   "Last Run",
+   "Notes"
+  ]
+ ],
+ "Public Export Config": [
+  [
+   "American Samoa — Public Export Configuration"
+  ],
+  [
+   "Do not expose private or culturally sensitive information without explicit review."
+  ],
+  [],
+  [
+   "Table",
+   "Field",
+   "Publicly Exportable",
+   "Condition",
+   "Reason / Privacy Rule",
+   "Transformer Action",
+   "Default",
+   "Last Reviewed",
+   "Reviewer",
+   "Notes"
+  ]
+ ],
+ "News": [
+  [
+   "American Samoa — News & Discoveries"
+  ],
+  [
+   "Optional news reports requiring source verification before promoting to database records."
+  ],
+  [],
+  [
+   "News ID",
+   "Scholar ID",
+   "Scholar Display Name",
+   "Category",
+   "Headline",
+   "Outlet",
+   "Publication Date",
+   "Article URL",
+   "Image URL",
+   "Image Credit",
+   "Summary",
+   "Also Covered By",
+   "Show on Dashboard",
+   "Added By",
+   "Added On",
+   "Notes",
+   "Announcement Type",
+   "Event Time",
+   "Event Location"
+  ]
+ ]
+}

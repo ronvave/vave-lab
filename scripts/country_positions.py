@@ -37,12 +37,15 @@ def _s(v) -> str:
     return re.sub(r"\s+", " ", str(v or "")).strip()
 
 
-def hidden(v) -> bool:
+def hidden(v, no_means_shown: bool = False) -> bool:
     """Positions!'Public Display Approved' hides a position from scholar cards
-    only when it is explicitly FALSE / No. Blank means shown."""
+    only when it is explicitly FALSE / No. Blank means shown.
+    no_means_shown: the Master's template default is "No" on every row
+    (American Samoa), so only FALSE / 0 written by the Update info form hides."""
     if v is False:
         return True
-    return _s(v).lower() in ("false", "no", "n", "0")
+    off = ("false", "0") if no_means_shown else ("false", "no", "n", "0")
+    return _s(v).lower() in off
 
 
 def _gender(v) -> str:
@@ -58,7 +61,7 @@ def _gender(v) -> str:
     return ""
 
 
-def build(position_dicts: list[dict], scholars: list[dict], source: str, generator: str) -> dict:
+def build(position_dicts: list[dict], scholars: list[dict], source: str, generator: str, no_means_shown: bool = False) -> dict:
     """position_dicts: Positions sheet rows as dicts (header row 4).
     scholars: the dashboard's already-filtered Scholars list."""
     roster = {}
@@ -90,7 +93,7 @@ def build(position_dicts: list[dict], scholars: list[dict], source: str, generat
         )
         # Kept in the snapshot so the Update info form can list it, but not
         # shown on the scholar card (the scholar unticked it).
-        if hidden(d.get("Public Display Approved")):
+        if hidden(d.get("Public Display Approved"), no_means_shown):
             row["hide"] = True
         rows.append(row)
     used = {r["sid"] for r in rows}
