@@ -1,0 +1,1413 @@
+{
+ "README": [
+  [
+   "Māori Scholars — Master File"
+  ],
+  [
+   "README, relational rules, confidentiality, and data-entry conventions."
+  ],
+  [],
+  [
+   "Section",
+   "Guidance"
+  ]
+ ],
+ "Edit Access Requests": [
+  [
+   "Edit Access Requests — private queue. Contact details are deleted when a request is closed."
+  ],
+  [],
+  [],
+  [
+   "Request ID",
+   "Received At",
+   "Status",
+   "Scholar ID",
+   "Scholar Name",
+   "Requester Name",
+   "Relationship",
+   "Contact (deleted when closed)",
+   "What To Update",
+   "Helps Confirm",
+   "Agreement",
+   "Token Hash",
+   "Link Expires At",
+   "Link Used At",
+   "Reviewed By",
+   "Reviewed At",
+   "Admin Note"
+  ]
+ ],
+ "News Submissions": [
+  [
+   "News story links sent from Panel A3 \"Share a story\" on the New Zealand dashboard. Review in Admin (News Story Submissions). Approved links are added to the News tab."
+  ],
+  [],
+  [],
+  [
+   "Submission ID",
+   "Submitted At",
+   "Status",
+   "Article URL",
+   "Announcement Type",
+   "Scholar(s) Named",
+   "Submitter Name",
+   "Submitter Email",
+   "Submitter Note",
+   "Reviewed By",
+   "Reviewed At",
+   "Decision Notes",
+   "News ID",
+   "Event Details",
+   "Flyer File ID",
+   "QR Image File ID"
+  ]
+ ],
+ "Scholars": [
+  [
+   "Māori Scholars — Master Scholar Record"
+  ],
+  [
+   "One row per confirmed Māori scholar. Summary fields from column V onward are refreshed from the relational episode sheets in each Master File build."
+  ],
+  [],
+  [
+   "Scholar ID",
+   "Scholar Name",
+   "Title / Salutation",
+   "Family Name",
+   "Given Names",
+   "Gender",
+   "Year of Birth",
+   "Alive / Deceased",
+   "Year of Death",
+   "Paternal Iwi Region",
+   "Iwi Paternal",
+   "Rohe Paternal",
+   "Island Paternal",
+   "Marae Paternal",
+   "Iwi Maternal",
+   "Rohe Maternal",
+   "Island Maternal",
+   "Marae Maternal",
+   "Iwi / Provenance Notes",
+   "Primary Discipline / Field",
+   "Current Title / Role",
+   "Current Institution",
+   "Institution Country",
+   "Current Department / Unit",
+   "Highest Completed Degree",
+   "Current PG Status",
+   "Degree Episodes",
+   "International Degree Episodes",
+   "New Zealand Degree Episodes",
+   "Funding Episodes",
+   "Awards Count",
+   "Gold Medals / Prizes Count",
+   "Linked Publication Count",
+   "First-Author Publication Count",
+   "Current Leadership Category",
+   "Current Leadership Level",
+   "Current Profile URL",
+   "ORCID / Researcher ID",
+   "Google Scholar URL",
+   "Review Status",
+   "Roster Tier",
+   "Source Basis",
+   "BibTeX Author Match (roster)",
+   "BibTeX Author Occurrences (roster)",
+   "Name Variants / Aliases",
+   "Record Notes",
+   "Scholar Share Token",
+   "Scholar Share URL",
+   "",
+   "",
+   "Preferred Family Name",
+   "Identity Verification Status",
+   "Identity Evidence",
+   "Identity Source ID",
+   "Identity Last Checked",
+   "Paternal Lineage (clan etc.)",
+   "Maternal Lineage",
+   "Birth / Upbringing Geography",
+   "Current Institution ID",
+   "Photo URL",
+   "Public Display Approved",
+   "Created At",
+   "Created By",
+   "Updated At",
+   "Updated By",
+   "Retired",
+   "Medical Doctor"
+  ]
+ ],
+ "Review Queue": [
+  [
+   "Roster Review Queue"
+  ],
+  [
+   "Rows not promoted to active Scholars are preserved for auditability."
+  ],
+  [],
+  [
+   "Scholar ID",
+   "Scholar Name",
+   "Gender",
+   "Review Status",
+   "Review Notes",
+   "Roster Tier",
+   "In Core 265?",
+   "Source Basis",
+   "BibTeX Author Match",
+   "BibTeX Author Occurrences",
+   "Name Variants / Aliases"
+  ]
+ ],
+ "Scholar Profile Submissions": [
+  [],
+  [],
+  [],
+  [
+   "Submission ID",
+   "Submitted At",
+   "Status",
+   "Scholar ID",
+   "Scholar Name",
+   "Submitter Name",
+   "Submitter Email",
+   "Relationship",
+   "Profile URL",
+   "Submitted Fields JSON",
+   "Structured Submission JSON",
+   "Attachments JSON",
+   "Review Notes",
+   "Reviewed By",
+   "Reviewed At",
+   "Resolution"
+  ]
+ ],
+ "Publications": [
+  [
+   "Publications & Theses — BibTeX Index"
+  ],
+  [
+   "Full confidential publication corpus, one item per row. Record Source distinguishes the original Zotero import from newly discovered records; Deduplication Key is used to prevent DOI/title-year duplicates before additions."
+  ],
+  [
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "Iwi regions (keyword match on title)"
+  ],
+  [
+   "Publication ID / BibTeX Key",
+   "Entry Type",
+   "Publication Type",
+   "Title",
+   "Year",
+   "Journal / Book Title",
+   "Publisher / Institution / School",
+   "DOI",
+   "URL",
+   "Keywords",
+   "Abstract",
+   "Tagged New Zealand?",
+   "Tagged Māori?",
+   "Thesis Level",
+   "Linked Māori Scholar Count",
+   "Auth_Lead Scholar ID",
+   "Co-Auth_Scholar IDs",
+   "Record Source",
+   "Source Database / Repository",
+   "Discovery / Source URL",
+   "Deduplication Key",
+   "Bibliographic Lead Author",
+   "Bibliographic Author Count",
+   "Te Tai Tokerau/Tāmaki-makaurau",
+   "Hauraki",
+   "Waikato/Te Rohe Pōtae",
+   "Te Arawa/Taupō",
+   "Tauranga Moana/Mātaatua",
+   "Te Tai Rāwhiti",
+   "Te Matau-a-Māui/Wairarapa",
+   "Taranaki",
+   "Whanganui/Rangitīkei",
+   "Manawatū/Horowhenua/Te Whanganui-a-Tara",
+   "Te Waipounamu/Wharekauri",
+   "New Zealand - no iwi specified",
+   "Unsure",
+   "BibTeX Key",
+   "Publication Status",
+   "Authors — Full Ordered List",
+   "Volume",
+   "Issue",
+   "Pages",
+   "Handle / ISBN",
+   "Open Access URL",
+   "Language",
+   "About Country?",
+   "Dedup Status",
+   "Merged Into",
+   "Verification Status",
+   "Source ID",
+   "Last Checked",
+   "Record Notes",
+   "Public Display Approved",
+   "Created At",
+   "Created By",
+   "Updated At",
+   "Updated By"
+  ]
+ ],
+ "Part-Māori": [
+  [
+   "Part-Māori Scholars — Separate Roster"
+  ],
+  [
+   "Project-specific roster for scholars classified as part-Māori and excluded from the main Scholars worksheet under the user's current analytical definition. Scholar IDs and linked research records are preserved."
+  ],
+  [],
+  [
+   "Scholar ID",
+   "Scholar Name",
+   "Family Name",
+   "Given Names",
+   "Gender",
+   "Alive / Deceased",
+   "Paternal Iwi Region",
+   "Iwi Paternal",
+   "Rohe Paternal",
+   "Island Paternal",
+   "Marae Paternal",
+   "Iwi Maternal",
+   "Rohe Maternal",
+   "Island Maternal",
+   "Marae Maternal",
+   "Iwi / Provenance Notes",
+   "Primary Discipline / Field",
+   "Current Title / Role",
+   "Current Institution",
+   "Institution Country",
+   "Current Department / Unit",
+   "Highest Completed Degree",
+   "Current PG Status",
+   "Degree Episodes",
+   "International Degree Episodes",
+   "New Zealand Degree Episodes",
+   "Funding Episodes",
+   "Awards Count",
+   "Gold Medals / Prizes Count",
+   "Linked Publication Count",
+   "First-Author Publication Count",
+   "Current Leadership Category",
+   "Current Leadership Level",
+   "Current Profile URL",
+   "ORCID / Researcher ID",
+   "Google Scholar URL",
+   "Review Status",
+   "Roster Tier",
+   "Source Basis",
+   "BibTeX Author Match (roster)",
+   "BibTeX Author Occurrences (roster)",
+   "Name Variants / Aliases",
+   "Record Notes"
+  ]
+ ],
+ "Dashboard": [
+  [
+   "Master File Dashboard — v0.2"
+  ],
+  [
+   "Mobility-expanded snapshot of the active roster and relational postgraduate records. The 132 mobility rows reconcile to 131 unique Scholar IDs."
+  ],
+  [],
+  [
+   "Active Māori scholars",
+   "",
+   "",
+   "Female",
+   "",
+   "Male",
+   "",
+   "Gender unknown / verify"
+  ]
+ ],
+ "Publication Geography Submissions": [
+  [
+   "Publication Geography Submissions"
+  ],
+  [
+   "Public scholar-profile geography suggestions awaiting Admin V2 review. One row per changed publication. Approve/reject in Admin; approved records are written to Research Geography."
+  ],
+  [],
+  [
+   "Submission ID",
+   "Submitted At",
+   "Status",
+   "Scholar ID",
+   "Scholar Name",
+   "Submitter Name",
+   "Submitter Email",
+   "Relationship",
+   "Profile URL",
+   "Publication Key",
+   "Publication Title",
+   "Year",
+   "Existing Iwi",
+   "Proposed Iwi",
+   "Proposed Pacific Countries",
+   "Proposed Other Countries",
+   "Review Notes",
+   "Reviewed By",
+   "Reviewed At",
+   "Resolution",
+   "Proposed Locations JSON"
+  ]
+ ],
+ "Graduate Degrees": [
+  [
+   "Graduate Degrees & Theses"
+  ],
+  [
+   "One row per postgraduate degree episode. Multiple Master's degrees remain separate; uncertainty is preserved rather than guessed."
+  ],
+  [],
+  [
+   "Degree ID",
+   "Scholar ID",
+   "Scholar Name",
+   "Degree Stage",
+   "Degree / Qualification",
+   "Short Discipline",
+   "Field / Discipline",
+   "Broad discipline",
+   "C_Uni name",
+   "O_Uni name",
+   "Country",
+   "International from New Zealand?",
+   "City",
+   "Region",
+   "Year / Status",
+   "Completion Status",
+   "Thesis / Research Title",
+   "Thesis / Repository URL",
+   "Evidence URL 1",
+   "Evidence URL 2",
+   "Verification",
+   "Notes",
+   "Start Year",
+   "Finish / Completion Year",
+   "Duration (years)",
+   "Study Date Evidence / Notes",
+   "Institution ID",
+   "Thesis Publication ID",
+   "Supervisor(s)",
+   "Funding ID",
+   "Last Checked",
+   "Public Display Approved",
+   "Created At",
+   "Created By",
+   "Updated At",
+   "Updated By",
+   "Study Mode"
+  ]
+ ],
+ "Non-Completed Degrees": [
+  [
+   "Non-Completed Degrees"
+  ],
+  [
+   "One row per postgraduate study episode not currently counted as a completed or active Graduate Degree. Confirmed non-completions and completion-unconfirmed cases may be tracked here provisionally. “Completion unconfirmed / awaiting verification” does not assert failure or non-completion; promote the episode to Graduate Degrees when completion is verified."
+  ],
+  [],
+  [
+   "Non-Completed Degree ID",
+   "Scholar ID",
+   "Scholar Name",
+   "Degree Stage",
+   "Degree / Qualification Pursued",
+   "Field / Discipline",
+   "Institution",
+   "Country",
+   "International from New Zealand?",
+   "City",
+   "Region",
+   "Start Year",
+   "Last Documented Year",
+   "Non-Completion Status",
+   "Reason / Outcome",
+   "Evidence URL 1",
+   "Evidence URL 2",
+   "Verification",
+   "Notes",
+   "Broad Discipline",
+   "Short Discipline",
+   "Institution ID",
+   "Original University Name (O_Uni)",
+   "Completion Year",
+   "Completion Status",
+   "Duration (years)",
+   "Thesis / Dissertation Title",
+   "Thesis Publication ID",
+   "Thesis URL / Handle",
+   "Supervisor(s)",
+   "Funding ID",
+   "Last Checked",
+   "Public Display Approved",
+   "Created At",
+   "Created By",
+   "Updated At",
+   "Updated By"
+  ]
+ ],
+ "Scholarships & Funding": [
+  [
+   "Scholarships, Fellowships & Funding"
+  ],
+  [
+   "One row per named funding episode; funding types and confidence are kept explicit."
+  ],
+  [],
+  [
+   "Funding ID",
+   "Scholar ID",
+   "Scholar Name",
+   "Degree Stage / Career Stage",
+   "Degree Year / Status",
+   "University / Host",
+   "Destination Country",
+   "Award Year(s)",
+   "Scholarship / Fellowship / Funding",
+   "Sponsor / Funder",
+   "Funder Country / System",
+   "Funding Type",
+   "Whole Degree?",
+   "Confidence",
+   "Evidence URL 1",
+   "Evidence URL 2",
+   "Evidence Note",
+   "",
+   "Degree ID",
+   "Program",
+   "Start Year",
+   "End Year",
+   "Amount (public only)",
+   "Currency",
+   "Verification Status",
+   "Record Notes",
+   "Public Display Approved",
+   "Created At",
+   "Created By",
+   "Updated At",
+   "Updated By"
+  ]
+ ],
+ "Scholar Submission Blocklist": [
+  [],
+  [],
+  [],
+  [
+   "Email",
+   "Submitter Name",
+   "Banned At",
+   "Banned By",
+   "Source Submission ID",
+   "Reason",
+   "Status"
+  ]
+ ],
+ "Interesting": [
+  [
+   "Interesting — notable Māori scholar milestones and potential Panel D items"
+  ],
+  [
+   "Store historically interesting claims and milestones here without treating them as verified timeline events until the evidence and date are sufficiently established."
+  ],
+  [],
+  [
+   "Interesting ID",
+   "Scholar ID",
+   "Scholar Name",
+   "Category",
+   "Claim / Milestone",
+   "Milestone Year",
+   "Year Precision",
+   "Institution",
+   "Country",
+   "Source Title",
+   "Source Date",
+   "Source URL",
+   "Evidence / Context",
+   "Verification Status",
+   "Panel D Candidate?",
+   "Notes"
+  ]
+ ],
+ "Awards & Honours": [
+  [
+   "Awards, Prizes, Gold Medals & Honours"
+  ],
+  [
+   "Verified-positive recognition episodes; ordinary scholarships are kept in the funding sheet."
+  ],
+  [],
+  [
+   "Award ID",
+   "Scholar ID",
+   "Scholar Name",
+   "Award Year",
+   "Award / Recognition",
+   "Category",
+   "Gold Medal / Prize?",
+   "Qualification / Career Stage",
+   "Awarding Body",
+   "Country",
+   "Verification Status",
+   "Source URL",
+   "Verification Note",
+   "Counts Toward Award Total?",
+   "",
+   "Related Degree ID",
+   "Related Publication ID",
+   "Public Display Approved",
+   "Created At",
+   "Created By",
+   "Updated At",
+   "Updated By"
+  ]
+ ],
+ "Positions": [
+  [
+   "Academic, Professional & Leadership Position History"
+  ],
+  [
+   "One row per appointment. Academic rank and leadership are stored separately."
+  ],
+  [],
+  [
+   "Position ID",
+   "Scholar ID",
+   "Scholar Name",
+   "Institution",
+   "Country",
+   "Department / Unit",
+   "Academic / Professional Title (verbatim)",
+   "Standardized Academic Rank",
+   "Leadership Title (verbatim)",
+   "Standardized Leadership Category",
+   "Leadership Level",
+   "Role Status",
+   "Start Year",
+   "End Year",
+   "Source URL",
+   "Evidence / Notes",
+   "Last Verified",
+   "",
+   "Institution ID",
+   "Employment Type",
+   "Profile URL",
+   "Verification Status",
+   "Record Notes",
+   "Public Display Approved",
+   "Created At",
+   "Created By",
+   "Updated At",
+   "Updated By"
+  ]
+ ],
+ "M>PhD mobility": [
+  [
+   "M>PhD Mobility"
+  ],
+  [
+   "One row per Māori scholar with a completed Master’s and a completed or in-progress PhD. Uses the original mobility field structure, adds the Master File Scholar ID, and resolves university coordinates through Lookups."
+  ],
+  [],
+  [
+   "Scholar ID",
+   "Degree(s)",
+   "scholar_id",
+   "scholar",
+   "last",
+   "first",
+   "New?",
+   "m_uni",
+   "m_in",
+   "m_city",
+   "m_country",
+   "m_region",
+   "m_lon",
+   "m_lat",
+   "m_year",
+   "m_title",
+   "p_uni",
+   "p_in",
+   "p_city",
+   "p_country",
+   "p_region",
+   "p_lon",
+   "p_lat",
+   "p_year",
+   "p_title",
+   "Info link1",
+   "Info link2",
+   "Notes"
+  ]
+ ],
+ "Mobility Summary": [
+  [
+   "Postgraduate Mobility Summary — v0.2"
+  ],
+  [
+   "Formula-driven country summary of the expanded Graduate Degrees sheet; source-workbook audit metrics are shown at right."
+  ],
+  [],
+  [
+   "Destination country",
+   "Degree episodes",
+   "International from New Zealand?",
+   "",
+   "Mobility measure",
+   "Episodes"
+  ]
+ ],
+ "Deep Dive Summary": [
+  [
+   "Māori Scholar Deep Dive Summary"
+  ],
+  [
+   "Country and university audit coverage through 18 Aug 2026. Counts are formula-driven from the core Māori Graduate Degrees sheet; Part-Māori and Non-Completed Degrees are excluded, while completed and in-progress degree episodes in Graduate Degrees are included."
+  ],
+  [],
+  [
+   "Country",
+   "Deep Dive Level",
+   "Main universities / repositories searched",
+   "Distinct Māori scholars identified",
+   "Master's scholars",
+   "PhD / Doctorate scholars",
+   "Degree episodes",
+   "Universities with identified scholars",
+   "Audit scope / caveat"
+  ]
+ ],
+ "ICCR Cohort Audit": [
+  [
+   "New Zealand ICCR Scholarship Cohort Audit — 1970s–2020s"
+  ],
+  [
+   "Year-by-year reconstruction of New Zealand recipients under Indian Council for Cultural Relations scholarship routes. Blank recipient counts mean evidence was not recovered, not that no scholarships existed. Core-Māori counts include only verified postgraduate/doctoral scholars; undergraduate, identity-unresolved, non-ICCR and completion-unresolved cases remain separate."
+  ],
+  [],
+  [
+   "Academic Year",
+   "Archive Status",
+   "Known New Zealand Slots / Cohort Size",
+   "Named New Zealand Awardees Recovered",
+   "PG / PhD Awardees Recovered",
+   "Confirmed Core-Māori PG / PhD",
+   "Core Scholar IDs",
+   "Other Māori / PG Leads",
+   "Primary Evidence URL",
+   "Audit Notes"
+  ]
+ ],
+ "Authorship": [
+  [
+   "Māori Scholar ↔ Publication Authorship Bridge"
+  ],
+  [
+   "Conservative exact/known-alias links between active Scholar IDs and BibTeX author strings."
+  ],
+  [],
+  [
+   "Authorship ID",
+   "Scholar ID",
+   "Scholar Name",
+   "Publication ID / BibTeX Key",
+   "Author Name as Recorded",
+   "Author Position",
+   "Is First Author?",
+   "",
+   "Corresponding Author?",
+   "Affiliation at Publication",
+   "Match Basis",
+   "Verification Status",
+   "Evidence Source ID",
+   "Reconciliation Notes",
+   "Created At",
+   "Created By",
+   "Updated At",
+   "Updated By"
+  ]
+ ],
+ "Degree Publication Metrics": [
+  [
+   "Degree-linked Journal Publication Metrics — Manuscript 3"
+  ],
+  [
+   "One row per postgraduate degree episode. Journal-article counts use the conservative Scholar ID ↔ BibTeX authorship bridge; missing start years suppress during-degree counts rather than being guessed."
+  ],
+  [],
+  [
+   "Degree ID",
+   "Scholar ID",
+   "Scholar Name",
+   "Gender",
+   "Degree Stage",
+   "Degree / Qualification",
+   "Field / Discipline",
+   "Institution",
+   "Country",
+   "Start Year",
+   "Finish Year",
+   "Duration (years)",
+   "Completion Status",
+   "Career Journal Articles",
+   "Career Lead Articles",
+   "Career Co-authored Articles",
+   "During Degree — Any",
+   "During Degree — Lead",
+   "During Degree — Co-author",
+   "After Degree — Any",
+   "After Degree — Lead",
+   "After Degree — Co-author",
+   "First 5y After — Any",
+   "First 5y After — Lead",
+   "First 5y After — Co-author",
+   "First Journal Article Year",
+   "Years Finish → First Post-degree Article",
+   "Lead Share of Career Articles",
+   "Timing / Completeness Flag",
+   "Method Note"
+  ]
+ ],
+ "Research Geography": [
+  [
+   "Research Geography Coding"
+  ],
+  [
+   "Evidence-based geography coding for New Zealand research. Add a row only when a named place is explicitly a study/fieldwork/sample/interview site; Iwi Region auto-populates from the coded Province."
+  ],
+  [],
+  [
+   "Geography Record ID",
+   "Publication ID / BibTeX Key",
+   "Scholar ID (optional)",
+   "Geography Type",
+   "Country",
+   "Iwi",
+   "District",
+   "Village / Site",
+   "Iwi Region (auto from Iwi)",
+   "Coding Basis / Evidence",
+   "Source URL / Note",
+   "Verification",
+   "Last Checked",
+   "",
+   "Latitude",
+   "Longitude",
+   "Sensitivity",
+   "Multi-Attribution Group ID",
+   "Public Display Approved",
+   "Record Notes",
+   "Created At",
+   "Created By",
+   "Updated At",
+   "Updated By"
+  ]
+ ],
+ "Institution Publication Requirements": [
+  [
+   "Institution Publication Requirements Audit — Manuscript 3"
+  ],
+  [
+   "Current and historical publication-before-graduation requirements. 'No general minimum located' means no university-wide minimum was found in the official material checked; it does not rule out discipline/program-specific expectations."
+  ],
+  [],
+  [
+   "Institution",
+   "Country",
+   "Degree Episodes",
+   "Degree Level / Thesis Format",
+   "Requirement Classification",
+   "Minimum Publications / Manuscripts",
+   "Lead-author Requirement",
+   "Accepted vs Published",
+   "Effective / Policy Era",
+   "Official Source URL",
+   "Policy Evidence / Interpretation",
+   "Historical Notes",
+   "Verification Status",
+   "Last Checked"
+  ]
+ ],
+ "Institutions": [
+  [
+   "Institutions"
+  ],
+  [
+   "Study and work institutions appearing in relational records. Region/coordinates are populated from the confidential mobility workbook where supplied."
+  ],
+  [],
+  [
+   "Institution",
+   "Country",
+   "Study Source?",
+   "Work Source?",
+   "Degree Episodes",
+   "Current Position Records",
+   "Total Link Records",
+   "Region",
+   "Longitude",
+   "Latitude",
+   "Institution ID",
+   "Original Name / Alias",
+   "Institution Type",
+   "City / Locality",
+   "Website",
+   "Name Status",
+   "Active",
+   "Source ID",
+   "Record Notes",
+   "Created At",
+   "Created By",
+   "Updated At",
+   "Updated By"
+  ]
+ ],
+ "Source Register": [
+  [
+   "Source Register & Provenance"
+  ],
+  [
+   "Project files and sources underpinning v0.2. Row-level researched sheets retain direct source URLs and provenance notes."
+  ],
+  [],
+  [
+   "Source ID",
+   "Source Type",
+   "Reference",
+   "Used For",
+   "Confidentiality",
+   "Notes",
+   "URL",
+   "DOI / Handle",
+   "Repository / Institution",
+   "Country",
+   "Reliability Tier",
+   "Accessed Date",
+   "Archive URL",
+   "Created At",
+   "Created By",
+   "Updated At",
+   "Updated By"
+  ]
+ ],
+ "Lookups": [
+  [
+   "Controlled Vocabularies / Suggested Entry Values",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "Iwi and iwi regions: Stats NZ iwi classification as listed in Iwi affiliation (estimated counts) 2018 (https://www.stats.govt.nz/reports/iwi-affilation-estimated-counts-2018-data-sources-and-quality-by-iwi/)"
+  ],
+  [
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "Iwi → Iwi Region Lookup",
+   "",
+   "",
+   "University Coordinate Lookup",
+   "",
+   "",
+   "",
+   "",
+   "Institution Name Normalization"
+  ],
+  [
+   "Gender",
+   "Alive / Deceased",
+   "Review Status",
+   "Degree Stage",
+   "Leadership Level",
+   "Publication Type",
+   "Iwi",
+   "",
+   "Iwi",
+   "Iwi Region",
+   "",
+   "University",
+   "Country",
+   "Longitude",
+   "Latitude",
+   "Coordinate Source / Status",
+   "O_Uni name / alias",
+   "C_Uni name"
+  ],
+  [
+   "Female",
+   "Alive / current record",
+   "Keep — Māori",
+   "Master's",
+   "0 - None",
+   "Journal Article",
+   "Te Aupōuri",
+   "",
+   "Te Aupōuri",
+   "Te Tai Tokerau/Tāmaki-makaurau",
+   "",
+   "Auckland University of Technology",
+   "New Zealand",
+   "174.7633",
+   "-36.8485",
+   "Mobility workbook / Institutions",
+   "Pacific Theological College",
+   "Pasifika Communities University"
+  ]
+ ],
+ "Change Log": [
+  [
+   "Change Log"
+  ],
+  [
+   "Versioned structural and data changes."
+  ],
+  [],
+  [
+   "Version",
+   "Date",
+   "Change",
+   "Scope / Impact",
+   "Source"
+  ]
+ ],
+ "Coauthor Network": [
+  [
+   "Māori–Māori Coauthor Network — Manuscript 3"
+  ],
+  [
+   "Network uses the conservative Scholar ID ↔ publication authorship bridge. It captures coauthorship among roster-linked Māori scholars only; external/non-Māori coauthors require full BibTeX author strings."
+  ],
+  [],
+  [
+   "Network Summary",
+   "Value"
+  ]
+ ],
+ "Iwi Evidence Audit": [
+  [
+   "Māori Scholar Iwi / Lineage Evidence Audit"
+  ],
+  [
+   "Separate evidence audit for village, district and province. No paternal/maternal classification is inferred unless a source explicitly establishes the relationship (e.g., father, mother, maternal links, vasu). Existing Master File geography is shown separately from externally verified evidence."
+  ],
+  [],
+  [
+   "Scholar ID",
+   "Scholar Name",
+   "Gender",
+   "Existing Paternal Iwi Region",
+   "Existing Paternal Iwi",
+   "Existing Paternal Rohe",
+   "Existing Paternal Marae",
+   "Existing Maternal Iwi",
+   "Existing Maternal Rohe",
+   "Existing Maternal Marae",
+   "Existing Provenance Notes",
+   "Evidence Relationship Type",
+   "Evidence Paternal Iwi",
+   "Evidence Paternal Rohe",
+   "Evidence Paternal Marae",
+   "Evidence Maternal Iwi",
+   "Evidence Maternal Rohe",
+   "Evidence Maternal Marae",
+   "Evidence General Iwi",
+   "Evidence General District / Island",
+   "Evidence General Village",
+   "Source / Evidence Summary",
+   "Source URL",
+   "Confidence",
+   "Research Status",
+   "Identity / Method Notes"
+  ]
+ ],
+ "Diplomatic Scholarship Audit": [
+  [
+   "Diplomatic Scholarship Audit"
+  ],
+  [
+   "Public-web audit of scholarships offered through resident embassies/high commissions in New Zealand and named New Zealand recipients. Māori classification is conservative: existing vetted roster membership or explicit provenance/identity evidence only. Public Facebook/LinkedIn and news sources were searched where indexable; absence means no public named list was located, not that no scholarship existed. New Zealand's broader count of resident diplomatic missions includes representations beyond embassies/high commissions; South Africa, for example, is accredited to New Zealand from Wellington and is not resident in Suva. Audit date: 15 August 2026."
+  ],
+  [],
+  [
+   "Audit ID",
+   "Mission Country",
+   "Mission / Office",
+   "Scholarship / Programme",
+   "Year / Cohort",
+   "Recipient / Public Record",
+   "Degree / Programme",
+   "Institution / Host",
+   "Scholar ID",
+   "Māori Assessment",
+   "Master File Action",
+   "Source URL 1",
+   "Source URL 2",
+   "Evidence / Notes",
+   "Audit Status"
+  ]
+ ],
+ "Auckland Thesis Audit": [
+  [
+   "University of Auckland Thesis Repository Audit — Māori Scholars"
+  ],
+  [
+   "Crosswalk of Māori-linked thesis records from the University of Auckland repository against Graduate Degrees. Exact thesis-title match is used to identify records already reconciled."
+  ],
+  [],
+  [
+   "Publication ID",
+   "Scholar ID",
+   "Thesis Title",
+   "Year",
+   "Imported Thesis Level",
+   "Imported Entry Type",
+   "Institution",
+   "Repository URL",
+   "Same-Stage Degree Count",
+   "Exact-Year Match Count",
+   "Audit Flag",
+   "Notes / Verification",
+   "Last Audit"
+  ]
+ ],
+ "Auckland Graduation Audit": [
+  [
+   "University of Auckland Graduation Name-List Audit — Māori Postgraduate Degrees"
+  ],
+  [
+   "Tracks completed University of Auckland postgraduate degree episodes against graduation programmes, graduand lists, newsletters or official announcements."
+  ],
+  [],
+  [
+   "Degree ID",
+   "Scholar ID",
+   "Scholar Name",
+   "Degree Stage",
+   "Qualification",
+   "Award Year",
+   "Thesis Title",
+   "Thesis / Repository URL",
+   "Degree Verification",
+   "Graduation Name-List Status",
+   "Graduation Evidence URL",
+   "Graduation Evidence Notes",
+   "Last Checked"
+  ]
+ ],
+ "Wānanga Thesis Audit": [
+  [
+   "Te Whare Wānanga o Awanuiārangi Thesis Repository Audit - Māori-linked Records"
+  ],
+  [
+   "Crosswalk of Te Whare Wānanga o Awanuiārangi thesis records against the Māori scholar roster. Repository tags are treated only as leads until identity is confirmed."
+  ],
+  [],
+  [
+   "Publication ID",
+   "Scholar ID",
+   "Thesis Title",
+   "Year",
+   "Imported Thesis Level",
+   "Publication Type",
+   "Institution",
+   "Repository URL",
+   "Old Tagged Māori?",
+   "Identity Link Status",
+   "Audit Flag",
+   "Notes / Verification",
+   "Last Audit"
+  ]
+ ],
+ "Iwi Issues & Sources": [
+  [
+   "Iwi Issues & Sources"
+  ],
+  [
+   "Non-scholarly evidence on iwi concerns, responses and issue timelines. Reported concerns are kept distinct from independently verified conditions."
+  ],
+  [],
+  [
+   "Source ID",
+   "Title",
+   "Author / Organization",
+   "Date",
+   "Source Type",
+   "URL",
+   "Access Date",
+   "Province",
+   "District",
+   "Island",
+   "Village / Site",
+   "Geographic Scale",
+   "Issue / Theme",
+   "Concern / Burning Question",
+   "Affected Group / Ecosystem",
+   "Time Period",
+   "Action Requested",
+   "Action Taken / Response",
+   "Actors",
+   "Funding",
+   "Credibility / Corroboration",
+   "Verification",
+   "Plain-Language Summary",
+   "Related Publication IDs"
+  ]
+ ],
+ "Iwi Research Relationships": [
+  [
+   "Iwi Research Relationships"
+  ],
+  [
+   "Longitudinal researcher, institution, program and community connections. Continuity does not by itself demonstrate reciprocity or community benefit."
+  ],
+  [],
+  [
+   "Relationship ID",
+   "Province",
+   "District",
+   "Village / Site",
+   "Researcher / Organization",
+   "Relationship Type",
+   "Start Year",
+   "Latest Year",
+   "Duration / Threshold",
+   "Evidence Status",
+   "Linked Outputs / Activities",
+   "Local Partners",
+   "Student / Supervisor Lineage",
+   "Funding",
+   "Evidence URL",
+   "Verification"
+  ]
+ ],
+ "Māori Researchers": [
+  [
+   "Māori Researchers"
+  ],
+  [
+   "Verified Māori contributors to research whose Master’s/PhD status is unresolved or who do not meet the Scholars register criterion. Promote to Scholars when postgraduate evidence is verified; retain the NZ-R cross-reference."
+  ],
+  [],
+  [
+   "Researcher ID",
+   "Researcher Name",
+   "Title / Salutation",
+   "Family Name",
+   "Given Names",
+   "Gender",
+   "Māori Status",
+   "Researcher Status",
+   "Master’s / PhD Status",
+   "Highest Degree Known",
+   "Current / Last Role",
+   "Current / Last Institution",
+   "Research Areas",
+   "Paternal Iwi",
+   "Paternal Rohe",
+   "Paternal Island",
+   "Paternal Marae",
+   "Maternal Iwi",
+   "Maternal Rohe",
+   "Maternal Island",
+   "Maternal Marae",
+   "ORCID",
+   "Profile URL",
+   "Identity Evidence URL",
+   "Degree Search Evidence",
+   "Notes",
+   "Last Checked"
+  ]
+ ],
+ "Researcher Authorship": [
+  [
+   "Researcher Authorship"
+  ],
+  [
+   "One-to-many links between NZ-R researchers and publications. This does not alter the scholar-only Authorship register."
+  ],
+  [],
+  [
+   "Researcher Authorship ID",
+   "Researcher ID",
+   "Researcher Name",
+   "Publication ID / BibTeX Key",
+   "Author Name as Recorded",
+   "Author Position",
+   "Is First Author?",
+   "Role / Contribution",
+   "Affiliation at Publication",
+   "Evidence URL",
+   "Verification",
+   "Last Checked"
+  ]
+ ],
+ "Thesis Reconciliation": [
+  [
+   "Source row",
+   "University",
+   "Scraped type",
+   "Year",
+   "Title",
+   "Authors",
+   "Repository links",
+   "Result",
+   "Canonical Publication ID",
+   "Resolved type",
+   "Linked Scholar IDs",
+   "Evidence / reconciliation notes",
+   "Classification source"
+  ],
+  [],
+  [],
+  [
+   "",
+   "",
+   "",
+   "",
+   "Spiritual beliefs, practices, and shadows of the Ahmadiyya Jama’at in New Zealand"
+  ]
+ ],
+ "Thesis Follow-up": [
+  [
+   "Source row",
+   "Publication ID",
+   "Title",
+   "Authors",
+   "Reason",
+   "Evidence / next check"
+  ]
+ ],
+ "Data Dictionary": [
+  [
+   "Māori Master — Data Dictionary"
+  ],
+  [
+   "One row per column: tab, column, type, required, vocabulary, derived, public, description."
+  ],
+  [],
+  [
+   "Tab",
+   "Column",
+   "Type",
+   "Required?",
+   "Vocabulary",
+   "Derived?",
+   "Public?",
+   "Description"
+  ]
+ ],
+ "QA Checks": [
+  [
+   "Māori Master — QA Checks"
+  ],
+  [
+   "Live counts of duplicate IDs, orphan links, blank required fields, formula errors and off-vocabulary values."
+  ],
+  [],
+  [
+   "Check ID",
+   "Integrity Check",
+   "Status",
+   "Issue Count",
+   "Affected Table",
+   "Severity",
+   "Rule",
+   "Repair Guidance",
+   "Last Run",
+   "Notes"
+  ]
+ ],
+ "Public Export Config": [
+  [
+   "Māori Master — Public Export Config"
+  ],
+  [
+   "Allowlist of fields that may leave the Master, per output file. Default deny."
+  ],
+  [],
+  [
+   "Table",
+   "Field",
+   "Publicly Exportable",
+   "Condition",
+   "Reason / Privacy Rule",
+   "Transformer Action",
+   "Default",
+   "Last Reviewed",
+   "Reviewer",
+   "Notes"
+  ]
+ ],
+ "News": [
+  [
+   "Scholar News — Panel A3 \"Celebrating Māori scholars\""
+  ],
+  [
+   "One row per story. Set Show on Dashboard = Yes to publish at the next New Zealand refresh. Publication Date as YYYY-MM-DD (for defenses and events, use the event date). Announcement Type: News, Defense, Thesis (new thesis), Publication (new publication) or Event (includes webinars, talks, workshops, conferences and launches); blank = News. New theses and publications must be by Māori scholars or about New Zealand; if the author is not in the database, leave Scholar ID blank and enter the author name(s) in Scholar Display Name. Category (news only): Award, Appointment, Graduation, Milestone, Publication, Research or News (general news with no more specific category). Event Time and Event Location apply to defenses and events and are shown as written. Summary is written by the curator (do not copy article text). Notes, Added By and Added On stay private. Links sent through the dashboard Share a story form arrive in the News Submissions tab and are added here when approved in Admin."
+  ],
+  [],
+  [
+   "News ID",
+   "Scholar ID",
+   "Scholar Display Name",
+   "Category",
+   "Headline",
+   "Outlet",
+   "Publication Date",
+   "Article URL",
+   "Image URL",
+   "Image Credit",
+   "Summary",
+   "Also Covered By",
+   "Show on Dashboard",
+   "Added By",
+   "Added On",
+   "Notes",
+   "Announcement Type",
+   "Event Time",
+   "Event Location"
+  ]
+ ]
+}

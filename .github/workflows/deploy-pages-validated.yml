@@ -20,6 +20,7 @@ on:
       - Refresh FSM Master File snapshot
       - Refresh American Samoan Master File snapshot
       - Refresh Papua New Guinean Master File snapshot
+      - Refresh Māori Master File snapshot
     types: [completed]
     branches: [main]
 

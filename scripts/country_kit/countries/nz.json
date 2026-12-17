@@ -1,0 +1,249 @@
+{
+  "key": "nz",
+  "KEY": "NZ",
+  "prefix": "NZ",
+  "iso3": "nzl",
+  "iso2": "nz",
+  "masterId": "1cQTLQPcNs0yIKYLbnhDhaS5uEgnJNMoFJGxKiQoRZEA",
+  "masterTitle": "NZ_Master_file",
+  "country": "New Zealand",
+  "countryValue": "New Zealand",
+  "countryInSentence": "Aotearoa New Zealand",
+  "countryPossessive": "Aotearoa New Zealand's",
+  "adjective": "Māori",
+  "adjectiveUpper": "MĀORI",
+  "dashboardTitle": "Māori Scholar Dashboard",
+  "partTab": "Part-Māori",
+  "levels": {
+    "division": {
+      "singular": "Iwi Region",
+      "plural": "Iwi Regions"
+    },
+    "district": {
+      "singular": "Iwi",
+      "plural": "Iwi"
+    },
+    "clan": {
+      "singular": "Hapū",
+      "plural": "Hapū"
+    },
+    "village": {
+      "singular": "Marae",
+      "plural": "Marae"
+    }
+  },
+  "lineage": {
+    "paternal": "Paternal",
+    "maternal": "Maternal"
+  },
+  "divisions": {
+    "Te Tai Tokerau/Tāmaki-makaurau": [
+      "Te Aupōuri",
+      "Ngāti Kahu",
+      "Ngāti Kurī",
+      "Ngāpuhi",
+      "Ngāpuhi ki Whaingaroa-Ngāti Kahu ki Whaingaroa",
+      "Te Rarawa",
+      "Ngāi Takoto",
+      "Ngāti Wai",
+      "Ngāti Whātua (not Ōrākei or Kaipara)",
+      "Te Kawerau ā Maki",
+      "Te Uri-o-Hau",
+      "Te Roroa",
+      "Ngāti Whātua o Kaipara",
+      "Ngāti Whātua o Ōrākei",
+      "Ngāi Tai ki Tāmaki",
+      "Ngāti Hine (Te Tai Tokerau)",
+      "Te Paatu",
+      "Ngāti Manuhiri",
+      "Ngati Rehua"
+    ],
+    "Hauraki": [
+      "Ngāti Hako",
+      "Ngāti Hei",
+      "Ngāti Maru (Hauraki)",
+      "Ngāti Paoa",
+      "Patukirikiri",
+      "Ngāti Porou ki Harataunga ki Mataora",
+      "Ngāti Pūkenga ki Waiau",
+      "Ngāti Rāhiri Tumutumu",
+      "Ngāti Tamaterā",
+      "Ngāti Tara Tokanui",
+      "Ngāti Whanaunga"
+    ],
+    "Waikato/Te Rohe Pōtae": [
+      "Ngāti Haua (Waikato)",
+      "Ngāti Maniapoto",
+      "Raukawa (Waikato)",
+      "Waikato",
+      "Ngāti Te Ata",
+      "Ngāti Hīkairo",
+      "Rereahu",
+      "Ngāti Tiipa",
+      "Ngāti Korokī Kahukura",
+      "Ngāti Tamaoho",
+      "Te Ākitai-Waiohua"
+    ],
+    "Te Arawa/Taupō": [
+      "Ngāti Pikiao (Te Arawa)",
+      "Ngāti Rangiteaorere (Te Arawa)",
+      "Ngāti Rangitihi (Te Arawa)",
+      "Ngāti Rangiwewehi (Te Arawa)",
+      "Tapuika (Te Arawa)",
+      "Ngāti Tarāwhai (Te Arawa)",
+      "Tūhourangi (Te Arawa)",
+      "Uenuku-Kōpako (Te Arawa)",
+      "Waitaha (Te Arawa)",
+      "Ngāti Whakaue (Te Arawa)",
+      "Ngāti Tūwharetoa (ki Taupō)",
+      "Ngāti Tahu-Ngāti Whaoa (Te Arawa)",
+      "Ngāti Mākino",
+      "Ngāti Kearoa / Ngāti Tuarā",
+      "Ngāti Rongomai (Te Arawa)"
+    ],
+    "Tauranga Moana/Mātaatua": [
+      "Ngāti Pūkenga",
+      "Ngāi Te Rangi",
+      "Ngāti Ranginui",
+      "Ngāti Awa",
+      "Ngāti Manawa",
+      "Ngāi Tai (Tauranga Moana/Mātaatua)",
+      "Tūhoe",
+      "Whakatōhea",
+      "Te Whānau-ā-Apanui",
+      "Ngāti Whare",
+      "Ngā Pōtiki ā Tamapahore",
+      "Te Upokorehe",
+      "Ngāti Tūwharetoa ki Kawerau"
+    ],
+    "Te Tai Rāwhiti": [
+      "Ngāti Porou",
+      "Te Aitanga-a-Māhaki",
+      "Rongowhakaata",
+      "Ngāi Tāmanuhiri",
+      "Te Aitanga ā Hauiti"
+    ],
+    "Te Matau-a-Māui/Wairarapa": [
+      "Rongomaiwahine (Te Māhia)",
+      "Ngāti Kahungunu ki Te Wairoa",
+      "Ngāti Kahungunu ki Heretaunga",
+      "Ngāti Kahungunu ki Wairarapa",
+      "Rangitāne (Te Matau-a-Māui/Hawke's Bay/Wairarapa)",
+      "Ngāti Kahungunu ki Te Whanganui-a-Orotu",
+      "Ngāti Kahungunu ki Tamatea",
+      "Ngāti Kahungunu ki Tamakinui a Rua",
+      "Ngāti Pāhauwera",
+      "Ngāti Rākaipaaka",
+      "Ngāti Hineuru",
+      "Maungaharuru Tangitū",
+      "Rangitāne o Tamaki nui ā Rua",
+      "Ngāti Ruapani ki Waikaremoana",
+      "Te Hika o Pāpāuma"
+    ],
+    "Taranaki": [
+      "Te Atiawa (Taranaki)",
+      "Ngāti Maru (Taranaki)",
+      "Ngāti Mutunga (Taranaki)",
+      "Ngā Rauru",
+      "Ngā Ruahine",
+      "Ngāti Ruanui",
+      "Ngāti Tama (Taranaki)",
+      "Taranaki",
+      "Tangāhoe",
+      "Pakakohi"
+    ],
+    "Whanganui/Rangitīkei": [
+      "Ngāti Apa (Rangitīkei)",
+      "Te Ati Haunui-a-Pāpārangi",
+      "Ngāti Haua (Taumarunui)",
+      "Ngāti Hauiti (Rangitīkei)",
+      "Ngāti Whitikaupeka (Rangitīkei)",
+      "Ngāi Te Ohuake (Rangitīkei)",
+      "Ngāti Tamakōpiri (Rangitīkei)",
+      "Ngāti Rangi (Ruapehu, Whanganui)",
+      "Uenuku (Ruapehu, Waimarino)",
+      "Tamahaki (Ruapehu, Waimarino)",
+      "Tamakana (Ruapehu, Waimarino)"
+    ],
+    "Manawatū/Horowhenua/Te Whanganui-a-Tara": [
+      "Te Atiawa (Te Whanganui-a-Tara/Wellington)",
+      "Muaūpoko",
+      "Rangitāne (Manawatū)",
+      "Ngāti Raukawa (Horowhenua/Manawatū)",
+      "Ngāti Toarangatira (Te Whanganui-a-Tara/Wellington)",
+      "Te Atiawa ki Whakarongotai",
+      "Ngāti Tama ki Te Upoko o Te Ika (Te Whanganui-a-Tara/Wellington)",
+      "Ngāti Kauwhata",
+      "Ngāti Tukorehe"
+    ],
+    "Te Waipounamu/Wharekauri": [
+      "Te Atiawa (Te Waipounamu/South Island)",
+      "Ngāti Koata",
+      "Ngāti Kuia",
+      "Kāti Māmoe",
+      "Moriori",
+      "Ngāti Mutunga (Wharekauri/Chatham Islands)",
+      "Rangitāne (Te Waipounamu/South Island)",
+      "Ngāti Rārua",
+      "Ngāi Tahu / Kāi Tahu",
+      "Ngāti Tama (Te Waipounamu/South Island)",
+      "Ngāti Toarangatira (Te Waipounamu/South Island)",
+      "Waitaha (Te Waipounamu/South Island)",
+      "Ngāti Apa ki Te Rā Tō"
+    ]
+  },
+  "divisionNote": "Iwi and iwi regions follow the Stats NZ iwi classification (2018): 132 iwi grouped into 11 iwi regions. Iwi are recorded as stated by each scholar.",
+  "map": {
+    "bounds": [
+      [
+        -47.5,
+        166.0
+      ],
+      [
+        -34.0,
+        179.0
+      ]
+    ],
+    "center": [
+      -41.0,
+      173.0
+    ],
+    "zoom": 5
+  },
+  "geojson": {
+    "source": "derived",
+    "file": "/tmp/kit/nz/nz_iwi_regions.geojson",
+    "nameProp": "name",
+    "aliases": {},
+    "attribution": "TBD"
+  },
+  "art": {
+    "header": "img/regional/nzl.webp",
+    "headerCredit": "Ngātokimatawhaorua waka taua at Waitangi, Andy King (CC BY-SA 4.0, Wikimedia Commons)",
+    "flag": "img/regional/flags/nzl.png"
+  },
+  "people": "Māori",
+  "citation": "Vave, R. (2026). Māori Scholar Dashboard. Vave Lab, University of Hawaiʻi at Mānoa.",
+  "intro": "The Māori Scholars Database & Dashboard is a sister project to the Tongan and Fijian Scholars Databases & Dashboards, curated by <a href=\"index.html\">Assistant Professor Ron Vave</a> at the University of Hawaiʻi at Mānoa. It highlights the scholarly research and contributions of Māori postgraduates and researchers, in Aotearoa New Zealand and around the world.",
+  "timezone": "Pacific/Auckland",
+  "aliasExclude": {
+    "District Paternal": [
+      "District Paternal",
+      "Paternal Island"
+    ],
+    "District Maternal": [
+      "District Maternal",
+      "Maternal Island"
+    ],
+    "Paternal Island Division": [
+      "Island Paternal"
+    ],
+    "Maternal Island Division": [
+      "Island Maternal"
+    ],
+    "District": [
+      "District",
+      "Island"
+    ]
+  }
+}
