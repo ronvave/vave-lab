@@ -47,8 +47,8 @@ COUNTRIES = [
     ('PLW', 'Palau', '1aBvlPZfivXMRcG2UfWCojIC_BBBloZHf2khA5qnlHzE', None, 'none'),
     ('COK', 'Cook Islands', '1oPBnQHzjRNnmzS5_md5Lagmk_jQorqCRd3zhyKM1iC8', None, 'none'),
     ('MHL', 'Marshall Islands', '1Ys80AYWishhDSDZFG5B49MfDJopgCmLR3dbSCJqtB5w', None, 'none'),
-    ('FSM', 'Federated States of Micronesia', '1UYhthbTDVosC6_6zcwXH_k2WNjTo1ijs2oYQe8FOzqI', None, 'none'),
-    ('ASM', 'American Samoa', '1wd-i_Fc4dvgGgbt9kAVTJgT9jNC-Auafydg0P7rLB-o', None, 'none'),
+    ('FSM', 'Federated States of Micronesia', '1UYhthbTDVosC6_6zcwXH_k2WNjTo1ijs2oYQe8FOzqI', 'fsm-research-database-master.html', 'live'),
+    ('ASM', 'American Samoa', '1wd-i_Fc4dvgGgbt9kAVTJgT9jNC-Auafydg0P7rLB-o', 'asm-research-database-master.html', 'live'),
     ('HAW', 'Hawaiʻi', '1fgiLq8YG1tfSEcfOZ_XOiUFZkLZ9CH4tQObkROF0_Fw', 'hawaii-research-database-master.html', 'live'),
 ]
 
