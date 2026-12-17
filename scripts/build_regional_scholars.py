@@ -45,7 +45,7 @@ COUNTRIES = [
     ('TUV', 'Tuvalu', '1jvRz1HHK90_6Uk3junJHPS03NqUuGfHO1JUQSpjz2wA', None, 'none'),
     ('KIR', 'Kiribati', '15gmd0Q7NostzeSAZg27fpIoGUDYCE64kGSbYoh-RjqE', None, 'none'),
     ('PLW', 'Palau', '1aBvlPZfivXMRcG2UfWCojIC_BBBloZHf2khA5qnlHzE', None, 'none'),
-    ('COK', 'Cook Islands', '1oPBnQHzjRNnmzS5_md5Lagmk_jQorqCRd3zhyKM1iC8', None, 'none'),
+    ('COK', 'Cook Islands', '1oPBnQHzjRNnmzS5_md5Lagmk_jQorqCRd3zhyKM1iC8', 'cook-research-database-master.html', 'live'),
     ('MHL', 'Marshall Islands', '1Ys80AYWishhDSDZFG5B49MfDJopgCmLR3dbSCJqtB5w', None, 'none'),
     ('FSM', 'Federated States of Micronesia', '1UYhthbTDVosC6_6zcwXH_k2WNjTo1ijs2oYQe8FOzqI', 'fsm-research-database-master.html', 'live'),
     ('ASM', 'American Samoa', '1wd-i_Fc4dvgGgbt9kAVTJgT9jNC-Auafydg0P7rLB-o', 'asm-research-database-master.html', 'live'),
