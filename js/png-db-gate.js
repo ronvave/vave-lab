@@ -65,7 +65,7 @@
   //                                          200,000 iters, 32 bytes)
   var VERIFIER_SALT = new TextEncoder().encode('vavelab-db-verifier-v1');
   var VERIFIER_HASH_HEX =
-    '3fb8b5abb288ebdeaac966f777d03934c95aef2d2ba4d745204cf6a97d25a277';
+    'bdba07f3e8c8efbf37d5bc325a25747f34338bd70887681e30974e65ecc07fca';
 
   // Every file the Papua New Guinean database fetches. Maps the plaintext .json URL
   // that png-database-adapter.js / admin-png-master.js request onto
