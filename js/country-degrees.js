@@ -26,9 +26,11 @@
  *
  * Configured from its own <script> tag:
  *   data-src  snapshot URL (plaintext name; the gate maps it to .enc)
- *   data-pubs Publications snapshot; a thesis title links to the matching
- *             thesis record's URL or DOI (matched by Thesis Publication ID,
- *             or by scholar and title). No link when no record matches.
+ *   data-pubs Publications snapshot; a thesis title links to the degree's
+ *             own Thesis / Repository URL when one is recorded (Admin or an
+ *             approved Update info), otherwise to the matching thesis
+ *             record's URL or DOI (matched by Thesis Publication ID, or by
+ *             scholar and title). No link, and the red flag, when neither.
  */
 (function () {
   'use strict';
@@ -63,7 +65,19 @@
     var t = val(g, 'Thesis / Research Title');
     return /^(not yet verified|not verified|n\/?a|none|unknown|tbc|tba|-+)$/i.test(t) ? '' : t;
   }
+  // The degree's own thesis link (Admin field or an approved Update info
+  // submission): an http(s) URL, or a DOI turned into a doi.org link.
+  function ownLink(g) {
+    var keys = ['Thesis / Repository URL', 'Thesis URL / Handle', 'Repository URL', 'DOI/Handle'];
+    for (var i = 0; i < keys.length; i++) {
+      var v = g[keys[i]] == null ? '' : String(g[keys[i]]).trim();
+      if (/^https?:\/\//i.test(v)) return v;
+      if (/^(doi:\s*)?10\.\d{4,9}\/\S+$/i.test(v)) return 'https://doi.org/' + v.replace(/^doi:\s*/i, '');
+    }
+    return '';
+  }
   function thesisLink(g) {
+    var own = ownLink(g); if (own) return own;
     var id = val(g, 'Thesis Publication ID');
     if (id && THESIS.id[id]) return THESIS.id[id];
     var t = norm(titleOf(g));

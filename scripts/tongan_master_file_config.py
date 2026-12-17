@@ -283,10 +283,10 @@ GRAD_DEGREE_PUBLIC_FIELDS = [
     "Start Year",
     "Finish / Completion Year",
     "Duration (years)",
+    "Thesis / Repository URL",  # thesis link on the card Degrees tab (Ron 2026-12-16)
 ]
 
 GRAD_DEGREE_PRIVATE_FIELDS = [
-    "Thesis / Repository URL",
     "Evidence URL 1",
     "Evidence URL 2",
     "Verification",

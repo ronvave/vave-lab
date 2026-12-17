@@ -207,6 +207,17 @@ def abstract_words(text):
 PLACEHOLDER_TITLE = re.compile(r'^(not yet verified|not verified|n/?a|none|unknown|tbc|tba|-+)$', re.I)
 
 
+def degree_link(r):
+    """Thesis link recorded on the degree row itself (http(s) URL, handle or DOI)."""
+    for k in ('Thesis / Repository URL', 'Thesis URL / Handle', 'Repository URL', 'DOI/Handle'):
+        v = norm(r.get(k))
+        if re.match(r'^https?://', v, re.I):
+            return v
+        if re.match(r'^(doi:\s*)?10\.\d{4,9}/\S+$', v, re.I):
+            return 'https://doi.org/' + re.sub(r'^doi:\s*', '', v, flags=re.I)
+    return ''
+
+
 def degrees_tab(rows, sid, thesis_link):
     """Scholar card Degrees tab (same fields as the country cards' Degrees tab):
     s stage (phd / ms), u university, cn country, y year or 'In progress',
@@ -224,7 +235,9 @@ def degrees_tab(rows, sid, thesis_link):
         m = fold(r.get('Study Mode'))
         m = ('cwr' if re.search(r'research|project|dissertation', m) else 'cw') if m.startswith('coursework') else ('th' if m.startswith('thesis') or t else '')
         tid = norm(r.get('Thesis Publication ID'))
-        lk = (thesis_link.get(tid) or thesis_link.get((sid.upper(), fold(t))) or '') if t else ''
+        # The degree's own thesis link (Admin field / approved Update info) comes
+        # first; otherwise the matching thesis record in Publications.
+        lk = (degree_link(r) or thesis_link.get(tid) or thesis_link.get((sid.upper(), fold(t))) or '') if t else ''
         d = dict(s='phd' if lv in ('P', 'PD') else 'ms',
                  u=norm(first(r, 'C_Uni name', 'Canonical University Name (C_Uni)', 'Institution Name (Current)', 'Institution Name (Original)')),
                  cn=norm(first(r, 'Country', 'University Country')), y=y, q=q[:200], t=t[:400], l=lk, m=m)
