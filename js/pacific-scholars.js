@@ -177,12 +177,12 @@
 
   function readUrl() {
     const p = new URLSearchParams(location.search);
-    if (METRICS[p.get('metric')]) state.metric = p.get('metric');
+    // A1 always opens on Scholars (Ron, 2026-12-17); the toggle is not kept in the URL.
     if (byCode[p.get('country')]) state.sel = p.get('country');
   }
   function writeUrl() {
     const p = new URLSearchParams(location.search);
-    state.metric === 'scholars' ? p.delete('metric') : p.set('metric', state.metric);
+    p.delete('metric');
     state.sel ? p.set('country', state.sel) : p.delete('country');
     const qs = p.toString();
     history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
