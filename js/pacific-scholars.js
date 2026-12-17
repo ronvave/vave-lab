@@ -24,7 +24,9 @@
   const CARD_NAME = { FSM: 'FSM' };
   const CARD_LONG = {};
   // Crop point for each card photo (x y), matched to the approved mock-up.
-  const CARD_FOCUS = { FJI: '40% 50%', TON: '50% 45%', VUT: '45% 55%', SLB: '45% 60%', WSM: '50% 22%', COK: '45% 25%', MHL: '30% 50%', FSM: '55% 45%', TUV: '50% 50%', KIR: '25% 35%', PLW: '50% 60%', HAW: '50% 55%', ASM: '50% 50%', PNG: '60% 60%' };
+  // A1 card photos that differ from the country dashboard header image (Ron, 2026-12-17).
+  const CARD_IMG = { PNG: 'a1b/', ASM: 'a1b/' };
+  const CARD_FOCUS = { FJI: '40% 50%', TON: '50% 45%', VUT: '45% 55%', SLB: '45% 60%', WSM: '50% 22%', COK: '45% 25%', MHL: '30% 50%', FSM: '55% 45%', TUV: '50% 50%', KIR: '25% 35%', PLW: '50% 60%', HAW: '50% 55%', ASM: '40% 62%', PNG: '58% 30%' };
   const METRICS = {
     scholars: { key: 'scholars', label: 'Scholars', unit: 'Indigenous scholars', def: 'Scholars = unique Indigenous scholar on each country\u2019s included roster.' },
     phd: { key: 'phd', label: 'PhDs', unit: 'completed PhDs / doctorates', def: 'PhDs = completed PhD and doctorate degree records held by those scholars.' },
@@ -374,7 +376,7 @@
         </button>
         <div class="ps-b-card__minis">${minis}</div>
         ${btn}
-        ${photo ? `<img class="ps-b-card__photo" src="img/regional/${c.code.toLowerCase()}.webp" alt="" width="240" height="142" loading="lazy" style="object-position:${CARD_FOCUS[c.code] || 'center'}" />` : ''}
+        ${photo ? `<img class="ps-b-card__photo" src="img/regional/${CARD_IMG[c.code] || ''}${c.code.toLowerCase()}.webp" alt="" width="240" height="142" loading="lazy" style="object-position:${CARD_FOCUS[c.code] || 'center'}" />` : ''}
       </li>`;
     }).join('');
     $$('.ps-b-card__sel', ol).forEach(b => b.addEventListener('click', () => select(b.closest('.ps-b-card').dataset.code)));
