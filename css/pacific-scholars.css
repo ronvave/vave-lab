@@ -1138,3 +1138,19 @@ a.ps-b-card__btn:focus-visible { outline: 3px solid #e3a51b; outline-offset: 2px
 .ps-sea__tile--ma { background: linear-gradient(135deg, #1f7ad6, #0f5cb0); }
 .ps-sea__tile--phd { background: linear-gradient(135deg, #e09a22, #b9780f); }
 .ps-sea__tile--pub { background: linear-gradient(135deg, #8a4fc4, #63339a); }
+/* A1 larger text (2026-12-17) */
+.ps-a1img .ps-a1b__title { font-size: 2rem; }
+.ps-a1img .ps-a1b__legend { font-size: 1.08rem; }
+.ps-a1img .ps-a1b__dot { width: 16px; height: 16px; }
+.ps-a1img .ps-a1b__order { font-size: 1.1rem; }
+.ps-a1img .ps-a1b__seg button { font-size: 1.05rem; }
+.ps-a1img .ps-a1b__def { font-size: .95rem; }
+.ps-a1img .ps-b-card__name { font-size: 1.32rem; }
+.ps-a1img .ps-b-card__name--long { font-size: 1.18rem; line-height: 1.15; }
+.ps-a1img .ps-b-card__greet { font-size: 1.02rem; }
+.ps-a1img .ps-b-card__vrow svg { width: 30px; height: 30px; }
+.ps-a1img .ps-b-card__v { font-size: 2.3rem; }
+.ps-a1img .ps-b-card__l { font-size: 1rem; }
+.ps-a1img .ps-b-card__mini { font-size: .86rem; }
+.ps-a1img .ps-b-card__mini b { font-size: 1.32rem; }
+.ps-a1img .ps-b-card__btn { font-size: .95rem; }
