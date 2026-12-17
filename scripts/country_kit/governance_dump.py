@@ -27,16 +27,16 @@ ALIASES = {
     "Title / Salutation": ["Salutation"],
     "Alive / Deceased": ["Living Status"],
     "ORCID / Researcher ID": ["ORCID"],
-    "Paternal Island Division": ["Paternal Iwi Region", "Paternal Region", "Paternal District", "Statistical Region (Paternal)", "Paternal Island Group", "Community Affiliation 1 — State", "Island Paternal"],
-    "District Paternal": ["Iwi Paternal", "Province Paternal", "Paternal County", "Political/Census District (Paternal)", "Paternal Island", "Community Affiliation 1 — Municipality", "Moku Paternal"],
+    "Paternal Island Division": ["Paternal State", "Paternal Iwi Region", "Paternal Region", "Paternal District", "Statistical Region (Paternal)", "Paternal Island Group", "Community Affiliation 1 — State", "Island Paternal"],
+    "District Paternal": ["Paternal Hamlet", "Iwi Paternal", "Province Paternal", "Paternal County", "Political/Census District (Paternal)", "Paternal Island", "Community Affiliation 1 — Municipality", "Moku Paternal"],
     "Specific Island Paternal": ["Specific Island (Paternal)", "Paternal Island", "Community Affiliation 1 — Island / Atoll", "Island Paternal"],
     "Clan Paternal": ["Family / ʻĀiga (Paternal)", "Paternal Island Council / Puna"],
-    "Village/Town Paternal (Kolo)": ["Marae Paternal", "Village Paternal", "Paternal Village", "Village (Paternal)", "Paternal Village / Tapere", "Community Affiliation 1 — Village", "Ahupuaʻa Paternal"],
-    "Maternal Island Division": ["Maternal District", "Statistical Region (Maternal)", "Maternal Island Group", "Community Affiliation 2 — State", "Island Maternal"],
-    "District Maternal": ["Iwi Maternal", "Province Maternal", "Maternal County", "Political/Census District (Maternal)", "Maternal Island", "Community Affiliation 2 — Municipality", "Moku Maternal"],
+    "Village/Town Paternal (Kolo)": ["Marae Paternal", "Village Paternal", "Paternal Village", "Village (Paternal)", "Paternal Village / Tapere", "Community Affiliation 1 — Village", "Ahupuaʻa Paternal", "Paternal Village / Community"],
+    "Maternal Island Division": ["Maternal State", "Maternal District", "Statistical Region (Maternal)", "Maternal Island Group", "Community Affiliation 2 — State", "Island Maternal"],
+    "District Maternal": ["Maternal Hamlet", "Iwi Maternal", "Province Maternal", "Maternal County", "Political/Census District (Maternal)", "Maternal Island", "Community Affiliation 2 — Municipality", "Moku Maternal"],
     "Specific Island Maternal": ["Specific Island (Maternal)", "Maternal Island", "Community Affiliation 2 — Island / Atoll", "Island Maternal"],
     "Clan Maternal": ["Family / ʻĀiga (Maternal)", "Maternal Island Council / Puna"],
-    "Village/Town Maternal (Kolo)": ["Marae Maternal", "Village Maternal", "Maternal Village", "Village (Maternal)", "Maternal Village / Tapere", "Community Affiliation 2 — Village", "Ahupuaʻa Maternal"],
+    "Village/Town Maternal (Kolo)": ["Marae Maternal", "Village Maternal", "Maternal Village", "Village (Maternal)", "Maternal Village / Tapere", "Community Affiliation 2 — Village", "Ahupuaʻa Maternal", "Maternal Village / Community"],
     "Tonga Degree Episodes": ["New Zealand Degree Episodes", "PNG Degree Episodes", "Home-Country Degree Episodes", "Hawaiʻi Degree Episodes"],
     "International Degree Episodes": ["Outside Hawaiʻi Degree Episodes"],
     "Lineage / Provenance Notes": ["Iwi / Provenance Notes", "Home Area / Provenance Notes", "Provenance / Evidence Notes"],
@@ -76,7 +76,7 @@ ALIASES = {
     "Standardized Leadership Category": ["Leadership Category"],
     "Evidence / Notes": ["Evidence"],
     # Research Geography
-    "District": ["Iwi", "Province", "County", "Political/Census District", "Island", "Municipality", "Moku"],
+    "District": ["Hamlet", "Iwi", "Province", "County", "Political/Census District", "Island", "Municipality", "Moku"],
     "Specific Island": ["Island / Geographic Area", "Island", "Island / Atoll", "Hawaiʻi Island"],
     "Village / Town / Site": ["Village / Tapere", "Village / Site", "Ahupuaʻa", "Locality / Site"],
     "Island Division (auto from District)": ["Iwi Region (auto from Iwi)", "Region (auto from Province)", "American Samoa District", "Statistical Region", "Island Group", "State", "Hawaiʻi Island"],
@@ -278,7 +278,7 @@ def build(key: str, dump: Path, cache=None):
                 continue
             if key == "hawaii" and d.get("Moku") and d.get("Hawaiʻi Island"):
                 d = dict(d, Island=f"{d['Moku']} ({d['Hawaiʻi Island']})" if f"{d['Moku']} ({d['Hawaiʻi Island']})" in cfg["districtList"] else d["Moku"])
-            div, dist = canon_place((d.get("Province") if key == "png" else None) or d.get("Island") or d.get("Municipality") or d.get("Island / Atoll")
+            div, dist = canon_place((d.get("Province") if key == "png" else None) or d.get("Hamlet") or d.get("Island") or d.get("Municipality") or d.get("Island / Atoll")
                                     or d.get("Political/Census District"), cfg)
             div2, _ = canon_place(d.get("Island Group") or d.get("State") or d.get("Statistical Region") or d.get("Hawaiʻi Island"), cfg)
             geo_by_pub.setdefault(pid, set()).update(x for x in (div or div2, dist) if x)

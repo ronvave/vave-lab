@@ -1,0 +1,192 @@
+{
+  "key": "plw",
+  "KEY": "PLW",
+  "prefix": "PLW",
+  "iso3": "plw",
+  "iso2": "pw",
+  "masterId": "1aBvlPZfivXMRcG2UfWCojIC_BBBloZHf2khA5qnlHzE",
+  "masterTitle": "Palau Scholarly Database — Master File",
+  "country": "Palau",
+  "countryValue": "Palau",
+  "countryInSentence": "Palau",
+  "countryPossessive": "Palau's",
+  "adjective": "Palauan",
+  "adjectiveUpper": "PALAUAN",
+  "dashboardTitle": "Palau Scholar Dashboard",
+  "partTab": "Part-Palauan",
+  "levels": {
+    "division": {
+      "singular": "State",
+      "plural": "States"
+    },
+    "district": {
+      "singular": "Hamlet",
+      "plural": "Hamlets"
+    },
+    "clan": {
+      "singular": "Clan",
+      "plural": "Clans"
+    },
+    "village": {
+      "singular": "Village / Community",
+      "plural": "Villages / Communities"
+    }
+  },
+  "lineage": {
+    "paternal": "Paternal",
+    "maternal": "Maternal"
+  },
+  "divisions": {
+    "Aimeliik": [
+      "Ngchemiangel",
+      "Medorm",
+      "Elechui",
+      "Ngerkeai",
+      "Imul"
+    ],
+    "Airai": [
+      "Ordome",
+      "Ngerusar",
+      "Ngeruluobel",
+      "Ngetkib",
+      "Oikull",
+      "Ngchesechang"
+    ],
+    "Angaur": [
+      "Rois",
+      "Ngebeianged",
+      "Ngermasech",
+      "Ngerbelau"
+    ],
+    "Hatohobei": [
+      "Hatohobei"
+    ],
+    "Kayangel": [
+      "Dimes",
+      "Dilong"
+    ],
+    "Koror": [
+      "Ngerkesowaol",
+      "Ngerbeched",
+      "Iyebukel",
+      "Meketii",
+      "Medalaii",
+      "Idid",
+      "Ikelau",
+      "Ngerchemai",
+      "Meyuns",
+      "Dngronger",
+      "Ngermid",
+      "Ngerkebesang",
+      "Rock Islands"
+    ],
+    "Melekeok": [
+      "Ngeburch",
+      "Ngeruliang",
+      "Ngermelech",
+      "Ukaeb",
+      "Ngerang",
+      "Ngerubesang",
+      "Melekeok"
+    ],
+    "Ngaraard": [
+      "Chelab",
+      "Choll",
+      "Ngebuked",
+      "Ngkeklau",
+      "Ulimang",
+      "Ngebei"
+    ],
+    "Ngarchelong": [
+      "Iebukel",
+      "Mengellang",
+      "Ngebei (Ngarchelong)",
+      "Ngerbau",
+      "Ollei",
+      "Ngeiungel",
+      "Badrulchau"
+    ],
+    "Ngardmau": [
+      "Ngerutoi",
+      "Ngetbong",
+      "Urdmau"
+    ],
+    "Ngatpang": [
+      "Ngatpang",
+      "Ibobang"
+    ],
+    "Ngchesar": [
+      "Ngchesar",
+      "Ngeriungs",
+      "Ngerngesang",
+      "Ngerkesou",
+      "Ngersuul",
+      "Ngeruikl"
+    ],
+    "Ngeremlengui": [
+      "Imeong",
+      "Ngchemesed",
+      "Ngermetengel",
+      "Ngereklengon",
+      "Ngerutchei"
+    ],
+    "Ngiwal": [
+      "Ngellau",
+      "Ngercheluuk",
+      "Ngermechau",
+      "Ngersngai"
+    ],
+    "Peleliu": [
+      "Ngerdelolk",
+      "Ngesias",
+      "Ngerchol",
+      "Ngerkeiukl",
+      "Teliu"
+    ],
+    "Sonsorol": [
+      "Sonsorol"
+    ]
+  },
+  "divisionNote": "States come from the Palau Master Lookups tab (2020 Census of Population and Housing). Hamlets come from the SPC Pacific Data Hub boundaries.",
+  "map": {
+    "bounds": [
+      [
+        2.8,
+        131.1
+      ],
+      [
+        8.2,
+        134.8
+      ]
+    ],
+    "center": [
+      7.4,
+      134.5
+    ],
+    "zoom": 9
+  },
+  "geojson": {
+    "source": "geoboundaries",
+    "file": "/tmp/kit/gb_PLW_2.json",
+    "nameProp": "shapeName",
+    "aliases": {
+      "Idid 03": "Idid",
+      "Hatohobei + Helens Reef": "Hatohobei",
+      "Sonsorol + Pulo Anna + Merir": "Sonsorol",
+      "Negerubesang": "Ngerubesang",
+      "Pulo Anna": "Sonsorol",
+      "Tobi": "Hatohobei"
+    },
+    "attribution": "geoBoundaries Open Database (William & Mary geoLab), Palau ADM2 from SPC Pacific Data Hub, CC BY 3.0 IGO."
+  },
+  "art": {
+    "header": "img/regional/plw.webp",
+    "headerCredit": "Rock Islands near German Channel, Palau, Matt Kieffer, CC BY-SA 2.0 (Wikimedia Commons)",
+    "flag": "img/regional/flags/plw.png"
+  },
+  "people": "Palauan",
+  "genderLabels": null,
+  "citation": "Vave, R. (2026). Palau Scholar Dashboard. Vave Lab, University of Hawaiʻi at Mānoa.",
+  "intro": "The Palau Scholars Database & Dashboard is a sister project to the Tongan and Fijian Scholars Databases & Dashboards, curated by <a href=\"index.html\">Assistant Professor Ron Vave</a> at the University of Hawaiʻi at Mānoa. It highlights the scholarly research and contributions of Palauan postgraduates and researchers, in Palau and around the world.",
+  "timezone": "Pacific/Palau"
+}
