@@ -151,14 +151,21 @@ def _sa_service():
 
 def fetch(master_id: str, sheet: str):
     if os.environ.get("GOOGLE_SERVICE_ACCOUNT_JSON"):
-        try:
-            res = _sa_service().spreadsheets().values().get(
-                spreadsheetId=master_id, range=sheet, majorDimension="ROWS",
-                valueRenderOption="FORMATTED_VALUE").execute()
-        except Exception as e:  # missing tab -> None, like the gws path
-            if "Unable to parse range" in str(e):
-                return None
-            raise
+        import time
+        for attempt in range(6):
+            try:
+                res = _sa_service().spreadsheets().values().get(
+                    spreadsheetId=master_id, range=sheet, majorDimension="ROWS",
+                    valueRenderOption="FORMATTED_VALUE").execute()
+                break
+            except Exception as e:  # missing tab -> None, like the gws path
+                if "Unable to parse range" in str(e):
+                    return None
+                # Per-minute read quota: wait and retry instead of failing.
+                if ("429" in str(e) or "RATE_LIMIT" in str(e)) and attempt < 5:
+                    time.sleep(20 * (attempt + 1))
+                    continue
+                raise
         return res.get("values", [])
     params = json.dumps({"spreadsheetId": master_id, "range": sheet, "majorDimension": "ROWS",
                          "valueRenderOption": "FORMATTED_VALUE"})
