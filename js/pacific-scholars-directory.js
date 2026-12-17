@@ -28,7 +28,8 @@
     MHL: { label: 'Marshallese Scholar', from: '#B48CE6', to: '#7c4dbd', ink: '#fff' },
     FSM: { label: 'Micronesian Scholar', from: '#0e7490', to: '#062f35', ink: '#fff' },
     HAW: { label: 'Native Hawaiian Scholar', from: '#c0392b', to: '#7f1d12', ink: '#fff' },
-    ASM: { label: 'American Samoan Scholar', from: '#1f4e9c', to: '#0b2350', ink: '#fff' }
+    ASM: { label: 'American Samoan Scholar', from: '#1f4e9c', to: '#0b2350', ink: '#fff' },
+    PNG: { label: 'Papua New Guinean Scholar', from: '#6b7f1f', to: '#2f3a0a', ink: '#fff' }
   };
   // Share copies this link: the scholar's card on the regional dashboard, with
   // Explain their research opened (after the regional passcode).

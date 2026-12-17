@@ -1,0 +1,168 @@
+{
+  "key": "png",
+  "KEY": "PNG",
+  "prefix": "PNG",
+  "iso3": "png",
+  "iso2": "pg",
+  "masterId": "1Bi_gRNa42r1MiDOODuGmpDp7kx5jGhIW2u_7J_qbRrA",
+  "masterTitle": "PNG_Master_file",
+  "country": "Papua New Guinea",
+  "countryValue": "Papua New Guinea",
+  "countryInSentence": "Papua New Guinea",
+  "countryPossessive": "Papua New Guinea's",
+  "adjective": "Papua New Guinean",
+  "adjectiveUpper": "PAPUA NEW GUINEAN",
+  "dashboardTitle": "Papua New Guinean Scholar Dashboard",
+  "partTab": "Part-Papua New Guinean",
+  "levels": {
+    "division": {
+      "singular": "Region",
+      "plural": "Regions"
+    },
+    "district": {
+      "singular": "Province",
+      "plural": "Provinces"
+    },
+    "clan": {
+      "singular": "Lineage",
+      "plural": "Lineages"
+    },
+    "village": {
+      "singular": "Village",
+      "plural": "Villages"
+    }
+  },
+  "lineage": {
+    "paternal": "Paternal",
+    "maternal": "Maternal"
+  },
+  "divisions": {
+    "Southern": [
+      "Central",
+      "Gulf",
+      "Milne Bay",
+      "Oro (Northern)",
+      "Western (Fly)",
+      "National Capital District"
+    ],
+    "Highlands": [
+      "Chimbu (Simbu)",
+      "Eastern Highlands",
+      "Enga",
+      "Hela",
+      "Jiwaka",
+      "Southern Highlands",
+      "Western Highlands"
+    ],
+    "Momase": [
+      "East Sepik",
+      "Madang",
+      "Morobe",
+      "Sandaun (West Sepik)"
+    ],
+    "Islands": [
+      "East New Britain",
+      "Manus",
+      "New Ireland",
+      "West New Britain",
+      "Autonomous Region of Bougainville"
+    ]
+  },
+  "divisionNote": "Regions and provinces follow the 22 provinces of Papua New Guinea (including the National Capital District and the Autonomous Region of Bougainville), grouped into the Southern, Highlands, Momase and Islands regions.",
+  "map": {
+    "bounds": [
+      [
+        -11.8,
+        140.8
+      ],
+      [
+        -0.8,
+        159.6
+      ]
+    ],
+    "center": [
+      -6.3,
+      147.5
+    ],
+    "zoom": 6
+  },
+  "geojson": {
+    "source": "geoboundaries",
+    "file": "/tmp/kit/png/png_adm1.geojson",
+    "nameProp": "shapeName",
+    "aliases": {
+      "Central Province": "Central",
+      "Gulf Province": "Gulf",
+      "Milne Bay Province": "Milne Bay",
+      "Northern (Oro) Province": "Oro (Northern)",
+      "Oro": "Oro (Northern)",
+      "Northern": "Oro (Northern)",
+      "Northern Province": "Oro (Northern)",
+      "Oro Province": "Oro (Northern)",
+      "Western Province": "Western (Fly)",
+      "Western": "Western (Fly)",
+      "Fly": "Western (Fly)",
+      "NCD": "National Capital District",
+      "Port Moresby": "National Capital District",
+      "Chimbu (Simbu) Province": "Chimbu (Simbu)",
+      "Chimbu": "Chimbu (Simbu)",
+      "Simbu": "Chimbu (Simbu)",
+      "Eastern Highlands Province": "Eastern Highlands",
+      "Enga Province": "Enga",
+      "Hela Province": "Hela",
+      "Jiwaka Province": "Jiwaka",
+      "Southern Highlands Province": "Southern Highlands",
+      "Western Highlands Province": "Western Highlands",
+      "East Sepik Province": "East Sepik",
+      "Madang Province": "Madang",
+      "Morobe Province": "Morobe",
+      "West Sepik (Sandaun) Province": "Sandaun (West Sepik)",
+      "Sandaun": "Sandaun (West Sepik)",
+      "West Sepik": "Sandaun (West Sepik)",
+      "East New Britain Province": "East New Britain",
+      "Manus Province": "Manus",
+      "New Ireland Province": "New Ireland",
+      "West New Britain Province": "West New Britain",
+      "Bougainville": "Autonomous Region of Bougainville",
+      "North Solomons": "Autonomous Region of Bougainville",
+      "AROB": "Autonomous Region of Bougainville",
+      "Southern Region": "Southern",
+      "Papuan": "Southern",
+      "Papua Region": "Southern",
+      "Highlands Region": "Highlands",
+      "Momase Region": "Momase",
+      "Islands Region": "Islands",
+      "New Guinea Islands": "Islands"
+    },
+    "attribution": "geoBoundaries gbOpen PNG ADM1 (Papua New Guinea National Statistics Office, OCHA ROAP), CC BY 3.0 IGO."
+  },
+  "art": {
+    "header": "img/regional/png.webp",
+    "headerCredit": "Canoes on the Sepik River, David Bacon (CC BY 2.0, Wikimedia Commons)",
+    "flag": "img/regional/flags/png.png"
+  },
+  "people": "Papua New Guinean",
+  "citation": "Vave, R. (2026). Papua New Guinean Scholar Dashboard. Vave Lab, University of Hawaiʻi at Mānoa.",
+  "intro": "The Papua New Guinean Scholars Database & Dashboard is a sister project to the Tongan and Fijian Scholars Databases & Dashboards, curated by <a href=\"index.html\">Assistant Professor Ron Vave</a> at the University of Hawaiʻi at Mānoa. It highlights the scholarly research and contributions of Papua New Guinean postgraduates and researchers, in Papua New Guinea and around the world.",
+  "timezone": "Pacific/Port_Moresby",
+  "aliasExclude": {
+    "District Paternal": [
+      "District Paternal",
+      "Paternal Island"
+    ],
+    "District Maternal": [
+      "District Maternal",
+      "Maternal Island"
+    ],
+    "Paternal Island Division": [
+      "Island Paternal"
+    ],
+    "Maternal Island Division": [
+      "Island Maternal"
+    ],
+    "District": [
+      "District",
+      "Island"
+    ]
+  }
+}

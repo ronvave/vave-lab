@@ -27,20 +27,20 @@ ALIASES = {
     "Title / Salutation": ["Salutation"],
     "Alive / Deceased": ["Living Status"],
     "ORCID / Researcher ID": ["ORCID"],
-    "Paternal Island Division": ["Paternal District", "Statistical Region (Paternal)", "Paternal Island Group", "Community Affiliation 1 — State", "Island Paternal"],
-    "District Paternal": ["Paternal County", "Political/Census District (Paternal)", "Paternal Island", "Community Affiliation 1 — Municipality", "Moku Paternal"],
+    "Paternal Island Division": ["Paternal Region", "Paternal District", "Statistical Region (Paternal)", "Paternal Island Group", "Community Affiliation 1 — State", "Island Paternal"],
+    "District Paternal": ["Province Paternal", "Paternal County", "Political/Census District (Paternal)", "Paternal Island", "Community Affiliation 1 — Municipality", "Moku Paternal"],
     "Specific Island Paternal": ["Specific Island (Paternal)", "Paternal Island", "Community Affiliation 1 — Island / Atoll", "Island Paternal"],
     "Clan Paternal": ["Family / ʻĀiga (Paternal)", "Paternal Island Council / Puna"],
-    "Village/Town Paternal (Kolo)": ["Paternal Village", "Village (Paternal)", "Paternal Village / Tapere", "Community Affiliation 1 — Village", "Ahupuaʻa Paternal"],
+    "Village/Town Paternal (Kolo)": ["Village Paternal", "Paternal Village", "Village (Paternal)", "Paternal Village / Tapere", "Community Affiliation 1 — Village", "Ahupuaʻa Paternal"],
     "Maternal Island Division": ["Maternal District", "Statistical Region (Maternal)", "Maternal Island Group", "Community Affiliation 2 — State", "Island Maternal"],
-    "District Maternal": ["Maternal County", "Political/Census District (Maternal)", "Maternal Island", "Community Affiliation 2 — Municipality", "Moku Maternal"],
+    "District Maternal": ["Province Maternal", "Maternal County", "Political/Census District (Maternal)", "Maternal Island", "Community Affiliation 2 — Municipality", "Moku Maternal"],
     "Specific Island Maternal": ["Specific Island (Maternal)", "Maternal Island", "Community Affiliation 2 — Island / Atoll", "Island Maternal"],
     "Clan Maternal": ["Family / ʻĀiga (Maternal)", "Maternal Island Council / Puna"],
-    "Village/Town Maternal (Kolo)": ["Maternal Village", "Village (Maternal)", "Maternal Village / Tapere", "Community Affiliation 2 — Village", "Ahupuaʻa Maternal"],
-    "Tonga Degree Episodes": ["Home-Country Degree Episodes", "Hawaiʻi Degree Episodes"],
+    "Village/Town Maternal (Kolo)": ["Village Maternal", "Maternal Village", "Village (Maternal)", "Maternal Village / Tapere", "Community Affiliation 2 — Village", "Ahupuaʻa Maternal"],
+    "Tonga Degree Episodes": ["PNG Degree Episodes", "Home-Country Degree Episodes", "Hawaiʻi Degree Episodes"],
     "International Degree Episodes": ["Outside Hawaiʻi Degree Episodes"],
-    "Lineage / Provenance Notes": ["Provenance / Evidence Notes"],
-    "Linked Tongan Scholar Count": ["Linked Native Hawaiian Scholar Count"],
+    "Lineage / Provenance Notes": ["Home Area / Provenance Notes", "Provenance / Evidence Notes"],
+    "Linked Tongan Scholar Count": ["Linked Papua New Guinean Scholar Count", "Linked Native Hawaiian Scholar Count"],
     "Identity Source ID": ["Identity Source ID", "Identity Source URL"],
     # Graduate Degrees
     "Degree Stage": ["Stage", "Degree Level"],
@@ -49,7 +49,7 @@ ALIASES = {
     "C_Uni name": ["Current Institution Name", "Canonical University Name (C_Uni)"],
     "O_Uni name": ["Original Institution Name", "Original University Name (O_Uni)"],
     "Country": ["University Country", "Country", "Institution Country"],
-    "International from Tonga?": ["International?", "Outside Hawaiʻi?"],
+    "International from Tonga?": ["International from PNG?", "International?", "Outside Hawaiʻi?"],
     # Samoa keeps degree years in "End Year" (filled for every dated degree);
     # its later "Completion Year" column is only a fallback.
     "Finish / Completion Year": ["End Year", "Completion Year"],
@@ -63,8 +63,8 @@ ALIASES = {
     "Journal / Book Title": ["Journal / Publisher", "Container / Journal"],
     "Publisher / Institution / School": ["Publisher / Institution"],
     "URL": ["Primary URL"],
-    "Tagged Tonga?": ["About Country?", "Tagged Hawaiʻi?"],
-    "Tagged Tongan?": ["Verified Indigenous Scholar Linked?", "Tagged Native Hawaiian?"],
+    "Tagged Tonga?": ["Tagged PNG?", "About Country?", "Tagged Hawaiʻi?"],
+    "Tagged Tongan?": ["Tagged Papua New Guinean?", "Verified Indigenous Scholar Linked?", "Tagged Native Hawaiian?"],
     "Bibliographic Lead Author": ["Lead Author Name"],
     "Deduplication Key": ["Dedup Key"],
     "Discovery / Source URL": ["Discovery URL"],
@@ -76,10 +76,10 @@ ALIASES = {
     "Standardized Leadership Category": ["Leadership Category"],
     "Evidence / Notes": ["Evidence"],
     # Research Geography
-    "District": ["County", "Political/Census District", "Island", "Municipality", "Moku"],
+    "District": ["Province", "County", "Political/Census District", "Island", "Municipality", "Moku"],
     "Specific Island": ["Island / Geographic Area", "Island", "Island / Atoll", "Hawaiʻi Island"],
     "Village / Town / Site": ["Village / Tapere", "Village / Site", "Ahupuaʻa", "Locality / Site"],
-    "Island Division (auto from District)": ["American Samoa District", "Statistical Region", "Island Group", "State", "Hawaiʻi Island"],
+    "Island Division (auto from District)": ["Region (auto from Province)", "American Samoa District", "Statistical Region", "Island Group", "State", "Hawaiʻi Island"],
     # Institutions
     "Institution": ["Canonical Name", "Canonical Institution (C_Uni)", "Institution"],
     # Samoa-native layout
@@ -271,7 +271,7 @@ def build(key: str, dump: Path, cache=None):
                 continue
             if key == "hawaii" and d.get("Moku") and d.get("Hawaiʻi Island"):
                 d = dict(d, Island=f"{d['Moku']} ({d['Hawaiʻi Island']})" if f"{d['Moku']} ({d['Hawaiʻi Island']})" in cfg["districtList"] else d["Moku"])
-            div, dist = canon_place(d.get("Island") or d.get("Municipality") or d.get("Island / Atoll")
+            div, dist = canon_place((d.get("Province") if key == "png" else None) or d.get("Island") or d.get("Municipality") or d.get("Island / Atoll")
                                     or d.get("Political/Census District"), cfg)
             div2, _ = canon_place(d.get("Island Group") or d.get("State") or d.get("Statistical Region") or d.get("Hawaiʻi Island"), cfg)
             geo_by_pub.setdefault(pid, set()).update(x for x in (div or div2, dist) if x)
@@ -319,7 +319,7 @@ def build(key: str, dump: Path, cache=None):
                 n_in += 1
                 row = []
                 for h in header_t:
-                    cands = [h] + [c for c in ALIASES.get(h, []) if c not in cfg.get("aliasExclude", {}).get(h, [])]
+                    cands = [c for c in [h] + ALIASES.get(h, []) if c not in cfg.get("aliasExclude", {}).get(h, [])]
                     v = ""
                     for c in cands:
                         if c in d and str(d[c]).strip():
@@ -345,6 +345,10 @@ def build(key: str, dump: Path, cache=None):
                     rec["Island Division (auto from District)"] = dv or div
                 if tsheet == "Publications":
                     tags = set(geo_by_pub.get(rec.get("Publication ID / BibTeX Key", ""), set()))
+                    if key == "png":
+                        # PNG Master keeps one Yes column per province (title keyword match).
+                        tags |= {lab for lab in cfg["districtList"] if str(d.get(lab, "")).strip().lower() in ("yes", "true")}
+                        tags |= {cfg["districtToDiv"][t] for t in list(tags) if t in cfg["districtToDiv"]}
                     if key == "hawaii":
                         # Hawaiʻi Master keeps one Yes/No column per island.
                         tags |= {lab for lab in cfg["divisionList"]

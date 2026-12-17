@@ -19,6 +19,7 @@ on:
       - Refresh Cook Islands Master File snapshot
       - Refresh FSM Master File snapshot
       - Refresh American Samoan Master File snapshot
+      - Refresh Papua New Guinean Master File snapshot
     types: [completed]
     branches: [main]
 
