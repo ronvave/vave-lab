@@ -50,13 +50,14 @@ COUNTRIES = [
     ('FSM', 'Federated States of Micronesia', '1UYhthbTDVosC6_6zcwXH_k2WNjTo1ijs2oYQe8FOzqI', 'fsm-research-database-master.html', 'live'),
     ('ASM', 'American Samoa', '1wd-i_Fc4dvgGgbt9kAVTJgT9jNC-Auafydg0P7rLB-o', 'asm-research-database-master.html', 'live'),
     ('PNG', 'Papua New Guinea', '1Bi_gRNa42r1MiDOODuGmpDp7kx5jGhIW2u_7J_qbRrA', 'png-research-database-master.html', 'live'),
+    ('NZL', 'New Zealand', '1cQTLQPcNs0yIKYLbnhDhaS5uEgnJNMoFJGxKiQoRZEA', 'nz-research-database-master.html', 'live'),
     ('HAW', 'Hawaiʻi', '1fgiLq8YG1tfSEcfOZ_XOiUFZkLZ9CH4tQObkROF0_Fw', 'hawaii-research-database-master.html', 'live'),
 ]
 
 # Countries read through their own public-release gate (scripts/country_kit/
 # governance_dump.py) instead of the raw Master tabs, so the Regional bundle
 # only ever sees rows and fields the country dashboard itself publishes.
-GATED = {'HAW': 'hawaii', 'ASM': 'asm', 'PNG': 'png'}
+GATED = {'HAW': 'hawaii', 'ASM': 'asm', 'PNG': 'png', 'NZL': 'nz'}
 REGIONAL_TABS = ('Scholars', 'Graduate Degrees', 'Publications', 'Authorship', 'Positions', 'Institutions', 'News')
 
 # October 5 2026, 9 am HST checkpoint (from the tabulated summary image).
@@ -235,7 +236,7 @@ def roster(code, dump):
             part_ids |= {norm(r.get('Scholar ID')) for r in table(dump, sheet, 'Scholar ID')}
     for r in S:
         sid = norm(r.get('Scholar ID'))
-        if not re.match(r'^[A-Z]{3}-S\d+$', sid):
+        if not re.match(r'^[A-Z]{2,3}-S-?\d+$', sid):
             excluded_reason['malformed Scholar ID'] += 1
             continue
         if code == 'FJI':
@@ -251,6 +252,13 @@ def roster(code, dump):
             # Approved + verified identity); mirror the dashboard's count rule.
             if 'excluded from indigenous native hawaiian counts' in fold(r.get('Roster Tier')):
                 excluded_reason['Retained profile; excluded from Indigenous Native Hawaiian counts'] += 1
+                continue
+        elif code == 'NZL':
+            # Owner decision 2026-12-17: New Zealand counts scholars whose
+            # identity is Verified or Source reviewed (the NZ Master's status).
+            st = fold(r.get('Identity Verification Status'))
+            if not (st.startswith('verified') or st == 'source reviewed') or fold(r.get('Review Status')) == 'excluded':
+                excluded_reason['Identity not Verified / Source reviewed, or Excluded'] += 1
                 continue
         elif code in ('SLB', 'WSM'):
             if fold(r.get('Inclusion Status')) != 'included':

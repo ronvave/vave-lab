@@ -29,7 +29,8 @@
     FSM: { label: 'Micronesian Scholar', from: '#0e7490', to: '#062f35', ink: '#fff' },
     HAW: { label: 'Native Hawaiian Scholar', from: '#c0392b', to: '#7f1d12', ink: '#fff' },
     ASM: { label: 'American Samoan Scholar', from: '#1f4e9c', to: '#0b2350', ink: '#fff' },
-    PNG: { label: 'Papua New Guinean Scholar', from: '#6b7f1f', to: '#2f3a0a', ink: '#fff' }
+    PNG: { label: 'Papua New Guinean Scholar', from: '#6b7f1f', to: '#2f3a0a', ink: '#fff' },
+    NZL: { label: 'M\u0101ori Scholar', from: '#4a4a4a', to: '#141414', ink: '#fff' }
   };
   // Share copies this link: the scholar's card on the regional dashboard, with
   // Explain their research opened (after the regional passcode).
@@ -497,7 +498,7 @@
   const toast = msg => { const t = q('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 3600); };
 
   function readHash() {
-    const m = /(?:^|[#&])dir=([A-Z]{3}-S\d+)/i.exec(location.hash);
+    const m = /(?:^|[#&])dir=([A-Z]{2,3}-S-?\d+)/i.exec(location.hash);
     return m && S.some(s => s.id === m[1].toUpperCase()) ? m[1].toUpperCase() : '';
   }
   function clearHash() {

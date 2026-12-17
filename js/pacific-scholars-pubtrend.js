@@ -10,8 +10,8 @@
    as "not recorded", never as zero. No CSV download. */
 (function () {
   'use strict';
-  const COLORS = { FJI: '#2f86d6', TON: '#e0464f', SLB: '#14a99a', VUT: '#e9a40f', WSM: '#3a63d8', FSM: '#7b4fd8', KIR: '#13a9c4', MHL: '#d93a7a', TUV: '#22a663', COK: '#a463e6', PLW: '#ef7d1a', HAW: '#c0602f', ASM: '#1f4e9c', PNG: '#6b7f1f' };
-  const SHORT = { FJI: 'Fiji', TON: 'Tonga', SLB: 'Solomon Is.', VUT: 'Vanuatu', WSM: 'Samoa', FSM: 'FSM', KIR: 'Kiribati', MHL: 'Marshall Is.', TUV: 'Tuvalu', COK: 'Cook Is.', PLW: 'Palau', HAW: 'Hawaiʻi', ASM: 'Am. Samoa', PNG: 'PNG' };
+  const COLORS = { FJI: '#2f86d6', TON: '#e0464f', SLB: '#14a99a', VUT: '#e9a40f', WSM: '#3a63d8', FSM: '#7b4fd8', KIR: '#13a9c4', MHL: '#d93a7a', TUV: '#22a663', COK: '#a463e6', PLW: '#ef7d1a', HAW: '#c0602f', ASM: '#1f4e9c', PNG: '#6b7f1f', NZL: '#3d3d3d' };
+  const SHORT = { FJI: 'Fiji', TON: 'Tonga', SLB: 'Solomon Is.', VUT: 'Vanuatu', WSM: 'Samoa', FSM: 'FSM', KIR: 'Kiribati', MHL: 'Marshall Is.', TUV: 'Tuvalu', COK: 'Cook Is.', PLW: 'Palau', HAW: 'Hawaiʻi', ASM: 'Am. Samoa', PNG: 'PNG', NZL: 'NZ (M\u0101ori)' };
   const TYPES = ['PhD thesis', "Master's thesis", 'Journal article', 'Book chapter', 'Book', 'Report'];
   const ROLE_TXT = { lead: 'Indigenous lead author', coauth: 'Indigenous coauthor', either: 'either role', all: 'all authors' };
   const DEG = { all: [0, 1, 2], mp: [0, 1], m: [1], p: [0] };
