@@ -74,15 +74,15 @@
   const SHARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>';
 
   let root, S = [], P = [], X = {}, C = {}, order = [], shown = [], page = 1;
-  const F = { country: '', disc: '', degree: '', gender: '', work: '', region: '', sector: '', expl: '', q: '', only: '' };
+  const F = { country: '', disc: '', degree: '', gender: '', work: '', region: '', sector: '', expl: '', name: '', q: '', only: '' };
   let SORT = 'pubs';
   // Concept-aware search (js/scholar-search.js): exact toggle, removed chips, tips open.
   const SS = window.ScholarSearch;
   const XQ = { exact: false, off: new Set(), tips: false };
   const parseQ = () => SS.parse(F.q, XQ);
   const SORT_LABEL = { pubs: 'Sorted by publications, most first', fa: 'Sorted by first-authored publications, most first', name: 'Sorted by name, A to Z', country: 'Sorted by country, then publications' };
-  const LABEL = { country: 'Country', disc: 'Discipline', degree: 'Degree', gender: 'Gender', work: 'Work region', region: 'Study region', sector: 'Sector', expl: 'Research explanation', q: 'Search', only: 'Shared scholar' };
-  const IDS = { country: 'f-country', disc: 'f-disc', degree: 'f-degree', gender: 'f-gender', sector: 'f-sector', expl: 'f-expl', q: 'q' };
+  const LABEL = { country: 'Country', disc: 'Discipline', degree: 'Degree', gender: 'Gender', work: 'Work region', region: 'Study region', sector: 'Sector', expl: 'Research explanation', name: 'Name', q: 'Keywords', only: 'Shared scholar' };
+  const IDS = { country: 'f-country', disc: 'f-disc', degree: 'f-degree', gender: 'f-gender', sector: 'f-sector', expl: 'f-expl', name: 'name', q: 'q' };
   const MENUS = { work: 'm-work', region: 'm-region' };   // Region -> Country fly-out menus
   const NONE = '__none';
   const q = id => root.querySelector('#psd-' + id);
@@ -105,7 +105,7 @@
   function hay(s) {
     if (s._h) return s._h;
     const L = LOCAL[s.c];
-    const parts = [s.sal, s.n, C[s.c].name, s.inst, s.dept, s.role, s.geo, L && s.loc ? L.fmt(s.loc) : '', s.fld, ...(s.s || []), ...(s.p || []).map(i => P[i].ti), ...(s.p || []).map(i => P[i].k), ...((X[s.id] || {}).kw || [])];
+    const parts = [C[s.c].name, s.inst, s.dept, s.role, s.geo, L && s.loc ? L.fmt(s.loc) : '', s.fld, ...(s.s || []), ...(s.p || []).map(i => P[i].ti), ...(s.p || []).map(i => P[i].k), ...((X[s.id] || {}).kw || [])];
     return (s._h = fold(parts.filter(Boolean).join(' ')));
   }
   function match(s) {
@@ -121,6 +121,7 @@
     if (F.region && !(F.region.includes('|') ? (s.sc || []).includes(F.region) : (s.r || []).includes(F.region))) return false;
     if (F.sector && s.sec !== F.sector) return false;
     if (F.expl) { const has = !!(X[s.id] && String(X[s.id].sm || '').trim()); if ((F.expl === 'yes') !== has) return false; }
+    if (F.name) { const nm = s._nm || (s._nm = fold([s.sal, s.n].filter(Boolean).join(' '))); if (!fold(F.name).split(/\s+/).filter(Boolean).every(w => nm.includes(w))) return false; }
     if (F.q) { if (!SS.test(hay(s), parseQ())) return false; }
     return true;
   }
@@ -518,7 +519,7 @@
     const withEx = S.filter(s => X[s.id] && String(X[s.id].sm || '').trim()).length;
     if (q('f-expl')) q('f-expl').innerHTML = `<option value="">All scholars</option><option value="yes">Explanation recorded (${withEx.toLocaleString()})</option><option value="no">Not yet recorded (${(S.length - withEx).toLocaleString()})</option>`;
     if (q('sort')) q('sort').addEventListener('change', e => { SORT = e.target.value; render(); });
-    for (const [k, id] of Object.entries(IDS)) q(id).addEventListener(k === 'q' ? 'input' : 'change', e => { F[k] = e.target.value.trim(); F.only = ''; clearHash(); render(); });
+    for (const [k, id] of Object.entries(IDS)) q(id).addEventListener(k === 'q' || k === 'name' ? 'input' : 'change', e => { F[k] = e.target.value.trim(); F.only = ''; clearHash(); render(); });
     q('clear').addEventListener('click', () => { for (const [k, id] of Object.entries(IDS)) { F[k] = ''; q(id).value = ''; } F.work = F.region = ''; F.only = ''; clearHash(); render(); });
     q('chips').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (!b) return; const k = b.dataset.rm; F[k] = ''; if (IDS[k]) q(IDS[k]).value = ''; if (k === 'only') clearHash(); render(); });
     q('pager').addEventListener('click', e => {

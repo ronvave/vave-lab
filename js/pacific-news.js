@@ -338,7 +338,7 @@
 
   function openCard(it) {
     var panel = document.getElementById('ps-dir-panel');
-    var input = document.getElementById('psd-q');
+    var input = document.getElementById('psd-name');
     if (!input) return;
     input.value = it.full || it.name;
     input.dispatchEvent(new Event('input', { bubbles: true }));
