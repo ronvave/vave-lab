@@ -350,7 +350,7 @@
     const max = Math.max(1, ...list.map(c => c[m.key] || 0));
     ol.setAttribute('aria-label', `Countries in descending order of ${m.unit}`);
     // A1 count in the toggle label (yellow) and a 1..n rank badge on each card for the
-    // selected measure. Equal values share a rank (5th, 5th, 7th). Countries without a
+    // selected measure. Equal values share a rank and the next value takes the next number (5th, 5th, 6th). Countries without a
     // value for that measure get no rank.
     const n1 = $('#ps-a1-n'); if (n1 && olSel === '#ps-cards') n1.textContent = `${list.length} countries`;
     const vals = list.map(c => c[m.key]).filter(x => x != null);
@@ -369,7 +369,7 @@
         : c.dashboardStatus === 'development'
           ? '<span class="ps-b-card__btn ps-b-card__btn--dev">In development</span>'
           : '<span class="ps-b-card__btn ps-b-card__btn--none">No dashboard yet</span>';
-      const rank = v == null ? 0 : vals.filter(x => x > v).length + 1;
+      const rank = v == null ? 0 : new Set(vals.filter(x => x > v)).size + 1;
       const on = state.sel === c.code;
       return `<li class="ps-b-card${on ? ' is-selected' : ''}${state.sel && !on ? ' is-dim' : ''}${c.code === 'VUT' ? ' ps-b-card--darktext' : ''}" data-code="${c.code}" style="--c:${COLORS[c.code]}">
         <button type="button" class="ps-b-card__sel" aria-pressed="${on}" aria-label="${rank ? `Rank ${rank} of ${list.filter(x => x[m.key] != null).length}` : 'Not ranked'}: ${esc(c.name)}, ${valText} ${esc(m.unit)}. ${on ? 'Selected; activate to clear filter' : 'Activate to filter dashboard'}">
