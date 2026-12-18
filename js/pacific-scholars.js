@@ -231,9 +231,9 @@
       ['sch', ICONS.people, fmt(t.scholars), 'Indigenous scholars'],
       ['ma', ICONS.cap, fmt(t.masters), "Completed Master's"],
       ['phd', ICONS.cap, fmt(t.phd), 'Completed PhDs'],
-      ['pub', ICONS.doc, fmt(D.regional.uniqueIndigenousPubs), 'Indigenous authored publications'],
       // Total = Panel E's own list, so the two always match; filled in once Panel E loads.
       ['all', ICONS.book, '<span id="ps-kpi-allpubs">\u2026</span>', 'Total publications'],
+      ['pub', ICONS.doc, fmt(D.regional.uniqueIndigenousPubs), 'Indigenous authored publications'],
     ];
     el.innerHTML = items.map(([k, i, v, l]) => `<div class="ps-sea__tile ps-sea__tile--${k}">${i}<dt class="ps-sr">${esc(l)}</dt><dd><span class="ps-sea__v">${v}</span><span class="ps-sea__l">${esc(l)}</span></dd></div>`).join('');
     renderKpiAllPubs();
