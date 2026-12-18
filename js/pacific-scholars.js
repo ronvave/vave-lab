@@ -349,6 +349,10 @@
     const list = sorted();
     const max = Math.max(1, ...list.map(c => c[m.key] || 0));
     ol.setAttribute('aria-label', `Countries in descending order of ${m.unit}`);
+    // A1 count in the toggle label (yellow) and a 1..n rank badge on each card for the
+    // selected measure. Countries without a value for that measure get no rank.
+    const n1 = $('#ps-a1-n'); if (n1 && olSel === '#ps-cards') n1.textContent = `${list.length} countries`;
+    let rk = 0;
     // Remember where each card sits so reordered cards can slide to their new place.
     const before = {};
     $$('.ps-b-card', ol).forEach(li => { before[li.dataset.code] = li.getBoundingClientRect(); });
@@ -364,9 +368,11 @@
         : c.dashboardStatus === 'development'
           ? '<span class="ps-b-card__btn ps-b-card__btn--dev">In development</span>'
           : '<span class="ps-b-card__btn ps-b-card__btn--none">No dashboard yet</span>';
+      const rank = v == null ? 0 : ++rk;
       const on = state.sel === c.code;
       return `<li class="ps-b-card${on ? ' is-selected' : ''}${state.sel && !on ? ' is-dim' : ''}${c.code === 'VUT' ? ' ps-b-card--darktext' : ''}" data-code="${c.code}" style="--c:${COLORS[c.code]}">
-        <button type="button" class="ps-b-card__sel" aria-pressed="${on}" aria-label="Rank ${i + 1}: ${esc(c.name)}, ${valText} ${esc(m.unit)}. ${on ? 'Selected; activate to clear filter' : 'Activate to filter dashboard'}">
+        <button type="button" class="ps-b-card__sel" aria-pressed="${on}" aria-label="${rank ? `Rank ${rank} of ${list.filter(x => x[m.key] != null).length}` : 'Not ranked'}: ${esc(c.name)}, ${valText} ${esc(m.unit)}. ${on ? 'Selected; activate to clear filter' : 'Activate to filter dashboard'}">
+          <span class="ps-b-card__rankrow" aria-hidden="true">${rank ? `<span class="ps-b-card__rank">${rank}<sup class="ps-b-card__ord">${[11,12,13].includes(rank % 100) ? 'th' : ({1:'st',2:'nd',3:'rd'}[rank % 10] || 'th')}</sup></span>` : ''}</span>
           <span class="ps-b-card__flagband"><img src="img/regional/flags-rect/${c.code.toLowerCase()}.webp" alt="" width="240" height="120" loading="lazy" /></span>
           <span class="ps-b-card__name${CARD_LONG[c.code] ? ' ps-b-card__name--long' : ''}">${esc(B_NAME[c.code] || c.name)}</span>
           <span class="ps-b-card__greet">${esc(GREET[c.code] || '')}</span>

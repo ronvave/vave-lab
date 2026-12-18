@@ -1154,3 +1154,9 @@ a.ps-b-card__btn:focus-visible { outline: 3px solid #e3a51b; outline-offset: 2px
 .ps-a1img .ps-b-card__mini { font-size: .86rem; }
 .ps-a1img .ps-b-card__mini b { font-size: 1.32rem; }
 .ps-a1img .ps-b-card__btn { font-size: .95rem; }
+
+/* A1: country count in the order label, and rank badge on each card */
+.ps-a1dark .ps-a1b__n { color: #FFFF00; }
+.ps-b-card__rankrow { align-self: stretch; display: flex; align-items: center; justify-content: center; height: 34px; background: #0b1b3f; color: #fff; }
+.ps-b-card__rank { font: 800 1.35rem/1 Arial, sans-serif; letter-spacing: .01em; }
+.ps-b-card__ord { font-size: .6em; font-weight: 800; vertical-align: super; line-height: 0; margin-left: 1px; }
