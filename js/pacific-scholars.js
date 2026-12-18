@@ -16,9 +16,9 @@
 
   const COLORS = {
     FJI: '#2f86d6', TON: '#e0464f', SLB: '#14a99a', VUT: '#e9a40f', WSM: '#3a63d8', FSM: '#7b4fd8',
-    KIR: '#13a9c4', MHL: '#d93a7a', TUV: '#22a663', COK: '#a463e6', PLW: '#ef7d1a', HAW: '#9c3b1b', ASM: '#1f4e9c', PNG: '#6b7f1f', NZL: '#3d3d3d',
+    KIR: '#13a9c4', MHL: '#d93a7a', TUV: '#22a663', COK: '#a463e6', PLW: '#ef7d1a', HAW: '#9c3b1b', ASM: '#1f4e9c', PNG: '#6b7f1f', NZL: '#3d3d3d', NRO: '#0b3d91',
   };
-  const SHORT = { FJI: 'Fiji', TON: 'Tonga', SLB: 'Solomon Is.', VUT: 'Vanuatu', WSM: 'Samoa', FSM: 'FSM', KIR: 'Kiribati', MHL: 'Marshall Is.', TUV: 'Tuvalu', COK: 'Cook Is.', PLW: 'Palau', HAW: 'Hawaiʻi', ASM: 'Am. Samoa', PNG: 'PNG', NZL: 'New Zealand' };
+  const SHORT = { FJI: 'Fiji', TON: 'Tonga', SLB: 'Solomon Is.', VUT: 'Vanuatu', WSM: 'Samoa', FSM: 'FSM', KIR: 'Kiribati', MHL: 'Marshall Is.', TUV: 'Tuvalu', COK: 'Cook Is.', PLW: 'Palau', HAW: 'Hawaiʻi', ASM: 'Am. Samoa', PNG: 'PNG', NZL: 'New Zealand', NRO: 'Naoero' };
   const CARD_SUB = {};
   // Card titles. Long names get a smaller size so every title stays on one line.
   const CARD_NAME = { FSM: 'FSM' };
@@ -26,7 +26,7 @@
   // Crop point for each card photo (x y), matched to the approved mock-up.
   // A1 card photos that differ from the country dashboard header image (Ron, 2026-12-17).
   const CARD_IMG = { PNG: 'a1b/', ASM: 'a1b/' };
-  const CARD_FOCUS = { FJI: '40% 50%', TON: '50% 45%', VUT: '45% 55%', SLB: '45% 60%', WSM: '50% 22%', COK: '45% 25%', MHL: '30% 50%', FSM: '55% 45%', TUV: '50% 50%', KIR: '25% 35%', PLW: '50% 60%', HAW: '50% 55%', ASM: '40% 62%', PNG: '58% 30%', NZL: '50% 55%' };
+  const CARD_FOCUS = { FJI: '40% 50%', TON: '50% 45%', VUT: '45% 55%', SLB: '45% 60%', WSM: '50% 22%', COK: '45% 25%', MHL: '30% 50%', FSM: '55% 45%', TUV: '50% 50%', KIR: '25% 35%', PLW: '50% 60%', HAW: '50% 55%', ASM: '40% 62%', PNG: '58% 30%', NZL: '50% 55%', NRO: '50% 55%' };
   const METRICS = {
     scholars: { key: 'scholars', label: 'Scholars', unit: 'Indigenous scholars', def: 'Scholars = unique Indigenous scholar on each country\u2019s included roster.' },
     phd: { key: 'phd', label: 'PhDs', unit: 'completed PhDs / doctorates', def: 'PhDs = completed PhD and doctorate degree records held by those scholars.' },
@@ -336,7 +336,7 @@
   }
 
   // ================= A1 COUNTRY CARDS =================
-  const GREET = { TON: 'M\u0101l\u014d e lelei', FJI: 'Bula vinaka', WSM: 'Talofa lava', SLB: 'Halo olgeta', VUT: 'Halo', COK: 'Kia orana', FSM: 'Kaselehlie', KIR: 'Mauri', TUV: 'Talofa', MHL: 'Iakwe', PLW: 'Alii', HAW: 'Aloha', ASM: 'Talofa lava', PNG: 'Gude', NZL: 'Kia ora' };
+  const GREET = { TON: 'M\u0101l\u014d e lelei', FJI: 'Bula vinaka', WSM: 'Talofa lava', SLB: 'Halo olgeta', VUT: 'Halo', COK: 'Kia orana', FSM: 'Kaselehlie', KIR: 'Mauri', TUV: 'Talofa', MHL: 'Iakwe', PLW: 'Alii', HAW: 'Aloha', ASM: 'Talofa lava', PNG: 'Gude', NZL: 'Kia ora', NRO: 'Ekamawir omo' };
   const B_HEAD = { scholars: 'Indigenous Scholars by Country', phd: 'Completed PhDs by Country', masters: "Completed Master's by Country" };
   const B_UNIT = { scholars: 'Indigenous scholars', phd: 'completed PhDs', masters: "completed Master's" };
   const B_MINI = { scholars: 'Scholars', phd: 'PhDs', masters: "Master's" };
@@ -1002,7 +1002,7 @@
 
   // ----- Mock-ups B (where positions are held) and C (highest academic rank) -----
   const WR = { scale: 'pct' };
-  const HOMEN = { FJI: 'Fiji', TON: 'Tonga', SLB: 'Solomon Islands', WSM: 'Samoa', VUT: 'Vanuatu', TUV: 'Tuvalu', KIR: 'Kiribati', PLW: 'Palau', COK: 'Cook Islands', MHL: 'Marshall Islands', FSM: 'Federated States of Micronesia', HAW: 'Hawaiʻi', ASM: 'American Samoa', PNG: 'Papua New Guinea', NZL: 'New Zealand' };
+  const HOMEN = { FJI: 'Fiji', TON: 'Tonga', SLB: 'Solomon Islands', WSM: 'Samoa', VUT: 'Vanuatu', TUV: 'Tuvalu', KIR: 'Kiribati', PLW: 'Palau', COK: 'Cook Islands', MHL: 'Marshall Islands', FSM: 'Federated States of Micronesia', HAW: 'Hawaiʻi', ASM: 'American Samoa', PNG: 'Papua New Guinea', NZL: 'New Zealand', NRO: 'Naoero' };
   const RANKC = { prof: '#0a2d52', assoc: '#145a8a', senlec: '#1f86b8', asst: '#19b5c4', lec: '#5fd0d6', asstlec: '#9fe2e3', rf: '#e0a52a', adj: '#b3bfcc' };
   const RANKDARK = new Set(['lec', 'asstlec', 'adj']);
   let posGroups = [];
@@ -1094,7 +1094,7 @@
     posTipHide();
   }
   // ----- B2 "Scholar list" (default) and "Where they have worked" views -----
-  const ISO2 = { FJI: 'fj', NZL: 'nz', USA: 'us', WSM: 'ws', AUS: 'au', SLB: 'sb', TON: 'to', VUT: 'vu', PNG: 'pg', PLW: 'pw', CAN: 'ca', GBR: 'gb', MHL: 'mh', GUM: 'gu', COK: 'ck', FSM: 'fm', TUV: 'tv', KIR: 'ki', DEU: 'de', ITA: 'it', FRA: 'fr', JPN: 'jp', CHN: 'cn', PHL: 'ph', IND: 'in', NLD: 'nl', IRL: 'ie', NIU: 'nu', NRU: 'nr', THA: 'th', MYS: 'my', SGP: 'sg', IDN: 'id', KOR: 'kr', TWN: 'tw', CHE: 'ch', SWE: 'se', NOR: 'no', ESP: 'es', ZAF: 'za', MLT: 'mt' };
+  const ISO2 = { NRO: 'nr', FJI: 'fj', NZL: 'nz', USA: 'us', WSM: 'ws', AUS: 'au', SLB: 'sb', TON: 'to', VUT: 'vu', PNG: 'pg', PLW: 'pw', CAN: 'ca', GBR: 'gb', MHL: 'mh', GUM: 'gu', COK: 'ck', FSM: 'fm', TUV: 'tv', KIR: 'ki', DEU: 'de', ITA: 'it', FRA: 'fr', JPN: 'jp', CHN: 'cn', PHL: 'ph', IND: 'in', NLD: 'nl', IRL: 'ie', NIU: 'nu', NRU: 'nr', THA: 'th', MYS: 'my', SGP: 'sg', IDN: 'id', KOR: 'kr', TWN: 'tw', CHE: 'ch', SWE: 'se', NOR: 'no', ESP: 'es', ZAF: 'za', MLT: 'mt' };
   const HOST_NAME = { ...Object.fromEntries(Object.entries(ISO2).map(([k, v]) => [k, UC_NAME[v.toUpperCase()] || k])), GUM: 'Guam', GBR: 'United Kingdom' };
   const hostName = c => HOMEN[c] || HOST_NAME[c] || c;
   const CL = { cat: 'lead', pos: null, home: '*', held: 'ever', gen: 'b', sort: 'cur', open: new Set(), lastSel: null };

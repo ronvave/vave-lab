@@ -30,7 +30,8 @@
     HAW: { label: 'Native Hawaiian Scholar', from: '#c0392b', to: '#7f1d12', ink: '#fff' },
     ASM: { label: 'American Samoan Scholar', from: '#1f4e9c', to: '#0b2350', ink: '#fff' },
     PNG: { label: 'Papua New Guinean Scholar', from: '#6b7f1f', to: '#2f3a0a', ink: '#fff' },
-    NZL: { label: 'M\u0101ori Scholar', from: '#4a4a4a', to: '#141414', ink: '#fff' }
+    NZL: { label: 'M\u0101ori Scholar', from: '#4a4a4a', to: '#141414', ink: '#fff' },
+    NRO: { label: 'dei-Naoero Scholar', from: '#1a4fa8', to: '#06204f', ink: '#fff' }
   };
   // Share copies this link: the scholar's card on the regional dashboard, with
   // Explain their research opened (after the regional passcode).

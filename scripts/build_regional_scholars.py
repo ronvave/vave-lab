@@ -50,6 +50,7 @@ COUNTRIES = [
     ('FSM', 'Federated States of Micronesia', '1UYhthbTDVosC6_6zcwXH_k2WNjTo1ijs2oYQe8FOzqI', 'fsm-research-database-master.html', 'live'),
     ('ASM', 'American Samoa', '1wd-i_Fc4dvgGgbt9kAVTJgT9jNC-Auafydg0P7rLB-o', 'asm-research-database-master.html', 'live'),
     ('PNG', 'Papua New Guinea', '1Bi_gRNa42r1MiDOODuGmpDp7kx5jGhIW2u_7J_qbRrA', 'png-research-database-master.html', 'live'),
+    ('NRO', 'Naoero', '1CBMYOdi5Dp_ld5Ylo9B5JebcSqb89U_Gh3iduG66oms', None, 'none'),
     ('NZL', 'New Zealand', '1cQTLQPcNs0yIKYLbnhDhaS5uEgnJNMoFJGxKiQoRZEA', 'nz-research-database-master.html', 'live'),
     ('HAW', 'Hawaiʻi', '1fgiLq8YG1tfSEcfOZ_XOiUFZkLZ9CH4tQObkROF0_Fw', 'hawaii-research-database-master.html', 'live'),
 ]
@@ -80,7 +81,7 @@ DISCIPLINE_COUNTRIES = ('FJI', 'TON', 'VUT')  # approved scope for Fields of Res
 # Pacific Island countries / territories (physical campus location). AU & NZ excluded.
 PACIFIC = {
     'fiji', 'samoa', 'tonga', 'vanuatu', 'solomon islands', 'papua new guinea', 'kiribati',
-    'tuvalu', 'nauru', 'palau', 'marshall islands', 'federated states of micronesia',
+    'tuvalu', 'nauru', 'naoero', 'palau', 'marshall islands', 'federated states of micronesia',
     'micronesia', 'cook islands', 'niue', 'tokelau', 'new caledonia', 'french polynesia',
     'wallis and futuna', 'guam', 'northern mariana islands', 'american samoa',
 }
@@ -259,6 +260,13 @@ def roster(code, dump):
             st = fold(r.get('Identity Verification Status'))
             if not (st.startswith('verified') or st == 'source reviewed') or fold(r.get('Review Status')) == 'excluded':
                 excluded_reason['Identity not Verified / Source reviewed, or Excluded'] += 1
+                continue
+        elif code == 'NRO':
+            # Naoero (2026-12-17): count scholars whose identity is Verified or
+            # National affiliation verified, and whose Review Status is Verified.
+            st = fold(r.get('Identity Verification Status'))
+            if st not in ('verified', 'national affiliation verified') or fold(r.get('Review Status')) != 'verified':
+                excluded_reason['Identity not Verified / National affiliation verified, or not Reviewed'] += 1
                 continue
         elif code in ('SLB', 'WSM'):
             if fold(r.get('Inclusion Status')) != 'included':
