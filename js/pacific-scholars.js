@@ -26,7 +26,7 @@
   // Crop point for each card photo (x y), matched to the approved mock-up.
   // A1 card photos that differ from the country dashboard header image (Ron, 2026-12-17).
   const CARD_IMG = { PNG: 'a1b/', ASM: 'a1b/' };
-  const CARD_FOCUS = { FJI: '40% 50%', TON: '50% 45%', VUT: '45% 55%', SLB: '45% 60%', WSM: '50% 22%', COK: '45% 25%', MHL: '30% 50%', FSM: '55% 45%', TUV: '50% 50%', KIR: '25% 35%', PLW: '50% 60%', HAW: '50% 55%', ASM: '40% 62%', PNG: '58% 30%', NZL: '50% 55%', NRO: '45% 30%' };
+  const CARD_FOCUS = { FJI: '40% 50%', TON: '50% 45%', VUT: '45% 55%', SLB: '45% 60%', WSM: '50% 22%', COK: '45% 25%', MHL: '30% 50%', FSM: '55% 45%', TUV: '50% 50%', KIR: '25% 35%', PLW: '50% 60%', HAW: '50% 55%', ASM: '40% 62%', PNG: '58% 30%', NZL: '50% 55%', NRO: '45% 8%' };
   const METRICS = {
     scholars: { key: 'scholars', label: 'Scholars', unit: 'Indigenous scholars', def: 'Scholars = unique Indigenous scholar on each country\u2019s included roster.' },
     phd: { key: 'phd', label: 'PhDs', unit: 'completed PhDs / doctorates', def: 'PhDs = completed PhD and doctorate degree records held by those scholars.' },
