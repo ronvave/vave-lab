@@ -1161,6 +1161,20 @@
     if (v) [bg, fg] = v; else { let h = 0; for (let i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) % 360; bg = `hsl(${h},55%,62%)`; fg = '#0b1626'; }
     return `<span class="ps-cl-cc" style="background:${bg};color:${fg}" title="${esc(nameOf(k) || k)}">${esc(k)}</span>`;
   }
+  // Banner tallies: unique scholars by home country, and by the country of the
+  // institution where they held this role (a scholar can count in more than one).
+  function clTally(L, k) {
+    const home = new Map(), work = new Map();
+    const add = (m, c) => m.set(c, (m.get(c) || 0) + 1);
+    for (const s of L) {
+      add(home, s.c);
+      new Set(roleUnis(s.r[k], CL.held).map(u => u[1]).filter(Boolean)).forEach(c => add(work, c));
+    }
+    const pills = (m, fl) => [...m].sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0])))
+      .map(([c, n]) => `<span class="ps-cl-tl" title="${esc(nameOf(c) || c)}: ${n} scholar${n > 1 ? 's' : ''}">${fl(c)}<b>${esc(c)}: ${fmt(n)}</b></span>`).join('');
+    const row = (lab, m, fl) => m.size ? `<div class="ps-cl-tally"><span class="ps-cl-tally__l">${lab}</span>${pills(m, fl)}</div>` : '';
+    return row('Scholars from:', home, c => `<img class="ps-cl-hflag" src="img/regional/flags-rect/${c.toLowerCase()}.webp" alt="" width="30" height="20">`) + row('Working in:', work, hostFlag);
+  }
   function clRowHtml(s, k, DM) {
     const e = s.r[k], U = roleUnis(e, CL.held), yrs = roleYears(e, U), d = DM.get(s.id);
     const name = d ? `<a href="#dir=${esc(s.id)}" title="Open this scholar's card in the Regional Scholar Directory">${esc(s.n)}</a>` : esc(s.n);
@@ -1238,7 +1252,7 @@
       shown += L.length;
       const open = CL.open.has(k), list = open ? L : L.slice(0, MAX), nc = new Set(L.map(s => s.c)).size, ncur = L.filter(s => s.r[k].cur).length;
       const tone = (gi++ % 2) ? 'green' : 'blue';
-      return `<section class="ps-cl-grp ps-cl-grp--${tone}"><div class="ps-cl-ban"><span class="ps-cl-ban__ic">${svgI(POS_ICO[k] || 'cap')}</span><div><h3>${esc(posLabel(k))}</h3><p>${fmt(L.length)} scholar${L.length > 1 ? 's' : ''} <i>·</i> ${nc} home ${nc > 1 ? 'countries' : 'country'} <i>·</i> ${ncur} current</p></div></div><ul class="ps-cl-list">${list.map(s => clRowHtml(s, k, DM)).join('')}</ul>${L.length > MAX ? `<button type="button" class="ps-cl-more" data-more="${k}" aria-expanded="${open}">${open ? 'Show fewer <span aria-hidden="true">↑</span>' : `Show all ${fmt(L.length)} <span aria-hidden="true">→</span>`}</button>` : ''}</section>`;
+      return `<section class="ps-cl-grp ps-cl-grp--${tone}"><div class="ps-cl-ban"><span class="ps-cl-ban__ic">${svgI(POS_ICO[k] || 'cap')}</span><div><h3>${esc(posLabel(k))}</h3><p>${fmt(L.length)} scholar${L.length > 1 ? 's' : ''} <i>·</i> ${nc} home ${nc > 1 ? 'countries' : 'country'} <i>·</i> ${ncur} current</p>${clTally(L, k)}</div></div><ul class="ps-cl-list">${list.map(s => clRowHtml(s, k, DM)).join('')}</ul>${L.length > MAX ? `<button type="button" class="ps-cl-more" data-more="${k}" aria-expanded="${open}">${open ? 'Show fewer <span aria-hidden="true">↑</span>' : `Show all ${fmt(L.length)} <span aria-hidden="true">→</span>`}</button>` : ''}</section>`;
     }).join('');
     $('#ps-cl-list').innerHTML = html || '<p class="ps-empty">No scholars match these filters.</p>';
     $('#ps-cl-note').textContent = 'Each scholar appears once under every selected position they have held. Years come from the Positions sheets where recorded ("Since" for current roles); no years are shown where none are recorded, including titles taken from scholar profiles. Home place (village, island or province) is shown where it is published in the Regional Scholar Directory. Names open the scholar\'s directory card. Leadership roles count only at universities and other higher-education institutions, and include acting appointments.';
