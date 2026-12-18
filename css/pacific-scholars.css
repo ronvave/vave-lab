@@ -1164,3 +1164,8 @@ a.ps-b-card__btn:focus-visible { outline: 3px solid #e3a51b; outline-offset: 2px
 .ps-sea__tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .ps-sea__tile { gap: 10px; padding: 10px 12px; }
 .ps-sea__tile--all { background: linear-gradient(135deg, #0f8a8a, #0a5f66); }
+/* Archived 2026-12-17: Regional A3 map, A4 degrees/outputs, A5 fields of research, and the
+   A2 "Stories by country" chart. Hidden, not deleted; remove these rules (and the
+   ps-archived class in the HTML) to restore them. */
+.ps-archived { display: none !important; }
+#ps-news-panel .pn-chart { display: none !important; }
