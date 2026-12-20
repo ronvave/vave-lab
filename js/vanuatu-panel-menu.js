@@ -14,7 +14,7 @@
     const code = label.textContent.trim();
     if (!Object.values(groups).flat().some(row => row[0] === code)) return;
     const panel = label.closest('.has-panel-badge, .db-panel');
-    if (!panel) return;
+    if (!panel || panel.classList.contains('db-archived')) return;
     if (!panel.id) panel.id = 'panel-nav-' + code.toLowerCase();
     panel.classList.add('panel-menu-target'); targets.set(code, panel);
   });
