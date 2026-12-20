@@ -15,8 +15,8 @@
   'use strict';
 
   var REGION_COLORS = {
-    Oceania: '#20808E', Americas: '#8B2E3F', Europe: '#2C6DA8',
-    Asia: '#E9AF34', Africa: '#848456'
+    Oceania: '#00F0FF', Americas: '#FF2E63', Europe: '#4FB0FF',
+    Asia: '#E9AF34', Africa: '#C6E047'
   };
   var REGION_ORDER = ['Oceania', 'Americas', 'Europe', 'Asia', 'Africa'];
   var FALLBACK = '#9aa0a6';
@@ -169,14 +169,15 @@
       var pts = curvePoints(map, A, B);
       var color = colorFor(r.b.p.region), n = r.people.length;
       var w = Math.min(9, 1.6 + 1.3 * n);
-      var line = L.polyline(pts, { renderer: renderer, pane: 'b2PathLines', color: color, weight: w, opacity: 0.6, lineCap: 'round', interactive: true });
+      var glow = L.polyline(pts, { renderer: renderer, pane: 'b2PathLines', color: color, weight: w + 7, opacity: 0.22, lineCap: 'round', interactive: false });
+      var line = L.polyline(pts, { renderer: renderer, pane: 'b2PathLines', color: color, weight: w, opacity: 0.95, lineCap: 'round', interactive: true });
       var hit = L.polyline(pts, { renderer: renderer, pane: 'b2PathLines', color: '#000', weight: Math.max(14, w + 8), opacity: 0, interactive: true });
       var html = '<div class="b2pw-tip-head">' + esc(r.a.p.university) + ' \u2192 ' + esc(r.b.p.university) +
         ' \u00b7 ' + n + (n === 1 ? ' scholar' : ' scholars') + '</div>' + r.people.map(tipRow).join('');
       hit.bindTooltip(html, { sticky: true, className: 'b2pw-tip', direction: 'top', offset: [0, -8] });
-      hit.on('mouseover', function () { line.setStyle({ opacity: 0.95 }); });
-      hit.on('mouseout', function () { line.setStyle({ opacity: 0.6 }); });
-      group.push(line, hit);
+      hit.on('mouseover', function () { line.setStyle({ opacity: 1 }); glow.setStyle({ opacity: 0.35 }); });
+      hit.on('mouseout', function () { line.setStyle({ opacity: 0.95 }); glow.setStyle({ opacity: 0.22 }); });
+      group.push(glow, line, hit);
       for (var j = 0; j < n; j++) arcs.push({ pts: pts, color: color, phase: ((i * 0.37 + j / n) % 1) });
     });
     Object.keys(same).forEach(function (k) {
@@ -262,7 +263,7 @@
       for (var w = 0; w < 2; w++) {
         var t = ((base * 0.8) + w * 0.5 + i * 0.13) % 1;
         ctx.globalAlpha = 0.9 * (1 - t);
-        ctx.strokeStyle = r.color; ctx.lineWidth = 2.5;
+        ctx.strokeStyle = r.color; ctx.lineWidth = 3;
         ctx.beginPath(); ctx.arc(c.x, c.y, 6 + t * (14 + Math.min(r.n, 15) * 1.2), 0, 6.2832); ctx.stroke();
       }
     });
@@ -286,7 +287,7 @@
       '.b2pw-legend{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:4px}' +
       '.b2pw-legend span{display:inline-flex;align-items:center;gap:4px}' +
       '.b2pw-legend i{width:14px;height:4px;border-radius:2px;display:inline-block}' +
-      '.b2pw-legend i.ring{width:10px;height:10px;border-radius:50%;border:2px solid #20808E;background:none}' +
+      '.b2pw-legend i.ring{width:10px;height:10px;border-radius:50%;border:2px solid #00F0FF;background:none}' +
       '.b2pw-count{color:#4a5a63;margin-top:4px;font-size:11.5px}' +
       '.leaflet-tooltip.b2pw-tip{font:12px Arial,Helvetica,sans-serif;width:280px;max-width:280px;white-space:normal;max-height:300px;overflow:auto;pointer-events:none}' +
       '.b2pw-tip-head{font-weight:700;margin-bottom:4px;color:#0e4d55}' +
