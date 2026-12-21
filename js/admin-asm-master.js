@@ -50,9 +50,9 @@
   // Admin password lives here (never the password or a fast hash). Rotated
   // 2026-12-21; independent of the country data passcode.
   var ADMIN_VERIFIER = {
-    salt: '3f72de57cce41ea96507b9b94ed4d384',
+    salt: '1250e6f77756d0201860940a0bb540f5',
     iterations: 600000,
-    hash: 'e353ea84305123bb7a083a6c6b6820ff3a2c02a4d2586e22d290e7974357a4ba'
+    hash: '217ed3218a806fcf3e68ccf54e9c710ef32bc93c2fa1c140f893114731eddf27'
   };
   var SESSION_KEY   = 'asmlab_admin_master_session_v2';
   var GH_TOKEN_KEY  = 'asmlab_gh_token';
