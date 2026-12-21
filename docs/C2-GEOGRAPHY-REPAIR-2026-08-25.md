@@ -133,4 +133,4 @@ for per‑publication traceability and
   refresh those too.
 - The public URL for verification:
   <https://ronvave.github.io/vave-lab/itaukei-research-database.html>
-  (passcode: `Arachnid1!`).
+  (passcode: `<VAVELAB_PASSCODE>`).

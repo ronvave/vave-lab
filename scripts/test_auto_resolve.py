@@ -21,7 +21,7 @@ Assertions:
      country and the university.
 
 Usage:
-    VAVELAB_PASSCODE='Arachnid1!' python3 scripts/test_auto_resolve.py
+    VAVELAB_PASSCODE='<your passcode>' python3 scripts/test_auto_resolve.py
 
 Exit code:
     0  test passed

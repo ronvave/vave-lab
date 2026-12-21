@@ -147,5 +147,5 @@ data and correctly shows the empty‑state chip.
 4. GitHub Pages redeploys automatically.
 5. Verify at
    <https://ronvave.github.io/vave-lab/itaukei-research-database.html>
-   (hard‑refresh; passcode `Arachnid1!`). ITK‑S0212 must read
+   (hard‑refresh; passcode `<VAVELAB_PASSCODE>`). ITK‑S0212 must read
    `Naseyani vlg, Ra Province.`

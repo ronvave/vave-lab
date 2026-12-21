@@ -52,7 +52,7 @@ The Master Sheet's `Lookups` worksheet stores the Gender controlled vocabulary a
 
 ## 5. New encryption credentials (chosen for this build — rotate before real data goes live)
 
-- **Data-file passcode: `Waelava7!`** (env var `VAVELAB_SOLOMON_PASSCODE`), baked into `js/solomon-demo-gate.js` (base64-encoded) and verified via a fresh PBKDF2 hash in `js/solomon-db-gate.js`. Distinct from the Tongan passcode and the iTaukei passcode — a `.enc` file encrypted with this passcode cannot be decrypted with either sister system's passcode.
+- **Data-file passcode: `<VAVELAB_SOLOMON_PASSCODE>`** (env var `VAVELAB_SOLOMON_PASSCODE`), baked into `js/solomon-demo-gate.js` (base64-encoded) and verified via a fresh PBKDF2 hash in `js/solomon-db-gate.js`. Distinct from the Tongan passcode and the iTaukei passcode — a `.enc` file encrypted with this passcode cannot be decrypted with either sister system's passcode.
 - **Demo-gate HMAC signing key (base64): `0CKhHj4fu0fLoh88YRMpJtwFNOFzcxX/G8B1PaRSWMg=`** — a fresh random 32-byte key, distinct from both sister systems' signing keys.
 - These are placeholder values chosen for this scaffold build (clearly marked "SET/ROTATE THIS" in-code) — not final production secrets. Rotate before any real scholar data is loaded.
 - Encryption scheme unchanged from the Tongan/iTaukei pattern: `magic("IVAV") || salt(16) || iv(12) || AES-256-GCM(ciphertext+tag)`, key derived via `PBKDF2-HMAC-SHA256(passcode, salt, 200,000 iterations)`. Verified end-to-end: ran `scripts/solomon_master_file_transformer.py --mode=gws` against the live (header-only) Master Sheet, producing valid empty-array/zero-count JSON snapshots, then `scripts/solomon_encrypt_data.py` to produce real `data/solomon-master-*.json.enc` files committed with this build.

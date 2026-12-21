@@ -134,7 +134,7 @@ Modified:
 
 - **Verifier hash** — `PBKDF2-HMAC-SHA256('Zoopilus1!', salt=7e87…, 100k iters, 32B)` equals baked `VERIFIER_HASH_HEX`. ✅ Verified in Python.
 - **AES-GCM wire format** — round-trip encrypt/decrypt of a sample JSON blob works with the exact byte layout `IVAV || salt(16) || iv(12) || ct+tag`. ✅ Verified in Python.
-- **Admin password hash** — `SHA-256('Arachnid1!')` equals baked `SAMOA_ADMIN_PASSWORD_HASH_HEX`. ✅ Verified in shell.
+- **Admin password hash** — `SHA-256('<VAVELAB_PASSCODE>')` equals baked `SAMOA_ADMIN_PASSWORD_HASH_HEX`. ✅ Verified in shell.
 - **HMAC canonicalization** — computed a signature for a sample `updateRow` payload; the Apps Script side must reproduce this exact byte sequence.
 - **JS syntax** — all four JS files parse clean under `node --check`.
 - **Forbidden-token sweep** — only three matches, all inside `REJECTED_KEYS` in `samoa-admin-insights-migration.js` (the guard that DROPS such keys from legacy blobs). No Samoa runtime path references a sister-jurisdiction concept.
@@ -176,7 +176,7 @@ Values baked into `admin-samoa-master.html`:
 
 | Constant | Value | Derivation |
 |---|---|---|
-| `SAMOA_ADMIN_PASSWORD_HASH_HEX` | `526b18a8126ddb9e87281dda864e6a9d6b43b19f55cd6424d395546fb949ae2d` | `SHA-256('Arachnid1!')` — Ron's admin password |
+| `SAMOA_ADMIN_PASSWORD_HASH_HEX` | `526b18a8126ddb9e87281dda864e6a9d6b43b19f55cd6424d395546fb949ae2d` | `SHA-256('<VAVELAB_PASSCODE>')` — Ron's admin password |
 | `SAMOA_WRITEBACK_URL` | `REPLACE_ME_AFTER_APPS_SCRIPT_DEPLOY` | Apps Script deploy URL — replace after deploying |
 | `SAMOA_WRITEBACK_SECRET_HEX` | `<64-char hex, generated out-of-band>` | Fresh 32-byte hex; the identical value must also live in the Apps Script Script Property `SHARED_SECRET`. Never commit the literal to this repo — rotate via `generateSecret()` in the Apps Script editor and paste into both places. |
 

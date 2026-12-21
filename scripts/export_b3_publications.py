@@ -20,7 +20,7 @@ Data sources (all under vave-lab/data/):
 
 Usage:
     cd vave-lab
-    VAVELAB_PASSCODE='Arachnid1!' python3 scripts/decrypt_data.py --all
+    VAVELAB_PASSCODE='<your passcode>' python3 scripts/decrypt_data.py --all
     python3 scripts/export_b3_publications.py \
         --out /home/user/workspace/b3_publications_by_country.xlsx
     rm -f data/*.json  # remember to re-clean plaintext when done

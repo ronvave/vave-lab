@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Decrypt itaukei-master-scholars.json.enc and dump ITK-S0212's raw record."""
 import json
+import os
 import sys
 from pathlib import Path
 from cryptography.hazmat.primitives import hashes
@@ -8,7 +9,7 @@ from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 MAGIC = b"IVAV"
-PASSCODE = "Arachnid1!"
+PASSCODE = os.environ.get("VAVELAB_PASSCODE") or sys.exit("Set VAVELAB_PASSCODE in your environment (never commit it).")
 
 def derive_key(passcode: str, salt: bytes) -> bytes:
     kdf = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt,

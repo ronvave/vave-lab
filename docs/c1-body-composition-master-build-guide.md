@@ -94,7 +94,7 @@ salt  (16) = random
 iv    (12) = random
 ciphertext = AES-GCM
 KDF        = PBKDF2-HMAC-SHA256, 200,000 iterations, 32-byte key
-Passcode   = Arachnid1!   (baked in demo-gate.js line 59 as atob('QXJhY2huaWQxIQ=='))
+Passcode   = <VAVELAB_PASSCODE>   (baked in demo-gate.js line 59 as atob('<redacted>'))
 ```
 
 Python one-liner (uses `cryptography`):
@@ -107,7 +107,7 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 pt = open('/tmp/body-composition-master.json','rb').read()
 salt = os.urandom(16); iv = os.urandom(12)
-key = PBKDF2HMAC(hashes.SHA256(), 32, salt, 200_000).derive(b'Arachnid1!')
+key = PBKDF2HMAC(hashes.SHA256(), 32, salt, 200_000).derive(PASSCODE.encode())
 ct  = AESGCM(key).encrypt(iv, pt, None)
 open('/home/user/workspace/vave-lab/data/body-composition-master.json.enc','wb') \
   .write(b'IVAV' + salt + iv + ct)
@@ -315,7 +315,7 @@ A single search-and-replace does it.
 Before every C1 change:
 
 - [ ] `node --check` (or equivalent parse test) on the modified script region
-- [ ] Round-trip test the encrypted JSON: decrypt with `Arachnid1!` and diff
+- [ ] Round-trip test the encrypted JSON: decrypt with `<VAVELAB_PASSCODE>` and diff
       against the plaintext
 - [ ] Bump `mfN → mf(N+1)` in `itaukei-research-database-master.html` (5 sites)
 - [ ] Commit + push to `main`

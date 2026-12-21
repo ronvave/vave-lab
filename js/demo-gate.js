@@ -18,7 +18,7 @@
  *
  * ── Trade-off with the old passcode gate ──
  * The .enc data files stay encrypted with the same passcode-derived key
- * as before (Arachnid1!), but that passcode is now baked into this file
+ * as before (<VAVELAB_PASSCODE>), but that passcode is now baked into this file
  * so the gate can decrypt without prompting. A determined viewer with
  * devtools could grep the bundle and pull the passcode out. That's a
  * lower bar than before — accepted trade-off for a friction-free daily

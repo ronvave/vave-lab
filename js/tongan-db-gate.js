@@ -57,10 +57,10 @@
   // js/tongan-demo-gate.js's BAKED_PASSCODE, because both gates decrypt
   // the SAME on-disk data/tongan-master-*.json.enc files (mirrors the
   // iTaukei system, where db-gate.js's verifier and demo-gate.js's
-  // BAKED_PASSCODE are both "Arachnid1!"). This is intentionally NOT the
+  // BAKED_PASSCODE are both "<VAVELAB_PASSCODE>"). This is intentionally NOT the
   // separate admin-login passcode (PASSWORD_HASH in
   // admin-tongan-master.js), which is its own independent gate.
-  //   passcode = "Ongoongo9!"
+  //   passcode = "<VAVELAB_TONGAN_PASSCODE>"
   //   VERIFIER_HASH_HEX = PBKDF2-HMAC-SHA256(passcode, "vavelab-db-verifier-v1",
   //                                          200,000 iters, 32 bytes)
   var VERIFIER_SALT = new TextEncoder().encode('vavelab-db-verifier-v1');

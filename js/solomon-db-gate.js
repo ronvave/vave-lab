@@ -58,7 +58,7 @@
   // and demo-gate.js's BAKED_PASSCODE are the same passcode). This is
   // intentionally NOT the separate admin-login passcode (PASSWORD_HASH in
   // js/admin-solomon-master.js), which is its own independent gate.
-  //   passcode = "Waelava7!"  -- SET/ROTATE THIS before real data goes live
+  //   passcode = "<VAVELAB_SOLOMON_PASSCODE>"  -- SET/ROTATE THIS before real data goes live
   //   VERIFIER_HASH_HEX = PBKDF2-HMAC-SHA256(passcode, "vavelab-db-verifier-v1",
   //                                          200,000 iters, 32 bytes)
   var VERIFIER_SALT = new TextEncoder().encode('vavelab-db-verifier-v1');

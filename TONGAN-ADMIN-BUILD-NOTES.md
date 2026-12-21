@@ -57,7 +57,7 @@ passcode to one of his own choosing.** `PASSWORD_HASH` in
 the original build passcode below. The new plaintext passcode is
 intentionally NOT recorded here — update this note (or just re-derive the
 hash) if you need to change it again. This change touches ONLY the
-admin-login gate; the data-decryption passcode (`Ongoongo9!`, item 2 below)
+admin-login gate; the data-decryption passcode (`<VAVELAB_TONGAN_PASSCODE>`, item 2 below)
 is completely unaffected and unchanged.
 
 **Updated 2026-08-29 — bug fix.** There are two independent passcodes, exactly
@@ -67,28 +67,28 @@ mirroring the iTaukei system's two-gate design:
    SHA-256) = **`xIN2rULfs6kUd4jB`** *(original build value, superseded — see
    update note above)*. Guarded the initial admin login form only.
 2. **Data-decryption passcode** (`VERIFIER_HASH_HEX` in `js/tongan-db-gate.js`
-   AND `BAKED_PASSCODE` in `js/tongan-demo-gate.js`, PBKDF2) = **`Ongoongo9!`**.
+   AND `BAKED_PASSCODE` in `js/tongan-demo-gate.js`, PBKDF2) = **`<VAVELAB_TONGAN_PASSCODE>`**.
    Guards the actual `data/tongan-master-*.json.enc` files. This MUST be
    identical between `tongan-db-gate.js` (admin) and `tongan-demo-gate.js`
    (public dashboard) because both scripts decrypt the exact same on-disk
    `.enc` blobs — exactly like the iTaukei system, where `db-gate.js`'s
-   verifier and `demo-gate.js`'s `BAKED_PASSCODE` are both `"Arachnid1!"`.
+   verifier and `demo-gate.js`'s `BAKED_PASSCODE` are both `"<VAVELAB_PASSCODE>"`.
 
 **Root cause of the 2026-08-29 "Failed to load data: Operation..." admin bug:**
 the admin build (this file, this session) picked `xIN2rULfs6kUd4jB` as the
 db-gate data passcode, while the dashboard build (a different session) baked
-`Ongoongo9!` into `tongan-demo-gate.js` and the actual `.enc` master files
-were encrypted with `Ongoongo9!`. The admin's db-gate lock-screen accepted
+`<VAVELAB_TONGAN_PASSCODE>` into `tongan-demo-gate.js` and the actual `.enc` master files
+were encrypted with `<VAVELAB_TONGAN_PASSCODE>`. The admin's db-gate lock-screen accepted
 `xIN2rULfs6kUd4jB` (matching its own verifier) but then failed to decrypt the
 real files (`OperationError` / AES-GCM tag mismatch), which also skipped
 `wireControls()` and left every tab unclickable. Fix: `tongan-db-gate.js`'s
-`VERIFIER_HASH_HEX` was changed to `PBKDF2-HMAC-SHA256("Ongoongo9!",
+`VERIFIER_HASH_HEX` was changed to `PBKDF2-HMAC-SHA256("<VAVELAB_TONGAN_PASSCODE>",
 "vavelab-db-verifier-v1", 200000 iters, 32 bytes)` =
 `88efe3b11c2d116bccea8b724a346c6bdb59c251077197a4cbbea0623e6060ac`. No data
 files were re-encrypted; no admin-login change was needed.
 
 Any existing browser with a cached db-gate session under the old passcode
-will be prompted again on next load — this is expected; enter `Ongoongo9!`.
+will be prompted again on next load — this is expected; enter `<VAVELAB_TONGAN_PASSCODE>`.
 
 **Root cause of the 2026-08-29 (later same day) "Save failed: Fresh decrypt of
 data/tongan-scholar-enrichment.json.enc failed: OperationError" bug on
@@ -118,7 +118,7 @@ parameters, salt handling, or passcode values changed. Verified no other
    passcode).** The task specified exactly one new passcode
    (`xIN2rULfs6kUd4jB`), but the iTaukei admin has *two* independent gates:
    a SHA-256 admin-login passcode (`PASSWORD_HASH` in `admin-master.js`,
-   guarding "Arachnid1!") and the PBKDF2 db-gate passcode. Rather than invent
+   guarding "<VAVELAB_PASSCODE>") and the PBKDF2 db-gate passcode. Rather than invent
    an undocumented second secret, `admin-tongan-master.js` reuses
    `xIN2rULfs6kUd4jB` for the admin-login gate too, with a fresh
    `SHA-256("xIN2rULfs6kUd4jB")` hash

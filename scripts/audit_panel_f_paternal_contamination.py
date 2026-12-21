@@ -23,6 +23,7 @@ Writes:
 from __future__ import annotations
 import csv
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -33,7 +34,7 @@ from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 MAGIC = b"IVAV"
-PASSCODE = "Arachnid1!"
+PASSCODE = os.environ.get("VAVELAB_PASSCODE") or sys.exit("Set VAVELAB_PASSCODE in your environment (never commit it).")
 
 # Matches the JS _SENTINELS in js/master-file-adapter.js cleanSentinel_
 _ADAPTER_SENTINELS = {"", "unclassified", "unknown", "n/a", "na", "-"}
