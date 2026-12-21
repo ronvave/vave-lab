@@ -152,10 +152,10 @@ with real counts from the live Master Sheet.
 | Path | Role | Lines | Status |
 |---|---|---:|---|
 | `js/samoa-database-adapter.js` | Samoa-native Master-file adapter. Hydrates six independent geography dimensions from `data/samoa-master-geography.json`. Normalises Scholar rows to preserve the six-dimension paternal/maternal split. Exports `window.SamoaScholarDatabaseAdapter` (deliberately NOT `window.MasterFileAdapter`). | 661 | ✅ Ready |
-| `js/samoa-demo-gate.js` | Dashboard-only demo/dev gate. Baked passcode `Zoopilus1!` (base64), Samoa-specific HMAC signing key. `data/samoa-*.json.enc` decrypted in-browser via AES-GCM using the same IVAV wire format as the admin db-gate. Localstorage key `samoalab_dev`. Revocations file `data/samoa-revoked-demos.json`. | 476 | ✅ Ready |
+| `js/samoa-demo-gate.js` | Dashboard-only demo/dev gate. Baked passcode `<VAVELAB_SAMOA_PASSCODE>` (base64), Samoa-specific HMAC signing key. `data/samoa-*.json.enc` decrypted in-browser via AES-GCM using the same IVAV wire format as the admin db-gate. Localstorage key `samoalab_dev`. Revocations file `data/samoa-revoked-demos.json`. | 476 | ✅ Ready |
 | `js/samoa-main.js` | Theme toggle, sticky-header scroll shadow, mobile menu, scroll-reveal — jurisdiction-neutral. Byte-identical (below the header) to the sister-jurisdiction equivalents; header comment documents that no Samoa-specific logic lives here. | 89 | ✅ Ready |
 | `samoa-research-database-master.html` | Full dashboard shell. Loads the four JS files in dependency order. Contains 7 panel placeholders (A–G) for Sessions 3+. Boot script wires the demo-gate to the adapter's `dbGate` handle and populates the six-dimension geography summary strip. | 323 | ✅ Ready |
-| `data/samoa-master-geography.json.enc` | Live geography snapshot encrypted with `Zoopilus1!`. Built ad-hoc from the four Master Sheet lookup tabs (Regions, Region-District, Village Geography, Traditional Itūmālō, Electoral Constituency). The transformer will regenerate this in Session 4. | 155 KB | ✅ Present |
+| `data/samoa-master-geography.json.enc` | Live geography snapshot encrypted with `<VAVELAB_SAMOA_PASSCODE>`. Built ad-hoc from the four Master Sheet lookup tabs (Regions, Region-District, Village Geography, Traditional Itūmālō, Electoral Constituency). The transformer will regenerate this in Session 4. | 155 KB | ✅ Present |
 
 ### Six-dimension geography surface exposed by the adapter
 
@@ -247,7 +247,7 @@ Values baked into `js/samoa-demo-gate.js`:
 
 | Constant | Value | Derivation |
 |---|---|---|
-| `BAKED_PASSCODE` | `atob('Wm9vcGlsdXMxIQ==')` = `Zoopilus1!` | Same passcode as `samoa-db-gate.js`; a single AES-GCM key decrypts both admin and dashboard data files. |
+| `BAKED_PASSCODE` | `atob('Wm9vcGlsdXMxIQ==')` = `<VAVELAB_SAMOA_PASSCODE>` | Same passcode as `samoa-db-gate.js`; a single AES-GCM key decrypts both admin and dashboard data files. |
 | `DEMO_SIGN_KEY_B64` | `V0EeEl8X5U8yAig6hYeCJaJ2+BumXO0XSgOkGBOPVUY=` | Random 32-byte HMAC key. Fresh for Samoa, distinct from all sister-system keys. |
 | `DEV_FLAG_KEY` | `samoalab_dev` | Distinct from sister-system dev flags. |
 | `REVOKE_PATH` | `data/samoa-revoked-demos.json` | Samoa-only revocations file. |
@@ -265,7 +265,7 @@ Values baked into `js/samoa-demo-gate.js`:
   produces the 4/51/329/4/11/(51+43) counts documented above with zero
   integrity violations.
 - **AES-GCM round-trip** of the geography snapshot with the baked
-  `Zoopilus1!` passcode: verified end-to-end. The dashboard shell can
+  `<VAVELAB_SAMOA_PASSCODE>` passcode: verified end-to-end. The dashboard shell can
   decrypt and load real data.
 
 ### Session 2 remaining gaps

@@ -41,13 +41,15 @@
   'use strict';
 
   // ------------------------- constants -------------------------
-  // Admin login gate (SHA-256 of the passcode, checked client-side). This
-  // is Ron's own chosen admin-login passcode, independent of the
-  // js/samoa-db-gate.js data-decryption passcode (which stays unchanged
-  // and is NOT affected by this value). Changed 2026-08-29 at Ron's
-  // request. This hash is NOT the iTaukei PASSWORD_HASH constant.
-  var PASSWORD_HASH = '262b560692084e4a8a838711a413a855803a46f8051b66c417b089d26f635023';
-  var SESSION_KEY   = 'samoalab_admin_master_session';
+  // Admin login gate. Only a salted, slow PBKDF2-SHA256 verifier of Ron's
+  // Samoa Admin password lives here (never the password or a fast hash).
+  // Rotated 2026-12-21; independent of the js/samoa-db-gate.js data passcode.
+  var ADMIN_VERIFIER = {
+    salt: 'd5eb32d6075b4149273cb8903ec1fe19',
+    iterations: 600000,
+    hash: '6a7f59e36fb34ce38555f903b9adce3bd217614a2a70b5a4c4465b05afeae0ca'
+  };
+  var SESSION_KEY   = 'samoalab_admin_master_session_v2';
   var GH_TOKEN_KEY  = 'samoalab_gh_token';
   var GH_OWNER      = 'ronvave';
   var GH_REPO       = 'vave-lab';
@@ -192,6 +194,17 @@
     }).join('');
   }
 
+  async function adminPasswordOk (pw) {
+    var salt = new Uint8Array(ADMIN_VERIFIER.salt.match(/../g).map(function (x) { return parseInt(x, 16); }));
+    var base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
+    var bits = await crypto.subtle.deriveBits(
+      { name: 'PBKDF2', salt: salt, iterations: ADMIN_VERIFIER.iterations, hash: 'SHA-256' }, base, 256);
+    var got = Array.prototype.map.call(new Uint8Array(bits), function (b) {
+      return b.toString(16).padStart(2, '0');
+    }).join('');
+    return got === ADMIN_VERIFIER.hash;
+  }
+
   // ------------------------- password gate -------------------------
   document.addEventListener('DOMContentLoaded', function () {
     if (sessionStorage.getItem(SESSION_KEY) === '1') {
@@ -200,8 +213,7 @@
     $('#login-form').addEventListener('submit', async function (ev) {
       ev.preventDefault();
       var pw = $('#pw').value;
-      var h = await sha256(pw);
-      if (h === PASSWORD_HASH) {
+      if (await adminPasswordOk(pw)) {
         sessionStorage.setItem(SESSION_KEY, '1');
         startDashboard();
       } else {
