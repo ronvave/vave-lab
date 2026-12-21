@@ -65,7 +65,7 @@
   //                                          200,000 iters, 32 bytes)
   var VERIFIER_SALT = new TextEncoder().encode('vavelab-db-verifier-v1');
   var VERIFIER_HASH_HEX =
-    '3e93a0ea827bd382bc6b1b1d987c4dc171628540d6d90c7e98383dab282859e4';
+    '114c2eb54bf4927852401e2d3a4156a10e427ea784aad1aabc21dc54323b2a3d';
 
   // Every file the Tongan database fetches. Maps the plaintext .json URL
   // that tongan-database-adapter.js / admin-tongan-master.js request onto

@@ -49,7 +49,7 @@
   var SHARE_WRAP_PREFIX = 'vavelab-tongan-share-v2|';
   // Collaborator access: data passcode encrypted under the collaborator
   // password (base64 salt16|iv12|ct). Set by the Change country passcode workflow.
-  var COLLAB_WRAP = 'PEKlyB2SdCyEqLPCfjrFsAn+0fpkwH30dl5+4+dxSWic+28x8ASzUwEUkpMaDFEHXrZ8xhPlL5g8zg==';
+  var COLLAB_WRAP = 'GGwcZFXw6kMHdkQn2OgL2DF7TDQBGtkYZC+ELd/11rYX4Kj5Pa0CUSDVHN3S15CHG1bjOOQ52IklKw==';
   var COLLAB_AAD = 'vavelab-tongan-collab-v2';
 
   // ── State ────────────────────────────────────────────────────────────
