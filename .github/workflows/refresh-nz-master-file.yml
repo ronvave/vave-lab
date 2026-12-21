@@ -228,7 +228,9 @@ jobs:
             data/nz-master-*.json.enc \
             data/nz-body-composition-master.json.enc \
             data/nz-last-master-sync.json.enc
-          if [ -f data/nz-share-tokens.json ]; then git add data/nz-share-tokens.json; fi
+          for f in data/nz-share-tokens.json data/nz-share-tokens.json.enc data/nz-share-lookup.json; do
+            if [ -e "$f" ] || git ls-files --error-unmatch "$f" >/dev/null 2>&1; then git add -A -- "$f"; fi
+          done
           if git diff --cached --quiet; then
             echo "No changes to commit (unexpected — plaintext_changed said yes)"
             exit 0

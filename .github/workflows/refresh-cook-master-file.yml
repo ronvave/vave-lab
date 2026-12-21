@@ -140,6 +140,7 @@ jobs:
         if: github.event.inputs.dry_run != 'true'
         env:
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          VAVELAB_COOK_PASSCODE: ${{ secrets.VAVELAB_COOK_PASSCODE }}
         run: python3 scripts/cook_sync_share_tokens.py
 
       - name: Diff vs previous snapshot
@@ -228,7 +229,9 @@ jobs:
             data/cook-master-*.json.enc \
             data/cook-body-composition-master.json.enc \
             data/cook-last-master-sync.json.enc
-          if [ -f data/cook-share-tokens.json ]; then git add data/cook-share-tokens.json; fi
+          for f in data/cook-share-tokens.json data/cook-share-tokens.json.enc data/cook-share-lookup.json; do
+            if [ -e "$f" ] || git ls-files --error-unmatch "$f" >/dev/null 2>&1; then git add -A -- "$f"; fi
+          done
           if git diff --cached --quiet; then
             echo "No changes to commit (unexpected — plaintext_changed said yes)"
             exit 0

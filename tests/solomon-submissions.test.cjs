@@ -1,7 +1,7 @@
 /* Run: NODE_PATH=<jsdom installation>/node_modules node tests/solomon-submissions.test.cjs */
 const fs=require('fs'),assert=require('node:assert/strict'),crypto=require('crypto'),{JSDOM}=require('jsdom');
 const src=p=>fs.readFileSync(p,'utf8');
-const pass=Buffer.from(src('js/solomon-demo-gate.js').match(/BAKED_PASSCODE = atob\('([^']+)'/)[1],'base64');
+const pass=(()=>{const e=process.env.VAVELAB_SOLOMON_PASSCODE;if(e)return Buffer.from(e);const m=src('js/solomon-demo-gate.js').match(/BAKED_PASSCODE = atob\('([^']+)'/);if(!m){console.log('SKIP: set VAVELAB_SOLOMON_PASSCODE to run this test');process.exit(0);}return Buffer.from(m[1],'base64');})();
 async function fetchJson(p){if(!fs.existsSync(p+'.enc'))return JSON.parse(src(p));const b=fs.readFileSync(p+'.enc'),key=crypto.pbkdf2Sync(pass,b.subarray(4,20),200000,32,'sha256'),d=crypto.createDecipheriv('aes-256-gcm',key,b.subarray(20,32));d.setAuthTag(b.subarray(-16));return JSON.parse(Buffer.concat([d.update(b.subarray(32,-16)),d.final()]));}
 const tick=()=>new Promise(r=>setTimeout(r,10));
 (async()=>{

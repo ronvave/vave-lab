@@ -2,7 +2,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),crypto=require('node:crypto'),assert=require('node:assert/strict'),path=require('node:path');
 process.chdir(path.resolve(__dirname,'..'));
 const source=p=>fs.readFileSync(p,'utf8');
-const pass=Buffer.from(source('js/tongan-demo-gate.js').match(/BAKED_PASSCODE = atob\('([^']+)'/)[1],'base64');
+const pass=(()=>{const e=process.env.VAVELAB_TONGAN_PASSCODE;if(e)return Buffer.from(e);const m=source('js/tongan-demo-gate.js').match(/BAKED_PASSCODE = atob\('([^']+)'/);if(!m){console.log('SKIP: set VAVELAB_TONGAN_PASSCODE to run this test');process.exit(0);}return Buffer.from(m[1],'base64');})();
 const cache=new Map();
 async function fetchJson(url){
  if(cache.has(url))return cache.get(url);

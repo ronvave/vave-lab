@@ -30,6 +30,10 @@ the expiry. Targets:
             link". Removing a country from the secret deletes its copy on the
             next sync, which ends that country's link only.
 
+Country links in these secrets are re-made from the country passcode secrets
+for dashboards on v2 gates (v2_crypto.upgrade_link), so a passcode change
+never needs the link secrets edited.
+
 Commands: <target|all> create|sync|remove
   create  start the link (VIEWER_EXPIRES, ISO 8601 with timezone)
   sync    while active, refresh the viewer copy only when its decrypted
@@ -44,6 +48,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from encrypt_data import MAGIC, derive_key  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent / 'country_kit'))
+from v2_crypto import upgrade_link  # noqa: E402
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 DATA = Path(__file__).resolve().parent.parent / 'data'
@@ -56,7 +62,7 @@ def regional_extra(plain):
     d = json.loads(plain)
     for c in d.get('countries', []):
         if c.get('code') in links:
-            c['dashboard'], c['dashboardStatus'] = links[c['code']], 'live'
+            c['dashboard'], c['dashboardStatus'] = upgrade_link(links[c['code']]), 'live'
     return json.dumps(d, ensure_ascii=False, separators=(',', ':')).encode()
 
 
@@ -68,7 +74,7 @@ def restrict(plain, links):
     for c in d.get('countries', []):
         code = c.get('code')
         if code in links:
-            c['dashboard'], c['dashboardStatus'] = links[code], 'live'
+            c['dashboard'], c['dashboardStatus'] = upgrade_link(links[code]), 'live'
         elif c.get('dashboard') or code in LIVE_DASHBOARDS:
             c['dashboard'], c['dashboardStatus'] = None, 'restricted'
     return json.dumps(d, ensure_ascii=False, separators=(',', ':')).encode()

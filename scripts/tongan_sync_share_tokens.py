@@ -67,7 +67,11 @@ def main():
     if missing:
         print(f'::warning::{missing} scholar links await owner initialization.')
     mapping = confirmed
-    Path('data/tongan-share-tokens.json').write_text(json.dumps({'v':1,'country':'Tonga','m':mapping},sort_keys=True,separators=(',',':'))+'\n')
+    # v2 dashboards publish an encrypted map plus a hashed lookup instead.
+    import sys as _sys
+    _sys.path.insert(0, str(Path(__file__).resolve().parent / 'country_kit'))
+    from v2_crypto import publish_share_map
+    publish_share_map('tongan', 'Tonga', mapping)
     print(f'Confirmed stable share tokens for {len(mapping)} Tonga scholars.')
 
 if __name__ == '__main__':

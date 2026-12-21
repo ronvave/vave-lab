@@ -228,7 +228,9 @@ jobs:
             data/png-master-*.json.enc \
             data/png-body-composition-master.json.enc \
             data/png-last-master-sync.json.enc
-          if [ -f data/png-share-tokens.json ]; then git add data/png-share-tokens.json; fi
+          for f in data/png-share-tokens.json data/png-share-tokens.json.enc data/png-share-lookup.json; do
+            if [ -e "$f" ] || git ls-files --error-unmatch "$f" >/dev/null 2>&1; then git add -A -- "$f"; fi
+          done
           if git diff --cached --quiet; then
             echo "No changes to commit (unexpected — plaintext_changed said yes)"
             exit 0

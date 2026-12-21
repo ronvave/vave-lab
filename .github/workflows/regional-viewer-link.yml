@@ -73,6 +73,18 @@ jobs:
           VANUATU_VIEWER_KEY: ${{ secrets.VANUATU_VIEWER_KEY }}
           REGIONAL_COUNTRY_VIEWERS: ${{ secrets.REGIONAL_COUNTRY_VIEWERS }}
           REGIONAL_EVENT_VIEWER: ${{ secrets.REGIONAL_EVENT_VIEWER }}
+          # Country passcodes re-make country links for v2 dashboards (never printed).
+          VAVELAB_PASSCODE: ${{ secrets.VAVELAB_PASSCODE }}
+          VAVELAB_ASM_PASSCODE: ${{ secrets.VAVELAB_ASM_PASSCODE }}
+          VAVELAB_COOK_PASSCODE: ${{ secrets.VAVELAB_COOK_PASSCODE }}
+          VAVELAB_FSM_PASSCODE: ${{ secrets.VAVELAB_FSM_PASSCODE }}
+          VAVELAB_HAWAII_PASSCODE: ${{ secrets.VAVELAB_HAWAII_PASSCODE }}
+          VAVELAB_NZ_PASSCODE: ${{ secrets.VAVELAB_NZ_PASSCODE }}
+          VAVELAB_PLW_PASSCODE: ${{ secrets.VAVELAB_PLW_PASSCODE }}
+          VAVELAB_PNG_PASSCODE: ${{ secrets.VAVELAB_PNG_PASSCODE }}
+          VAVELAB_SAMOA_PASSCODE: ${{ secrets.VAVELAB_SAMOA_PASSCODE }}
+          VAVELAB_SOLOMON_PASSCODE: ${{ secrets.VAVELAB_SOLOMON_PASSCODE }}
+          VAVELAB_TONGAN_PASSCODE: ${{ secrets.VAVELAB_TONGAN_PASSCODE }}
           VIEWER_EXPIRES: ${{ github.event.inputs.expires }}
         run: |
           set -euo pipefail

@@ -1,0 +1,106 @@
+name: Change country passcode
+
+# Manual only. Moves one country dashboard onto the passcodes saved in its
+# GitHub secrets, without ever putting them in public code:
+#   VAVELAB_<COUNTRY>_PASSCODE               new data passcode (required, 12+ characters)
+#   VAVELAB_<COUNTRY>_COLLABORATOR_PASSCODE  collaborator password (optional, 12+, different)
+#   VAVELAB_<COUNTRY>_PASSCODE_OLD           only for a later change, once already on v2
+# Re-encrypts the data, converts the gate to v2, protects the scholar profile
+# links, updates the Admin verifier, refreshes the Regional viewer copies, then
+# deploys and rebuilds Regional. Logs show step results only, never a passcode.
+on:
+  workflow_dispatch:
+    inputs:
+      country:
+        description: 'Which country dashboard'
+        type: choice
+        options: [tongan, samoa, solomon, hawaii, cook, fsm, asm, nz, png, plw]
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  # Shared with that country's refresh so the two never overlap.
+  group: refresh-${{ github.event.inputs.country }}-master-file
+  cancel-in-progress: false
+
+jobs:
+  change:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install --quiet cryptography
+      - name: Re-encrypt data and update the dashboard
+        env:
+          VAVELAB_ASM_PASSCODE: ${{ secrets.VAVELAB_ASM_PASSCODE }}
+          VAVELAB_ASM_COLLABORATOR_PASSCODE: ${{ secrets.VAVELAB_ASM_COLLABORATOR_PASSCODE }}
+          VAVELAB_ASM_PASSCODE_OLD: ${{ secrets.VAVELAB_ASM_PASSCODE_OLD }}
+          VAVELAB_COOK_PASSCODE: ${{ secrets.VAVELAB_COOK_PASSCODE }}
+          VAVELAB_COOK_COLLABORATOR_PASSCODE: ${{ secrets.VAVELAB_COOK_COLLABORATOR_PASSCODE }}
+          VAVELAB_COOK_PASSCODE_OLD: ${{ secrets.VAVELAB_COOK_PASSCODE_OLD }}
+          VAVELAB_FSM_PASSCODE: ${{ secrets.VAVELAB_FSM_PASSCODE }}
+          VAVELAB_FSM_COLLABORATOR_PASSCODE: ${{ secrets.VAVELAB_FSM_COLLABORATOR_PASSCODE }}
+          VAVELAB_FSM_PASSCODE_OLD: ${{ secrets.VAVELAB_FSM_PASSCODE_OLD }}
+          VAVELAB_HAWAII_PASSCODE: ${{ secrets.VAVELAB_HAWAII_PASSCODE }}
+          VAVELAB_HAWAII_COLLABORATOR_PASSCODE: ${{ secrets.VAVELAB_HAWAII_COLLABORATOR_PASSCODE }}
+          VAVELAB_HAWAII_PASSCODE_OLD: ${{ secrets.VAVELAB_HAWAII_PASSCODE_OLD }}
+          VAVELAB_NZ_PASSCODE: ${{ secrets.VAVELAB_NZ_PASSCODE }}
+          VAVELAB_NZ_COLLABORATOR_PASSCODE: ${{ secrets.VAVELAB_NZ_COLLABORATOR_PASSCODE }}
+          VAVELAB_NZ_PASSCODE_OLD: ${{ secrets.VAVELAB_NZ_PASSCODE_OLD }}
+          VAVELAB_PLW_PASSCODE: ${{ secrets.VAVELAB_PLW_PASSCODE }}
+          VAVELAB_PLW_COLLABORATOR_PASSCODE: ${{ secrets.VAVELAB_PLW_COLLABORATOR_PASSCODE }}
+          VAVELAB_PLW_PASSCODE_OLD: ${{ secrets.VAVELAB_PLW_PASSCODE_OLD }}
+          VAVELAB_PNG_PASSCODE: ${{ secrets.VAVELAB_PNG_PASSCODE }}
+          VAVELAB_PNG_COLLABORATOR_PASSCODE: ${{ secrets.VAVELAB_PNG_COLLABORATOR_PASSCODE }}
+          VAVELAB_PNG_PASSCODE_OLD: ${{ secrets.VAVELAB_PNG_PASSCODE_OLD }}
+          VAVELAB_SAMOA_PASSCODE: ${{ secrets.VAVELAB_SAMOA_PASSCODE }}
+          VAVELAB_SAMOA_COLLABORATOR_PASSCODE: ${{ secrets.VAVELAB_SAMOA_COLLABORATOR_PASSCODE }}
+          VAVELAB_SAMOA_PASSCODE_OLD: ${{ secrets.VAVELAB_SAMOA_PASSCODE_OLD }}
+          VAVELAB_SOLOMON_PASSCODE: ${{ secrets.VAVELAB_SOLOMON_PASSCODE }}
+          VAVELAB_SOLOMON_COLLABORATOR_PASSCODE: ${{ secrets.VAVELAB_SOLOMON_COLLABORATOR_PASSCODE }}
+          VAVELAB_SOLOMON_PASSCODE_OLD: ${{ secrets.VAVELAB_SOLOMON_PASSCODE_OLD }}
+          VAVELAB_TONGAN_PASSCODE: ${{ secrets.VAVELAB_TONGAN_PASSCODE }}
+          VAVELAB_TONGAN_COLLABORATOR_PASSCODE: ${{ secrets.VAVELAB_TONGAN_COLLABORATOR_PASSCODE }}
+          VAVELAB_TONGAN_PASSCODE_OLD: ${{ secrets.VAVELAB_TONGAN_PASSCODE_OLD }}
+        run: python3 scripts/country_kit/rotate_country_passcode.py "${{ github.event.inputs.country }}"
+      - name: Refresh Regional viewer copies with the new country links
+        env:
+          REGIONAL_PASSCODE: ${{ secrets.REGIONAL_PASSCODE }}
+          REGIONAL_VIEWER_KEY: ${{ secrets.REGIONAL_VIEWER_KEY }}
+          REGIONAL_VIEWER_COUNTRY_LINKS: ${{ secrets.REGIONAL_VIEWER_COUNTRY_LINKS }}
+          VAVELAB_VANUATU_COLLABORATOR_PASSCODE: ${{ secrets.VAVELAB_VANUATU_COLLABORATOR_PASSCODE }}
+          VANUATU_VIEWER_KEY: ${{ secrets.VANUATU_VIEWER_KEY }}
+          REGIONAL_COUNTRY_VIEWERS: ${{ secrets.REGIONAL_COUNTRY_VIEWERS }}
+          REGIONAL_EVENT_VIEWER: ${{ secrets.REGIONAL_EVENT_VIEWER }}
+          VAVELAB_PASSCODE: ${{ secrets.VAVELAB_PASSCODE }}
+          VAVELAB_ASM_PASSCODE: ${{ secrets.VAVELAB_ASM_PASSCODE }}
+          VAVELAB_COOK_PASSCODE: ${{ secrets.VAVELAB_COOK_PASSCODE }}
+          VAVELAB_FSM_PASSCODE: ${{ secrets.VAVELAB_FSM_PASSCODE }}
+          VAVELAB_HAWAII_PASSCODE: ${{ secrets.VAVELAB_HAWAII_PASSCODE }}
+          VAVELAB_NZ_PASSCODE: ${{ secrets.VAVELAB_NZ_PASSCODE }}
+          VAVELAB_PLW_PASSCODE: ${{ secrets.VAVELAB_PLW_PASSCODE }}
+          VAVELAB_PNG_PASSCODE: ${{ secrets.VAVELAB_PNG_PASSCODE }}
+          VAVELAB_SAMOA_PASSCODE: ${{ secrets.VAVELAB_SAMOA_PASSCODE }}
+          VAVELAB_SOLOMON_PASSCODE: ${{ secrets.VAVELAB_SOLOMON_PASSCODE }}
+          VAVELAB_TONGAN_PASSCODE: ${{ secrets.VAVELAB_TONGAN_PASSCODE }}
+        run: python3 scripts/regional_viewer_access.py all sync
+      - name: Commit and deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ -z "$(git status --porcelain)" ]; then echo "Nothing to change."; exit 0; fi
+          python3 scripts/bust_cache.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A data js *.html
+          git commit -q -m "${{ github.event.inputs.country }} dashboard: change passcode (v2, no passcode in public code)"
+          for i in 1 2 3 4; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done
+          gh workflow run deploy-pages-validated.yml --ref main
+          gh workflow run rebuild-regional-dashboard.yml --ref main || true

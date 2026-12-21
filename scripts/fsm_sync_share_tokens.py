@@ -67,7 +67,11 @@ def main():
     if missing:
         print(f'::warning::{missing} scholar links await owner initialization.')
     mapping = confirmed
-    Path('data/fsm-share-tokens.json').write_text(json.dumps({'v':1,'country':'Federated States of Micronesia','m':mapping},sort_keys=True,separators=(',',':'))+'\n')
+    # v2 dashboards publish an encrypted map plus a hashed lookup instead.
+    import sys as _sys
+    _sys.path.insert(0, str(Path(__file__).resolve().parent / 'country_kit'))
+    from v2_crypto import publish_share_map
+    publish_share_map('fsm', 'Federated States of Micronesia', mapping)
     print(f'Confirmed stable share tokens for {len(mapping)} FSM scholars.')
 
 if __name__ == '__main__':

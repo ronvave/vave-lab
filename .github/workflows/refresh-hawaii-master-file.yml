@@ -140,6 +140,7 @@ jobs:
         if: github.event.inputs.dry_run != 'true'
         env:
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          VAVELAB_HAWAII_PASSCODE: ${{ secrets.VAVELAB_HAWAII_PASSCODE }}
         run: python3 scripts/hawaii_sync_share_tokens.py
 
       - name: Diff vs previous snapshot
@@ -228,7 +229,9 @@ jobs:
             data/hawaii-master-*.json.enc \
             data/hawaii-body-composition-master.json.enc \
             data/hawaii-last-master-sync.json.enc
-          if [ -f data/hawaii-share-tokens.json ]; then git add data/hawaii-share-tokens.json; fi
+          for f in data/hawaii-share-tokens.json data/hawaii-share-tokens.json.enc data/hawaii-share-lookup.json; do
+            if [ -e "$f" ] || git ls-files --error-unmatch "$f" >/dev/null 2>&1; then git add -A -- "$f"; fi
+          done
           if git diff --cached --quiet; then
             echo "No changes to commit (unexpected — plaintext_changed said yes)"
             exit 0
