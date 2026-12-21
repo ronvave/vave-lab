@@ -46,8 +46,15 @@
   // js/plw-db-gate.js data-decryption passcode (which stays unchanged
   // and is NOT affected by this value). Changed 2026-08-29 at Ron's
   // request. This hash is NOT the iTaukei PASSWORD_HASH constant.
-  var PASSWORD_HASH = '262b560692084e4a8a838711a413a855803a46f8051b66c417b089d26f635023';
-  var SESSION_KEY   = 'plwlab_admin_master_session';
+  // Admin login: only a salted, slow PBKDF2-SHA256 verifier of Ron's shared
+  // Admin password lives here (never the password or a fast hash). Rotated
+  // 2026-12-21; independent of the country data passcode.
+  var ADMIN_VERIFIER = {
+    salt: '3f72de57cce41ea96507b9b94ed4d384',
+    iterations: 600000,
+    hash: 'e353ea84305123bb7a083a6c6b6820ff3a2c02a4d2586e22d290e7974357a4ba'
+  };
+  var SESSION_KEY   = 'plwlab_admin_master_session_v2';
   var GH_TOKEN_KEY  = 'plwlab_gh_token';
   var GH_OWNER      = 'ronvave';
   var GH_REPO       = 'vave-lab';
@@ -193,6 +200,17 @@
   }
 
   // ------------------------- password gate -------------------------
+  async function adminPasswordOk (pw) {
+    var salt = new Uint8Array(ADMIN_VERIFIER.salt.match(/../g).map(function (x) { return parseInt(x, 16); }));
+    var base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
+    var bits = await crypto.subtle.deriveBits(
+      { name: 'PBKDF2', salt: salt, iterations: ADMIN_VERIFIER.iterations, hash: 'SHA-256' }, base, 256);
+    var got = Array.prototype.map.call(new Uint8Array(bits), function (b) {
+      return b.toString(16).padStart(2, '0');
+    }).join('');
+    return got === ADMIN_VERIFIER.hash;
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     if (sessionStorage.getItem(SESSION_KEY) === '1') {
       startDashboard();
@@ -200,8 +218,7 @@
     $('#login-form').addEventListener('submit', async function (ev) {
       ev.preventDefault();
       var pw = $('#pw').value;
-      var h = await sha256(pw);
-      if (h === PASSWORD_HASH) {
+      if (await adminPasswordOk(pw)) {
         sessionStorage.setItem(SESSION_KEY, '1');
         startDashboard();
       } else {
