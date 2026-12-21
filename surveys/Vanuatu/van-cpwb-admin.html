@@ -593,16 +593,30 @@
 <script>
 // ===== CONFIG =====
 const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyTbZ7DGuuZ0nNGgphKKDKl8wziRTFPUwKs7OtAnfLgwFOEsNp282euO2GxoVWR2dcr/exec';
-const ADMIN_PASSWORDS = ['Zoopilus1!'];  // ⚠️ CHANGE: Add your passwords here // Replace with your passwords array
+// The admin password is never stored in this page. What you type is sent to
+// the Apps Script backend, which checks it and returns data only if it matches.
+let adminPassword = '';
 
 // ===== DEMO DATA (12 records) =====
 const DEMO_DATA = []; // Demo data removed — waiting for real survey responses
 
 // ===== AUTH =====
-function attemptLogin() {
+async function adminPasswordOk(pw) {
+  if (!pw) return false;
+  try {
+    const resp = await fetch(APPS_SCRIPT_URL + '?action=admin&password=' + encodeURIComponent(pw), { redirect: 'follow', cache: 'no-cache' });
+    const parsed = JSON.parse(await resp.text());
+    return !!(parsed && parsed.success === true);
+  } catch (e) {
+    return false;
+  }
+}
+
+async function attemptLogin() {
   const input = document.getElementById('password-input');
   const pw = input.value.trim();
-  if (ADMIN_PASSWORDS.includes(pw)) {
+  if (await adminPasswordOk(pw)) {
+    adminPassword = pw;
     window.__fpaAuth = true;
     showDashboard();
   } else {
@@ -633,8 +647,7 @@ let mapMarkers = [];
 async function loadAdminData() {
   let data = null;
   try {
-    const pw = ADMIN_PASSWORDS[0];
-    const resp = await fetch(APPS_SCRIPT_URL + '?action=admin&password=' + pw, {
+    const resp = await fetch(APPS_SCRIPT_URL + '?action=admin&password=' + encodeURIComponent(adminPassword), {
       redirect: 'follow',
       cache: 'no-cache'
     });
