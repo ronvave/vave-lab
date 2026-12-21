@@ -29,6 +29,8 @@ jobs:
           node tests/tongan-publication-types.test.cjs
 
       - name: Check iTaukei Admin card data and mobility joins
+        env:
+          VAVELAB_PASSCODE: ${{ secrets.VAVELAB_PASSCODE }}
         run: node tests/itaukei-card-mobility.test.cjs
 
       - name: Reject truncated or structurally damaged dashboards

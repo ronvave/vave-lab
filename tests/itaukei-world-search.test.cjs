@@ -9,7 +9,7 @@ function extract(name) {
 const helpers = source.slice(source.indexOf('  function worldMarkerForPoint('),source.indexOf('  function wireWorldPanel('));
 const popup = source.slice(source.indexOf('    function openMarkerPopupAt('),source.indexOf('\n    // Zoom to a point',source.indexOf('    function openMarkerPopupAt(')));
 const zoom = source.slice(source.indexOf('    function zoomAndPreselect('),source.indexOf('\n    // Dropdown anchored',source.indexOf('    function zoomAndPreselect(')));
-const pass=Buffer.from(fs.readFileSync('js/demo-gate.js','utf8').match(/BAKED_PASSCODE = atob\('([^']+)'/)[1], 'base64');
+const pass=Buffer.from(process.env.VAVELAB_PASSCODE || (()=>{throw new Error('Set VAVELAB_PASSCODE to run this test')})(), 'utf8');
 const bytes=fs.readFileSync('data/itaukei-master-worldpoints.json.enc');
 const key=crypto.pbkdf2Sync(pass,bytes.subarray(4,20),200000,32,'sha256');
 const decipher=crypto.createDecipheriv('aes-256-gcm',key,bytes.subarray(20,32));

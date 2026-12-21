@@ -7,7 +7,7 @@ const path = require('node:path');
 process.chdir(path.resolve(__dirname, '..'));
 const source = p => fs.readFileSync(p, 'utf8');
 const gateSource = source('js/demo-gate.js');
-const pass = Buffer.from(gateSource.match(/BAKED_PASSCODE = atob\('([^']+)'/)[1], 'base64');
+const pass = Buffer.from(process.env.VAVELAB_PASSCODE || (()=>{throw new Error('Set VAVELAB_PASSCODE to run this test')})(), 'utf8');
 const cache = new Map();
 async function fetchJson(url) {
   if (cache.has(url)) return cache.get(url);

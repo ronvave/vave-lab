@@ -105,10 +105,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const publicShareMap = Object.create(null);
   let shareMapReady = false;
-  const shareMapPromise = Promise.all([0,1,2,3,4].map(i =>
-    fetch('data/share-public/' + i + '.json', { cache: 'no-store', credentials: 'same-origin' })
-      .then(r => { if (!r.ok) throw new Error('share permalink index unavailable'); return r.json(); })
-  )).then(parts => {
+  // The Scholar ID -> profile-token map is encrypted (v2). Load it only after
+  // the dashboard gate has unlocked, through the gate's decrypting fetch.
+  const gateUnlocked = () => new Promise(resolve => {
+    const check = () => window.demoGate && typeof window.demoGate.whenUnlocked === 'function';
+    if (check()) { window.demoGate.whenUnlocked().then(resolve); return; }
+    const t = setInterval(() => { if (check()) { clearInterval(t); window.demoGate.whenUnlocked().then(resolve); } }, 200);
+  });
+  const shareMapPromise = gateUnlocked().then(() => Promise.all([0,1,2,3,4].map(i =>
+    window.demoGate.fetchJson('data/share-public/' + i + '.json')
+  ))).then(parts => {
     parts.forEach(doc => Object.assign(publicShareMap, (doc && doc.m) || {}));
     shareMapReady = true;
     document.querySelectorAll('[data-scholar-share]').forEach(btn => {

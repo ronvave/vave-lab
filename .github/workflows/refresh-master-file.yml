@@ -119,6 +119,8 @@ jobs:
             --out-dir=data
 
       - name: Synchronize scholar share links
+        env:
+          VAVELAB_PASSCODE: ${{ secrets.VAVELAB_PASSCODE }}
         run: |
           set -euo pipefail
           # Every authoritative ITK-Sxxxx row must receive a permanent direct
@@ -231,7 +233,7 @@ jobs:
             data/itaukei-master-*.json.enc \
             data/body-composition-master.json.enc \
             data/last-master-sync.json.enc \
-            data/share-public/*.json \
+            data/share-public \
             data/share-index/*.json
           if git diff --cached --quiet; then
             # Should be impossible given the content-changed guard above,

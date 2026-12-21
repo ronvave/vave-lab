@@ -16,21 +16,23 @@
  *      "End demo", which appends the token's jti to a revocations file
  *      committed to GitHub — after which the URL is dead for everyone.
  *
- * ── Trade-off with the old passcode gate ──
- * The .enc data files stay encrypted with the same passcode-derived key
- * as before (<VAVELAB_PASSCODE>), but that passcode is now baked into this file
- * so the gate can decrypt without prompting. A determined viewer with
- * devtools could grep the bundle and pull the passcode out. That's a
- * lower bar than before — accepted trade-off for a friction-free daily
- * workflow. Anyone who wants to leak the data during a demo could just
- * screenshot it anyway; the gate defends against casual re-visits, not
- * against a determined viewer sitting through the demo.
+ * ── No passcode in this file (v2, December 2026) ──
+ * The data passcode is NOT stored in this file or anywhere in the public
+ * site. It reaches a browser in exactly three ways:
+ *   - Ron's devices: typed once (Ctrl+Alt+D / Alt+Shift+A or the padlock)
+ *     and kept in this browser's localStorage under PASS_KEY.
+ *   - Demo links: each #demo= link carries its own random 256-bit key plus
+ *     the passcode encrypted under that key, so only link holders can
+ *     unlock. Expiry and the revocations list are checked as before.
+ *   - Scholar profile links (s.html ?k=<token>): data/share-index/<x>.json
+ *     holds the passcode encrypted under a key derived from that scholar's
+ *     private 40-hex token (field "w"). The token map itself is encrypted.
  *
- * ── Token format ──
- * Hash fragment `#demo=<payload_b64u>.<sig_b64u>` where:
- *   payload = JSON { v: 1, iss: <ms>, exp: <ms>, jti: <8-hex random> }
- *   sig = HMAC-SHA256(payload_utf8, DEMO_SIGN_KEY)
- * Payload and sig are base64url encoded (no padding).
+ * ── Token format (v2) ──
+ * Hash fragment `#demo=<payload_b64u>.<wrapped_b64u>.<key_b64u>` where:
+ *   payload = JSON { v: 2, iss: <ms>, exp: <ms>, jti: <8-hex random> }
+ *   wrapped = iv(12) || AES-256-GCM(key, passcode, aad = payload bytes)
+ * v1 links (signed with the old baked key) no longer open.
  *
  * ── Revocations ──
  * data/revoked-demos.json is a plaintext JSON `{ jtis: [...] }`. Anyone
@@ -52,19 +54,11 @@
   var PBKDF2_ITERATIONS = 200000;
   var MAGIC = new Uint8Array([0x49, 0x56, 0x41, 0x56]); // "IVAV"
 
-  // Passcode baked in so the gate can decrypt .enc files without a
-  // prompt. See the module comment for the trade-off note. Kept as
-  // base64 so a casual grep of "Arachnid1" doesn't hit; anyone with
-  // devtools can still recover it. This is by design.
-  var BAKED_PASSCODE = atob('QXJhY2huaWQxIQ==');
-
-  // HMAC signing key for demo tokens. Base64 of a fixed random 32-byte
-  // string, embedded here for the same trade-off reason. If someone
-  // extracts this and the passcode, they can mint their own tokens.
-  // Revocations still work against forged tokens because the "End demo"
-  // button revokes by jti, and Ron can add any jti to the revocations
-  // list at any time.
-  var DEMO_SIGN_KEY_B64 = 'VmF2ZUxhYi1EZW1vLVNpZ25pbmctS2V5LTIwMjYtdjEtVmF2ZQ==';
+  // Passcode storage for Ron's own devices (never shipped in this file).
+  var PASS_KEY = 'vavelab_fiji_pass_v2';
+  // Small encrypted file used to check that a typed passcode is correct.
+  var PROBE_ENC = 'data/last-master-sync.json.enc';
+  var SHARE_WRAP_PREFIX = 'vavelab-fiji-share-v2|';
 
   // ── State ────────────────────────────────────────────────────────────
   var mode = 'public';       // 'public' | 'dev' | 'demo'
@@ -72,7 +66,6 @@
   var revokedJtis = null;    // Set<string> once fetched
   var cachedPasscode = null;
   var keyBySaltHex = Object.create(null);
-  var derivedSignKey = null;
 
   // ── Byte / base64 helpers ────────────────────────────────────────────
   function bytesEqual(a, b) {
@@ -231,7 +224,13 @@
     // 404s and every Panel F card reports '(none yet)' + 'Insight not yet
     // generated for this scholar', even after successful admin pushes.
     // (Fix 2026-08-23 for Joeli's insights not surfacing after admin paste.)
-    'data/scholar-insights-master.json':     'data/scholar-insights-master.json.enc'
+    'data/scholar-insights-master.json':     'data/scholar-insights-master.json.enc',
+    // Scholar ID -> private profile token map (encrypted since v2).
+    'data/share-public/0.json': 'data/share-public/0.json.enc',
+    'data/share-public/1.json': 'data/share-public/1.json.enc',
+    'data/share-public/2.json': 'data/share-public/2.json.enc',
+    'data/share-public/3.json': 'data/share-public/3.json.enc',
+    'data/share-public/4.json': 'data/share-public/4.json.enc'
   };
 
   async function fetchJsonEncrypted(url) {
@@ -248,48 +247,69 @@
     return JSON.parse(text);
   }
 
-  // ── Token signing / verifying ────────────────────────────────────────
-  async function getSignKey() {
-    if (derivedSignKey) return derivedSignKey;
-    derivedSignKey = await crypto.subtle.importKey(
-      'raw',
-      b64ToBytes(DEMO_SIGN_KEY_B64),
-      { name: 'HMAC', hash: 'SHA-256' },
-      false,
-      ['sign', 'verify']
-    );
-    return derivedSignKey;
+  // ── Passcode helpers (v2) ────────────────────────────────────────────
+  function readStoredPass() {
+    try { return localStorage.getItem(PASS_KEY) || ''; } catch (e) { return ''; }
   }
-  async function signPayloadBytes(payloadBytes) {
-    var key = await getSignKey();
-    var sig = await crypto.subtle.sign('HMAC', key, payloadBytes);
-    return new Uint8Array(sig);
+  function storePass(p) {
+    try { localStorage.setItem(PASS_KEY, p); } catch (e) {}
   }
-  async function verifyPayloadBytes(payloadBytes, sigBytes) {
-    var key = await getSignKey();
-    return crypto.subtle.verify('HMAC', key, sigBytes, payloadBytes);
+  function clearStoredPass() {
+    try { localStorage.removeItem(PASS_KEY); } catch (e) {}
   }
+  async function passcodeOpens(passcode) {
+    if (!passcode) return false;
+    try {
+      var res = await fetch(bust(PROBE_ENC), { cache: 'no-store' });
+      if (!res.ok) return false;
+      var parts = parseBlob(await res.arrayBuffer());
+      var key = await deriveAesKey(passcode, parts.salt);
+      await crypto.subtle.decrypt({ name: 'AES-GCM', iv: parts.iv }, key, parts.ct);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+  async function importAesRaw(bytes) {
+    return crypto.subtle.importKey('raw', bytes, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+  }
+
+  // ── Demo tokens (v2: self-contained key + wrapped passcode) ──────────
   async function mintToken(ttlMs) {
+    if (!cachedPasscode) throw new Error('Unlock this device with the passcode first.');
     var now = Date.now();
-    var payload = { v: 1, iss: now, exp: now + (ttlMs || DEMO_TTL_MS), jti: randomHex(8) };
-    var payloadJson = JSON.stringify(payload);
-    var payloadBytes = new TextEncoder().encode(payloadJson);
-    var sig = await signPayloadBytes(payloadBytes);
-    return { payload: payload, raw: b64uEncode(payloadBytes) + '.' + b64uEncode(sig) };
+    var payload = { v: 2, iss: now, exp: now + (ttlMs || DEMO_TTL_MS), jti: randomHex(8) };
+    var payloadBytes = new TextEncoder().encode(JSON.stringify(payload));
+    var rawKey = crypto.getRandomValues(new Uint8Array(32));
+    var iv = crypto.getRandomValues(new Uint8Array(12));
+    var key = await importAesRaw(rawKey);
+    var ct = new Uint8Array(await crypto.subtle.encrypt(
+      { name: 'AES-GCM', iv: iv, additionalData: payloadBytes },
+      key, new TextEncoder().encode(cachedPasscode)));
+    var wrapped = new Uint8Array(12 + ct.length);
+    wrapped.set(iv, 0); wrapped.set(ct, 12);
+    return {
+      payload: payload,
+      raw: b64uEncode(payloadBytes) + '.' + b64uEncode(wrapped) + '.' + b64uEncode(rawKey)
+    };
   }
   async function parseAndVerifyToken(rawStr) {
     if (!rawStr || typeof rawStr !== 'string') return null;
     var parts = rawStr.split('.');
-    if (parts.length !== 2) return null;
+    if (parts.length !== 3) return null;
     try {
       var payloadBytes = b64uDecode(parts[0]);
-      var sigBytes = b64uDecode(parts[1]);
-      var ok = await verifyPayloadBytes(payloadBytes, sigBytes);
-      if (!ok) return null;
+      var wrapped = b64uDecode(parts[1]);
+      var rawKey = b64uDecode(parts[2]);
+      if (rawKey.length !== 32 || wrapped.length < 12 + 16) return null;
+      var key = await importAesRaw(rawKey);
+      var plain = await crypto.subtle.decrypt(
+        { name: 'AES-GCM', iv: wrapped.slice(0, 12), additionalData: payloadBytes },
+        key, wrapped.slice(12));
       var payload = JSON.parse(new TextDecoder().decode(payloadBytes));
-      if (!payload || payload.v !== 1) return null;
+      if (!payload || payload.v !== 2) return null;
       if (typeof payload.exp !== 'number') return null;
-      return { payload: payload, raw: rawStr };
+      return { payload: payload, raw: rawStr, passcode: new TextDecoder().decode(plain) };
     } catch (e) {
       return null;
     }
@@ -353,6 +373,7 @@
   }
   function unmarkDev() {
     try { localStorage.removeItem(DEV_FLAG_KEY); } catch (e) {}
+    clearStoredPass();
   }
   // Accept `?dev=1` in the URL as a one-time opt-in: sets the flag and
   // strips the param from the URL so no shared screenshot leaks it.
@@ -482,13 +503,15 @@
     });
   }
 
-  function promptAdminUnlock() {
+  async function promptAdminUnlock() {
     var entered = window.prompt('Admin passcode:');
     if (entered === null) return;
-    if (entered !== BAKED_PASSCODE) {
+    entered = String(entered).trim();
+    if (!(await passcodeOpens(entered))) {
       showToast('Wrong passcode.', true);
       return;
     }
+    storePass(entered);
     // Correct passcode. What happens next depends on the current mode.
     if (mode === 'demo') {
       // Live demo in progress: reveal the End-demo pill so Ron can
@@ -774,14 +797,30 @@
       var data = await res.json();
       var mappedId = String(data && data.m && data.m[hash] || '').trim().toUpperCase();
       if (mappedId !== id) return null;
-      return { id: id, hash: hash };
+      var w = data && data.w && data.w[hash];
+      if (!w) return null;
+      var wrapped = b64uDecode(String(w));
+      var kd = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(SHARE_WRAP_PREFIX + token));
+      var key = await importAesRaw(new Uint8Array(kd));
+      var plain = await crypto.subtle.decrypt(
+        { name: 'AES-GCM', iv: wrapped.slice(0, 12), additionalData: new TextEncoder().encode(id) },
+        key, wrapped.slice(12));
+      return { id: id, hash: hash, passcode: new TextDecoder().decode(plain) };
     } catch (e) {
       return null;
     }
   }
 
+  var resolveUnlocked;
+  var unlockedPromise = new Promise(function (r) { resolveUnlocked = r; });
+
   // ── Boot ─────────────────────────────────────────────────────────────
-  async function boot(onReady) {
+  async function boot(onReadyRaw) {
+    var onReady = function () {
+      resolveUnlocked();
+      try { document.dispatchEvent(new CustomEvent('vavelab:gate-unlocked')); } catch (e) {}
+      onReadyRaw();
+    };
     handleDevOptIn();
     injectShellStyles();
     // Wire the admin unlock keyboard chords immediately so they work
@@ -795,15 +834,20 @@
     var directShare = await verifyDirectScholarShare();
     if (directShare) {
       mode = 'share';
-      cachedPasscode = BAKED_PASSCODE;
+      cachedPasscode = directShare.passcode;
       onReady();
       return;
     }
 
     // Dev mode wins over everything.
-    if (isDevMarked()) {
+    var storedPass = isDevMarked() ? readStoredPass() : '';
+    if (storedPass && !(await passcodeOpens(storedPass))) {
+      clearStoredPass();
+      storedPass = '';
+    }
+    if (isDevMarked() && storedPass) {
       mode = 'dev';
-      cachedPasscode = BAKED_PASSCODE;
+      cachedPasscode = storedPass;
       // Wait for DOM to be ready before injecting controls.
       var wireDev = function () { injectDevControls(); };
       if (document.body) wireDev();
@@ -815,7 +859,9 @@
     // Otherwise, look for a demo token.
     var rawToken = readTokenFromHash();
     if (!rawToken) {
-      renderPublicShell();
+      renderPublicShell(isDevMarked()
+        ? 'The passcode has changed. Press Ctrl+Alt+D (or Alt+Shift+A), or triple-click the padlock, and enter the new passcode to unlock this device.'
+        : '');
       return;
     }
     var verified = await parseAndVerifyToken(rawToken);
@@ -837,7 +883,7 @@
     // Valid demo — unlock and render controls.
     mode = 'demo';
     activeToken = verified;
-    cachedPasscode = BAKED_PASSCODE;
+    cachedPasscode = verified.passcode;
     var wireDemo = function () { injectDemoControls(); };
     if (document.body) wireDemo();
     else document.addEventListener('DOMContentLoaded', wireDemo);
@@ -850,6 +896,7 @@
     fetchJson: fetchJsonEncrypted,
     encryptForUpload: encryptString,
     isUnlocked: function () { return !!cachedPasscode; },
+    whenUnlocked: function () { return unlockedPromise; },
     getMode: function () { return mode; }
   };
 

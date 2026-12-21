@@ -4,11 +4,20 @@
 from __future__ import annotations
 
 import argparse
+import base64
 import hashlib
 import json
+import os
 import re
 import secrets
 from pathlib import Path
+
+from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
+
+MAGIC = b"IVAV"
+SHARE_WRAP_PREFIX = "vavelab-fiji-share-v2|"
 
 
 ID_RE = re.compile(r"^ITK-S\d{4}$")
@@ -26,6 +35,61 @@ def write_json(path: Path, value: dict) -> None:
     # Preserve the established compact, Scholar-ID insertion order so adding
     # one scholar changes only that scholar's two shard files.
     path.write_text(json.dumps(value, separators=(",", ":")), encoding="utf-8")
+
+
+def _pass() -> str:
+    pw = os.environ.get("VAVELAB_PASSCODE", "")
+    if len(pw) < 12:
+        raise SystemExit("VAVELAB_PASSCODE is required to read and write the encrypted share-token map")
+    return pw
+
+
+def _key(pw: str, salt: bytes) -> bytes:
+    return PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt,
+                      iterations=200_000).derive(pw.encode("utf-8"))
+
+
+def load_private_map(path: Path, pw: str) -> dict:
+    """Read data/share-public/<n>.json.enc; fall back to legacy plaintext once."""
+    enc = path.with_name(path.name + ".enc")
+    if enc.exists():
+        blob = enc.read_bytes()
+        assert blob[:4] == MAGIC, f"{enc} is not an IVAV blob"
+        plain = AESGCM(_key(pw, blob[4:20])).decrypt(blob[20:32], blob[32:], None)
+        return json.loads(plain.decode("utf-8"))
+    return load_json(path, {"m": {}})
+
+
+def write_private_map(path: Path, value: dict, pw: str) -> None:
+    """Write the encrypted token map only when its content changes (no SHA churn)."""
+    enc = path.with_name(path.name + ".enc")
+    plain = json.dumps(value, separators=(",", ":")).encode("utf-8")
+    if enc.exists():
+        blob = enc.read_bytes()
+        try:
+            if AESGCM(_key(pw, blob[4:20])).decrypt(blob[20:32], blob[32:], None) == plain:
+                if path.exists():
+                    path.unlink()
+                return
+        except Exception:
+            pass
+    salt, iv = os.urandom(16), os.urandom(12)
+    enc.parent.mkdir(parents=True, exist_ok=True)
+    enc.write_bytes(MAGIC + salt + iv + AESGCM(_key(pw, salt)).encrypt(iv, plain, None))
+    if path.exists():
+        path.unlink()
+
+
+def wrap_for_token(token: str, sid: str, pw: str) -> str:
+    """Passcode encrypted under a key only the token holder can derive.
+
+    Deterministic (IV derived from the token), so unchanged tokens and an
+    unchanged passcode produce byte-identical shard files on every refresh.
+    """
+    key = hashlib.sha256((SHARE_WRAP_PREFIX + token).encode("ascii")).digest()
+    iv = hashlib.sha256(("vavelab-fiji-share-iv|" + token).encode("ascii")).digest()[:12]
+    ct = AESGCM(key).encrypt(iv, pw.encode("utf-8"), sid.encode("ascii"))
+    return base64.urlsafe_b64encode(iv + ct).rstrip(b"=").decode("ascii")
 
 
 def scholar_ids(path: Path) -> set[str]:
@@ -67,10 +131,11 @@ def main() -> int:
 
     public_dir = args.data_dir / "share-public"
     index_dir = args.data_dir / "share-index"
+    pw = _pass()
     public_docs = []
     tokens: dict[str, str] = {}
     for shard in range(5):
-        doc = load_json(public_dir / f"{shard}.json", {"m": {}})
+        doc = load_private_map(public_dir / f"{shard}.json", pw)
         public_docs.append(doc)
         tokens.update(doc.get("m", {}))
 
@@ -112,8 +177,18 @@ def main() -> int:
         cap_hash = hashlib.sha256(token.encode("ascii")).hexdigest()[:32]
         private_docs[cap_hash[0]]["m"][cap_hash] = sid
 
+    # v2: each index entry also carries the data passcode wrapped under a key
+    # derived from that scholar's private token, so a profile link unlocks
+    # without any passcode living in the public site code.
+    for doc in private_docs.values():
+        doc["v"] = 2
+        doc["w"] = {}
+    for sid, token in tokens.items():
+        cap_hash = hashlib.sha256(token.encode("ascii")).hexdigest()[:32]
+        private_docs[cap_hash[0]]["w"][cap_hash] = wrap_for_token(token, sid, pw)
+
     for shard, doc in enumerate(public_docs):
-        write_json(public_dir / f"{shard}.json", doc)
+        write_private_map(public_dir / f"{shard}.json", doc, pw)
     for shard, doc in private_docs.items():
         write_json(index_dir / f"{shard}.json", doc)
 

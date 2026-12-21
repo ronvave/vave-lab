@@ -46,7 +46,7 @@
   // to decrypt any file, so a wrong entry fails fast with a clear message.
   var VERIFIER_SALT = new TextEncoder().encode('vavelab-db-verifier-v1');
   var VERIFIER_HASH_HEX =
-    'e85cedd8f7060909eb31bf83953d4f2b451eb30a1f9044e384453b881189faf8';
+    'dad99b35b1cc490be16b6218fec15d51da51c00e71f979c15a087d4b5b50cd2a';
 
   // Every file the database fetches. Maps the plaintext .json URL that
   // itaukei-database.js / admin.js request onto the on-disk .enc URL.
