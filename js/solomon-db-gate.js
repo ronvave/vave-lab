@@ -346,7 +346,7 @@
       +     '<h1 id="db-gate-title" class="db-gate__title">Preview access</h1>'
       +     '<p class="db-gate__lede">This Solomon Islands Scholar Database is being previewed with a small group of colleagues while feedback is gathered. If Prof. Ron Vave has shared a passcode with you, enter it below.</p>'
       +     '<form class="db-gate__form" novalidate>'
-      +       '<label for="db-gate-input" class="db-gate__label">Passcode</label>'
+      +       '<label for="db-gate-input" class="db-gate__label">Solomon Islands data passcode</label>'
       +       '<input id="db-gate-input" type="password" autocomplete="current-password" spellcheck="false" autocapitalize="off" required />'
       +       '<button type="submit" class="db-gate__submit"><span data-gate-submit-label>Unlock database</span></button>'
       +       '<p class="db-gate__error" data-gate-error hidden></p>'
