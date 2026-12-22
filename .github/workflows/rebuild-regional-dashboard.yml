@@ -40,7 +40,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.ref_name }}   # main on the schedule; a branch only for check-only trials
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -101,7 +101,7 @@ jobs:
           rm -f data/world-universities.json data/itaukei-master-worldpoints.json \
                 data/tongan-world-universities.json data/tongan-master-worldpoints.json
       - name: Commit and deploy
-        if: steps.cmp.outputs.result == 'changed' && inputs.check_only != true
+        if: steps.cmp.outputs.result == 'changed' && inputs.check_only != true && github.ref_name == 'main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

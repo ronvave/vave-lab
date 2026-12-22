@@ -169,11 +169,13 @@ jobs:
           # not shift one metric into another.  Drift above the tolerance still
           # blocks publication, preserving the last valid snapshot.
           MODE=(--mode=production)
-          if [ "$FIJI_SOURCE" = "supabase" ]; then MODE=(--mode=local --dump-dir="$RUNNER_TEMP/fiji/corrected"); fi
+          LIMIT=50
+          # Supabase totals are counted at the time of the run, so allow far less drift.
+          if [ "$FIJI_SOURCE" = "supabase" ]; then MODE=(--mode=local --dump-dir="$RUNNER_TEMP/fiji/corrected"); LIMIT=5; fi
           python3 scripts/master_file_reconcile.py \
             "${MODE[@]}" \
             --snapshot-dir=data \
-            --tolerance=50 \
+            --tolerance="$LIMIT" \
             --strict
 
       - name: Stop if a headline total falls by more than 10%
@@ -274,7 +276,7 @@ jobs:
           python3 scripts/encrypt_data.py "${TARGETS[@]}"
 
       - name: Commit
-        if: ${{ github.event.inputs.dry_run != 'true' && steps.changed.outputs.content_changed_count != '0' }}
+        if: ${{ github.event.inputs.dry_run != 'true' && github.ref_name == 'main' && steps.changed.outputs.content_changed_count != '0' }}
         env:
           FORCE_COMMIT: ${{ github.event.inputs.force_commit }}
           DELTA_PCT: ${{ steps.diff.outputs.delta_pct }}
