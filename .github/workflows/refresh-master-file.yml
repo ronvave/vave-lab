@@ -4,9 +4,14 @@ name: Refresh iTaukei Master File snapshot
 # Reads the iTaukei_Master_file Google Sheet via a service account,
 # transforms + sanitizes, encrypts, and commits.
 #
+# The repository variable FIJI_SOURCE chooses where the data comes from:
+#   "supabase" reads the Pacific Scholars Database (read-only login);
+#   anything else, or no variable, reads the Google Sheet as before.
+#
 # Requires GitHub Secrets:
 #   GOOGLE_SERVICE_ACCOUNT_JSON  — raw JSON of a Google Cloud service account
 #                                   key with Viewer access to the Master file
+#   SUPABASE_FIJI_READER_PASSWORD — read-only database login (Supabase source)
 #   VAVELAB_PASSCODE             — passcode used to derive AES-GCM key
 #                                   (already exists — same one used by
 #                                    refresh-zotero-snapshot.yml)
@@ -23,6 +28,7 @@ on:
       - "scripts/country_news.py"
       - "scripts/abstract_keyword_index.py"
       - "scripts/sync_scholar_share_tokens.py"
+      - "scripts/supabase_fiji_export.py"
   schedule:
     - cron: "0 */2 * * *"   # every 2 hours, on the hour (UTC)
   workflow_dispatch:
@@ -35,6 +41,12 @@ on:
         description: "Run transformer + reconciliation but don't commit"
         required: false
         default: "false"
+      source:
+        description: "Where to read from for this run (blank = the FIJI_SOURCE setting)"
+        required: false
+        type: choice
+        default: ""
+        options: ["", "sheet", "supabase"]
       then_regional:
         description: "Start the Regional rebuild when this refresh finishes (used after a news approval)"
         required: false
@@ -52,6 +64,8 @@ jobs:
   refresh:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    env:
+      FIJI_SOURCE: ${{ github.event.inputs.source || vars.FIJI_SOURCE || 'sheet' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -70,7 +84,8 @@ jobs:
           pip install \
             google-api-python-client \
             google-auth \
-            cryptography
+            cryptography \
+            "psycopg[binary]==3.3.*"
 
       - name: Decrypt current snapshot (bootstrap for diff)
         env:
@@ -109,13 +124,27 @@ jobs:
       - name: Verify unique scholar discipline counts
         run: python3 -m unittest discover -s scripts/tests -p test_short_disciplines.py
 
+      - name: Read the worksheets from Supabase
+        if: env.FIJI_SOURCE == 'supabase'
+        env:
+          PGHOST: aws-1-us-west-2.pooler.supabase.com
+          PGPORT: "5432"
+          PGDATABASE: postgres
+          PGUSER: fiji_refresh_reader.jifqtyorvvoyotqvlphh
+          PGPASSWORD: ${{ secrets.SUPABASE_FIJI_READER_PASSWORD }}
+          PGSSLMODE: verify-full
+          PGSSLROOTCERT: scripts/supabase-root-ca.crt
+        run: python3 scripts/supabase_fiji_export.py "$RUNNER_TEMP/fiji"
+
       - name: Fetch, sanitize, and transform Master file
         env:
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
         run: |
           set -euo pipefail
+          MODE=(--mode=production)
+          if [ "$FIJI_SOURCE" = "supabase" ]; then MODE=(--mode=local --dump-dir="$RUNNER_TEMP/fiji/corrected"); fi
           python3 scripts/master_file_transformer.py \
-            --mode=production \
+            "${MODE[@]}" \
             --out-dir=data
 
       - name: Synchronize scholar share links
@@ -139,10 +168,30 @@ jobs:
           # Reconciler locates Dashboard labels dynamically so inserted rows do
           # not shift one metric into another.  Drift above the tolerance still
           # blocks publication, preserving the last valid snapshot.
+          MODE=(--mode=production)
+          if [ "$FIJI_SOURCE" = "supabase" ]; then MODE=(--mode=local --dump-dir="$RUNNER_TEMP/fiji/corrected"); fi
           python3 scripts/master_file_reconcile.py \
+            "${MODE[@]}" \
             --snapshot-dir=data \
             --tolerance=50 \
             --strict
+
+      - name: Stop if a headline total falls by more than 10%
+        if: env.FIJI_SOURCE == 'supabase'
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, sys
+          old = pathlib.Path("/tmp/prev/itaukei-master-aggregates.json")
+          if not old.exists():
+              sys.exit(0)
+          a, b = (json.loads(pathlib.Path(p).read_text())["totals"] for p in (old, "data/itaukei-master-aggregates.json"))
+          keys = ("scholars", "publications_total", "authorship_links", "grad_degree_episodes", "mobility_records")
+          for k in keys:
+              print(f"{k}: {a[k]} published, {b[k]} new")
+          low = [k for k in keys if b[k] < 0.9 * a[k]]
+          if low:
+              sys.exit("Stopped, the published version is kept: " + ", ".join(low))
+          PY
 
       - name: Diff vs previous snapshot
         id: diff
@@ -201,6 +250,10 @@ jobs:
             echo "Plaintext-changed files:"
             cat /tmp/changed.txt
           fi
+
+      - name: Remove the worksheets read from Supabase
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/fiji"
 
       - name: Encrypt data files
         if: steps.changed.outputs.content_changed_count != '0'

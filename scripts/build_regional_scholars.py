@@ -540,6 +540,20 @@ def pull_gated(dump_dir: Path, code, sa_info=None):
     json.dump({'titles': list(data), 'data': data}, open(dump_dir / f'{code}.json', 'w'))
 
 
+def use_supabase_fiji(dump_dir: Path, folder: Path):
+    """Replace Fiji's Sheet rows with the ones exported from Supabase."""
+    path = dump_dir / 'FJI.json'
+    dump = json.load(open(path))
+    for title in dump['data']:
+        source = folder / f"{title.replace('/', '_').replace(' ', '_')}.json"
+        if source.exists():
+            dump['data'][title] = json.loads(source.read_text())['rows']
+            print('Fiji', title, 'read from Supabase', flush=True)
+        else:
+            print('Fiji', title, 'still read from the Sheet', flush=True)
+    json.dump(dump, open(path, 'w'))
+
+
 def pull_sa(dump_dir: Path, sheets, drive):
     dump_dir.mkdir(parents=True, exist_ok=True)
     meta = {}
@@ -619,10 +633,13 @@ def main():
     ap.add_argument('--dump-dir', default='/tmp/regional-masters')
     ap.add_argument('--pull', action='store_true', help='re-read Master files via gws first')
     ap.add_argument('--out', default=str(ROOT / 'data' / 'regional-scholars.json'))
+    ap.add_argument('--fiji-dir', help='use the Fiji worksheets exported from Supabase in this folder')
     a = ap.parse_args()
     d = Path(a.dump_dir)
     if a.pull:
         pull(d)
+    if a.fiji_dir:
+        use_supabase_fiji(d, Path(a.fiji_dir))
     meta = json.load(open(d / 'meta.json'))
     countries, sources, first_list, dumps = [], [], [], {}
     from regional_positions import build_positions, card_positions

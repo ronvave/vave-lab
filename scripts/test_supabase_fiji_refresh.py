@@ -8,6 +8,7 @@ scripts' own output is withheld because it can contain scholar names.
 """
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -120,6 +121,11 @@ def main():
             say()
             out = tmp / "out"
             faithful = sum(compare_builds(out / "as-sheet" / "data", out / "sheet" / "data").values())
+            for limit in (0, 5, 10):
+                check = subprocess.run([sys.executable, str(SCRIPTS / "master_file_reconcile.py"), "--mode=local", f"--dump-dir={tmp / 'in' / 'corrected'}",
+                                        f"--snapshot-dir={out / 'corrected' / 'data'}", f"--tolerance={limit}", "--strict"], capture_output=True, text=True)
+                off = re.findall(r"^  (\S.*): expected=(\d+) computed=(\d+)", check.stdout, re.M)
+                say(f"- Totals counted in Supabase against the built dashboard, allowing {limit}: {len(off)} differ" + ("" if limit or not off else " (" + "; ".join(f"{k} {a}/{b}" for k, a, b in off) + ")"))
             corrected = compare_builds(out / "corrected" / "data", out / "sheet" / "data")
             say(f"- Dashboard values that differ, Supabase as in the Sheet against the live Sheet: {faithful}")
             say(f"- Dashboard values that differ because of the approved corrections (plus any newer Sheet edits): {sum(corrected.values())}")

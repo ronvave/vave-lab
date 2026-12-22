@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Rebuild the worksheets the Fiji refresh reads, from Supabase (read-only).
 
-Used by .github/workflows/test-supabase-fiji-refresh.yml. Nothing here writes
-to the database or to the repository. Connection details come from the
+Used by the Fiji refresh and the Regional rebuild once the repository variable
+FIJI_SOURCE is "supabase", and by test-supabase-fiji-refresh.yml. Nothing here
+writes to the database or to the repository. Connection details come from the
 standard PG* environment variables.
 
 Two versions are written:
@@ -74,12 +75,95 @@ def check_login_is_limited(cur):
             raise SystemExit("Stopped: this login can open private submission or audit tables.")
 
 
+def place_rows(records):
+    """Keep old rows in their Sheet order; records added in Supabase go last."""
+    rows = {}
+    waiting = []
+    for r in records:
+        if r["sheet_row"] is None or r["sheet_row"] in rows:
+            waiting.append(r)
+        else:
+            rows[r["sheet_row"]] = r
+    following = max(rows, default=HEADER_ROW) + 1
+    rows.update(enumerate(waiting, following))
+    return rows
+
+
+def current_totals(cur, stored):
+    """The Dashboard worksheet with its checked totals counted in the database.
+
+    These are counted separately from the refresh scripts, so the totals check
+    still notices rows lost between the database and the dashboard files."""
+    from master_file_config import HEADLINE_PUBLICATION_TYPES
+
+    rows = [list(r) for r in stored]
+
+    def one(query, params=None):
+        return cur.execute(query, params).fetchone()
+
+    def put(row, column, value):
+        rows[row].extend([""] * (column + 1 - len(rows[row])))
+        rows[row][column] = str(value)
+
+    def label(text, start=0):
+        for i in range(start, len(rows)):
+            if rows[i] and rows[i][0].strip().casefold() == text.casefold():
+                return i
+        raise SystemExit("Stopped: a heading is missing from the stored totals sheet.")
+
+    core = "fiji.scholar s WHERE s.roster = 'core'"
+    scholars = one(f"SELECT count(*), count(*) FILTER (WHERE gender = 'Female'), count(*) FILTER (WHERE gender = 'Male') FROM {core}")
+    for column, value in zip((0, 3, 5, 7), (*scholars, scholars[0] - scholars[1] - scholars[2])):
+        put(4, column, value)
+    # The dashboard leaves out degrees held by the part-iTaukei list.
+    degrees = one("""SELECT count(*), count(*) FILTER (WHERE v.international_from_fiji)
+                     FROM fiji.degree d JOIN fiji.degree_summary v USING (degree_id)
+                     WHERE NOT EXISTS (SELECT 1 FROM fiji.scholar s WHERE s.scholar_id = d.scholar_id AND s.roster = 'part_itaukei')""")
+    put(7, 0, degrees[0])
+    put(7, 3, degrees[1])
+    links = one(f"""SELECT count(*), count(DISTINCT a.scholar_id) FILTER (WHERE a.scholar_id IN (SELECT s.scholar_id FROM {core}))
+                    FROM fiji.authorship a
+                    WHERE NOT EXISTS (SELECT 1 FROM fiji.scholar s WHERE s.scholar_id = a.scholar_id AND s.roster = 'part_itaukei')""")
+    totals = {"Publication records": one("SELECT count(*) FROM fiji.publication")[0],
+              "Authorship bridge links": links[0], "Scholars with exact links": links[1],
+              "Current position records": one("SELECT count(*) FROM fiji.position")[0]}
+    headings = [h.strip() for h in rows[9]]
+    rows[10] = []
+    for heading, value in totals.items():
+        put(10, headings.index(heading), value)
+
+    held = {"master": "d.degree_stage ILIKE '%%master%%'", "phd": "(d.degree_stage ILIKE '%%phd%%' OR d.degree_stage ILIKE '%%doctor%%')"}
+    done, now = "d.completion_status ILIKE 'completed%%'", "(d.completion_status ILIKE 'in progress%%' OR lower(d.completion_status) IN ('current', 'ongoing'))"
+    has = "EXISTS (SELECT 1 FROM fiji.degree d WHERE d.scholar_id = s.scholar_id AND {} AND {})"
+    completed_masters, completed_phd = has.format(held["master"], done), has.format(held["phd"], done)
+    for text, rule in (("Completed Master's", completed_masters), ("Completed PhD", completed_phd),
+                       ("PhD currently in progress", has.format(held["phd"], now)),
+                       ("Both completed Master's + completed PhD", f"{completed_masters} AND {completed_phd}")):
+        counts = one(f"SELECT count(*) FILTER (WHERE gender = 'Male'), count(*) FILTER (WHERE gender = 'Female'), count(*) FROM {core} AND {rule}".replace("%%", "%"))
+        for column, value in enumerate(counts, 1):
+            put(label(text), column, value)
+
+    start = label("Publication type")
+    by_type = {t: (a, i) for t, a, i in cur.execute(
+        f"""SELECT p.publication_type, count(*), count(*) FILTER (WHERE
+                EXISTS (SELECT 1 FROM fiji.authorship a JOIN fiji.scholar s USING (scholar_id) WHERE a.publication_id = p.publication_id AND s.roster = 'core')
+                OR EXISTS (SELECT 1 FROM fiji.researcher_authorship r WHERE r.publication_id = p.publication_id AND r.researcher_id IS NOT NULL))
+            FROM fiji.publication p GROUP BY 1""")}
+    for t in HEADLINE_PUBLICATION_TYPES:
+        for column, value in enumerate(by_type.get(t, (0, 0)), 1):
+            put(label(t, start), column, value)
+    total = label("Total", max(label(t, start) for t in HEADLINE_PUBLICATION_TYPES))
+    for column in (1, 2):
+        put(total, column, sum(by_type.get(t, (0, 0))[column - 1] for t in HEADLINE_PUBLICATION_TYPES))
+    return rows
+
+
 def build_tab(cur, tab):
     source, where, key, view = TABS[tab]
     columns = table(cur, "SELECT column_position, header, column_name, handling FROM fiji_archive.column_map WHERE tab = %s ORDER BY 1", (tab,))
     if not columns:
         raise SystemExit("Stopped: a worksheet's column list came back empty.")
-    rows = {r["sheet_row"]: r for r in table(cur, f"SELECT * FROM {source} WHERE {where}")}
+    rows = place_rows(table(cur, f"SELECT * FROM {source} WHERE {where} ORDER BY sheet_row, {key}"))
     if not rows:
         raise SystemExit("Stopped: a table came back empty.")
     calculated = {r[key]: r for r in table(cur, f"SELECT * FROM {view}")} if view else {}
@@ -152,8 +236,8 @@ def main(out_dir):
             for r in cur.execute("SELECT university, country, longitude, latitude, coordinate_source FROM fiji.university_coordinate ORDER BY sheet_row").fetchall()
         ]
         dashboard = stored_tab(cur, "Dashboard")
-        for version in (corrected, original):
-            version["Lookups!L4:P500"], version["Dashboard"] = coordinates, dashboard
+        for version, totals in ((corrected, current_totals(cur, dashboard)), (original, dashboard)):
+            version["Lookups!L4:P500"], version["Dashboard"] = coordinates, totals
     for folder, version in (("corrected", corrected), ("as-sheet", original)):
         target = Path(out_dir) / folder
         target.mkdir(parents=True, exist_ok=True)
