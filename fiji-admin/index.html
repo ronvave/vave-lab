@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Fiji Admin · Main records</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --teal: #0e7490;
+    --teal-dark: #062f35;
+    --coral: #b23a48;
+    --gold: #c8a84b;
+    --cream: #f9f6ee;
+    --border: #e2e0d4;
+    --border-strong: #c9c5b0;
+    --text: #1a1a1a;
+    --muted: #6b7280;
+    --muted-2: #9ca3af;
+    --success: #16a34a;
+    --success-bg: #dcfce7;
+    --warning: #d97706;
+    --warning-bg: #fef3c7;
+    --danger: #b91c1c;
+    --danger-bg: #fee2e2;
+    --info-bg: #dbeafe;
+    --info: #1d4ed8;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'DM Sans', system-ui, sans-serif; background: var(--cream); color: var(--text); line-height: 1.5; }
+  h1, h2, h3 { font-family: 'Cormorant Garamond', serif; font-weight: 500; margin: 0 0 8px; }
+  h1 { color: var(--teal-dark); }
+  a { color: var(--teal); }
+  code, .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.85em; }
+
+  /* login gate */
+  #login { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+  #login-card { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 40px; max-width: 440px; width: 100%; box-shadow: 0 10px 40px rgba(6,47,53,0.10); }
+  #login-card h1 { font-size: 1.8rem; margin-bottom: 4px; }
+  #login-card .subtitle { color: var(--muted); font-size: 0.9rem; margin-bottom: 24px; }
+  #login-card label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: var(--teal-dark); }
+  #login-card input[type="password"] { width: 100%; padding: 11px 14px; font: inherit; font-size: 1rem; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 12px; background: #fff; }
+  #login-card input[type="password"]:focus { outline: 2px solid var(--teal); border-color: var(--teal); }
+  #login-card button { width: 100%; padding: 12px; font: inherit; font-weight: 600; font-size: 1rem; background: var(--teal-dark); color: #fff; border: none; border-radius: 8px; cursor: pointer; }
+  #login-card button:hover { background: var(--teal); }
+  #login-error { margin-top: 10px; padding: 8px 12px; background: var(--danger-bg); color: var(--danger); border-radius: 6px; font-size: 0.85rem; display: none; }
+  #login-error.is-visible { display: block; }
+
+  /* dashboard shell */
+  #dashboard { display: none; }
+  #dashboard.is-visible { display: block; }
+  header.topbar { background: var(--teal-dark); color: #fff; padding: 14px 32px; display: flex; align-items: center; justify-content: space-between; }
+  header.topbar h1 { color: #fff; font-size: 1.35rem; margin: 0; }
+  header.topbar .subtitle { color: rgba(255,255,255,0.72); font-size: 0.8rem; margin-top: 2px; }
+  header.topbar .actions { display: flex; gap: 8px; align-items: center; }
+  header.topbar button { background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.2); padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 0.85rem; font-family: inherit; }
+  header.topbar button:hover { background: rgba(255,255,255,0.24); }
+  header.topbar .status-pill { padding: 4px 10px; border-radius: 999px; font-size: 0.72rem; background: rgba(255,255,255,0.14); }
+
+  main.wrap { padding: 24px 32px; max-width: 1600px; margin: 0 auto; }
+  .card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+  .card h2 { font-size: 1.35rem; margin-bottom: 6px; color: var(--teal-dark); }
+  .card .meta { color: var(--muted); font-size: 0.85rem; margin-bottom: 14px; }
+
+  /* tabs */
+  .tabs { display: flex; gap: 4px; margin-bottom: 20px; border-bottom: 1px solid var(--border); }
+  .tabs button { background: transparent; border: none; padding: 10px 18px; font: inherit; font-weight: 500; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; }
+  .tabs button.active { color: var(--teal-dark); border-bottom-color: var(--teal); font-weight: 600; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* KPI row */
+  .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .kpi { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .kpi .value { font-size: 1.8rem; font-weight: 600; color: var(--teal-dark); line-height: 1; }
+  .kpi .label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-top: 6px; }
+
+  /* filter row */
+  .filter-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+  .filter-row input[type="search"] { padding: 8px 12px; font: inherit; font-size: 0.9rem; border: 1px solid var(--border); border-radius: 6px; min-width: 260px; }
+  .filter-row select { padding: 8px 10px; font: inherit; font-size: 0.9rem; border: 1px solid var(--border); border-radius: 6px; background: #fff; }
+  .filter-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: #fff; border: 1px solid var(--border); font-size: 0.8rem; cursor: pointer; user-select: none; }
+  .filter-chip.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .filter-chip .count { background: rgba(0,0,0,0.06); border-radius: 999px; padding: 1px 8px; font-size: 0.7rem; margin-left: 2px; }
+  .filter-chip.active .count { background: rgba(255,255,255,0.22); color: #fff; }
+  .row-count { margin-left: auto; color: var(--muted); font-size: 0.85rem; }
+
+  /* scholar table */
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: #fff; max-height: 640px; overflow-y: auto; }
+  table.scholars { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  table.scholars th, table.scholars td { padding: 9px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+  table.scholars thead { position: sticky; top: 0; background: #f7f4e9; z-index: 1; }
+  table.scholars thead th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 600; cursor: pointer; user-select: none; }
+  table.scholars thead th.sortable::after { content: ' ↕'; opacity: 0.4; }
+  table.scholars thead th.sort-asc::after { content: ' ↑'; opacity: 1; color: var(--teal); }
+  table.scholars thead th.sort-desc::after { content: ' ↓'; opacity: 1; color: var(--teal); }
+  table.scholars tbody tr { cursor: pointer; }
+  table.scholars tbody tr:hover { background: #fafaf0; }
+  table.scholars .sid { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--muted); }
+  table.scholars .conf-chip { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 500; }
+  .conf-Burebasaga { background: #ffd8dd; color: #7a1728; }
+  .conf-Kubuna     { background: #cef0f6; color: #0e5f70; }
+  .conf-Tovata     { background: #fff2c0; color: #7a5c00; }
+  .conf-none       { background: #ececec; color: var(--muted); }
+  .pub-count { font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; font-weight: 500; }
+  .pub-count.gap { color: var(--danger); }
+  .pub-count.sparse { color: var(--warning); }
+  .check { color: var(--success); font-weight: 700; }
+  .cross { color: var(--muted-2); }
+  .badge { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 500; }
+  .badge-gap { background: var(--danger-bg); color: var(--danger); }
+  .badge-incomplete { background: var(--warning-bg); color: var(--warning); }
+  .badge-ok { background: var(--success-bg); color: var(--success); }
+
+  /* edit modal */
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(6,47,53,0.5); display: none; align-items: flex-start; justify-content: center; padding: 40px 20px; z-index: 100; overflow-y: auto; }
+  .modal-backdrop.is-visible { display: flex; }
+  .modal { background: #fff; border-radius: 12px; width: 100%; max-width: 900px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+  .modal-header { padding: 20px 28px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .modal-header h2 { margin: 0; font-size: 1.4rem; }
+  .modal-header .close { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--muted); }
+  .modal-body { padding: 24px 28px; }
+  .modal-footer { padding: 16px 28px; border-top: 1px solid var(--border); display: flex; gap: 10px; justify-content: flex-end; background: #fafaf0; border-radius: 0 0 12px 12px; }
+  .modal-footer button { padding: 9px 18px; font: inherit; font-size: 0.9rem; font-weight: 600; border-radius: 6px; cursor: pointer; }
+  .modal-footer .btn-primary { background: var(--teal-dark); color: #fff; border: none; }
+  .modal-footer .btn-primary:hover { background: var(--teal); }
+  .modal-footer .btn-secondary { background: #fff; color: var(--text); border: 1px solid var(--border); }
+  .modal-footer .btn-secondary:hover { background: var(--cream); }
+  .modal-footer .btn-primary:disabled { background: var(--muted-2); cursor: not-allowed; }
+
+  .count-summary { background: #f6f9fa; border: 1px solid #d5e6ea; border-radius: 8px; padding: 12px 14px; margin-bottom: 20px; font-size: 0.9rem; }
+  .count-summary .headline { font-weight: 600; font-size: 1rem; color: var(--teal-dark); }
+  .count-summary.gap { background: var(--danger-bg); border-color: #f4b8b8; }
+  .count-summary.sparse { background: var(--warning-bg); border-color: #f4d68a; }
+  .count-summary .flag-note { display: block; margin-top: 4px; font-size: 0.82rem; color: var(--danger); }
+  .count-summary.sparse .flag-note { color: var(--warning); }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 20px; }
+  .form-grid.wide { grid-template-columns: 1fr; }
+  .form-group { display: flex; flex-direction: column; gap: 4px; }
+  .form-group label { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); }
+  .form-group input, .form-group select, .form-group textarea {
+    padding: 8px 10px; font: inherit; font-size: 0.9rem; border: 1px solid var(--border); border-radius: 6px; background: #fff;
+  }
+  .form-group input:read-only, .form-group input:disabled {
+    background: #f5f2e8; color: var(--muted); cursor: not-allowed;
+  }
+  .form-group textarea { min-height: 120px; font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; }
+  .form-group .hint { font-size: 0.75rem; color: var(--muted); }
+
+  .fieldset { border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px 16px; margin-top: 18px; }
+  .fieldset legend { font-size: 0.8rem; font-weight: 600; color: var(--teal-dark); padding: 0 8px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .fieldset .master-tag { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; font-size: 0.65rem; font-weight: 500; text-transform: none; letter-spacing: 0; background: #eae5d0; color: var(--teal-dark); }
+  .fieldset .admin-tag { background: #cfeef5; color: var(--teal-dark); }
+
+  /* Phase 3.5 (2026-08-23): Alternating 2px black / dark-blue borders on each
+     Master and Admin section to give the edit modal clearer visual grouping.
+     Photo stays on the neutral --border colour; the alternation starts at
+     Identity and proceeds Identity=black, Paternal=blue, Maternal=black,
+     Current position=blue, Public profile URLs=black, Provenance & notes=
+     blue, Positions=black, Graduate degrees=blue, Admin-owned=black, and
+     Research insights=blue. Spacing between fieldsets is increased so the
+     borders read as section dividers rather than a hairline. The two-column
+     .form-row layout inside each fieldset is untouched. */
+  .fieldset.section-border-black,
+  .fieldset.section-border-blue { margin-top: 26px; padding: 16px 18px 18px; }
+  .fieldset.section-border-black { border: 2px solid #111111; }
+  .fieldset.section-border-blue  { border: 2px solid #0b4a86; }
+  .fieldset.section-border-black > legend { color: #111111; }
+  .fieldset.section-border-blue  > legend { color: #0b4a86; }
+
+  /* photo widget */
+  .photo-widget { display: flex; gap: 16px; align-items: flex-start; }
+  .photo-preview { width: 120px; height: 120px; border-radius: 10px; overflow: hidden; border: 1px dashed var(--border-strong); background: #f5f2e8 url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><text x="60" y="65" font-family="DM Sans" font-size="12" text-anchor="middle" fill="%239ca3af">no photo</text></svg>') center/contain no-repeat; flex-shrink: 0; }
+  .photo-preview img { width: 100%; height: 100%; object-fit: cover; }
+  .photo-actions { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+  .photo-actions input[type="text"] { padding: 8px 10px; font: inherit; font-size: 0.85rem; border: 1px solid var(--border); border-radius: 6px; }
+  .photo-actions .drop { padding: 10px 14px; border: 1.5px dashed var(--border-strong); border-radius: 8px; background: #fafaf0; text-align: center; color: var(--muted); font-size: 0.85rem; cursor: pointer; }
+  .photo-actions .drop.dragover { background: #d5e6ea; color: var(--teal-dark); border-color: var(--teal); }
+  .photo-actions .row { display: flex; gap: 8px; }
+  .photo-actions button { padding: 7px 12px; font: inherit; font-size: 0.82rem; border: 1px solid var(--border); border-radius: 6px; background: #fff; cursor: pointer; }
+  .photo-actions button:hover { background: var(--cream); }
+
+  /* insights fieldset */
+  .insights-preview { padding: 10px 12px; margin-top: 8px; background: #fafaf0; border: 1px solid var(--border); border-radius: 6px; font-size: 0.85rem; max-height: 180px; overflow-y: auto; }
+  .insights-preview .kw { display: inline-block; margin: 2px 4px 2px 0; padding: 2px 8px; background: var(--info-bg); color: var(--info); border-radius: 999px; font-size: 0.78rem; }
+  .insights-preview .summary { margin-top: 6px; line-height: 1.5; }
+  .insights-preview .sources { margin-top: 6px; font-size: 0.8rem; }
+  .insights-preview .sources li { margin-bottom: 2px; }
+
+  /* toast */
+  .toast { position: fixed; bottom: 24px; right: 24px; padding: 12px 18px; background: var(--teal-dark); color: #fff; border-radius: 8px; box-shadow: 0 8px 30px rgba(0,0,0,0.2); font-size: 0.88rem; z-index: 200; opacity: 0; transform: translateY(10px); transition: opacity 0.18s, transform 0.18s; pointer-events: none; max-width: 380px; }
+  .toast.is-visible { opacity: 1; transform: translateY(0); }
+  .toast.error { background: var(--danger); }
+  .toast.warn { background: var(--warning); }
+  .toast.ok { background: var(--success); }
+
+  /* action log */
+  #action-log { max-height: 200px; overflow-y: auto; font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; background: #1a1f24; color: #e6eef1; padding: 10px 12px; border-radius: 6px; }
+  #action-log .log-line { margin-bottom: 2px; }
+  #action-log .log-time { color: #8ba9b4; }
+  #action-log .log-error { color: #ff9b9b; }
+  #action-log .log-ok { color: #a3e0a3; }
+
+  /* linkage gap panel */
+  .gap-table th, .gap-table td { padding: 8px 10px; }
+  .gap-table td.reason { font-size: 0.78rem; }
+  .gap-table td .old-count { color: var(--muted); font-size: 0.8rem; }
+  /* Repair-priority badges (Doc 2 req #29). Uses old-Zotero counts as a
+     diagnostic heuristic to prioritise Master linkage repair work; the
+     old counts themselves are never authoritative. */
+  .badge.pri-very-high { background: #7a0000; color: #fff; }
+  .badge.pri-high      { background: #b23a00; color: #fff; }
+  .badge.pri-medium    { background: #b57f00; color: #fff; }
+  .badge.pri-low       { background: #e5e5e5; color: #444; }
+
+  /* utility */
+  .flex-row { display: flex; gap: 10px; align-items: center; }
+  .btn { padding: 8px 14px; font: inherit; font-size: 0.87rem; border-radius: 6px; cursor: pointer; border: 1px solid var(--border); background: #fff; color: var(--text); }
+  .btn:hover { background: var(--cream); }
+  .btn-primary { background: var(--teal-dark); color: #fff; border-color: var(--teal-dark); }
+  .btn-primary:hover { background: var(--teal); border-color: var(--teal); }
+  .btn-primary:disabled { background: var(--muted-2); border-color: var(--muted-2); cursor: not-allowed; }
+  .divider { height: 1px; background: var(--border); margin: 14px 0; }
+</style>
+  <link rel="icon" type="image/png" sizes="32x32" href="img/flag-fji-32.png">
+<style>
+  .form-group label.me-retired-check { display:inline-flex !important; width:auto; text-transform:none; letter-spacing:normal; font-size:.95rem; align-items:center; gap:10px; padding:10px 14px; border:1px solid var(--line, #d8d0b0); border-radius:10px; background:#fff; cursor:pointer; font-weight:600; color:#000; }
+  .me-retired-check input { width:20px; height:20px; accent-color:#0b7479; cursor:pointer; margin:0; }
+  .form-group .me-retired-check input:read-only { background:#fff; cursor:pointer; }
+  .form-group label.me-retired-check:has(input:checked) { border-color:#0b7479; background:#e9f6f4; }
+  .me-retired-group .hint { margin-top:6px; font-size:.8rem; color:#000; }
+  .test-banner { background:#fff4d6; color:#5a3c00; border-bottom:2px solid #d79a1e; padding:10px 28px; font-size:.92rem; }
+  .form-group .hint { font-size:.75rem; }
+  .import-card { background:#fff4d6; border:1px solid #d79a1e; border-radius:12px; padding:16px 20px; margin:0 0 18px; color:#3d2900; }
+  .import-card h2 { margin:0 0 6px; font-size:1.15rem; } .import-card p { margin:0 0 10px; font-size:.92rem; max-width:75ch; }
+  .import-row { display:flex; flex-wrap:wrap; gap:8px 10px; align-items:center; } .import-row label { font-weight:600; font-size:.9rem; }
+  .import-row input { padding:9px 10px; font:inherit; border:1px solid #a9812d; border-radius:6px; min-width:min(260px,100%); } .import-row button { padding:9px 16px; font:inherit; font-weight:600; border:0; border-radius:6px; background:var(--teal-dark); color:#fff; cursor:pointer; } .import-row button:disabled { opacity:.6; }
+  .import-card .import-msg:empty { display:none; } .import-card .import-msg { margin:10px 0 0; font-weight:600; }
+  .web-note { background:#fff4d6; border:1px solid #d79a1e; border-radius:8px; padding:10px 12px; margin:0 0 14px; font-size:.88rem; color:#3d2900; } .web-note[hidden], .import-card[hidden] { display:none; }
+  #edit-modal .table-wrap, #preview-modal .table-wrap, #changelog-table-wrap .table-wrap { overflow-x:auto; }
+  #changelog-table-wrap table, #preview-body table { width:100%; border-collapse:collapse; font-size:.85rem; }
+  #changelog-table-wrap th, #changelog-table-wrap td, #preview-body th, #preview-body td { text-align:left; vertical-align:top; padding:6px 8px; border-bottom:1px solid var(--border); overflow-wrap:break-word; }
+  .preview-decision .is-active { outline:2px solid var(--teal-dark); font-weight:700; }
+  @media (max-width:640px) { .photo-widget { flex-direction:column; align-items:stretch; } #edit-modal .form-grid { grid-template-columns:minmax(0,1fr); } #edit-modal .form-group { grid-column:auto !important; } #edit-modal fieldset { min-width:0; } #edit-modal .modal-body { padding:14px; } .topbar { flex-wrap:wrap; } .test-banner { padding:10px 16px; } }
+</style>
+<link rel="stylesheet" href="css/tongan-news-admin.css?v=c7df1489">
+<link rel="stylesheet" href="css/public-forms.css?v=e3500de7">
+<link rel="stylesheet" href="css/add-records.css?v=3fffb89a">
+<style>
+  /* News Story Submissions queue: shared status styles (as on the Tonga Admin page). */
+  #tab-news-submissions .tonga-positive{color:#166534;font-size:.85rem}
+  #tab-news-submissions .tonga-queue-status{white-space:pre-wrap;font-size:.85rem;margin:12px 0}
+  #tab-news-submissions .tonga-queue-status:empty{display:none}
+  #tab-news-submissions .tonga-error{color:#991b1b;background:#fff1f2;padding:10px;border-radius:6px;font-size:.85rem}
+  #tab-news-submissions .tonga-status-pill{font-size:.75rem;border:1px solid #e2e0d4;border-radius:999px;padding:2px 8px;background:#f8fafc}
+  .tab-btn .tonga-submission-badge{display:inline-block;background:#b23a48;color:#fff;border-radius:999px;padding:1px 7px;margin-left:5px;font-size:.7rem;font-weight:700}
+  .tab-btn .tonga-submission-badge[hidden]{display:none}
+</style>
+<style>.test-banner{background:#7f1d1d!important;color:#fff!important;border-color:#7f1d1d!important}.test-banner *{color:#fff!important}</style></head>
+<body>
+
+<!-- ============ LOGIN GATE ============ -->
+<section id="login">
+  <div id="login-card">
+    <h1>Fiji Admin · Main records</h1>
+    <p class="subtitle">Edits the main Fiji records in Supabase. The live dashboards still read the Google Sheet.</p>
+    <div id="login-form">
+      <label for="pw">Fiji Admin password</label>
+      <input type="password" id="pw" autocomplete="off" autofocus />
+      <button type="button" id="login-go">Open Fiji Admin</button>
+      <div id="login-error">Wrong password. Try again.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DASHBOARD ============ -->
+<section id="dashboard">
+  <div class="test-banner"><strong>Main records.</strong> Each save changes the main Fiji records in Supabase straight away. The live dashboards and the current Admin still use the Google Sheet until the switch.</div>
+  <header class="topbar">
+    <div>
+      <h1>Fiji Admin · Main records</h1>
+      <div class="subtitle">Scholar records, review queues and public forms</div>
+    </div>
+    <div class="actions">
+      <span class="status-pill" id="db-status">opening…</span>
+      <button id="logout">Log out</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <!-- KPI strip -->
+    <div class="kpi-row" id="kpi-row"></div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="scholars">Scholar profiles</button>
+      <button class="tab-btn" data-tab="add-records">Add records</button>
+      <button class="tab-btn" data-tab="news-submissions">News Story Submissions</button>
+      <button class="tab-btn" data-tab="public-forms">Public forms</button>
+      <button class="tab-btn" data-tab="changelog">Change log</button>
+      <button class="tab-btn" data-tab="log">Action log</button>
+    </div>
+
+    <section class="import-card" id="import-card" hidden>
+      <h2>One step left: bring in sectors, web links and research insights</h2>
+      <p>These are saved in two files locked with your Fiji dashboard passcode, the one that opens the Fiji dashboard. It is used once, in this browser, to open them. It is not saved or sent anywhere.</p>
+      <div class="import-row"><label for="import-pass">Fiji dashboard passcode</label><input type="password" id="import-pass" autocomplete="off" /><button type="button" id="import-go">Bring them in</button></div>
+      <p class="import-msg" id="import-msg" role="status"></p>
+    </section>
+    <!-- ========= SCHOLARS TAB ========= -->
+    <div class="tab-panel active" id="tab-scholars">
+      <div class="card">
+        <h2>Scholar profiles</h2>
+        <p class="meta">Click any row to edit that scholar. Each save changes the main Fiji records in Supabase.</p>
+
+        <div class="filter-row">
+          <input type="search" id="search-scholars" placeholder="Search Scholar ID, name, institution…" />
+          <select id="filter-confederacy">
+            <option value="">All confederacies</option>
+            <option value="Burebasaga">Burebasaga</option>
+            <option value="Kubuna">Kubuna</option>
+            <option value="Tovata">Tovata</option>
+          </select>
+          <label class="filter-chip" data-chip="has-photo">Has photo <span class="count" data-chip-count="has-photo">0</span></label>
+          <label class="filter-chip" data-chip="missing-photo">Missing photo <span class="count" data-chip-count="missing-photo">0</span></label>
+          <label class="filter-chip" data-chip="has-insights">Has insights <span class="count" data-chip-count="has-insights">0</span></label>
+          <label class="filter-chip" data-chip="missing-insights">Missing insights <span class="count" data-chip-count="missing-insights">0</span></label>
+          <label class="filter-chip" data-chip="linkage-gap">Authorship gap <span class="count" data-chip-count="linkage-gap">0</span></label>
+          <span class="row-count" id="row-count">0 of 0</span>
+        </div>
+
+        <div class="table-wrap">
+          <table class="scholars">
+            <thead>
+              <tr>
+                <th class="sortable" data-sort="scholarId">Scholar ID</th>
+                <th class="sortable" data-sort="name">Name</th>
+                <th class="sortable" data-sort="confederacy">Confederacy</th>
+                <th class="sortable" data-sort="discipline">Discipline</th>
+                <th class="sortable" data-sort="total" title="Total publications">Pubs</th>
+                <th class="sortable" data-sort="firstAuthored" title="First-authored publications">1st-auth</th>
+                <th>Photo</th>
+                <th>Insights</th>
+                <th>Links</th>
+                <th>Flags</th>
+              </tr>
+            </thead>
+            <tbody id="scholars-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-add-records">
+      <div class="card">
+        <h2>Add records</h2>
+        <p class="meta">Add a person, degree or publication that is not recorded yet. IDs are given automatically. Everything here saves to the main Fiji records in Supabase.</p>
+        <div id="ar-pick" role="group" aria-label="What are you adding?"><button type="button" data-kind="scholar">Add a scholar</button><button type="button" data-kind="degree">Add a degree</button><button type="button" data-kind="publication">Add a publication</button></div>
+        <div id="ar-done" role="status" tabindex="-1" hidden></div>
+        <p id="ar-msg" class="meta" role="status"></p>
+        <div id="ar-root"></div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-news-submissions"><div class="card"><h2>News Story Submissions</h2><p class="meta">Stories and events sent with the Share a story form under Public forms. Approving adds the story to the main Fiji records in Supabase.</p><div id="news-queue" data-place="Fiji" data-id-example="ITK-S0000" data-multi-id="1"></div></div></div>
+
+    <div class="tab-panel" id="tab-public-forms">
+      <div class="card">
+        <h2>Public forms</h2>
+        <p class="meta">These are the forms scholars and visitors use on the Fiji dashboard. Here they save to the review queues in Supabase. Nothing is emailed. Each one lands in its review queue above.</p>
+        <section class="pf2-sec is-who"><h3>1. Choose a scholar</h3>
+          <div class="pf2-find"><label for="pf2-q">Type a first, middle or last name</label><input id="pf2-q" type="search" autocomplete="off" placeholder="e.g. Veitayaki"><div id="pf2-hits" hidden></div></div>
+          <p id="pf2-who" role="status">No scholar chosen yet. Forms 2 to 4 need one.</p></section>
+        <section class="pf2-sec"><h3>2. Request edit access</h3><p>The short form a scholar fills in to ask for a private link. Goes to Edit Access Requests.</p><button type="button" class="pf2-main" id="pf2-request" data-needs-scholar disabled>Open the request form</button></section>
+        <section class="pf2-sec" id="pf2-full"><h3>3. Full update form</h3><p>Opens only with a private link that works once, or as the owner. Goes to Scholar Update Submissions.</p>
+          <div class="pf2-row"><button type="button" class="pf2-main" id="pf2-owner" data-needs-scholar disabled>Open it as the owner</button><button type="button" id="pf2-share" data-needs-scholar disabled>Create a 7-day link</button></div>
+          <div class="pf2-row" id="pf2-link" hidden><span id="pf2-linktext"></span><button type="button" id="pf2-copy">Copy link</button><button type="button" class="pf2-main" id="pf2-openlink">Open the form</button></div>
+          <div class="pf2-row"><input id="pf2-paste" type="text" autocomplete="off" aria-label="Paste a private link" placeholder="Or paste a private link here"><button type="button" id="pf2-paste-go">Open pasted link</button></div>
+          <p id="pf2-msg" role="status"></p><div class="su-card" id="su-root" data-country="fiji"></div></section>
+        <section class="pf2-sec"><h3>4. Publication locations</h3><p>Where each study was done. Goes to Publication Geography Submissions.</p><button type="button" class="pf2-main" id="pf2-geo-go" data-needs-scholar disabled>Show this scholar’s publications</button><div id="pf2-geo"></div></section>
+        <section class="pf2-sec"><h3>5. Share a story or event</h3><p>No scholar needed. Goes to News Story Submissions.</p><button type="button" class="pf2-main" id="pf2-story">Open the story form</button></section>
+        <div id="db-submit-modal" hidden></div><input type="hidden" id="db-sf-scholar-name">
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-changelog">
+      <div class="card">
+        <h2>Change log</h2>
+        <p class="meta">Every change saved to the main Fiji records, newest first. The database writes it, so it cannot be edited or skipped.</p>
+        <div class="flex-row" style="margin-bottom:10px">
+          <button class="btn" id="changelog-refresh">Refresh</button>
+          <span class="meta" id="changelog-status" style="align-self:center;color:var(--muted);">not yet loaded</span>
+        </div>
+        <div id="changelog-table-wrap"></div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-log">
+      <div class="card">
+        <h2>Action log</h2>
+        <p class="meta">Last 200 admin operations in this browser session.</p>
+        <div id="action-log"></div>
+      </div>
+    </div>
+  </main>
+</section>
+
+<!-- ============ EDIT MODAL ============ -->
+<div class="modal-backdrop" id="edit-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <h2 id="modal-name">Scholar name</h2>
+        <div class="mono" id="modal-sid" style="color: var(--muted); font-size: 0.85rem;"></div>
+      </div>
+      <button class="close" id="modal-close" title="Close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="count-summary" id="modal-count-summary"></div>
+
+      <div class="web-note" id="web-note" hidden></div>
+      <fieldset class="fieldset">
+        <legend>Photo <span class="admin-tag">admin</span></legend>
+        <div class="photo-widget">
+          <div class="photo-preview" id="pf-photo-preview"></div>
+          <div class="photo-actions">
+            <input type="text" aria-label="Photo path" id="pf-photo" placeholder="img/scholars/ITK-Sxxxx.jpg (auto)" />
+            <div class="drop" id="pf-photo-drop">Drop an image here or click to choose — resized to 400×400 JPEG</div>
+            <input type="file" aria-label="Choose a photo" id="pf-photo-file" accept="image/*" style="display: none;" />
+            <div class="row">
+              <button type="button" id="pf-photo-clear">Clear</button>
+              <span class="hint" id="pf-photo-hint" style="align-self: center; color: var(--muted); font-size: 0.8rem;"></span>
+            </div>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="fieldset section-border-black">
+        <legend>Identity <span class="master-tag">editable</span></legend>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Title / Salutation</label>
+            <select id="me-title-salutation" data-ws="Scholars" data-field="Title / Salutation">
+              <option value="">(no title)</option>
+              <option value="Dr">Dr</option>
+              <option value="Prof">Prof</option>
+              <option value="Rev">Rev</option>
+              <option value="Rev Dr">Rev Dr</option>
+              <option value="Mr">Mr</option>
+              <option value="Mrs">Mrs</option>
+              <option value="Ms">Ms</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Family name</label><input type="text" id="me-family" data-ws="Scholars" data-field="Family Name" /></div>
+          <div class="form-group"><label>Given names</label><input type="text" id="me-given" data-ws="Scholars" data-field="Given Names" /></div>
+          <div class="form-group"><label>Gender</label>
+            <select id="me-gender" data-ws="Scholars" data-field="Gender">
+              <option value="">(unset)</option>
+              <option value="Male">Male</option><option value="Female">Female</option><option value="Unknown / verify">Unknown / verify</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Year of Birth <span class="hint" style="font-size:0.75rem;color:var(--muted);">(YYYY; blank if unknown)</span></label>
+            <input type="text" id="me-year-of-birth" data-ws="Scholars" data-field="Year of Birth" inputmode="numeric" pattern="^\d{4}$" maxlength="4" placeholder="e.g. 1942" />
+          </div>
+          <div class="form-group">
+            <label>Alive / Deceased</label>
+            <select id="me-alive" data-ws="Scholars" data-field="Alive / Deceased">
+              <option value="">(unset)</option>
+              <option value="Alive">Alive</option>
+              <option value="Deceased">Deceased</option>
+              <option value="Unknown">Unknown</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Year of Death <span class="hint" style="font-size:0.75rem;color:var(--muted);">(YYYY; blank if Alive/Unknown)</span></label>
+            <input type="text" id="me-year-of-death" data-ws="Scholars" data-field="Year of Death" inputmode="numeric" pattern="^\d{4}$" maxlength="4" placeholder="e.g. 2021" />
+          </div>
+          <div class="form-group"><label>Primary discipline / field</label><input type="text" id="me-discipline" data-ws="Scholars" data-field="Primary Discipline / Field" /></div>
+          <div class="form-group me-retired-group"><label for="me-retired-box">Retired</label>
+            <label class="me-retired-check"><input type="checkbox" id="me-retired-box" data-retired-box /> <span>This scholar has retired</span></label>
+            <input type="hidden" id="me-retired" data-ws="Scholars" data-field="Retired" />
+            <div class="hint">Shows a Retired pill on the scholar card. Not shown for deceased scholars.</div>
+          </div>
+          <div class="form-group me-retired-group me-md-group"><label for="me-md-box">Medical Doctor</label>
+            <label class="me-retired-check"><input type="checkbox" id="me-md-box" data-md-box /> <span>This scholar is a medical doctor</span></label>
+            <input type="hidden" id="me-md" data-ws="Scholars" data-field="Medical Doctor" />
+            <div class="hint">Shows the Medical Doctor icon on the scholar card.</div>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="fieldset section-border-blue">
+        <legend>Paternal geography <span class="master-tag">editable</span></legend>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Paternal province</label>
+            <select id="me-prov-paternal" data-ws="Scholars" data-field="Province Paternal">
+              <option value="">(unset)</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Paternal confederacy <span class="hint" style="font-size:0.75rem;color:var(--muted);">(calculated)</span></label><input type="text" id="me-confed-paternal-derived" disabled /></div>
+          <div class="form-group"><label>Paternal district</label><input type="text" id="me-dist-paternal" data-ws="Scholars" data-field="District Paternal" /></div>
+          <div class="form-group"><label>Paternal village</label><input type="text" id="me-vil-paternal" data-ws="Scholars" data-field="Village Paternal" /></div>
+          <div class="form-group"><label>Paternal island</label><input type="text" id="me-isl-paternal" data-ws="Scholars" data-field="Island Paternal" /></div>
+        </div>
+      </fieldset>
+
+      <fieldset class="fieldset section-border-black">
+        <legend>Maternal geography <span class="master-tag">editable</span></legend>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Maternal province</label>
+            <select id="me-prov-maternal" data-ws="Scholars" data-field="Province Maternal">
+              <option value="">(unset)</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Maternal confederacy <span class="hint" style="font-size:0.75rem;color:var(--muted);">(calculated)</span></label><input type="text" id="me-confed-maternal-derived" disabled /></div>
+          <div class="form-group"><label>Maternal district</label><input type="text" id="me-dist-maternal" data-ws="Scholars" data-field="District Maternal" /></div>
+          <div class="form-group"><label>Maternal village</label><input type="text" id="me-vil-maternal" data-ws="Scholars" data-field="Village Maternal" /></div>
+          <div class="form-group"><label>Maternal island</label><input type="text" id="me-isl-maternal" data-ws="Scholars" data-field="Island Maternal" /></div>
+        </div>
+      </fieldset>
+
+      <fieldset class="fieldset section-border-blue">
+        <legend>Current position <span class="master-tag">editable</span>
+          <span class="hint" style="font-size:0.75rem;color:var(--muted);">Summary shown on the scholar card. The full history is under Positions below.</span>
+        </legend>
+        <div class="form-grid">
+          <div class="form-group"><label>Current title / role</label><input type="text" id="me-title" data-ws="Scholars" data-field="Current Title / Role" /></div>
+          <div class="form-group"><label>Current institution</label><input type="text" id="me-institution" data-ws="Scholars" data-field="Current Institution" /></div>
+          <div class="form-group"><label>Institution country</label><input type="text" id="me-inst-country" data-ws="Scholars" data-field="Institution Country" /></div>
+          <div class="form-group"><label>Current department / unit</label><input type="text" id="me-department" data-ws="Scholars" data-field="Current Department / Unit" /></div>
+          <div class="form-group"><label>Current PG status <span class="hint">(calculated)</span></label><input type="text" id="me-pg-status" disabled /></div>
+        </div>
+      </fieldset>
+
+      <fieldset class="fieldset section-border-black">
+        <legend>Public profile URLs <span class="master-tag">editable</span></legend>
+        <div class="form-grid">
+          <div class="form-group"><label>ORCID / Researcher ID</label><input type="text" id="me-orcid" data-ws="Scholars" data-field="ORCID / Researcher ID" placeholder="0000-0000-0000-0000 or https://orcid.org/0000-0000-0000-0000" title="Accepts either the 16-digit ORCID iD or the full ORCID URL. Saved as the canonical URL." /></div>
+          <div class="form-group"><label>Google Scholar URL</label><input type="url" id="me-gs-url" data-ws="Scholars" data-field="Google Scholar URL" placeholder="https://scholar.google.com/citations?user=…" /></div>
+          <div class="form-group"><label>Current profile URL</label><input type="url" id="me-profile-url" data-ws="Scholars" data-field="Current Profile URL" placeholder="https://…" /></div>
+          <div class="form-group"><label>Name variants / aliases</label><input type="text" id="me-name-variants" data-ws="Scholars" data-field="Name Variants / Aliases" /></div>
+        </div>
+      </fieldset>
+
+      <fieldset class="fieldset section-border-blue">
+        <legend>Provenance &amp; notes <span class="master-tag">editable</span></legend>
+        <div class="form-grid">
+          <div class="form-group" style="grid-column: span 2;"><label>Vanua / Provenance notes</label><textarea id="me-vanua-notes" data-ws="Scholars" data-field="Vanua / Provenance Notes" rows="3" style="width:100%;"></textarea></div>
+          <div class="form-group" style="grid-column: span 2;"><label>Record notes</label><textarea id="me-record-notes" data-ws="Scholars" data-field="Record Notes" rows="3" style="width:100%;"></textarea></div>
+        </div>
+      </fieldset>
+
+      <fieldset class="fieldset section-border-black">
+        <legend>Positions <span class="master-tag">editable</span>
+          <span class="hint" style="font-size:0.75rem;color:var(--muted);">Loaded from the main records when you open a scholar.</span>
+        </legend>
+        <div id="positions-container">
+          <div class="meta" id="positions-status" style="color:var(--muted);">Loading Positions rows…</div>
+        </div>
+      </fieldset>
+
+      <fieldset class="fieldset section-border-blue">
+        <legend>Graduate Degrees <span class="master-tag">editable</span>
+          <span class="hint" style="font-size:0.75rem;color:var(--muted);">Loaded from the main records when you open a scholar.</span>
+        </legend>
+        <div id="graddegrees-container">
+          <div class="meta" id="graddegrees-status" style="color:var(--muted);">Loading Graduate Degrees rows…</div>
+        </div>
+      </fieldset>
+
+      <fieldset class="fieldset section-border-black">
+        <legend>Admin-owned fields <span class="admin-tag">editable</span></legend>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="pf-sector">Sector</label>
+            <select id="pf-sector">
+              <option value="">(select)</option>
+              <option value="Academia">Academia</option>
+              <option value="Government">Government</option>
+              <option value="International Organisation">International Organisation</option>
+              <option value="Non-Government / Civil Society">Non-Government / Civil Society</option>
+              <option value="Private Sector">Private Sector</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="pf-institution-url">Institution URL</label>
+            <input type="url" id="pf-institution-url" placeholder="https://…" />
+          </div>
+          <div class="form-group">
+            <label for="pf-department-url">Department URL</label>
+            <input type="url" id="pf-department-url" placeholder="https://…" />
+          </div>
+          <!-- Phase 3.5 (2026-08-23): Duplicate Admin-owned Year of Birth /
+               Year of Death inputs removed. The authoritative fields live in
+               the Identity fieldset above (me-year-of-birth / me-year-of-death)
+               and now write straight to the Master Scholars sheet. -->
+        </div>
+      </fieldset>
+
+      <fieldset class="fieldset section-border-blue">
+        <legend>Research insights <span class="admin-tag">editable · paste JSON</span></legend>
+        <div class="form-group">
+          <label for="pf-insights-json">Insights JSON</label>
+          <textarea id="pf-insights-json" placeholder='{"keywords":["…"], "summaryHtml":"…", "sources":[{"title":"…", "url":"…"}]}'></textarea>
+          <span class="hint">
+            <strong>Canonical shape:</strong> <span class="mono">{ keywords: string[], summaryHtml: string, summaryFormat?: "html" | "plain", sources?: [{title, url, publicationId?}] }</span>.
+            <br><br>
+            <strong>Auto-normalised on save</strong> — paste ChatGPT or Claude output directly, the admin will fold it into the canonical shape:
+            <ul style="margin: 6px 0 0 18px; padding: 0; font-size: 12px; color: var(--muted);">
+              <li><span class="mono">summary</span> → <span class="mono">summaryHtml</span> (ChatGPT default)</li>
+              <li><span class="mono">plainEnglishSummary</span> / <span class="mono">plain_english_summary</span> → <span class="mono">summaryHtml</span></li>
+              <li><span class="mono">research_keywords</span> / <span class="mono">researchKeywords</span> → <span class="mono">keywords</span></li>
+              <li><span class="mono">scholar_id</span>, <span class="mono">name</span> (paste envelope) are accepted quietly — used for the Admin log but not persisted onto the record.</li>
+              <li><span class="mono">summary_format</span> / <span class="mono">summary-format</span> → <span class="mono">summaryFormat</span></li>
+              <li>Outer name wrapper (e.g. <span class="mono">{ "Veitayaki, Joeli": { … } }</span> from Claude / V1-style pastes) is <strong>auto-unwrapped</strong>; the wrapper string is preserved as <span class="mono">canonicalName</span>.</li>
+              <li>Unknown top-level keys (e.g. <span class="mono">scholar</span>, <span class="mono">notes</span>) are dropped with a warning in the Action log — never persisted.</li>
+              <li><span class="mono">summaryFormat</span> auto-detects <span class="mono">html</span> vs <span class="mono">plain</span> from the content when omitted.</li>
+              <li>Inline links inside <span class="mono">summaryHtml</span>: only <span class="mono">&lt;a href="http(s)://…"&gt;</span>, <span class="mono">&lt;em&gt;</span>, <span class="mono">&lt;strong&gt;</span> are rendered on the public card. Everything else is escape-encoded for safety.</li>
+              <li>Sources accept either full objects <span class="mono">{title, url}</span> or bare URL strings.</li>
+            </ul>
+            Preview below auto-updates through the same normaliser — what you see is exactly what will be saved.
+          </span>
+        </div>
+        <div class="insights-preview" id="pf-insights-preview">
+          <em style="color: var(--muted);">Preview appears here as you type valid JSON.</em>
+        </div>
+      </fieldset>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" id="modal-cancel">Cancel</button>
+      <button class="btn-primary" id="modal-save">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Change-preview modal (Phase 4) -->
+<div class="modal-backdrop" id="preview-modal">
+  <div class="modal" style="max-width: 900px;">
+    <div class="modal-header">
+      <div><h2>Check your changes before saving</h2>
+        <div class="mono" id="preview-sid" style="color: var(--muted); font-size: 0.85rem;"></div>
+      </div>
+      <button class="close" id="preview-close" title="Close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p class="meta">Each edit is checked against what is saved now. A blank under <strong>Your edit</strong> clears that field. Everything saves together, or nothing does.</p>
+      <div id="preview-body"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" id="preview-cancel">Back to edit</button>
+      <button class="btn-primary" id="preview-confirm">Confirm and save</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="js/admin-writeback-client.js?v=d987e92b" defer></script>
+<script src="js/bridge.js?v=7e72da79" defer></script>
+<script src="js/tongan-news-admin.js?v=3f45bc0c" defer></script>
+<script src="js/admin-add-position.js?v=6a71f2af" defer></script>
+<script src="js/admin-coursework.js?v=18543639" defer></script>
+<script src="js/admin.js?v=5d1b73e7" defer></script>
+<script src="js/publication-geography-admin.js?v=a24e1ae7" defer></script>
+<script src="js/scholar-profile-submissions-admin.js?v=705d8409" defer></script>
+<script src="js/edit-access-admin.js?v=b9ef04c5" defer></script>
+<script src="js/news-event.js?v=6f328e9b" defer></script>
+<script src="js/scholar-update-page.js?v=f7ac1fe7" defer></script>
+<script src="js/edit-access-request.js?v=585e670c" defer></script>
+<script src="js/public-forms.js?v=6018263c" defer></script>
+<script src="js/add-records.js?v=42ac1619" defer></script>
+</body>
+</html>

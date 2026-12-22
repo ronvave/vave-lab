@@ -1,0 +1,23 @@
+/* Talks to the Fiji Admin service only. The password stays in this page's memory and is gone on reload. */
+(function () {
+  'use strict';
+  var URL_ = 'https://jifqtyorvvoyotqvlphh.supabase.co/functions/v1/fiji-admin', pw = '';
+  async function call(request) {
+    if (!pw) throw new Error('Please log in again.');
+    var res = await fetch(URL_, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ password: pw, request: request }) });
+    try { return await res.json(); } catch (_) { return { status: 'error', reason: 'unexpected reply (' + res.status + ')' }; }
+  }
+  window.adminWriteback = {
+    call: call,
+    setPassword: function (v) { pw = v; }, clear: function () { pw = ''; }, isConfigured: function () { return !!pw; },
+    loadAll: function () { return call({ action: 'loadAll' }); },
+    readScholar: function (id) { return call({ action: 'readScholar', scholarId: id }); },
+    readRows: function (ws, id) { return call({ action: 'readRows', worksheet: ws, scholarId: id }); },
+    readWebProfile: function (id) { return call({ action: 'readWebProfile', scholarId: id }); },
+    importWebProfile: function (rows, done) { return call({ action: 'importWebProfile', rows: rows, done: done }); },
+    readChangeLog: function () { return call({ action: 'readChangeLog' }); },
+    write: function (changes, opts) {
+      return call({ action: 'write', dryRun: !!(opts && opts.dryRun), changes: changes.map(function (c) { return Object.assign({}, c, { recordId: c.rowNumber }); }) });
+    }
+  };
+})();
