@@ -35,7 +35,7 @@
   var endpointPromise = null;
   function endpointInfo() {
     if (!endpointPromise) endpointPromise = fetch(cfg.endpointFile, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
-      if (!/^https:\/\/script\.google\.com\//i.test(String(j.endpoint || ''))) throw new Error('Submission service is not configured.');
+      if (!/^https:\/\/jifqtyorvvoyotqvlphh\.supabase\.co\/functions\/v1\/fiji-forms$/.test(String(j.endpoint || ''))) throw new Error('Submission service is not configured.');
       return j;
     });
     return endpointPromise;

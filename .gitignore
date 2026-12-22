@@ -23,6 +23,8 @@ data/itaukei-master-worldpoints.json
 data/itaukei-master-researcher-authorship.json
 data/itaukei-master-abstract-index.json
 data/last-master-sync.json
+data/scholar-enrichment.json
+data/scholar-insights-master.json
 # Panel C1 body-composition plaintext (encrypted .enc is committed).
 data/body-composition.json
 data/body-composition-master.json

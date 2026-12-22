@@ -109,6 +109,11 @@ TARGETS = [
 ]
 
 
+# Locked only when asked for by name: the Fiji refresh builds these when it
+# reads Supabase. With the Sheet source the Admin page writes them itself.
+ON_REQUEST = ["scholar-enrichment.json", "scholar-insights-master.json"]
+
+
 def derive_key(passcode: str, salt: bytes) -> bytes:
     kdf = PBKDF2HMAC(
         algorithm=hashes.SHA256(),
@@ -165,7 +170,7 @@ def main() -> int:
     if args.names:
         names = args.names
         # Validate the caller isn't sneaking in an unknown target.
-        unknown = [n for n in names if n not in TARGETS]
+        unknown = [n for n in names if n not in TARGETS + ON_REQUEST]
         if unknown:
             print(
                 f"ERROR: unknown target(s): {', '.join(unknown)}\n"

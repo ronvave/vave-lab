@@ -1629,7 +1629,7 @@
   }
   function show(title, html) { $('#ps-dialog-title').textContent = title; $('#ps-dialog-body').innerHTML = html; $('#ps-dialog').showModal(); }
   function sourceTable() {
-    return `<table class="ps-table"><caption>Source-of-truth inventory (read-only access via Google Sheets API at build time)</caption><thead><tr><th>Country</th><th>Authoritative Master file</th><th>Access</th><th>Master last modified</th><th>Dashboard</th></tr></thead><tbody>${D.sources.map(s => { const c = byCode[s.code] || {}; return `<tr><td>${esc(s.name)}</td><td>${esc(s.file || '—')}</td><td>${esc(s.status)}</td><td>${s.modified ? new Date(s.modified).toLocaleString() : '—'}</td><td>${c.dashboard ? 'Live (gated)' : c.dashboardStatus === 'restricted' ? 'Live (not in this link)' : c.dashboardStatus === 'development' ? 'In development' : 'None'}</td></tr>`; }).join('')}</tbody></table>`;
+    return `<table class="ps-table"><caption>Source-of-truth inventory (read-only access at build time)</caption><thead><tr><th>Country</th><th>Authoritative Master file</th><th>Access</th><th>Master last modified</th><th>Dashboard</th></tr></thead><tbody>${D.sources.map(s => { const c = byCode[s.code] || {}; return `<tr><td>${esc(s.name)}</td><td>${esc(s.file || '—')}</td><td>${esc(s.status)}</td><td>${s.modified ? new Date(s.modified).toLocaleString() : '—'}</td><td>${c.dashboard ? 'Live (gated)' : c.dashboardStatus === 'restricted' ? 'Live (not in this link)' : c.dashboardStatus === 'development' ? 'In development' : 'None'}</td></tr>`; }).join('')}</tbody></table>`;
   }
   function reconTable() {
     const d = (a, b) => { if (b == null) return ''; const x = a - b; return x === 0 ? '0' : `<span class="${x > 0 ? 'diff-up' : 'diff-down'}">${x > 0 ? '+' : ''}${x}</span>`; };
@@ -1656,7 +1656,7 @@
     if (which === 'coverage') show('Data Coverage & Notes', `${sourceTable()}<h3>Reconciliation with 5 October 2026</h3>${reconTable()}<h3>Curation stage</h3><p>Tuvalu, Kiribati, Palau, Cook Islands, Marshall Islands, Federated States of Micronesia and Samoa are at an early curation stage. Their publication tables were re-initialised after 5 October and authorship links are still sparse, so Indigenous-linked publication counts are provisional. Gender is not yet recorded for many Samoa and Marshall Islands scholars.</p>`);
   }
   function openProv(which) {
-    const base = `<p>Source: ${D.sources.filter(s => s.file).length} country Master files (Google Sheets, read-only), bundle generated ${esc(new Date(D.generated).toLocaleString())} by <code>scripts/build_regional_scholars.py</code>.</p>`;
+    const base = `<p>Source: ${D.sources.filter(s => s.file).length} country Master files (read-only), bundle generated ${esc(new Date(D.generated).toLocaleString())} by <code>scripts/build_regional_scholars.py</code>.</p>`;
     const map = {
       map: ['Map — provenance', base + '<p>Scholars sheet (included roster) and Graduate Degrees sheet. Marker locations are national capitals (positions only). Basemap: Natural Earth via world-atlas (public domain), 1:10m for Pacific Island countries.</p>'],
       degrees: ['Regional Postgraduate Degrees — provenance', base + '<p>Graduate Degrees: Degree Stage/Level + Completion Status, linked to included Scholar IDs. Duplicate Degree IDs are counted once.</p>'],

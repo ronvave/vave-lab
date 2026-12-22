@@ -205,7 +205,7 @@
     if (!current || !current.sid) return err('This scholar could not be identified. Please close this window and open the scholar card again.');
     var btn = reqModal.querySelector('[data-ea-send]'); btn.disabled = true; btn.textContent = 'Sending\u2026';
     endpointInfo().then(function (info) {
-      if (!/^https:\/\/script\.google\.com\//i.test(String(info.endpoint || ''))) throw new Error('The request service is not configured.');
+      if (!/^https:\/\/jifqtyorvvoyotqvlphh\.supabase\.co\/functions\/v1\/fiji-forms$/.test(String(info.endpoint || ''))) throw new Error('The request service is not configured.');
       return fetch(info.endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow',
         body: JSON.stringify({ action: 'submitEditAccessRequest', scholarId: current.sid, requesterName: name, relationship: 'I am this scholar',
           contact: contact, whatToUpdate: what, helpsConfirm: personal ? why : '', agreement: true,
