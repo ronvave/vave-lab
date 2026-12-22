@@ -103,10 +103,15 @@ def main():
         cells = []
         for f in FIELDS:
             ov, nv = o.get(f), (n or {}).get(f)
+            base = ov
+            if f == 'phd' and (n or {}).get('phdExcludesProf') and not o.get('phdExcludesProf'):
+                # The live bundle still counts practice degrees as PhDs;
+                # compare PhDs with PhDs so only real losses block.
+                base = (ov or 0) - (o.get('profDoc') or 0)
             mark = '' if ov == nv else ' *'
             cells.append(f'{ov} → {nv}{mark}')
-            if isinstance(ov, (int, float)) and ov > 0 and isinstance(nv, (int, float)) and nv < ov * (1 - a.max_drop):
-                problems.append(f'{code}: {f} fell from {ov} to {nv}')
+            if isinstance(base, (int, float)) and base > 0 and isinstance(nv, (int, float)) and nv < base * (1 - a.max_drop):
+                problems.append(f'{code}: {f} fell from {base} to {nv}')
         lines.append(f'| {code} | ' + ' | '.join(cells) + ' |')
 
     lines += ['', '| Section | Live size | New size | Same? |', '|---|---|---|---|']

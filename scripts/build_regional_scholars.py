@@ -13,8 +13,10 @@ Output: data/regional-scholars.json  (PLAINTEXT — gitignored, never commit).
 Counting rules (documented in the page's Methodology dialog):
   Scholars  = unique Scholar IDs on each country's included roster.
   Master's  = completed Master's degree records held by included scholars.
-  PhDs      = completed PhD / doctorate records (professional doctorates are
-              included and reported separately) held by included scholars.
+  PhDs      = completed PhD / doctorate records held by included scholars.
+              Medical, law, optometry and similar practice degrees are not PhDs:
+              they are reported separately (profDoc) and never counted. Other
+              professional doctorates with a dissertation (EdD) count as PhDs.
   A person with both degrees counts once as a scholar and in both degree totals.
 """
 from __future__ import annotations
@@ -179,12 +181,21 @@ def gender(v):
     return 'unknown'
 
 
+def practice_degree(q):
+    """'md' medical, 'pro' law / optometry / dental / pharmacy / veterinary, else ''.
+    Same rule as practiceDegree() in js/country-degrees.js."""
+    if re.search(r'juris doctor|optometry|dental|dentistry|pharmacy|veterinary', q, re.I):
+        return 'pro'
+    return 'md' if re.search(r'\bmedic(ine|al)\b|\bM\.?B\.?\s?(Ch\.?B|B\.?S)|\bM\.?D\b', q, re.I) else ''
+
+
 def level(r):
+    """'M' Master's, 'P' PhD / doctorate, 'PD' practice degree (not a PhD), else ''."""
     v = fold(first(r, 'Degree Stage', 'Stage', 'Degree Level'))
     if v.startswith('master'):
         return 'M'
     if 'professional doctorate' in v:
-        return 'PD'
+        return 'PD' if practice_degree(norm(first(r, 'Degree / Qualification', 'Degree Name'))) else 'P'
     if v.startswith('phd') or 'doctor' in v:
         return 'P'
     return ''
@@ -300,12 +311,14 @@ def build_country(code, name, dump):
             orphan += 1
             continue
         degs.append((lv, r))
+    all_degs = degs  # includes practice degrees; used only by the search index
     m = sum(1 for lv, _ in degs if lv == 'M')
     p = sum(1 for lv, _ in degs if lv == 'P')
     pd = sum(1 for lv, _ in degs if lv == 'PD')
+    degs = [x for x in degs if x[0] != 'PD']
     holders_m = len({norm(r['Scholar ID']) for lv, r in degs if lv == 'M'})
-    holders_p = len({norm(r['Scholar ID']) for lv, r in degs if lv in ('P', 'PD')})
-    both = len({norm(r['Scholar ID']) for lv, r in degs if lv == 'M'} & {norm(r['Scholar ID']) for lv, r in degs if lv in ('P', 'PD')})
+    holders_p = len({norm(r['Scholar ID']) for lv, r in degs if lv == 'P'})
+    both = len({norm(r['Scholar ID']) for lv, r in degs if lv == 'M'} & {norm(r['Scholar ID']) for lv, r in degs if lv == 'P'})
 
     g = Counter(gender(r.get('Gender')) for r in scholars)
 
@@ -315,7 +328,7 @@ def build_country(code, name, dump):
     for lv, r in degs:
         region, ctry, uni = destination(r)
         y = year_of(first(r, 'Finish / Completion Year', 'Completion Year', 'Graduation Year', 'End Year', 'Year / Status'))
-        dest[(region, 'P' if lv in ('P', 'PD') else 'M', (y // 10 * 10) if y else 0)] += 1
+        dest[(region, 'P' if lv == 'P' else 'M', (y // 10 * 10) if y else 0)] += 1
         dest_unis[region][ctry or '(country unresolved)'] += 1
 
     # Disciplines (approved scope only)
@@ -324,7 +337,7 @@ def build_country(code, name, dump):
         disc = {'M': Counter(), 'P': Counter()}
         for lv, r in degs:
             cat = short_discipline(code, r) or 'Unknown / unmapped'
-            disc['P' if lv in ('P', 'PD') else 'M'][cat] += 1
+            disc['P' if lv == 'P' else 'M'][cat] += 1
 
     # Publications
     P = table(dump, 'Publications', 'Publication ID / BibTeX Key') or table(dump, 'Publications', 'Publication ID')
@@ -372,7 +385,7 @@ def build_country(code, name, dump):
     S_by = {norm(r['Scholar ID']): r for r in scholars}
     lv_by = defaultdict(set)
     for lv, r in degs:
-        lv_by[norm(r['Scholar ID'])].add('P' if lv in ('P', 'PD') else 'M')
+        lv_by[norm(r['Scholar ID'])].add('P' if lv == 'P' else 'M')
     GI = {'female': 0, 'male': 1, 'unknown': 2}
     masks = Counter()
     for r in A:
@@ -399,7 +412,7 @@ def build_country(code, name, dump):
     # Search index — public-facing, minimal fields only. No gender, geography,
     # genealogy, notes, evidence, share tokens or contact details.
     deg_by = defaultdict(list)
-    for lv, r in degs:
+    for lv, r in all_degs:
         deg_by[norm(r['Scholar ID'])].append((lv, r))
     index = []
     for r in scholars:
@@ -412,7 +425,7 @@ def build_country(code, name, dump):
             disp = f'{giv} {fam}'
         else:
             disp = nm
-        lvls = sorted({('P' if lv in ('P', 'PD') else 'M') for lv, _ in deg_by[sid]})
+        lvls = sorted({lv for lv, _ in deg_by[sid] if lv != 'PD'})
         unis = sorted({destination(x)[2] for _, x in deg_by[sid] if destination(x)[2]})
         fields = sorted({norm(x.get('Field / Discipline') or x.get('Field')) for _, x in deg_by[sid] if norm(x.get('Field / Discipline') or x.get('Field'))})
         sd = sorted({short_discipline(code, x) for _, x in deg_by[sid]} - {''})
@@ -421,7 +434,7 @@ def build_country(code, name, dump):
     years = Counter(v['year'] for pid, v in pubs.items() if pid in linked and v['year'])
     return dict(
         code=code, name=name,
-        scholars=len(ids), masters=m, phd=p + pd, profDoc=pd,
+        scholars=len(ids), masters=m, phd=p, profDoc=pd, phdExcludesProf=True,
         mastersHolders=holders_m, phdHolders=holders_p, bothHolders=both,
         degreesOutsideRoster=orphan, excludedRoster=dict(excl),
         gender=dict(female=g['female'], male=g['male'], unknown=g['unknown']),
@@ -454,7 +467,8 @@ def firsts(code, name, dump):
     cand = defaultdict(list)
     for r in table(dump, 'Graduate Degrees', 'Degree ID'):
         sid = norm(r.get('Scholar ID'))
-        if sid not in S or not completed(r) or level(r) not in ('M', 'P'):
+        if sid not in S or not completed(r) or level(r) not in ('M', 'P') or \
+                'professional' in fold(first(r, 'Degree Stage', 'Stage', 'Degree Level')):
             continue
         y = year_of(first(r, 'Finish / Completion Year', 'Completion Year', 'Graduation Year', 'End Year'))
         g = gender(S[sid].get('Gender'))

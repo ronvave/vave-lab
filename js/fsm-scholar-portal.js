@@ -75,7 +75,7 @@ async function openUpdate(row,state){
  const ordinal=n=>n+(n%100>=11&&n%100<=13?'th':({1:'st',2:'nd',3:'rd'}[n%10]||'th'));
  for(const [level,title] of [['masters','Masters'],['phd','PhD']]){
   const group=el('div',null,form);group.className='fsm-degree-group';
-  const rows=(state.master.gradDegrees||state.master.grad||[]),matches=rows.filter(g=>g['Scholar ID']===sid&&(level==='masters'?/master/i:/phd|doctor/i).test(g['Degree Stage']||''));
+  const rows=(state.master.gradDegrees||state.master.grad||[]),matches=rows.filter(g=>g['Scholar ID']===sid&&(level==='masters'?/master/i:/^(?!.*professional).*(phd|doctor)/i).test(g['Degree Stage']||''));
   let count=0,addButton;
   function addDegree(g={},existing=false){
    const number=++count,label=number===1?title:ordinal(number)+' '+title;

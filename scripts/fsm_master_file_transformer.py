@@ -634,7 +634,8 @@ def _compute_grad_stats(grad_degrees: list[dict], scholars: list[dict]) -> dict:
         # Stage detection: "Master's", "Masters", "Master" all count as master;
         # "PhD", "PhD/Doctorate", "Doctorate" all count as PhD.
         is_master = "master" in stage
-        is_phd = "phd" in stage or "doctor" in stage
+        # Professional doctorates (MD, JD, OD and similar) are not PhDs.
+        is_phd = ("phd" in stage or "doctor" in stage) and "professional" not in stage
         # Status detection: "Completed" and any "Completed \u2014 ..." variant
         # count as completed. "In progress" and "Current" count as in-progress.
         is_completed = status.startswith("completed")
@@ -1069,7 +1070,9 @@ def run(
 
     try:
         b2_payload = write_worldpoints(
-            counted_degrees,
+            # Professional doctorates (MD, JD, OD and similar) are not PhDs.
+            [g for g in counted_degrees
+             if "professional" not in str(g.get("Degree Stage") or "").lower()],
             repo=b2_repo,
             out_path=out_dir / "fsm-master-worldpoints.json",
             excluded_md_path=excluded_md,

@@ -139,9 +139,9 @@ def build_study_map(dumps, country_meta):
                 continue
             lv = b.level(r)
             sid = b.norm(r.get('Scholar ID'))
-            if not lv or not b.completed(r) or sid not in S:
+            if lv not in ('M', 'P') or not b.completed(r) or sid not in S:
                 continue
-            L = 'P' if lv in ('P', 'PD') else 'M'
+            L = lv
             g = b.gender(S[sid].get('Gender'))
             dg[L][g] += 1
             if dsg is not None:

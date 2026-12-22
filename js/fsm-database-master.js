@@ -6091,7 +6091,8 @@
     const givenNamesByScholarId = new Map(scholars.map(s => [String(s['Scholar ID'] || '').trim(), String(s['Given Names'] || '').trim()]));
     const publicationById = new Map(publications.map(pub => [String(pub['Publication ID / BibTeX Key'] || '').trim(), pub]));
     const isMasters = row => /master/i.test(String(row['Degree Stage'] || ''));
-    const isPhd = row => /phd|doctor/i.test(String(row['Degree Stage'] || ''));
+    // Professional doctorates (MD, JD, OD and similar) are not PhDs.
+    const isPhd = row => /phd|doctor/i.test(String(row['Degree Stage'] || '')) && !/professional/i.test(String(row['Degree Stage'] || ''));
     const isCompleted = row => String(row['Completion Status'] || '').trim().toLowerCase().startsWith('completed');
     const completedRows = gradDegrees.filter(row => isCompleted(row) && (isMasters(row) || isPhd(row)));
     // Panel D list (js/panel-d-firsts.js) shows these same rows, so its count matches the KPI.

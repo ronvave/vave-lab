@@ -76,7 +76,8 @@ Unmapped degrees are shown as "Unknown / unmapped" (Fiji 4, Tonga 15, Vanuatu 3)
 Unresolved / explained differences:
 
 - **Header arithmetic:** the Oct 5 header says “542 Masters and 278 PhDs across 11 countries”; its rows sum to 910 + 461 = 1,371. 542 + 278 is Fiji + Tonga only.
-- **PhDs include professional doctorates** (Tuvalu 1, Palau 2, Marshall Is. 8, FSM 3 = 14). FSM's +3 is exactly its 3 professional doctorates, so Oct 5 probably excluded them for FSM only — **needs confirmation**.
+- **Changed 21 Dec 2026:** medical, law, optometry and similar practice degrees are no longer counted as PhDs (Doctor of Education still is). The table above predates this.
+- **PhDs included professional doctorates** (Tuvalu 1, Palau 2, Marshall Is. 8, FSM 3 = 14). FSM's +3 is exactly its 3 professional doctorates, so Oct 5 probably excluded them for FSM only — **needs confirmation**.
 - **Vanuatu Master's +24, Samoa +10/+5, Cook Is. +3, Tonga PhD +4, Fiji +1/+1:** Master files edited after Oct 5 (all modified 12–16 Oct). Not independently verified line by line.
 - **Samoa:** 48 completed degrees belong to scholars not marked Included, and they are excluded here.
 - **Publications are not comparable to Oct 5:** Oct 5 counted all item types. This dashboard counts each country's headline categories. The six newer countries' Publications tabs were re-initialised (“INITIALIZED v0.1 — EMPTY COUNTRY TABLE”) after Oct 5 and have very few Authorship links (Tuvalu 2, Palau 1, FSM 1), so their Indigenous-linked counts are provisional.
