@@ -211,4 +211,8 @@ if __name__ == "__main__":
     try:
         main()
     except Exception as error:  # details could hold private data
-        stop(f"The backup stopped unexpectedly ({type(error).__name__}).")
+        reason = ""
+        if type(error).__name__ == "HttpError":  # Google's status and reason code only
+            codes = [d.get("reason", "") for d in error.error_details if isinstance(d, dict)] if isinstance(error.error_details, list) else []
+            reason = f", Google status {error.status_code} {' '.join(c for c in codes if c.isidentifier())}"
+        stop(f"The backup stopped unexpectedly ({type(error).__name__}{reason}).")
