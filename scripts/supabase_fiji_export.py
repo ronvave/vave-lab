@@ -10,10 +10,15 @@ Two versions are written:
   corrected/  the database's own values (what a switch to Supabase would use)
   as-sheet/   the same rows with each original Sheet cell put back, which
               checks that the connection returns a faithful copy
+web_profile.json holds the photos, links and research insights saved in the
+Admin; scripts/fiji_web_profile.py turns it into the dashboard's files.
 """
+import base64
+import io
 import json
 import re
 import sys
+from datetime import timezone
 from pathlib import Path
 
 import psycopg
@@ -32,8 +37,11 @@ TABS = {
     "News": ("fiji.news", "true", "news_id", None),
 }
 MOBILITY = "M>PhD mobility"
+# Saved by the Supabase Admin; the Sheet never had these for Fiji.
+EVENT_COLUMNS = {"Event Details": "event_details", "Event Status": "event_status", "Recording URL": "recording_url", "Flyer URL": "flyer_url"}
+FLYER_PDF_LIMIT = 2 * 1024 * 1024
 # Must stay unreadable / unwritable for the refresh login.
-PRIVATE_TABLES = ("fiji_intake.scholar_profile_submission", "fiji_intake.edit_access_request", "fiji_audit.change_log")
+PRIVATE_TABLES = ("fiji_intake.scholar_profile_submission", "fiji_intake.edit_access_request", "fiji_audit.change_log", "fiji_admin.submission_file")
 
 
 def snake(header):
@@ -158,6 +166,77 @@ def current_totals(cur, stored):
     return rows
 
 
+def picture_link(content, side):
+    """A picture as text, made smaller so the news file stays quick to load."""
+    from PIL import Image, ImageOps
+
+    image = ImageOps.exif_transpose(Image.open(io.BytesIO(content))).convert("RGBA")
+    page = Image.new("RGBA", image.size, "white")
+    page.alpha_composite(image)
+    page.thumbnail((side, side))
+    out = io.BytesIO()
+    page.convert("RGB").save(out, "JPEG", quality=82, optimize=True)
+    return "data:image/jpeg;base64," + base64.b64encode(out.getvalue()).decode()
+
+
+def event_files(cur):
+    """{news ID: {"flyer": text, "qr": text}} for approved events that are shown.
+
+    They stay inside the locked news file; nothing is added to the public
+    repository. A PDF flyer becomes a picture of page 1, followed by the PDF."""
+    files, unreadable = {}, 0
+    for news_id, kind, mime, content in cur.execute("SELECT news_id, kind, mime, content FROM fiji.dashboard_event_file ORDER BY 1, 2"):
+        try:
+            if mime == "application/pdf":
+                import pymupdf
+
+                with pymupdf.open(stream=content, filetype="pdf") as pdf:
+                    text = picture_link(pdf[0].get_pixmap(dpi=150).tobytes("png"), 1400)
+                if len(content) <= FLYER_PDF_LIMIT:
+                    text += " data:application/pdf;base64," + base64.b64encode(content).decode()
+            else:
+                text = picture_link(content, 1400 if kind == "flyer" else 600)
+        except Exception:  # one bad file must not hold up the whole refresh
+            unreadable += 1
+            continue
+        files.setdefault(news_id, {})[kind] = text
+    print(f"Event files: {sum(map(len, files.values()))} read, {unreadable} could not be opened.")
+    return files
+
+
+def add_event_columns(cur, tab_rows):
+    """Put the Admin's event columns after the News worksheet's own columns."""
+    files = event_files(cur)
+    saved = {r["news_id"]: r for r in table(cur, f"SELECT news_id, {', '.join(EVENT_COLUMNS.values())} FROM fiji.news")}
+    key = tab_rows[HEADER_ROW - 1].index("News ID")
+    out = [list(r) for r in tab_rows]
+    width = max(map(len, out))
+    for number, row in enumerate(out, 1):
+        row.extend([""] * (width - len(row)))
+        if number == HEADER_ROW:
+            row.extend(EVENT_COLUMNS)
+        elif number > HEADER_ROW and row[key]:
+            r, mine = saved[row[key]], files.get(row[key], {})
+            details = dict(r["event_details"] or {})
+            if "qr" in mine:
+                details["qrImg"] = mine["qr"]
+            flyer = r["flyer_url"] or ""
+            row.extend([json.dumps(details, ensure_ascii=False) if details else "", shown(r["event_status"]), shown(r["recording_url"]),
+                        mine.get("flyer", "") if flyer.startswith("admin-file:") else flyer])
+    return out
+
+
+def web_profiles(cur):
+    rows = table(cur, "SELECT * FROM fiji.dashboard_web_profile ORDER BY scholar_id")
+    if not rows:
+        raise SystemExit("Stopped: the web profiles came back empty.")
+    for r in rows:
+        for column in ("edited_at", "insights_edited_at"):
+            if r[column]:
+                r[column] = r[column].astimezone(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+    return rows
+
+
 def build_tab(cur, tab):
     source, where, key, view = TABS[tab]
     columns = table(cur, "SELECT column_position, header, column_name, handling FROM fiji_archive.column_map WHERE tab = %s ORDER BY 1", (tab,))
@@ -223,6 +302,8 @@ def main(out_dir):
         check_login_is_limited(cur)
         for tab in TABS:
             corrected[tab], original[tab] = build_tab(cur, tab)
+        corrected["News"] = add_event_columns(cur, corrected["News"])
+        profiles = web_profiles(cur)
         stored = stored_tab(cur, MOBILITY)
         headers = stored[HEADER_ROW - 1]
         pathway = table(cur, "SELECT * FROM fiji.masters_to_phd_mobility ORDER BY scholar_id")
@@ -244,6 +325,7 @@ def main(out_dir):
         for tab, rows in version.items():
             name = tab.replace("/", "_").replace(">", "gt").replace(" ", "_")
             (target / f"{name}.json").write_text(json.dumps({"rows": rows}, ensure_ascii=False))
+    (Path(out_dir) / "web_profile.json").write_text(json.dumps(profiles, ensure_ascii=False))
     print(f"Read {len(TABS)} tables plus the pathway list, coordinates and Dashboard totals.")
 
 

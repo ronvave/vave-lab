@@ -29,6 +29,7 @@ on:
       - "scripts/abstract_keyword_index.py"
       - "scripts/sync_scholar_share_tokens.py"
       - "scripts/supabase_fiji_export.py"
+      - "scripts/fiji_web_profile.py"
   schedule:
     - cron: "0 */2 * * *"   # every 2 hours, on the hour (UTC)
   workflow_dispatch:
@@ -85,7 +86,7 @@ jobs:
             google-api-python-client \
             google-auth \
             cryptography \
-            "psycopg[binary]==3.3.*"
+            "psycopg[binary]==3.3.*" pillow pymupdf
 
       - name: Decrypt current snapshot (bootstrap for diff)
         env:
@@ -135,6 +136,17 @@ jobs:
           PGSSLMODE: verify-full
           PGSSLROOTCERT: scripts/supabase-root-ca.crt
         run: python3 scripts/supabase_fiji_export.py "$RUNNER_TEMP/fiji"
+
+      # With the Sheet source the Admin page writes these two files itself.
+      - name: Rebuild photos, links and research insights from Supabase
+        if: env.FIJI_SOURCE == 'supabase'
+        env:
+          VAVELAB_PASSCODE: ${{ secrets.VAVELAB_PASSCODE }}
+        run: |
+          set -euo pipefail
+          python3 scripts/decrypt_data.py scholar-enrichment.json scholar-insights-master.json
+          cp data/scholar-enrichment.json data/scholar-insights-master.json /tmp/prev/
+          python3 scripts/fiji_web_profile.py --export="$RUNNER_TEMP/fiji/web_profile.json" --prev-dir=/tmp/prev
 
       - name: Fetch, sanitize, and transform Master file
         env:
@@ -239,6 +251,7 @@ jobs:
             itaukei-master-aggregates.json
             body-composition-master.json
           )
+          if [ "$FIJI_SOURCE" = "supabase" ]; then CONTENT_FILES+=(scholar-enrichment.json scholar-insights-master.json); fi
           python3 scripts/plaintext_changed.py \
             --prev-dir=/tmp/prev \
             --curr-dir=data \
@@ -275,6 +288,15 @@ jobs:
           echo "Encrypting: ${TARGETS[*]}"
           python3 scripts/encrypt_data.py "${TARGETS[@]}"
 
+      - name: Trial run only - check that photos, insights and pathways reach the profile cards
+        if: ${{ github.event.inputs.dry_run == 'true' }}
+        env:
+          VAVELAB_PASSCODE: ${{ secrets.VAVELAB_PASSCODE }}
+        run: |
+          # The log is public, so only the result and the failing line number are shown.
+          if node tests/itaukei-card-mobility.test.cjs >/tmp/card.log 2>&1; then echo "Card check passed"; else
+            echo "Card check failed: $(grep -oE '[a-z-]+\.test\.cjs:[0-9]+' /tmp/card.log | head -2 | tr '\n' ' ')"; rm -f /tmp/card.log; exit 1; fi
+
       - name: Commit
         if: ${{ github.event.inputs.dry_run != 'true' && github.ref_name == 'main' && steps.changed.outputs.content_changed_count != '0' }}
         env:
@@ -290,6 +312,9 @@ jobs:
             data/last-master-sync.json.enc \
             data/share-public \
             data/share-index/*.json
+          if [ "$FIJI_SOURCE" = "supabase" ]; then
+            git add data/scholar-enrichment.json.enc data/scholar-insights-master.json.enc img/scholars
+          fi
           if git diff --cached --quiet; then
             # Should be impossible given the content-changed guard above,
             # but keep the safety net.

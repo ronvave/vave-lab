@@ -50,7 +50,7 @@ jobs:
 
       - name: Install dependencies
         if: steps.setup.outputs.ready == 'true'
-        run: pip install --quiet google-api-python-client google-auth cryptography "psycopg[binary]==3.3.*"
+        run: pip install --quiet google-api-python-client google-auth cryptography "psycopg[binary]==3.3.*" pillow pymupdf
 
       - name: Unlock the university coordinates list
         if: steps.setup.outputs.ready == 'true'

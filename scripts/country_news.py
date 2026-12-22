@@ -78,6 +78,12 @@ def _drive_id(v) -> str:
     return m.group(1) if m else ""
 
 
+def _picture(v) -> str:
+    """A picture carried inside the locked file (Fiji's Supabase Admin)."""
+    s = str(v or "").strip()
+    return s if re.fullmatch(r"data:image/(?:jpeg|png);base64,[A-Za-z0-9+/=]+", s) else ""
+
+
 def _event(r: dict):
     """(ev, flyer image, flyer link) from a News row, or (None, '', '')."""
     raw = str(r.get("Event Details") or "").strip()
@@ -95,7 +101,7 @@ def _event(r: dict):
         if isinstance(v, bool):
             ev[k] = v
         elif v not in (None, ""):
-            ev[k] = _url(v) if k in EV_URLS else _s(v)
+            ev[k] = (k == "qrImg" and _picture(v)) or (_url(v) if k in EV_URLS else _s(v))
     ev = {k: v for k, v in ev.items() if v != ""}
     if not re.match(r"^\d{4}-\d{2}-\d{2}$", ev.get("start", "")) or not ev.get("tz"):
         return None, "", ""
@@ -110,6 +116,9 @@ def _event(r: dict):
     rec = _url(r.get("Recording URL"))
     if rec:
         ev["recUrl"] = rec
+    first, _, pdf = str(r.get("Flyer URL") or "").strip().partition(" ")
+    if _picture(first):  # a picture, then the original when the flyer is a PDF
+        return ev, first, pdf if re.fullmatch(r"data:application/pdf;base64,[A-Za-z0-9+/=]+", pdf) else first
     fid = _drive_id(r.get("Flyer URL"))
     if fid:
         return ev, f"https://drive.google.com/thumbnail?id={fid}&sz=w1600", f"https://drive.google.com/file/d/{fid}/view"
