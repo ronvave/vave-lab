@@ -38,6 +38,10 @@ TABS = {
     "Institutions": ("fiji.institution", "true", "institution", "fiji.institution_summary"),
 }
 MOBILITY = "M>PhD mobility"
+# The calculated columns count only Master's and PhD records. These scholars
+# show their saved diploma instead, for as long as nothing is calculated.
+RECORDED_DIPLOMA = ("ITK-S0188",)
+RECORDED_COLUMNS = {"highest_completed_degree": "highest_degree_recorded", "current_pg_status": "pg_status_recorded"}
 # Saved by the Supabase Admin; the Sheet never had these for Fiji.
 EVENT_COLUMNS = {"Event Details": "event_details", "Event Status": "event_status", "Recording URL": "recording_url", "Flyer URL": "flyer_url"}
 FLYER_PDF_LIMIT = 2 * 1024 * 1024
@@ -247,6 +251,10 @@ def build_tab(cur, tab):
     if not rows:
         raise SystemExit("Stopped: a table came back empty.")
     calculated = {r[key]: r for r in table(cur, f"SELECT * FROM {view}")} if view else {}
+    if tab == "Scholars":
+        for r in (calculated[i] for i in RECORDED_DIPLOMA if i in calculated):
+            if not any(r[c] for c in RECORDED_COLUMNS):
+                r.update({c: r[saved] for c, saved in RECORDED_COLUMNS.items()})
     names = dict(cur.execute("SELECT scholar_id, scholar_name FROM fiji.scholar").fetchall())
     provinces = {}
     if tab == "Publications":
