@@ -35,6 +35,7 @@ TABS = {
     "Research Geography": ("fiji.research_geography", "true", "geography_record_id", "fiji.research_geography_summary"),
     "Positions": ("fiji.position", "true", "position_id", None),
     "News": ("fiji.news", "true", "news_id", None),
+    "Institutions": ("fiji.institution", "true", "institution", "fiji.institution_summary"),
 }
 MOBILITY = "M>PhD mobility"
 # Saved by the Supabase Admin; the Sheet never had these for Fiji.
