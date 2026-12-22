@@ -9157,7 +9157,7 @@
         return r.json();
       }).then(doc => {
         const endpoint = String(doc && doc.endpoint || '').trim();
-        if (!/^https:\/\/script\.google\.com\//i.test(endpoint)) throw new Error('Invalid V2 submission endpoint');
+        if (!/^https:\/\/jifqtyorvvoyotqvlphh\.supabase\.co\/functions\/v1\/fiji-forms$/.test(endpoint)) throw new Error('Invalid V2 submission endpoint');
         return endpoint;
       });
     }

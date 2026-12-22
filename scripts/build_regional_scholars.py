@@ -540,24 +540,26 @@ def pull_gated(dump_dir: Path, code, sa_info=None):
     json.dump({'titles': list(data), 'data': data}, open(dump_dir / f'{code}.json', 'w'))
 
 
+# The worksheets this script reads from a country's Master file.
+MASTER_TABS = ('Scholars', 'Graduate Degrees', 'Publications', 'Authorship', 'Positions', 'Institutions', 'News', 'Part-iTaukei')
+
+
 def use_supabase_fiji(dump_dir: Path, folder: Path):
-    """Replace Fiji's Sheet rows with the ones exported from Supabase."""
-    path = dump_dir / 'FJI.json'
-    dump = json.load(open(path))
-    for title in dump['data']:
-        source = folder / f"{title.replace('/', '_').replace(' ', '_')}.json"
-        if source.exists():
-            dump['data'][title] = json.loads(source.read_text())['rows']
-            print('Fiji', title, 'read from Supabase', flush=True)
-        else:
-            print('Fiji', title, 'still read from the Sheet', flush=True)
-    json.dump(dump, open(path, 'w'))
+    """Write Fiji's rows and last-change date from the Supabase export; its Sheet is not read."""
+    data = {t: json.loads((folder / f"{t.replace(' ', '_')}.json").read_text())['rows'] for t in MASTER_TABS}
+    json.dump({'titles': list(data), 'data': data}, open(dump_dir / 'FJI.json', 'w'))
+    meta = json.load(open(dump_dir / 'meta.json'))
+    meta['FJI'] = json.loads((folder.parent / 'source.json').read_text())
+    json.dump(meta, open(dump_dir / 'meta.json', 'w'), indent=1)
+    print('Fiji read from Supabase:', len(data), 'worksheets; last changed', meta['FJI']['modifiedTime'], flush=True)
 
 
-def pull_sa(dump_dir: Path, sheets, drive):
+def pull_sa(dump_dir: Path, sheets, drive, skip=()):
     dump_dir.mkdir(parents=True, exist_ok=True)
     meta = {}
     for code, name, sid, *_ in COUNTRIES:
+        if code in skip:
+            continue
         if code in GATED:
             pull_gated(dump_dir, code, json.loads(__import__('os').environ['REGIONAL_GOOGLE_SERVICE_ACCOUNT_JSON']))
             meta[code] = drive.files().get(fileId=sid, fields='modifiedTime,name', supportsAllDrives=True).execute()
@@ -575,13 +577,15 @@ def pull_sa(dump_dir: Path, sheets, drive):
     json.dump(meta, open(dump_dir / 'meta.json', 'w'), indent=1)
 
 
-def pull(dump_dir: Path):
+def pull(dump_dir: Path, skip=()):
     sa = _sa_clients()
     if sa:
-        return pull_sa(dump_dir, *sa)
+        return pull_sa(dump_dir, *sa, skip)
     dump_dir.mkdir(parents=True, exist_ok=True)
     meta = {}
     for code, name, sid, *_ in COUNTRIES:
+        if code in skip:
+            continue
         if code in GATED:
             pull_gated(dump_dir, code)
             meta[code] = json.loads(subprocess.run(['gws', 'drive', 'files', 'get', '--params', json.dumps(
@@ -637,7 +641,7 @@ def main():
     a = ap.parse_args()
     d = Path(a.dump_dir)
     if a.pull:
-        pull(d)
+        pull(d, skip=('FJI',) if a.fiji_dir else ())
     if a.fiji_dir:
         use_supabase_fiji(d, Path(a.fiji_dir))
     meta = json.load(open(d / 'meta.json'))

@@ -10,7 +10,8 @@ Two versions are written:
   corrected/  the database's own values (what a switch to Supabase would use)
   as-sheet/   the same rows with each original Sheet cell put back, which
               checks that the connection returns a faithful copy
-web_profile.json holds the photos, links and research insights saved in the
+source.json holds the date a Fiji record was last changed, for Regional's
+"Latest update". web_profile.json holds the photos, links and research insights saved in the
 Admin; scripts/fiji_web_profile.py turns it into the dashboard's files.
 """
 import base64
@@ -313,6 +314,9 @@ def main(out_dir):
             corrected[tab], original[tab] = build_tab(cur, tab)
         corrected["News"] = add_event_columns(cur, corrected["News"])
         profiles = web_profiles(cur)
+        last_change = cur.execute("SELECT changed_at FROM fiji.dashboard_last_change").fetchone()[0]
+        if not last_change:
+            raise SystemExit("Stopped: the date of the last change came back empty.")
         stored = stored_tab(cur, MOBILITY)
         headers = stored[HEADER_ROW - 1]
         pathway = table(cur, "SELECT * FROM fiji.masters_to_phd_mobility ORDER BY scholar_id")
@@ -335,6 +339,8 @@ def main(out_dir):
             name = tab.replace("/", "_").replace(">", "gt").replace(" ", "_")
             (target / f"{name}.json").write_text(json.dumps({"rows": rows}, ensure_ascii=False))
     (Path(out_dir) / "web_profile.json").write_text(json.dumps(profiles, ensure_ascii=False))
+    source = {"name": "Pacific Scholars Database (Supabase)", "modifiedTime": last_change.astimezone(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")}
+    (Path(out_dir) / "source.json").write_text(json.dumps(source))
     print(f"Read {len(TABS)} tables plus the pathway list, coordinates and Dashboard totals.")
 
 
