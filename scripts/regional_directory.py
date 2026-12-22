@@ -218,9 +218,18 @@ def degree_link(r):
     return ''
 
 
+def practice_degree(q):
+    """'md' medical, 'pro' law / optometry / dental / pharmacy / veterinary, else ''.
+    Same rule as practiceDegree() in js/country-degrees.js."""
+    if re.search(r'juris doctor|optometry|dental|dentistry|pharmacy|veterinary', q, re.I):
+        return 'pro'
+    return 'md' if re.search(r'\bmedic(ine|al)\b|\bM\.?B\.?\s?(Ch\.?B|B\.?S)|\bM\.?D\b', q, re.I) else ''
+
+
 def degrees_tab(rows, sid, thesis_link):
     """Scholar card Degrees tab (same fields as the country cards' Degrees tab):
     s stage (phd / ms), u university, cn country, y year or 'In progress',
+    k practice degree (md / pro; professional doctorates only),
     q qualification, t thesis title, l thesis link, m study mode (th / cw / cwr)."""
     out = []
     for lv, r in rows:
@@ -238,7 +247,7 @@ def degrees_tab(rows, sid, thesis_link):
         # The degree's own thesis link (Admin field / approved Update info) comes
         # first; otherwise the matching thesis record in Publications.
         lk = (degree_link(r) or thesis_link.get(tid) or thesis_link.get((sid.upper(), fold(t))) or '') if t else ''
-        d = dict(s='phd' if lv in ('P', 'PD') else 'ms',
+        d = dict(s='phd' if lv in ('P', 'PD') else 'ms', k=practice_degree(q) if lv == 'PD' else '',
                  u=norm(first(r, 'C_Uni name', 'Canonical University Name (C_Uni)', 'Institution Name (Current)', 'Institution Name (Original)')),
                  cn=norm(first(r, 'Country', 'University Country')), y=y, q=q[:200], t=t[:400], l=lk, m=m)
         out.append({k: v for k, v in d.items() if v})

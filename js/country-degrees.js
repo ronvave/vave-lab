@@ -12,6 +12,10 @@
  *             title is recorded either)
  *   Master's  the same, plus ", or confirm if by coursework" (blinking;
  *             not shown when the Study Mode is coursework)
+ * Professional doctorates with no PhD thesis are labelled "Medical degree"
+ * (MBChB, MBBS, MD) or "Professional doctorate" (JD, OD, dental, pharmacy,
+ * veterinary) and get no flag. Keep practiceDegree() in step with
+ * practice_degree() in scripts/regional_directory.py.
  * Degrees still in progress get no flag.
  *
  * Update info form (all six countries): the first Masters and PhD sections
@@ -118,8 +122,18 @@
     return v;
   }
 
+  // Practice degrees with no PhD thesis: 'md' medical, 'pro' law, optometry,
+  // dentistry, pharmacy, veterinary. Any other professional doctorate (such as
+  // an EdD, which has a dissertation) returns '' and is handled as a doctorate.
+  function practiceDegree(g) {
+    var q = val(g, 'Degree / Qualification');
+    if (/juris doctor|optometry|dental|dentistry|pharmacy|veterinary/i.test(q)) return 'pro';
+    return /\bmedic(ine|al)\b|\bM\.?B\.?\s?(Ch\.?B|B\.?S)|\bM\.?D\b/i.test(q) ? 'md' : '';
+  }
   function stage(g) {
     var s = val(g, 'Degree Stage');
+    var pd = /professional/i.test(s) ? practiceDegree(g) : '';
+    if (pd) return pd;
     if (/phd|doctor/i.test(s)) return 'phd';
     if (/master/i.test(s)) return 'ms';
     return '';
@@ -179,7 +193,7 @@
     var CAP = '<svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20 7 37 15 20 23 3 15Z"/><path fill="currentColor" opacity=".85" d="M10 19v7c0 3 4.5 6 10 6s10-3 10-6v-7l-10 4.7Z"/><rect x="32.5" y="15" width="2.2" height="11" rx="1.1" fill="currentColor"/></svg>';
     var items = sortRows(rows).map(function (g) {
       var st = stage(g);
-      var lab = st === 'phd' ? 'PhD /<br>Doctorate' : 'Master\u2019s';
+      var lab = ({ phd: 'PhD /<br>Doctorate', md: 'Medical<br>degree', pro: 'Professional<br>doctorate' })[st] || 'Master\u2019s';
       var uni = val(g, 'C_Uni name'), yr = year(g);
       var cc = iso3(val(g, 'Country'));
       var head = (uni ? '<b>' + esc(uni) + '</b>' + (cc ? ' <span class="cdeg-cc" title="' + esc(val(g, 'Country')) + '">' + cc + '</span>' : '') : '') + (uni && yr ? ' \u00b7 ' : '') + (yr ? esc(yr) : '');
@@ -194,7 +208,7 @@
       if (ip) flag = '';
       else if (!tl && st === 'phd') flag = '<button type="button" class="cdeg-flag" data-cdeg-flag title="Add the thesis details through Update info">' + need + '</button>';
       else if (!tl && st === 'ms' && md !== 'cw' && md !== 'cwr') flag = '<button type="button" class="cdeg-flag is-blink" data-cdeg-flag title="Add the thesis details, or confirm the degree was by coursework, through Update info">' + need + ', or confirm if by coursework</button>';
-      return '<li class="cdeg-item is-' + st + '"><div class="cdeg-item__stage">' + CAP + '<span>' + lab + '</span></div>' +
+      return '<li class="cdeg-item is-' + (st === 'ms' ? 'ms' : 'phd') + '"><div class="cdeg-item__stage">' + CAP + '<span>' + lab + '</span></div>' +
         '<div class="cdeg-item__body">' + (head ? '<div class="cdeg-item__head">' + head + '</div>' : '') +
         flag +
         (q ? '<div class="cdeg-item__qual">' + esc(q) + '</div>' : '') +

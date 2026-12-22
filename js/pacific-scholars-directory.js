@@ -194,7 +194,7 @@
     const id = 'psd-deg-' + String(s.id).replace(/[^A-Za-z0-9_-]/g, '_');
     const nCw = rows.filter(g => g.m === 'cw' || g.m === 'cwr').length;
     const items = rows.map(g => {
-      const lab = g.s === 'phd' ? 'PhD /<br>Doctorate' : 'Master\u2019s';
+      const lab = g.k === 'md' ? 'Medical<br>degree' : g.k === 'pro' ? 'Professional<br>doctorate' : g.s === 'phd' ? 'PhD /<br>Doctorate' : 'Master\u2019s';
       const cc = ISO3[String(g.cn || '').trim().toLowerCase()] || '';
       const head = (g.u ? `<b>${esc(g.u)}</b>${cc ? ` <span class="cdeg-cc" title="${esc(g.cn)}">${cc}</span>` : ''}` : '') + (g.u && g.y ? ' \u00b7 ' : '') + (g.y ? esc(g.y) : '');
       const pill = g.m === 'cw' ? (g.s === 'ms' ? 'Masters by course work' : 'By coursework') : g.m === 'cwr' ? 'By coursework and research project' : g.m === 'th' ? 'By thesis' : '';
