@@ -144,6 +144,12 @@
   // these. (Ron's 2026-08-23 note about Tabudravu's card showing
   // 'Unclassified vlg, Unclassified Is'.)
   var _SENTINELS = { '': 1, 'unclassified': 1, 'unknown': 1, 'n/a': 1, 'na': 1, '-': 1 };
+  // Professional doctorates (MBChB, MD, JD and similar) are recorded in the
+  // Master but are not PhDs, so they never count toward PhD totals.
+  function isProfessionalDoctorate_(g) {
+    return /professional/i.test(String((g && g['Degree Stage']) || ''));
+  }
+
   function cleanSentinel_(cell) {
     if (cell == null) return '';
     var s = String(cell).trim();
@@ -826,7 +832,7 @@
         var episode = episodes.find(function (g) {
           var deg = (g['Degree Stage'] || '') + ' ' + (g['Degree / Qualification'] || '');
           var level = thesisLevelFor(p['Publication Type']);
-          if (level === 'phd')     return /phd|doctor/i.test(deg);
+          if (level === 'phd')     return !isProfessionalDoctorate_(g) && /phd|doctor/i.test(deg);
           if (level === 'masters') return /master/i.test(deg);
           return false;
         }) || episodes[0];
@@ -945,6 +951,7 @@
       var title = String(g['Thesis / Research Title'] || '').trim();
       var status = String(g['Completion Status'] || g['Current Status'] || '').trim();
       if (!scholarKey || !title || !/^completed\b/i.test(status)) return;
+      if (isProfessionalDoctorate_(g)) return;
       var degreeText = String((g['Degree Stage'] || '') + ' ' + (g['Degree / Qualification'] || '')).trim();
       var level = /phd|doctor/i.test(degreeText) ? 'phd' : (/master/i.test(degreeText) ? 'masters' : null);
       if (!level) return;
@@ -1088,7 +1095,7 @@
       // Grad degrees for this scholar.
       var grads = master.gradDegrees.filter(function (g) { return g['Scholar ID'] === s['Scholar ID']; });
       var mastersRow = grads.find(function (g) { return /master/i.test((g['Degree Stage'] || '') + ' ' + (g['Degree / Qualification'] || '')); });
-      var phdRow     = grads.find(function (g) { return /phd|doctor/i.test((g['Degree Stage'] || '') + ' ' + (g['Degree / Qualification'] || '')); });
+      var phdRow     = grads.find(function (g) { return !isProfessionalDoctorate_(g) && /phd|doctor/i.test((g['Degree Stage'] || '') + ' ' + (g['Degree / Qualification'] || '')); });
 
       // Admin V2 enrichment: Scholar-ID keyed supplementary fields. All
       // optional; missing entry = no enrichment for that scholar.
@@ -1299,7 +1306,8 @@
       });
       if (!rec) return;
       var stage = String(g['Degree Stage'] || '').toLowerCase();
-      var level = stage.indexOf('phd') !== -1 || stage.indexOf('doctor') !== -1 ? 'phd'
+      var level = isProfessionalDoctorate_(g) ? 'other'
+                : stage.indexOf('phd') !== -1 || stage.indexOf('doctor') !== -1 ? 'phd'
                 : stage.indexOf('master') !== -1 ? 'masters'
                 : 'other';
       var entry = {
@@ -1358,7 +1366,8 @@
       var stage = (g['Degree Stage'] || '').toLowerCase();
       var scholarName = g['Scholar Name'] || '';
       if (scholarName) {
-        if (stage.indexOf('master') !== -1)               pt.mastersScholars.push(scholarName);
+        if (isProfessionalDoctorate_(g))                  { /* not a Master's or PhD */ }
+        else if (stage.indexOf('master') !== -1)          pt.mastersScholars.push(scholarName);
         else if (stage.indexOf('phd') !== -1 || stage.indexOf('doctor') !== -1) pt.phdScholars.push(scholarName);
         else                                              pt.unknownScholars.push(scholarName);
       }
