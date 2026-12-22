@@ -1,0 +1,61 @@
+name: Weekly private backup of the Fiji database
+
+# Every Sunday at 3:17 AM Hawaii time. Copies the Fiji records from Supabase,
+# proves the copy restores, and saves it to a private Google Drive folder that
+# keeps the latest 12. This repository is public, so nothing is committed or
+# attached to the run, and the log shows only counts.
+#
+# Uses the read-only database login, the Google service account and the
+# repository variable FIJI_BACKUP_FOLDER_ID.
+
+on:
+  schedule:
+    - cron: "17 13 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup-fiji-supabase
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      restore:
+        image: postgres:17
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ["127.0.0.1:55432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          pip install --quiet google-api-python-client google-auth "psycopg[binary]==3.3.*"
+          docker pull --quiet postgres:17
+      - name: Copy, check and save
+        env:
+          PGHOST: aws-1-us-west-2.pooler.supabase.com
+          PGPORT: "5432"
+          PGDATABASE: postgres
+          PGUSER: fiji_refresh_reader.jifqtyorvvoyotqvlphh
+          PGPASSWORD: ${{ secrets.SUPABASE_FIJI_READER_PASSWORD }}
+          PGSSLMODE: verify-full
+          PGSSLROOTCERT: scripts/supabase-root-ca.crt
+          PG_IMAGE: postgres:17
+          RESTORE_URL: postgresql://postgres@127.0.0.1:55432/postgres
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          FIJI_BACKUP_FOLDER_ID: ${{ vars.FIJI_BACKUP_FOLDER_ID }}
+        run: python3 scripts/backup_fiji_supabase.py "$RUNNER_TEMP/fiji-backup"
+      - name: Remove the copy from this machine
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/fiji-backup"
