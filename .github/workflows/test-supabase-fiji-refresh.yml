@@ -1,0 +1,72 @@
+name: Test Fiji refresh from Supabase (publishes nothing)
+
+# Trial only. Builds the Fiji dashboard data from Supabase in a temporary
+# folder and compares it with the Google Sheet. It has read-only access to this
+# repository, never commits, encrypts, uploads or deploys, and logs only counts.
+#
+# Needs one new GitHub secret: SUPABASE_FIJI_READER_PASSWORD, the password of
+# the read-only database login fiji_refresh_reader.
+
+on:
+  schedule:
+    - cron: "23 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-supabase-fiji-refresh
+  cancel-in-progress: true
+
+jobs:
+  trial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check whether the database password has been added
+        id: setup
+        env:
+          PGPASSWORD: ${{ secrets.SUPABASE_FIJI_READER_PASSWORD }}
+        run: |
+          if [ -n "$PGPASSWORD" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Not set up yet: add the SUPABASE_FIJI_READER_PASSWORD secret. Nothing was run."
+          fi
+
+      - name: Checkout
+        if: steps.setup.outputs.ready == 'true'
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        if: steps.setup.outputs.ready == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        if: steps.setup.outputs.ready == 'true'
+        run: pip install --quiet google-api-python-client google-auth cryptography "psycopg[binary]==3.3.*"
+
+      - name: Unlock the university coordinates list
+        if: steps.setup.outputs.ready == 'true'
+        env:
+          VAVELAB_PASSCODE: ${{ secrets.VAVELAB_PASSCODE }}
+        run: python3 scripts/decrypt_data.py world-universities.json
+
+      - name: Build from Supabase and compare with the Sheet
+        if: steps.setup.outputs.ready == 'true'
+        env:
+          PGHOST: aws-1-us-west-2.pooler.supabase.com
+          PGPORT: "5432"
+          PGDATABASE: postgres
+          PGUSER: fiji_refresh_reader.jifqtyorvvoyotqvlphh
+          PGPASSWORD: ${{ secrets.SUPABASE_FIJI_READER_PASSWORD }}
+          PGSSLMODE: verify-full
+          PGSSLROOTCERT: scripts/supabase-root-ca.crt
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+        run: python3 scripts/test_supabase_fiji_refresh.py
