@@ -3,13 +3,15 @@
   'use strict';
 
   // ------------------------- constants -------------------------
-  // Admin login gate (SHA-256 of the passcode, checked client-side). This
-  // is a brand-new Solomon-specific admin-login passcode, independent of
-  // the js/solomon-db-gate.js data-decryption passcode AND independent of
-  // this before real data goes live (see SOLOMON-ADMIN-BUILD-NOTES.md).
-  //   placeholder passcode = "HoniaraAdmin7!" -- SET/ROTATE THIS
-  var PASSWORD_HASH = '1d27a783cbd15319fa46f96b1680ad812fd8a1ba311897952657ce197c930130';
-  var SESSION_KEY   = 'solomonlab_admin_master_session';
+  // Admin login: only a salted, slow PBKDF2-SHA256 verifier of Ron's shared
+  // Admin password lives here (never the password or a fast hash). Set by
+  // the "Set Admin passwords" workflow; independent of the data passcode.
+  var ADMIN_VERIFIER = {
+    salt: '1250e6f77756d0201860940a0bb540f5',
+    iterations: 600000,
+    hash: '217ed3218a806fcf3e68ccf54e9c710ef32bc93c2fa1c140f893114731eddf27'
+  };
+  var SESSION_KEY   = 'solomonlab_admin_master_session_v2';
   var GH_TOKEN_KEY  = 'solomonlab_gh_token';
   var GH_OWNER      = 'ronvave';
   var GH_REPO       = 'vave-lab';
@@ -128,12 +130,15 @@
     }
     return btoa(s);
   }
-  async function sha256 (str) {
-    var buf = new TextEncoder().encode(str);
-    var hash = await crypto.subtle.digest('SHA-256', buf);
-    return Array.prototype.map.call(new Uint8Array(hash), function (b) {
+  async function adminPasswordOk (pw) {
+    var salt = new Uint8Array(ADMIN_VERIFIER.salt.match(/../g).map(function (x) { return parseInt(x, 16); }));
+    var base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
+    var bits = await crypto.subtle.deriveBits(
+      { name: 'PBKDF2', salt: salt, iterations: ADMIN_VERIFIER.iterations, hash: 'SHA-256' }, base, 256);
+    var got = Array.prototype.map.call(new Uint8Array(bits), function (b) {
       return b.toString(16).padStart(2, '0');
     }).join('');
+    return got === ADMIN_VERIFIER.hash;
   }
 
   // ------------------------- password gate -------------------------
@@ -144,8 +149,7 @@
     $('#login-form').addEventListener('submit', async function (ev) {
       ev.preventDefault();
       var pw = $('#pw').value;
-      var h = await sha256(pw);
-      if (h === PASSWORD_HASH) {
+      if (await adminPasswordOk(pw)) {
         sessionStorage.setItem(SESSION_KEY, '1');
         startDashboard();
       } else {

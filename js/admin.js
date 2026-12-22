@@ -7,21 +7,27 @@
  *   - optional: Google Sheet CSV URL     (persisted in localStorage)
  *
  * Provides:
- *   - Password gate (SHA-256 hash of the admin password)
+ *   - Password gate (salted PBKDF2 check of the shared Admin password)
  *   - Author list ranked by publication count with iTaukei toggle
  *   - Profile edit form for iTaukei authors
  *   - CSV / JSON export (paste into Google Sheet or data/scholar-profiles.json)
  *   - Highlights authors that appear in Zotero but not yet in the profile file
  *
- * No secrets in the browser: writes are copy-paste; the password hash below is
+ * No secrets in the browser: writes are copy-paste; the password check below is
  * not a secret (it's a client-side deterrent, not a security boundary).
  */
 (function () {
   'use strict';
 
-  // SHA-256 of the admin password. Change here + in memory to update.
-  const PASSWORD_HASH = 'd4d3d9ac6a90ffff854263c3edade0c83c5cc1836cb581f67aa91789ece296d6';
-  const SESSION_KEY = 'vavelab_admin_session';
+  // Admin login: only a salted, slow PBKDF2-SHA256 verifier of Ron's shared
+  // Admin password lives here (never the password or a fast hash). Set by
+  // the "Set Admin passwords" workflow; independent of the data passcode.
+  var ADMIN_VERIFIER = {
+    salt: '1250e6f77756d0201860940a0bb540f5',
+    iterations: 600000,
+    hash: '217ed3218a806fcf3e68ccf54e9c710ef32bc93c2fa1c140f893114731eddf27'
+  };
+  const SESSION_KEY = 'vavelab_admin_session_v2';
   const SHEET_URL_KEY = 'vavelab_scholar_sheet_url';
   const GH_TOKEN_KEY  = 'vavelab_gh_token';
   const GH_OWNER = 'ronvave';
@@ -200,9 +206,15 @@
   const $ = s => document.querySelector(s);
   const $$ = s => Array.from(document.querySelectorAll(s));
 
-  async function sha256(str) {
-    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
-    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  async function adminPasswordOk (pw) {
+    var salt = new Uint8Array(ADMIN_VERIFIER.salt.match(/../g).map(function (x) { return parseInt(x, 16); }));
+    var base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
+    var bits = await crypto.subtle.deriveBits(
+      { name: 'PBKDF2', salt: salt, iterations: ADMIN_VERIFIER.iterations, hash: 'SHA-256' }, base, 256);
+    var got = Array.prototype.map.call(new Uint8Array(bits), function (b) {
+      return b.toString(16).padStart(2, '0');
+    }).join('');
+    return got === ADMIN_VERIFIER.hash;
   }
 
   function toast(msg, type) {
@@ -259,8 +271,7 @@
     $('#login-form').addEventListener('submit', async ev => {
       ev.preventDefault();
       const pw = $('#pw').value;
-      const hash = await sha256(pw);
-      if (hash === PASSWORD_HASH) {
+      if (await adminPasswordOk(pw)) {
         sessionStorage.setItem(SESSION_KEY, '1');
         showDashboard();
       } else {

@@ -19,7 +19,7 @@ Source of truth for every field/panel mapping decision below: the live **Solomon
 
 There are two independent passcodes, exactly mirroring the Tongan/iTaukei two-gate design:
 
-1. **Admin-login passcode** (gates who can open the admin UI at all). `PASSWORD_HASH` in `js/admin-solomon-master.js` currently holds `SHA-256("HoniaraAdmin7!")` — a brand-new placeholder value, distinct from the Tongan and iTaukei admin passcodes. **Ron should change this to his own chosen passcode before real data entry begins** (re-derive with any SHA-256 tool and update the constant).
+1. **Admin password** (gates who can open the admin UI at all). `ADMIN_VERIFIER` in `js/admin-solomon-master.js` holds a salted PBKDF2 check of Ron's shared Admin password, set from the `ADMIN_PASSWORD` repository secret by the "Set Admin passwords" workflow. The password itself is never written here.
 2. **Data-decryption passcode** (env var `VAVELAB_SOLOMON_PASSCODE`) — unlocks the encrypted `data/solomon-master-*.json.enc` snapshot files client-side. Baked into `js/solomon-demo-gate.js` and verified via a PBKDF2 hash in `js/solomon-db-gate.js`. Completely independent of the admin-login passcode and of both sister systems' passcodes.
 
 Both are clearly marked "SET/ROTATE THIS" in their respective source files.
