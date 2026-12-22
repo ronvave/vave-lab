@@ -309,7 +309,7 @@
         if (!r || (r.status !== 'ok' && r.status !== 'already_resolved')) throw new Error((r && (r.reason || r.error)) || 'No response');
         msg.classList.add('tonga-positive');
         msg.textContent = r.status === 'already_resolved' ? 'Someone has already reviewed this link.' :
-          decision === 'approve' ? 'Saved in Supabase as ' + r.newsId + '. The live dashboard does not change until the switch.' : 'Rejected.';
+          decision === 'approve' ? 'Saved in Supabase as ' + r.newsId + '. The dashboard shows it at its next refresh.' : 'Rejected.';
         form.querySelectorAll('input,select,textarea,button').forEach(function (x) { x.disabled = true; });
         // Take the reviewed card out of this view straight away (no Refresh needed).
         // The All view keeps it, now marked with its new status.

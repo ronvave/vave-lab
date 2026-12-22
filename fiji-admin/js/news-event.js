@@ -434,6 +434,19 @@
   }
   function listLabel(it) { return SHORT[it.ev.etype] || 'Event'; }
 
+  // Browsers refuse to open a data: address in a new tab, so a flyer kept
+  // inside the locked news file is opened as a temporary file instead.
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="data:"]');
+    if (!a || !/^data:(image\/(jpeg|png)|application\/pdf);base64,/.test(a.href)) return;
+    e.preventDefault();
+    var cut = a.href.indexOf(','), raw = atob(a.href.slice(cut + 1)), bytes = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+    var url = URL.createObjectURL(new Blob([bytes], { type: a.href.slice(5, a.href.indexOf(';')) }));
+    window.open(url, '_blank', 'noopener');
+    setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+  });
+
   window.VLEvent = {
     formHtml: formHtml, wire: wire, validate: validate, collect: collect, reset: reset,
     feature: feature, wireFeature: wireFeature, tags: tags, tagLabel: tagLabel, tagRank: tagRank,
