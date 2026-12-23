@@ -533,7 +533,7 @@
     var flagLine = '';
     if (linkage === 'no-authorship-rows') {
       summaryClass += ' gap';
-      flagLine = '<span class="flag-note"><strong>Authorship linkage incomplete.</strong> Master `Authorship` has 0 rows for this scholar. Not treated as final; the number will refresh once the linkage is repaired in the sheet.</span>';
+      flagLine = '<span class="flag-note"><strong>Authorship linkage incomplete.</strong> Master `Authorship` has 0 rows for this scholar. Not treated as final; the number will refresh once the linkage is repaired in Supabase.</span>';
     } else if (linkage === 'sparse-authorship') {
       summaryClass += ' sparse';
       flagLine = '<span class="flag-note"><strong>Authorship linkage sparse.</strong> Master `Authorship` has only 1 row; likely incomplete.</span>';
@@ -737,7 +737,7 @@
 
   function renderPositionsRows (sid, rows, container) {
     if (!rows.length) {
-      container.innerHTML = '<div class="meta" style="color:var(--muted);">No Positions rows on the Master sheet for this scholar. Use \u201C+ Add a new role\u201D in the Current position section to add one.</div>';
+      container.innerHTML = '<div class="meta" style="color:var(--muted);">No Positions rows in the database for this scholar. Use \u201C+ Add a new role\u201D in the Current position section to add one.</div>';
       return;
     }
     var fields = [
@@ -796,7 +796,7 @@
 
   function renderGradDegreesRows (sid, rows, container) {
     if (!rows.length) {
-      container.innerHTML = '<div class="meta" style="color:var(--muted);">No Graduate Degrees rows on the Master sheet for this scholar.</div>';
+      container.innerHTML = '<div class="meta" style="color:var(--muted);">No Graduate Degrees rows in the database for this scholar.</div>';
       return;
     }
     var fields = [
@@ -2830,7 +2830,6 @@
       var url = (wbEndpointInput.value || '').trim();
       var sec = (wbSecretInput.value   || '').trim();
       if (!url) { toast('Paste the endpoint URL first.', 'error'); return; }
-      if (!/^https:\/\/script\.google\.com\//.test(url)) { toast('Endpoint must be an https://script.google.com URL.', 'error'); return; }
       window.adminWriteback.setEndpoint(url);
       if (sec) { window.adminWriteback.setSecret(sec); wbSecretInput.value = ''; wbSecretInput.placeholder = '••• secret already saved in this browser — leave blank to keep'; }
       toast('Endpoint saved locally.', 'ok');

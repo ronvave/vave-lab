@@ -23,10 +23,16 @@ on:
         type: choice
         default: ''
         options: ['', sheet, supabase]
+      cook_source:
+        description: 'Where to read the Cook Islands from for this run (blank = the COOK_SOURCE setting)'
+        type: choice
+        default: ''
+        options: ['', sheet, supabase]
 
 permissions:
   contents: write
   actions: write
+  id-token: write   # lets the Cook Islands records be read from Supabase
 
 concurrency:
   group: rotate-regional-passcode
@@ -37,6 +43,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       FIJI_SOURCE: ${{ inputs.fiji_source || vars.FIJI_SOURCE || 'sheet' }}
+      COOK_SOURCE: ${{ inputs.cook_source || vars.COOK_SOURCE || 'sheet' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -68,13 +75,18 @@ jobs:
           PGSSLMODE: verify-full
           PGSSLROOTCERT: scripts/supabase-root-ca.crt
         run: python3 scripts/supabase_fiji_export.py "$RUNNER_TEMP/fiji"
+      - name: Read the Cook Islands from Supabase
+        if: env.COOK_SOURCE == 'supabase'
+        run: python3 scripts/supabase_cook_export.py "$RUNNER_TEMP/cook"
       - name: Read Masters and build
         env:
           REGIONAL_GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.VANUATU_GOOGLE_SERVICE_ACCOUNT_JSON }}
         run: |
           FIJI=()
           if [ "$FIJI_SOURCE" = "supabase" ]; then FIJI=(--fiji-dir "$RUNNER_TEMP/fiji/corrected"); fi
-          python3 scripts/build_regional_scholars.py --pull --dump-dir "$RUNNER_TEMP/dumps" --out data/regional-scholars.json "${FIJI[@]}"
+          COOK=()
+          if [ "$COOK_SOURCE" = "supabase" ]; then COOK=(--cook-dir "$RUNNER_TEMP/cook"); fi
+          python3 scripts/build_regional_scholars.py --pull --dump-dir "$RUNNER_TEMP/dumps" --out data/regional-scholars.json "${FIJI[@]}" "${COOK[@]}"
       - name: Encrypt
         env:
           REGIONAL_PASSCODE: ${{ secrets.REGIONAL_PASSCODE }}
@@ -97,7 +109,7 @@ jobs:
         run: python3 scripts/regional_rebuild_check.py "$RUNNER_TEMP/live.enc" data/regional-scholars.json.enc
       - name: Remove plaintext before committing
         run: |
-          rm -rf "$RUNNER_TEMP/dumps" "$RUNNER_TEMP/fiji" /tmp/uni data/regional-scholars.json
+          rm -rf "$RUNNER_TEMP/dumps" "$RUNNER_TEMP/fiji" "$RUNNER_TEMP/cook" /tmp/uni data/regional-scholars.json
           rm -f data/world-universities.json data/itaukei-master-worldpoints.json \
                 data/tongan-world-universities.json data/tongan-master-worldpoints.json
       - name: Commit and deploy
@@ -115,7 +127,7 @@ jobs:
       - name: Remove plaintext
         if: always()
         run: |
-          rm -rf "$RUNNER_TEMP/dumps" "$RUNNER_TEMP/fiji" /tmp/uni data/regional-scholars.json
+          rm -rf "$RUNNER_TEMP/dumps" "$RUNNER_TEMP/fiji" "$RUNNER_TEMP/cook" /tmp/uni data/regional-scholars.json
           rm -f data/world-universities.json data/itaukei-master-worldpoints.json \
                 data/tongan-world-universities.json data/tongan-master-worldpoints.json
       - name: Flag a blocked rebuild

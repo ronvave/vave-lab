@@ -93,7 +93,7 @@
         if (!x[0] || !/^data:image\/(png|jpeg);base64,/.test(x[0])) return;
         var f = el('figure', null, pics), im = el('img', null, f); im.src = x[0]; im.alt = x[1]; el('figcaption', x[1], f);
       });
-    } else if (row['Flyer File ID']) el('p', 'A flyer was uploaded (a PDF or a file too large to preview). Open the Event Flyers folder in Drive to see it.', box, 'meta');
+    } else if (row['Flyer File ID']) el('p', 'A flyer was uploaded (a PDF or a file too large to preview). It is saved with this submission and will show with the event if you approve it.', box, 'meta');
   }
   function safeUrl(u) { try { var x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : ''; } catch (_) { return ''; } }
   function api() {

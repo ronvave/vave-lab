@@ -2,16 +2,14 @@
  * cook-admin-writeback-client.js
  *
  * Sister clone of js/admin-writeback-client.js for the Cook Islands Scholar
- * Database admin. Thin client for the Cook Islands Apps Script writeback web app
- * (its own future `.gs` deployment, fully separate from the iTaukei
- * `master-writeback.gs` deployment/secret). Handles:
+ * Database admin. Thin client for the Cook Islands database service
+ * (the cook-admin function in Supabase; source in scripts/supabase/cook-admin). Handles:
  *   - persistence of the endpoint URL + shared secret in localStorage
  *   - ping / describe / write operations
  *   - request signing (clientTs + secret) and 5-minute replay window
  *
- * The endpoint URL and secret are entered by the user later via the Data
- * source tab UI, exactly like the iTaukei admin \u2014 nothing is hardcoded
- * here. The localStorage keys below are Cook Islands-namespaced
+ * The secret is entered by the user via the Data source tab. The address is
+ * fixed below. The localStorage keys below are Cook Islands-namespaced
  * (`cooklab_writeback_endpoint` / `cooklab_writeback_secret`) so this
  * client NEVER reads or collides with the iTaukei
  * `vavelab_writeback_endpoint` / `vavelab_writeback_secret` keys stored in
@@ -19,7 +17,7 @@
  *
  * The secret never leaves this browser. It is not sent to GitHub, not sent
  * to any AI, and not written to any downloaded file. It travels only over
- * HTTPS to the script.google.com endpoint.
+ * HTTPS to the Supabase function.
  *
  * All responses go through `contentService.createTextOutput(...)` on the
  * server, so we always parse JSON and inspect `.status`. HTTP status codes
@@ -31,9 +29,11 @@
   var LS_ENDPOINT = 'cooklab_writeback_endpoint';
   var LS_SECRET   = 'cooklab_writeback_secret';
 
-  function getEndpoint() { try { return localStorage.getItem(LS_ENDPOINT) || ''; } catch (_) { return ''; } }
+  // Cook Islands records live in Supabase. An old Google address saved in this browser is ignored.
+  var ADDRESS = 'https://jifqtyorvvoyotqvlphh.supabase.co/functions/v1/cook-admin';
+  function getEndpoint() { return ADDRESS; }
   function getSecret()   { try { return localStorage.getItem(LS_SECRET)   || ''; } catch (_) { return ''; } }
-  function setEndpoint(v) { try { if (v) localStorage.setItem(LS_ENDPOINT, v); else localStorage.removeItem(LS_ENDPOINT); } catch (_) {} }
+  function setEndpoint() { try { localStorage.removeItem(LS_ENDPOINT); } catch (_) {} }
   function setSecret(v)   { try { if (v) localStorage.setItem(LS_SECRET,   v); else localStorage.removeItem(LS_SECRET);   } catch (_) {} }
   function clear()        { setEndpoint(''); setSecret(''); }
 

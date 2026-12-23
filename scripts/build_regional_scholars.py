@@ -554,6 +554,17 @@ def use_supabase_fiji(dump_dir: Path, folder: Path):
     print('Fiji read from Supabase:', len(data), 'worksheets; last changed', meta['FJI']['modifiedTime'], flush=True)
 
 
+def use_supabase_cook(dump_dir: Path, folder: Path):
+    """The same for the Cook Islands, from scripts/supabase_cook_export.py."""
+    rows = json.loads((folder / 'rows.json').read_text())
+    data = {t: v for t, v in rows.items() if t in MASTER_TABS or t.startswith('Part-')}
+    json.dump({'titles': list(rows), 'data': data}, open(dump_dir / 'COK.json', 'w'))
+    meta = json.load(open(dump_dir / 'meta.json'))
+    meta['COK'] = json.loads((folder / 'source.json').read_text())
+    json.dump(meta, open(dump_dir / 'meta.json', 'w'), indent=1)
+    print('Cook Islands read from Supabase:', len(data), 'worksheets; last changed', meta['COK']['modifiedTime'], flush=True)
+
+
 def pull_sa(dump_dir: Path, sheets, drive, skip=()):
     dump_dir.mkdir(parents=True, exist_ok=True)
     meta = {}
@@ -638,12 +649,15 @@ def main():
     ap.add_argument('--pull', action='store_true', help='re-read Master files via gws first')
     ap.add_argument('--out', default=str(ROOT / 'data' / 'regional-scholars.json'))
     ap.add_argument('--fiji-dir', help='use the Fiji worksheets exported from Supabase in this folder')
+    ap.add_argument('--cook-dir', help='use the Cook Islands worksheets exported from Supabase in this folder')
     a = ap.parse_args()
     d = Path(a.dump_dir)
     if a.pull:
-        pull(d, skip=('FJI',) if a.fiji_dir else ())
+        pull(d, skip=(('FJI',) if a.fiji_dir else ()) + (('COK',) if a.cook_dir else ()))
     if a.fiji_dir:
         use_supabase_fiji(d, Path(a.fiji_dir))
+    if a.cook_dir:
+        use_supabase_cook(d, Path(a.cook_dir))
     meta = json.load(open(d / 'meta.json'))
     countries, sources, first_list, dumps = [], [], [], {}
     from regional_positions import build_positions, card_positions

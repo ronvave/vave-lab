@@ -262,11 +262,11 @@
   <header class="topbar">
     <div>
       <h1>Cook Islands Scholar Database Admin (V2)</h1>
-      <div class="subtitle">Authoritative source: Cook Islands Master Google Sheet · Admin edits supplementary fields only</div>
+      <div class="subtitle">Authoritative source: Pacific Scholars Database in Supabase · Admin edits supplementary fields only</div>
     </div>
     <div class="actions">
       <span class="status-pill" id="db-status">unlocking…</span>
-      <button id="refresh-master" title="Re-read the Master Google Sheet and re-encrypt the repo files. Does NOT bump the cache-buster — viewers with cached JS won't see the change immediately.">Refresh from Sheet</button>
+      <button id="refresh-master" title="Re-read the database and re-encrypt the repo files. Does NOT bump the cache-buster — viewers with cached JS won't see the change immediately.">Refresh from database</button>
       <span class="mono" id="dispatch-status" style="font-size: 12px; color: var(--muted); margin-right: 8px;"></span>
       <button id="top-force-refresh" title="Refreshes content-hash cache-busters (?v=sha256[:8]) on every JS/CSS reference across the V2 HTML entrypoints AND dispatches the Master refresh workflow. Use this after any admin change — viewers get fresh JS/JSON on their next reload.">Force refresh</button>
       <span class="mono" id="top-force-refresh-status" style="font-size: 12px; color: var(--muted); margin-right: 8px;"></span>
@@ -298,7 +298,7 @@
     <div class="tab-panel active" id="tab-scholars">
       <div class="card">
         <h2>Scholar profiles</h2>
-        <p class="meta">Click any row to edit that scholar's admin-owned fields. Read-only fields are pulled from the Master sheet and cannot be changed here.</p>
+        <p class="meta">Click any row to edit that scholar's admin-owned fields. Read-only fields are pulled from the database and cannot be changed here.</p>
 
         <div class="filter-row">
           <input type="search" id="search-scholars" placeholder="Search Scholar ID, name, institution…" />
@@ -341,7 +341,7 @@
     <div class="tab-panel" id="tab-gaps">
       <div class="card">
         <h2>Master Authorship linkage gaps</h2>
-        <p class="meta">Scholars whose Master <span class="mono">Authorship</span> table is empty or sparse. This is a read-only diagnostic — repair happens in the Master Google Sheet, not here.</p>
+        <p class="meta">Scholars whose Master <span class="mono">Authorship</span> table is empty or sparse. This is a read-only diagnostic — repair happens in Supabase, not here.</p>
 
         <div class="filter-row">
           <select id="gap-filter-reason">
@@ -434,15 +434,15 @@
       </div>
 
       <div class="card">
-        <h2>Master write-back endpoint</h2>
-        <p class="meta">Apps Script Web App URL and shared secret used to write edits back to the Master sheet. Both are stored only in this browser's <span class="mono">localStorage</span> and are never sent to GitHub or any AI service. See <a href="docs/COOK ISLANDS-APPS-SCRIPT-DEPLOY.md">docs/COOK ISLANDS-APPS-SCRIPT-DEPLOY.md</a> for one-time setup.</p>
+        <h2>Connection to the database</h2>
+        <p class="meta">Edits made here are saved straight to the Pacific Scholars Database in Supabase. The address is fixed. The shared secret is the same one as before; it is stored only in this browser's <span class="mono">localStorage</span> and is never sent to GitHub or any AI service.</p>
         <div class="form-row">
           <label for="writeback-endpoint">Endpoint URL</label>
-          <input id="writeback-endpoint" type="url" placeholder="https://script.google.com/macros/s/AKfyc.../exec" style="width: 100%; max-width: 700px;">
+          <input id="writeback-endpoint" type="url" readonly style="width: 100%; max-width: 700px;">
         </div>
         <div class="form-row">
           <label for="writeback-secret">Shared secret</label>
-          <input id="writeback-secret" type="password" placeholder="paste the 64-char hex string from generateSecret()" style="width: 100%; max-width: 700px;" autocomplete="off">
+          <input id="writeback-secret" type="password" placeholder="paste the shared secret" style="width: 100%; max-width: 700px;" autocomplete="off">
         </div>
         <div class="flex-row" style="margin-top:10px">
           <button class="btn btn-primary" id="writeback-save">Save endpoint</button>
@@ -457,10 +457,10 @@
         <h2>Refresh actions</h2>
         <p class="meta">The two refresh buttons are also in the top bar for quick access. Their differences:</p>
         <ul class="meta" style="margin: 6px 0 10px 18px; padding: 0;">
-          <li><strong>Refresh from Sheet</strong> — dispatches <span class="mono">refresh-cook-master-file.yml</span> to re-read the Master Google Sheet and re-encrypt the repo files. Runs automatically every 2 hours. <strong>Does NOT bump the cache-buster</strong> — viewers with cached JS/HTML will still see the stale copy on their next load. Since Phase 3.5, Save &amp; push in the edit modal auto-dispatches this whenever a Master-backed public field changed, so most of the time you no longer need to click it manually.</li>
+          <li><strong>Refresh from database</strong> — dispatches <span class="mono">refresh-cook-master-file.yml</span> to re-read the database and re-encrypt the repo files. Runs automatically every 2 hours. <strong>Does NOT bump the cache-buster</strong> — viewers with cached JS/HTML will still see the stale copy on their next load. Since Phase 3.5, Save &amp; push in the edit modal auto-dispatches this whenever a Master-backed public field changed, so most of the time you no longer need to click it manually.</li>
           <li><strong>Force refresh</strong> — refreshes the content-hash cache-buster (<span class="mono">?v=&lt;sha256[:8]&gt;</span>) on every V2 script/stylesheet tag so viewers' browsers stop serving the stale copy immediately, <strong>and also</strong> dispatches <span class="mono">refresh-cook-master-file.yml</span>. Mirrors <span class="mono">scripts/bust_cache.py</span>. Use this after any admin change (photo, insights, ORCID, etc.). GitHub Pages typically redeploys within ~30–90 seconds; then hard-refresh the public dashboard.</li>
         </ul>
-        <p class="meta" style="margin-top: 8px;">Rule of thumb: if you just edited the Master Sheet directly and can wait a couple of minutes, use <strong>Refresh from Sheet</strong>. If a viewer (including you) is looking at a stale public card right now, use <strong>Force refresh</strong>.</p>
+        <p class="meta" style="margin-top: 8px;">Rule of thumb: if you just edited the records in Supabase directly and can wait a couple of minutes, use <strong>Refresh from database</strong>. If a viewer (including you) is looking at a stale public card right now, use <strong>Force refresh</strong>.</p>
       </div>
 
       <div class="card">
@@ -476,10 +476,10 @@
         <table class="scholars" style="max-width: 900px;">
           <thead><tr><th>File</th><th>Ownership</th><th>Notes</th></tr></thead>
           <tbody>
-            <tr><td class="mono">data/cook-master-scholars.json.enc</td><td>Master sheet</td><td>Read-only. Auto-refresh workflow updates.</td></tr>
-            <tr><td class="mono">data/cook-master-publications.json.enc</td><td>Master sheet</td><td>Read-only.</td></tr>
-            <tr><td class="mono">data/cook-master-authorship.json.enc</td><td>Master sheet</td><td>Read-only. Publication↔scholar linkage.</td></tr>
-            <tr><td class="mono">data/cook-master-grad-degrees.json.enc</td><td>Master sheet</td><td>Read-only.</td></tr>
+            <tr><td class="mono">data/cook-master-scholars.json.enc</td><td>Supabase</td><td>Read-only. Auto-refresh workflow updates.</td></tr>
+            <tr><td class="mono">data/cook-master-publications.json.enc</td><td>Supabase</td><td>Read-only.</td></tr>
+            <tr><td class="mono">data/cook-master-authorship.json.enc</td><td>Supabase</td><td>Read-only. Publication↔scholar linkage.</td></tr>
+            <tr><td class="mono">data/cook-master-grad-degrees.json.enc</td><td>Supabase</td><td>Read-only.</td></tr>
             <tr><td class="mono">data/cook-scholar-enrichment.json.enc</td><td>This admin</td><td>Photo / URLs / sector / years — Scholar-ID keyed.</td></tr>
             <tr><td class="mono">data/cook-scholar-insights-master.json.enc</td><td>This admin</td><td>Keywords / summary / sources — Scholar-ID keyed.</td></tr>
             <tr><td class="mono">img/scholars/&lt;TON-Sxxxx&gt;.jpg</td><td>This admin</td><td>Photo files. Uploaded direct via PAT.</td></tr>
@@ -657,7 +657,7 @@
 
       <fieldset class="fieldset section-border-black">
         <legend>Positions <span class="master-tag">multi-row · editable via write-back</span>
-          <span class="hint" style="font-size:0.75rem;color:var(--muted);">Fetched live from the Master sheet when the modal opens.</span>
+          <span class="hint" style="font-size:0.75rem;color:var(--muted);">Fetched live from the database when the modal opens.</span>
         </legend>
         <div id="positions-container">
           <div class="meta" id="positions-status" style="color:var(--muted);">Loading Positions rows…</div>
@@ -666,7 +666,7 @@
 
       <fieldset class="fieldset section-border-blue">
         <legend>Graduate Degrees <span class="master-tag">multi-row · editable via write-back</span>
-          <span class="hint" style="font-size:0.75rem;color:var(--muted);">Fetched live from the Master sheet when the modal opens.</span>
+          <span class="hint" style="font-size:0.75rem;color:var(--muted);">Fetched live from the database when the modal opens.</span>
         </legend>
         <div id="graddegrees-container">
           <div class="meta" id="graddegrees-status" style="color:var(--muted);">Loading Graduate Degrees rows…</div>
@@ -748,7 +748,7 @@
       <button class="close" id="preview-close" title="Close">&times;</button>
     </div>
     <div class="modal-body">
-      <p class="meta">Field-by-field classification of your edits against the <strong>current</strong> Master sheet. Only rows in <em>Will write</em> and rows in <em>Needs confirmation</em> that you explicitly change will be written; already-satisfied fields are skipped and stale-load fields adopt the current Master value silently. Blank <em>New value</em> = clear the cell.</p>
+      <p class="meta">Field-by-field classification of your edits against the <strong>current</strong> database. Only rows in <em>Will write</em> and rows in <em>Needs confirmation</em> that you explicitly change will be written; already-satisfied fields are skipped and stale-load fields adopt the current Master value silently. Blank <em>New value</em> = clear the cell.</p>
       <div id="preview-body"></div>
     </div>
     <div class="modal-footer">
@@ -765,14 +765,14 @@
 <script src="js/cook-clans.js?v=de4ab73d" defer></script>
 <script src="js/cook-database-adapter.js?v=7b3adcde" defer></script>
 <script src="js/cook-admin-insights-migration.js?v=32cd0223" defer></script>
-<script src="js/cook-admin-writeback-client.js?v=f3409116" defer></script>
+<script src="js/cook-admin-writeback-client.js?v=bc4f3e11" defer></script>
 <script src="js/cook-change-log.js?v=59b2064a" defer></script>
 <script src="js/admin-add-position.js?v=acbcc0bc" defer></script>
 <script src="js/admin-coursework.js?v=18543639"></script>
-<script src="js/admin-cook-master.js?v=a4a2b643" defer></script>
+<script src="js/admin-cook-master.js?v=b2b27c55" defer></script>
 
 <script src="js/cook-countries.js?v=e1f35ab9" defer></script>
 <script src="js/cook-submissions-admin.js?v=cacbe0d3" defer></script>
-<script src="js/cook-news-admin.js?v=536e1296" defer></script>
+<script src="js/cook-news-admin.js?v=37d80da7" defer></script>
 </body>
 </html>

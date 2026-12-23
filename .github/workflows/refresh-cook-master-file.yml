@@ -6,8 +6,12 @@ name: Refresh Cook Islands Master File snapshot
 # "Refresh from Sheet" / "Force refresh" buttons, which call the GitHub
 # Actions dispatch API for this workflow.
 #
-# Reads the Cook Islands Scholars Master Sheet via a service account (read-only),
-# reshapes it with scripts/country_kit/governance_dump.py,
+# COOK_SOURCE (a repository variable) says where the records are read from:
+#   supabase  the Pacific Scholars Database, with GitHub's own signed identity
+#   sheet     the Cook Islands Scholars Master Sheet (now an archive)
+#
+# Reads the records (read-only),
+# reshapes them with scripts/country_kit/governance_dump.py,
 # transforms + sanitizes, encrypts, and commits. NEVER touches
 # data/itaukei-* files, itaukei_* scripts, or refresh-master-file.yml.
 #
@@ -35,6 +39,7 @@ on:
       - ".github/workflows/refresh-cook-master-file.yml"
       - "scripts/country_kit/governance_dump.py"
       - "scripts/country_kit/countries/cook.json"
+      - "scripts/supabase_cook_export.py"
       - "scripts/cook_master_file_config.py"
       - "scripts/cook_master_file_transformer.py"
       - "scripts/country_news.py"
@@ -56,6 +61,11 @@ on:
         description: "Run transformer but don't commit"
         required: false
         default: "false"
+      source:
+        description: "Where to read from for this run (blank = the COOK_SOURCE setting)"
+        type: choice
+        default: ""
+        options: ["", sheet, supabase]
 
 concurrency:
   group: refresh-cook-master-file
@@ -63,11 +73,14 @@ concurrency:
 
 permissions:
   contents: write
+  id-token: write   # proves to Supabase that this is the repository's own refresh
 
 jobs:
   refresh:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    env:
+      COOK_SOURCE: ${{ github.event.inputs.source || vars.COOK_SOURCE || 'sheet' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -88,7 +101,7 @@ jobs:
           pip install \
             google-api-python-client \
             google-auth \
-            cryptography
+            cryptography pillow pymupdf
 
       - name: Decrypt current snapshot (bootstrap for diff)
         env:
@@ -127,9 +140,16 @@ jobs:
       - name: Fetch, sanitize, and transform Cook Islands Master file
         env:
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          VAVELAB_COOK_PASSCODE: ${{ secrets.VAVELAB_COOK_PASSCODE }}
+          DRY_RUN: ${{ github.event.inputs.dry_run }}
         run: |
           set -euo pipefail
-          python3 scripts/country_kit/governance_dump.py cook --dump-dir /tmp/cook-dump > /dev/null
+          if [ "$COOK_SOURCE" = "supabase" ]; then
+            LINKS=(--share-links); [ "$DRY_RUN" = "true" ] && LINKS=()
+            python3 scripts/supabase_cook_export.py /tmp/cook-source --dump /tmp/cook-dump --previous /tmp/prev "${LINKS[@]}"
+          else
+            python3 scripts/country_kit/governance_dump.py cook --dump-dir /tmp/cook-dump > /dev/null
+          fi
           python3 scripts/cook_master_file_transformer.py \
             --mode=local \
             --dump-dir=/tmp/cook-dump \
@@ -137,7 +157,7 @@ jobs:
 
       - name: Synchronize stable Cook Islands scholar links
         continue-on-error: true
-        if: github.event.inputs.dry_run != 'true'
+        if: github.event.inputs.dry_run != 'true' && env.COOK_SOURCE != 'supabase'
         env:
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
           VAVELAB_COOK_PASSCODE: ${{ secrets.VAVELAB_COOK_PASSCODE }}
