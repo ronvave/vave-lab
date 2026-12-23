@@ -1,8 +1,9 @@
-name: Weekly private backup of the Fiji database
+name: Weekly private backup of the Fiji and Cook Islands databases
 
-# Every Sunday at 3:17 AM Hawaii time. Copies the Fiji records from Supabase,
+# Every Sunday at 3:17 AM Hawaii time. Copies each country's records from Supabase,
 # proves the copy restores, and saves it to a private Google Drive folder that
-# keeps the latest 12. This repository is public, so nothing is committed or
+# keeps the latest 12 per country. Each country runs on its own, so a problem
+# with one does not stop the other. This repository is public, so nothing is committed or
 # attached to the run, and the log shows only counts.
 #
 # Uses the read-only database login, the Google service account that the Regional
@@ -25,6 +26,10 @@ jobs:
   backup:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        country: [fiji, cook]
     services:
       restore:
         image: postgres:17
@@ -55,8 +60,8 @@ jobs:
           PG_IMAGE: postgres:17
           RESTORE_URL: postgresql://postgres@127.0.0.1:55432/postgres
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.VANUATU_GOOGLE_SERVICE_ACCOUNT_JSON }}
-          FIJI_BACKUP_FOLDER_ID: ${{ secrets.FIJI_BACKUP_FOLDER_ID }}
-        run: python3 scripts/backup_fiji_supabase.py "$RUNNER_TEMP/fiji-backup"
+          BACKUP_FOLDER_ID: ${{ secrets.FIJI_BACKUP_FOLDER_ID }}
+        run: python3 scripts/backup_supabase.py ${{ matrix.country }} "$RUNNER_TEMP/backup"
       - name: Remove the copy from this machine
         if: always()
-        run: rm -rf "$RUNNER_TEMP/fiji-backup"
+        run: rm -rf "$RUNNER_TEMP/backup"
