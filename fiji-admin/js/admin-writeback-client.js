@@ -7,8 +7,14 @@
     var res = await fetch(URL_, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ password: pw, request: request }) });
     try { return await res.json(); } catch (_) { return { status: 'error', reason: 'unexpected reply (' + res.status + ')' }; }
   }
+  // Pasifika postgraduate submissions (all countries) use the same password but their own service.
+  async function pasifika(request) {
+    if (!pw) throw new Error('Please log in again.');
+    var res = await fetch('https://jifqtyorvvoyotqvlphh.supabase.co/functions/v1/pasifika-postgrads-review', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ password: pw, request: request }) });
+    try { return await res.json(); } catch (_) { return { status: 'error', reason: 'unexpected reply (' + res.status + ')' }; }
+  }
   window.adminWriteback = {
-    call: call,
+    call: call, pasifika: pasifika,
     setPassword: function (v) { pw = v; }, clear: function () { pw = ''; }, isConfigured: function () { return !!pw; },
     loadAll: function () { return call({ action: 'loadAll' }); },
     readScholar: function (id) { return call({ action: 'readScholar', scholarId: id }); },
