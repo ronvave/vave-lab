@@ -175,7 +175,7 @@
   function log (msg, kind) {
     var box = $('#action-log');
     if (!box) { if (window.console) console[kind === 'error' ? 'warn' : 'info']('[Cook Islands admin] ' + msg); return; }
-    var t = new Date().toLocaleTimeString('en-GB');
+    var t = AdminTime.format(new Date());
     var cls = kind === 'error' ? 'log-error' : (kind === 'ok' ? 'log-ok' : '');
     var line = document.createElement('div');
     line.className = 'log-line';

@@ -137,7 +137,7 @@
     var head = el('div', null, c, 'tnews-head');
     el('span', row.Status, head, 'cook-status-pill');
     el('strong', (TYPES.filter(function (t) { return t[0] === typeKey(row['Announcement Type']); })[0] || TYPES[0])[1], head);
-    el('span', row['Submitted At'], head, 'meta');
+    el('span', AdminTime.format(row['Submitted At']), head, 'meta');
     var u = safeUrl(row['Article URL']);
     var p = el('p', null, c, 'tnews-link');
     if (u) { var a = el('a', row['Article URL'], p); a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer'; } else p.textContent = row['Article URL'] || (row.event ? 'No web page given. This event was sent with the event form.' : '');
@@ -148,7 +148,7 @@
     var ev = row.event && row.event.title ? row.event : null;
     if (ev) evDetails(c, row);
     if (row.Status !== 'Pending') {
-      el('p', row.Status + ' by ' + (row['Reviewed By'] || '').split(' (')[0] + ' on ' + row['Reviewed At'] + (row['News ID'] ? ' · added as ' + row['News ID'] : '') + (row['Decision Notes'] ? ' · ' + row['Decision Notes'] : ''), c, 'meta');
+      el('p', row.Status + ' by ' + (row['Reviewed By'] || '').split(' (')[0] + ' on ' + AdminTime.format(row['Reviewed At']) + (row['News ID'] ? ' · added as ' + row['News ID'] : '') + (row['Decision Notes'] ? ' · ' + row['Decision Notes'] : ''), c, 'meta');
       return;
     }
     var form = el('div', null, c, 'tnews-form');

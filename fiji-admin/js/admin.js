@@ -29,7 +29,7 @@
   function log (msg, kind) {
     var box = $('#action-log');
     if (!box) return;
-    var t = new Date().toLocaleTimeString('en-GB');
+    var t = AdminTime.format(new Date());
     var cls = kind === 'error' ? 'log-error' : (kind === 'ok' ? 'log-ok' : '');
     var line = document.createElement('div');
     line.className = 'log-line';
@@ -911,25 +911,20 @@
         status.textContent = '0 entries';
         return;
       }
-      var html = '<div class="table-wrap"><table class="table"><thead><tr>' +
-        '<th>No.</th><th>Action</th><th>Time</th><th>Login</th><th>Section</th><th>Field</th><th>Old value</th><th>New value</th><th>Record</th>' +
-        '</tr></thead><tbody>';
-      rows.forEach(function (r) {
-        html += '<tr>' +
-          '<td class="mono">' + esc(r.rowNumber) + '</td>' +
-          '<td class="mono">' + esc({ INSERT: 'Added', UPDATE: 'Edited', DELETE: 'Removed' }[r.version] || r.version) + '</td>' +
-          '<td class="mono">' + esc(new Date(r.date).toLocaleString()) + '</td>' +
-          '<td>' + esc(r.actor) + '</td>' +
-          '<td>' + esc(r.worksheet) + '</td>' +
-          '<td>' + esc(r.field) + '</td>' +
-          '<td class="mono" style="color:var(--muted);">' + esc(showVal(r.field, r.oldValue)) + '</td>' +
-          '<td class="mono">' + esc(showVal(r.field, r.newValue)) + '</td>' +
-          '<td class="mono" style="color:var(--muted);">' + esc(r.source) + '</td>' +
-          '</tr>';
-      });
-      html += '</tbody></table></div>';
-      wrap.innerHTML = html;
-      status.textContent = rows.length + ' entries (most recent first)';
+      // Same table as the Cook Islands Admin (js/cook-change-log.js), with the full old and new values.
+      var ACTION = { INSERT: 'Added', UPDATE: 'Edited', DELETE: 'Removed' };
+      var QUEUES = ['Scholar update submissions', 'Location submissions', 'News submissions', 'Edit access requests', 'Blocked senders'];
+      await window.CookChangeLog.show({ wrap: wrap, status: status, scholars: state.scholarById, client: {},
+        beforeLabel: 'Old value', afterLabel: 'New value', wideValues: true,
+        help: 'Old value and New value show each change in full.',
+        rows: rows.map(function (r) {
+          var action = ACTION[r.version] || r.version;
+          return { date: r.date, actor: r.actor, worksheet: r.worksheet, field: r.field, scholarId: r.scholarId,
+            scholarName: String(r.scholarName || '').replace(/^([^,]+), ([^,]+)$/, '$2 $1') || (r.scholarId ? '' : r.source), publicationTitle: r.publicationTitle, full: true, blank: 'Blank',
+            category: QUEUES.indexOf(r.worksheet) >= 0 ? 'Review decision' : action,
+            oldValue: showVal(r.field, r.oldValue), newValue: showVal(r.field, r.newValue),
+            details: [['Log number', r.rowNumber], ['Action', action], ['Section', r.worksheet], ['Record ID', r.source], ['Scholar ID', r.scholarId]] };
+        }) });
     } catch (e) {
       wrap.innerHTML = '<div class="meta" style="color:var(--danger);">Change Log load failed: ' + esc(e.message || e) + '</div>';
       status.textContent = 'error';

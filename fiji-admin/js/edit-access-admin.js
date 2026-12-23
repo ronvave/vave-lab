@@ -31,8 +31,7 @@
     var d = c.replace(/\s+/g, ''); return d.slice(0, 4) + ' \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7' + d.slice(-2);
   }
   function fmt(ts) {
-    var d = new Date(String(ts || '').replace(' ', 'T')); if (isNaN(d)) return esc(ts);
-    return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) + ', ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).toLowerCase();
+    return esc(AdminTime.format(ts));
   }
   function day(ts) { var d = new Date(String(ts || '').replace(' ', 'T')); return isNaN(d) ? esc(ts) : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); }
 
@@ -64,7 +63,7 @@
     if (r.Status === 'Waiting') return '<span class="ea-st st-wait">Waiting \u00b7 received ' + fmt(r['Received At']) + '</span>';
     if (r.Status === 'Approved') return '<span class="ea-st st-ok">Approved \u00b7 link active until ' + day(r['Link Expires At']) + '</span>';
     var when = r.Status === 'Used' ? r['Link Used At'] : r['Reviewed At'] || r['Link Expires At'];
-    return '<span class="ea-st st-closed">' + esc(r.Status) + (when ? ' \u00b7 ' + day(when) : '') + '</span>';
+    return '<span class="ea-st st-closed">' + esc(r.Status) + (when ? ' \u00b7 ' + fmt(when) : '') + '</span>';
   }
 
   function cardHtml(r) {

@@ -7,6 +7,8 @@
 #tab-changelog .tcl-table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:14px;line-height:1.5;color:#163b42}
 #tab-changelog .tcl-table th{padding:15px 12px;text-align:left;background:#edf0f0;color:#07363b;font-weight:700}
 #tab-changelog .tcl-table th:nth-child(1){width:12%}#tab-changelog .tcl-table th:nth-child(2){width:13%}#tab-changelog .tcl-table th:nth-child(3){width:23%}#tab-changelog .tcl-table th:nth-child(4){width:20%}#tab-changelog .tcl-table th:nth-child(5){width:13%}#tab-changelog .tcl-table th:nth-child(6){width:19%}
+/* Wide old and new values (Fiji keeps the full text of each) */
+#tab-changelog .tcl-wide th:nth-child(1){width:12%}#tab-changelog .tcl-wide th:nth-child(2){width:11%}#tab-changelog .tcl-wide th:nth-child(3){width:15%}#tab-changelog .tcl-wide th:nth-child(4){width:16%}#tab-changelog .tcl-wide th:nth-child(5){width:19%}#tab-changelog .tcl-wide th:nth-child(6){width:27%}
 #tab-changelog .tcl-table td{padding:18px 12px;vertical-align:top;border-top:1px solid #e1e5e6;overflow-wrap:anywhere;background:white}
 #tab-changelog .tcl-table tr:hover td{background:#fdfbf6}
 #tab-changelog .tcl-table small{display:block;margin-top:7px;font-size:12px;color:#617078;line-height:1.5}
