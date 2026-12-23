@@ -3907,7 +3907,7 @@
     .db-submit-modal__status.is-success { background: #ecfdf5; color: #065f46; border-left: 4px solid #16a34a; }
     .db-submit-modal__status.is-error   { background: #fef2f2; color: #991b1b; border-left: 4px solid #b91c1c; }
   </style>
-<script src="js/link-analytics.js?v=5897112c"></script>
+<script src="js/link-analytics.js?v=014fb34f"></script>
 <!-- Google Analytics -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-7LJP79H70W"></script>
 <script>
@@ -4248,7 +4248,9 @@
     <div class="db-dashboard">
 
       <!-- Panel B1 — Fiji-focused choropleth map (province view) -->
-      <!-- B1 ARCHIVED 2026-12-20: hidden by .db-archived and the inline display:none, code kept so it can be restored by removing both. -->
+      <!-- B1 ARCHIVED 2026-12-20: hidden by .db-archived and the inline display:none, code kept so it can be restored by removing both.
+           The badges after it were renumbered 2026-12-22 (B1 to B5) so there is no gap. The data-panel names were NOT changed:
+           badge B1 = data-panel "B2", badge B2 = "B3", and so on. Restoring this panel means renumbering the badges and the menu. -->
       <div class="db-archived db-panel reveal" data-panel="B1" style="display:none !important" aria-hidden="true">
         <span class="db-panel__label">B1</span>
         <h2 class="db-panel__title">Where the research is — Fiji, by province</h2>
@@ -4335,7 +4337,7 @@
 
       <!-- Panel A2 — Whole-world map of iTaukei graduate studies (wide layout) -->
       <div class="db-panel reveal db-panel--wide" data-panel="B2">
-        <span class="db-panel__label">B2</span>
+        <span class="db-panel__label">B1</span>
         <h2 class="db-panel__title">ITAUKEI GRADUATES — GLOBAL DATABASE <span class="db-world-selection-chip" data-world-selection-chip style="display:none;"><span class="db-world-selection-chip__label" data-world-selection-chip-label></span><button type="button" class="db-world-selection-chip__clear" data-filtered-clear aria-label="Clear selection">×</button></span></h2>
         <p class="db-panel__hint">Completed Master&rsquo;s and PhD degrees by iTaukei scholars around the world. Current, in-progress, non-completed, and uncertain degree records are excluded. Hover a country marker to see who studied there. Click a country in the list to zoom in; click a university to zoom further and see the scholars by degree.</p>
         <!-- Panel B2 KPI tiles — mirror the A1/A2 solid-tile family so B2 reads as
@@ -4479,7 +4481,7 @@
             <div data-world-list-view>
               <h4 data-world-list-title>Countries of iTaukei graduate study</h4>
               <p class="db-conf-explain" data-world-list-explain>Click a country to zoom the map and filter the scholar and publication lists (Panels F and G) to just that country. Then click a university to narrow further.</p>
-              <div class="db-panel-b2__tabs" role="tablist" aria-label="Panel B2 tabulated summary" data-world-list-tabs>
+              <div class="db-panel-b2__tabs" role="tablist" aria-label="Panel B1 tabulated summary" data-world-list-tabs>
                 <button type="button" role="tab" class="db-b2-tab" data-world-list-tab="region" aria-selected="false" tabindex="-1">By Region</button>
                 <button type="button" role="tab" class="db-b2-tab is-active" data-world-list-tab="country" aria-selected="true" tabindex="0">By Country</button>
                 <button type="button" role="tab" class="db-b2-tab" data-world-list-tab="confederacy" aria-selected="false" tabindex="-1">By Confederacy &amp; Province</button>
@@ -4521,7 +4523,7 @@
            Standalone visitors can still open the chord page directly;
            embedded=1 tells that page to hide its own chrome. -->
       <div class="db-panel reveal db-panel--wide" data-panel="B3">
-        <span class="db-panel__label">B3</span>
+        <span class="db-panel__label">B2</span>
         <h2 class="db-panel__title">SCHOLAR MOBILITY</h2>
         <p class="db-panel__hint">Where iTaukei scholars have pursued their Master&rsquo;s and PhD studies. Switch between the pathway grid, an at-a-glance summary and a country flow. Hover any number, bar or ribbon to see the numbered scholar list; click it to list every scholar. Click the chart (or the expand icon in the top-right corner) to open a full-screen view.</p>
         <div class="db-panel__embed" id="db-embed-b3-chord">
@@ -4551,7 +4553,7 @@
 
       <!-- B4 uses completed-degree Short Disciplines; independent of publication filters. -->
       <section class="db-panel reveal db-panel--wide" data-panel="B4" id="graduate-disciplines" aria-labelledby="short-disciplines-heading">
-        <span class="db-panel__label">B4</span>
+        <span class="db-panel__label">B3</span>
         <h2 class="db-panel__title" id="short-disciplines-heading">Graduate research disciplines</h2>
         <p class="db-panel__hint">The table defaults to Gender. Select Degree below to see the number of scholars with completed Master&rsquo;s and PhD degrees in each discipline.</p>
         <div class="short-disciplines-toggle" role="group" aria-label="Summarise disciplines by">
@@ -4571,7 +4573,7 @@
       <!-- B5 University careers: every Positions role with its holders, all
            expanded. Rendered by js/country-positions.js (data-b3-view="careers"). -->
       <div class="db-panel reveal db-panel--wide" data-panel="B5" id="university-careers">
-        <span class="db-panel__label">B5</span>
+        <span class="db-panel__label">B4</span>
         <h2 class="db-panel__title">UNIVERSITY CAREERS</h2>
         <p class="db-panel__hint">iTaukei scholars who have held each university leadership role and academic rank, from the Positions sheet of the Master file.</p>
         <div class="cuc" data-careers aria-live="polite"><p class="cuc-wait">University careers appear here once the dashboard data has loaded.</p></div>
@@ -4583,7 +4585,7 @@
            "Led by iTaukei" (first-author matches the master roster) or
            "Others as Lead". Pie marker per country shows the split. -->
       <div class="db-panel reveal db-panel--wide" data-panel="B6">
-        <span class="db-panel__label">B6</span>
+        <span class="db-panel__label">B5</span>
         <h2 class="db-panel__title">GLOBAL LOCATIONS OF ITAUKEI RESEARCH</h2>
         <p class="db-panel__hint">Publications organised by the country where the research was carried out. Rust = iTaukei as first author; gold = others as first author (an iTaukei author is still on the paper). Hover a pie to see the citation list; hover a citation to see the work detail. Click the map (or the expand icon) for the full-screen view.</p>
         <p class="db-map-scope-note" data-mapscope-note="b3" style="font-size:0.85rem;color:var(--color-text-muted);margin:8px 0 8px;">
@@ -4739,7 +4741,7 @@
         <span class="db-panel__label">C2</span>
         <!-- Panel B1 tab row: publication-type stack (default) vs. authorship stack.
              Reuses the .db-panel-b2__tabs styling for visual consistency. -->
-        <div class="db-panel-b2__tabs" role="tablist" aria-label="Panel B1 view" data-b1-tabs>
+        <div class="db-panel-b2__tabs" role="tablist" aria-label="Panel C2 view" data-b1-tabs>
           <button type="button" role="tab" class="db-b2-tab is-active" data-b1-tab="type" aria-selected="true" tabindex="0">By publication type</button>
           <button type="button" role="tab" class="db-b2-tab" data-b1-tab="authorship" aria-selected="false" tabindex="-1">Authorship</button>
         </div>
@@ -4781,7 +4783,7 @@
       <div class="db-panel reveal" data-panel="C3">
         <span class="db-panel__label">C3</span>
         <div class="db-b2-view-hint" aria-hidden="true">Pick a research scope — click a pill to switch</div>
-        <div class="db-panel-b2__tabs" role="tablist" aria-label="Panel B2 view">
+        <div class="db-panel-b2__tabs" role="tablist" aria-label="Panel C3 view">
           <button type="button" role="tab" class="db-b2-tab is-active" data-b2-tab="fiji-focused" aria-selected="true" aria-controls="db-b2-panel" tabindex="0" title="Only publications about Fiji topics or set in Fiji">Fiji-focused</button>
           <button type="button" role="tab" class="db-b2-tab" data-b2-tab="all-locations" aria-selected="false" aria-controls="db-b2-panel" tabindex="-1" title="All publications by iTaukei authors, including non-Fiji topics">Fiji + International</button>
         </div>
@@ -5584,13 +5586,13 @@
     }
   })();
 </script>
-<script src="js/itaukei-panel-menu.js?v=dd22c14f" defer></script>
+<script src="js/itaukei-panel-menu.js?v=949f4480" defer></script>
 <script src="js/site-header-autohide.js?v=37c722b4" defer></script>
 <script src="js/prelaunch-banner.js?v=5456b55d" defer></script>
 <script src="js/vendor/qrcode-generator.js?v=18ae399f" defer></script>
 <script src="js/news-event.js?v=65fea21b" defer></script>
 <script src="js/country-news.js?v=80daf66e" data-all-rounds="1" data-type-pills="1" data-src="data/itaukei-master-news.json" data-flag="fji" data-photos="data/scholar-enrichment.json" data-people="iTaukei" data-place="Fiji" data-example="Dr Joeli Veitayaki" data-foot-under="1" data-split-photos="1" data-submit="https://jifqtyorvvoyotqvlphh.supabase.co/functions/v1/fiji-forms" defer></script>
-<script src="js/country-positions.js?v=b4479534" data-src="data/itaukei-master-positions.json" data-people="iTaukei" data-b3-view="careers" defer></script>
+<script src="js/country-positions.js?v=27be9115" data-src="data/itaukei-master-positions.json" data-people="iTaukei" data-b3-view="careers" defer></script>
 <script src="js/country-degrees.js?v=f0e6a0ad" data-src="data/itaukei-master-grad-degrees.json" data-pubs="data/itaukei-master-publications.json" defer></script>
 <script src="js/position-display-field.js?v=fc3380d8" defer></script>
 <script src="js/edit-access-request.js?v=ffe0c209" data-update-page="fiji-scholar-update.html" data-endpoint-file="data/public-submit-endpoint.json" defer></script>

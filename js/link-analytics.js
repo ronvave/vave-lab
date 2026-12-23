@@ -44,7 +44,10 @@
       var code = labels[i].textContent.trim();
       if (!/^[A-H][0-9]?$/.test(code)) continue;
       var p = labels[i].closest('.has-panel-badge, .db-panel');
-      add(code, p, p && ((p.querySelector('h2, h3') || {}).textContent || ''));
+      // Count under the panel's fixed data-panel name when it has one. The badge
+      // numbers can change (B2 to B6 became B1 to B5 on 2026-12-22);
+      // scripts/build_link_analytics.py turns the names into badge numbers.
+      add((p && p.getAttribute('data-panel')) || code, p, p && ((p.querySelector('h2, h3') || {}).textContent || ''));
     }
     var all = document.querySelectorAll('[data-panel]');
     for (var j = 0; j < all.length; j++) {

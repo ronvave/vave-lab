@@ -406,7 +406,7 @@
     var tg = document.createElement('div');
     tg.className = 'cpos-toggle';
     tg.setAttribute('role', 'tablist');
-    tg.setAttribute('aria-label', 'Panel B3 view');
+    tg.setAttribute('aria-label', 'Panel B2 view');
     tg.innerHTML = '<button type="button" role="tab" class="is-active" aria-selected="true" data-view="study">Study pathways</button>' +
       '<button type="button" role="tab" aria-selected="false" data-view="pos">University positions</button>';
     (hint || title).insertAdjacentElement('afterend', tg);

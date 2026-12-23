@@ -3919,7 +3919,7 @@
     .db-submit-modal__status.is-success { background: #ecfdf5; color: #065f46; border-left: 4px solid #16a34a; }
     .db-submit-modal__status.is-error   { background: #fef2f2; color: #991b1b; border-left: 4px solid #b91c1c; }
   </style>
-<script src="js/link-analytics.js?v=5897112c"></script>
+<script src="js/link-analytics.js?v=014fb34f"></script>
 <!-- Google Analytics -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-7LJP79H70W"></script>
 <script>
@@ -4279,7 +4279,9 @@
     <div class="db-dashboard">
 
       <!-- Panel B1 — Solomon Islands-focused province location map (province view) -->
-      <!-- B1 ARCHIVED 2026-12-20: hidden by .db-archived and the inline display:none, code kept so it can be restored by removing both. -->
+      <!-- B1 ARCHIVED 2026-12-20: hidden by .db-archived and the inline display:none, code kept so it can be restored by removing both.
+           The badges after it were renumbered 2026-12-22 (B1 to B5) so there is no gap. The data-panel names were NOT changed:
+           badge B1 = data-panel "B2", badge B2 = "B3", and so on. Restoring this panel means renumbering the badges and the menu. -->
       <div class="db-archived db-panel reveal" data-panel="B1" style="display:none !important" aria-hidden="true">
         <span class="db-panel__label">B1</span>
         <h2 class="db-panel__title">Where the research is — Solomon Islands, by province</h2>
@@ -4345,7 +4347,7 @@
 
       <!-- Panel A2 — Whole-world map of Solomon Islander graduate studies (wide layout) -->
       <div class="db-panel reveal db-panel--wide" data-panel="B2">
-        <span class="db-panel__label">B2</span>
+        <span class="db-panel__label">B1</span>
         <h2 class="db-panel__title">SOLOMON ISLANDS GRADUATES — GLOBAL DATABASE <span class="db-world-selection-chip" data-world-selection-chip style="display:none;"><span class="db-world-selection-chip__label" data-world-selection-chip-label></span><button type="button" class="db-world-selection-chip__clear" data-filtered-clear aria-label="Clear selection">×</button></span></h2>
         <p class="db-panel__hint">Master&rsquo;s and PhD degrees completed by Solomon Islander scholars around the world. Hover a country marker to see who studied there. Click a country in the list to zoom in; click a university to zoom further and see the scholars by degree.</p>
         <!-- Panel B2 KPI tiles — mirror the A1/A2 solid-tile family so B2 reads as
@@ -4489,7 +4491,7 @@
             <div data-world-list-view>
               <h4 data-world-list-title>Countries where Solomon Islanders pursued graduate study</h4>
               <p class="db-conf-explain" data-world-list-explain>Click a country to zoom the map and filter the scholar and publication lists (Panels F and G) to just that country. Then click a university to narrow further.</p>
-              <div class="db-panel-b2__tabs" role="tablist" aria-label="Panel B2 tabulated summary" data-world-list-tabs>
+              <div class="db-panel-b2__tabs" role="tablist" aria-label="Panel B1 tabulated summary" data-world-list-tabs>
                 <button type="button" role="tab" class="db-b2-tab" data-world-list-tab="region" aria-selected="false" tabindex="-1">By Region</button>
                 <button type="button" role="tab" class="db-b2-tab is-active" data-world-list-tab="country" aria-selected="true" tabindex="0">By Country</button>
                 <button type="button" role="tab" class="db-b2-tab" data-world-list-tab="province group" aria-selected="false" tabindex="-1">By Province</button>
@@ -4531,7 +4533,7 @@
            Standalone visitors can still open the chord page directly;
            embedded=1 tells that page to hide its own chrome. -->
       <div class="db-panel reveal db-panel--wide" data-panel="B3">
-        <span class="db-panel__label">B3</span>
+        <span class="db-panel__label">B2</span>
         <h2 class="db-panel__title">SCHOLAR MOBILITY</h2>
         <p class="db-panel__hint">Completed Master&rsquo;s-to-PhD pathways of Solomon Islander scholars, drawn from the Solomon Islands Master File. Switch between the pathway grid, an at-a-glance summary and a country flow. Hover any number, bar or ribbon to see the numbered scholar list; click it to list every scholar. Click the chart (or the expand icon in the top-right corner) to open a full-screen view.</p>
         <div class="db-panel__embed" id="db-embed-b3-chord">
@@ -4551,7 +4553,7 @@
 
       <!-- B4 uses completed-degree Short Disciplines; independent of publication filters. -->
       <section class="db-panel reveal db-panel--wide" data-panel="B4" id="graduate-disciplines" aria-labelledby="short-disciplines-heading">
-        <span class="db-panel__label">B4</span>
+        <span class="db-panel__label">B3</span>
         <h2 class="db-panel__title" id="short-disciplines-heading">Graduate research disciplines</h2>
         <p class="db-panel__hint">The table defaults to Gender. Select Degree below to see the number of scholars with completed Master&rsquo;s and PhD degrees in each discipline.</p>
         <div class="short-disciplines-toggle" role="group" aria-label="Summarise disciplines by">
@@ -4571,7 +4573,7 @@
       <!-- B5 University careers: every Positions role with its holders, all
            expanded. Rendered by js/country-positions.js (data-b3-view="careers"). -->
       <div class="db-panel reveal db-panel--wide" data-panel="B5" id="university-careers">
-        <span class="db-panel__label">B5</span>
+        <span class="db-panel__label">B4</span>
         <h2 class="db-panel__title">UNIVERSITY CAREERS</h2>
         <p class="db-panel__hint">Solomon Islander scholars who have held each university leadership role and academic rank, from the Positions sheet of the Master file.</p>
         <div class="cuc" data-careers aria-live="polite"><p class="cuc-wait">University careers appear here once the dashboard data has loaded.</p></div>
@@ -4583,7 +4585,7 @@
            "Led by Solomon Islands" (first-author matches the master roster) or
            "Others as Lead". Pie marker per country shows the split. -->
       <div class="db-panel reveal db-panel--wide" data-panel="B6" id="panel-nav-b4">
-        <span class="db-panel__label">B6</span>
+        <span class="db-panel__label">B5</span>
         <h2 class="db-panel__title">GLOBAL LOCATIONS OF SOLOMON ISLANDS RESEARCH</h2>
         <p class="db-panel__note" data-geography-coverage hidden></p>
         <p class="db-panel__hint">Publications organised by the country where the research was carried out. Rust = Solomon Islanders as first author; gold = others as first author (a Solomon Islander author is still on the paper). Hover a pie to see the citation list; hover a citation to see the work detail. Click the map (or the expand icon) for the full-screen view.</p>
@@ -4740,7 +4742,7 @@
         <span class="db-panel__label">C2</span>
         <!-- Panel B1 tab row: publication-type stack (default) vs. authorship stack.
              Reuses the .db-panel-b2__tabs styling for visual consistency. -->
-        <div class="db-panel-b2__tabs" role="tablist" aria-label="Panel B1 view" data-b1-tabs>
+        <div class="db-panel-b2__tabs" role="tablist" aria-label="Panel C2 view" data-b1-tabs>
           <button type="button" role="tab" class="db-b2-tab is-active" data-b1-tab="type" aria-selected="true" tabindex="0">By publication type</button>
           <button type="button" role="tab" class="db-b2-tab" data-b1-tab="authorship" aria-selected="false" tabindex="-1">Authorship</button>
         </div>
@@ -4787,7 +4789,7 @@
       <div class="db-panel reveal" data-panel="C3">
         <span class="db-panel__label">C3</span>
         <div class="db-b2-view-hint" aria-hidden="true">Pick a research scope — click a pill to switch</div>
-        <div class="db-panel-b2__tabs" role="tablist" aria-label="Panel B2 view">
+        <div class="db-panel-b2__tabs" role="tablist" aria-label="Panel C3 view">
           <button type="button" role="tab" class="db-b2-tab" data-b2-tab="solomon-islands-focused" aria-selected="false" aria-controls="db-b2-panel" tabindex="-1" title="Only publications about Solomon Islands topics or set in Solomon Islands">Solomon Islands-focused</button>
           <button type="button" role="tab" class="db-b2-tab is-active" data-b2-tab="all-locations" aria-selected="true" aria-controls="db-b2-panel" tabindex="0" title="All publications by Solomon Islander authors, including non-Solomon Islands topics">Solomon Islands + International</button>
         </div>
@@ -5419,7 +5421,7 @@
     }
   })();
 </script>
-<script src="js/solomon-panel-menu.js?v=aa542506" defer></script>
+<script src="js/solomon-panel-menu.js?v=862f802b" defer></script>
 <script src="js/site-header-autohide.js?v=37c722b4" defer></script>
 <script src="js/prelaunch-banner.js?v=5456b55d" defer></script>
 <script src="js/vendor/qrcode-generator.js?v=18ae399f" defer></script>
@@ -5427,7 +5429,7 @@
 <script src="js/country-news.js?v=80daf66e" data-type-pills="1" data-src="data/solomon-master-news.json" data-flag="slb" data-split-photos="1" data-photos="data/solomon-scholar-enrichment.json" data-people="Solomon Islander" data-place="Solomon Islands" data-example="Dr Tarcisius Kabutaulaka" data-foot-under="1" data-submit="https://script.google.com/macros/s/AKfycbw4iymIpI7y7ctyn3Iaufk--QIdwBlFToWwOG1CuI_EsD9YOMkNtCe7N_n_OEWhi7PyAg/exec" defer></script>
 <script src="js/solomon-panel-hero.js?v=02ad8d99" defer></script>
 <script src="js/fiji-text-contrast.js?v=fe96fe34" defer></script>
-<script src="js/country-positions.js?v=b4479534" data-src="data/solomon-master-positions.json" data-people="Solomon Islander" data-b3-view="careers" data-geo="solomon" defer></script>
+<script src="js/country-positions.js?v=27be9115" data-src="data/solomon-master-positions.json" data-people="Solomon Islander" data-b3-view="careers" data-geo="solomon" defer></script>
 <script src="js/country-degrees.js?v=f0e6a0ad" data-src="data/solomon-master-grad-degrees.json" data-pubs="data/solomon-master-publications.json" defer></script>
 <script src="js/scholar-card-tabs.js?v=1ea36f43" defer></script>
 </body>

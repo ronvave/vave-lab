@@ -43,6 +43,18 @@ START = '2026-11-01'  # tracking by link began in November 2026
 MENU_JS = {'FJI': 'itaukei', 'HAW': 'hawaii', 'WSM': 'samoa', 'SLB': 'solomon', 'TON': 'tongan', 'VUT': 'vanuatu'}
 
 
+# Country panel badges were renumbered on 2026-12-22 when the old B1 map was
+# archived. Clicks are stored under the fixed data-panel name, so show each one
+# under the badge number people see now.
+ARCHIVED_B1 = 'B1 (archived)'
+BADGE = {'panel_B1': 'panel_' + ARCHIVED_B1, **{f'panel_B{n}': f'panel_B{n - 1}' for n in range(2, 7)}}
+
+
+def show_badges(rows):
+    """Rename the event column (index 4) of the panel rows; Regional is unchanged."""
+    return [r if r[1] == 'REG' else r[:4] + [BADGE.get(r[4], r[4])] + r[5:] for r in rows]
+
+
 def panel_titles():
     """{dashboard: {panel code: name}} from each dashboard's panel menu
     (country pages) or data-panel-title markup (Regional)."""
@@ -55,6 +67,8 @@ def panel_titles():
             src = (ROOT / 'js' / f'{MENU_JS[code]}-panel-menu.js').read_text(encoding='utf-8', errors='replace')
             pairs = re.findall(r"\['([A-H][0-9]?)',\s*'([^']+)'\]", src)
         out[code] = {k: html.unescape(v).strip()[:80] for k, v in pairs}
+        if code != 'REG':
+            out[code][ARCHIVED_B1] = 'Research map'
     return out
 
 
@@ -126,8 +140,8 @@ def main():
         'visits': keyed(run(token, prop, ['date', 'pagePathPlusQueryString', 'country', 'city'],
                             ['sessions', 'activeUsers', 'screenPageViews', 'userEngagementDuration', 'newUsers']), 1),
         # [date, dash, lc, lt, event, country, count, seconds]
-        'panels': keyed(run(token, prop, ['date', 'pagePathPlusQueryString', 'eventName', 'country'], ['eventCount', 'eventValue'],
-                            flt=page_filter(panel_evt)), 1),
+        'panels': show_badges(keyed(run(token, prop, ['date', 'pagePathPlusQueryString', 'eventName', 'country'], ['eventCount', 'eventValue'],
+                            flt=page_filter(panel_evt)), 1)),
         # [date, dash, lc, lt, country, device, browser, os, sessions]
         'tech': keyed(run(token, prop, ['date', 'pagePathPlusQueryString', 'country', 'deviceCategory', 'browser', 'operatingSystem'], ['sessions']), 1),
         # [date, dash, lc, lt, country, dayOfWeek, hour, sessions]
