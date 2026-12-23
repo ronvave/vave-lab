@@ -145,7 +145,7 @@ def main():
         governance_dump.fetch = no_sheet
         governance_dump.build("cook", Path(a.dump), cache=rows)
     if a.share_links:
-        share_links(rows)
+        share_links(rows["Scholars"])
     print("Read from Supabase:", ", ".join(f"{v} {k}" for k, v in sorted(data["counts"].items())), "| last changed", data["modifiedTime"])
 
 
