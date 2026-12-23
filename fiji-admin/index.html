@@ -54,6 +54,9 @@
   #dashboard.is-visible { display: block; }
   /* Burgundy header = Admin saves to Supabase. Dark teal = Admin saves to Google Sheets. */
   header.topbar { background: #7d2140; color: #fff; padding: 14px 32px; display: flex; align-items: center; justify-content: space-between; }
+  /* Country flag, far left. Every Supabase Admin has one: img/regional/flags-rect/<code>.webp */
+  header.topbar .topbar-flag { height: 44px; width: auto; flex: none; margin-right: 16px; border: 1px solid rgba(255,255,255,0.45); border-radius: 3px; }
+  header.topbar .topbar-flag + div { margin-right: auto; }
   header.topbar h1 { color: #fff; font-size: 1.35rem; margin: 0; }
   header.topbar .subtitle { color: rgba(255,255,255,0.72); font-size: 0.8rem; margin-top: 2px; }
   header.topbar .actions { display: flex; gap: 8px; align-items: center; }
@@ -282,6 +285,7 @@
 <section id="dashboard">
   <div class="test-banner"><strong>Main records.</strong> Each save changes the main Fiji records in Supabase straight away. The Fiji dashboard shows it at its next two-hourly refresh, and Regional about 30 minutes later.</div>
   <header class="topbar">
+    <img class="topbar-flag" src="../img/regional/flags-rect/fji.webp" alt="Fiji flag">
     <div>
       <h1>Fiji Admin · Main records</h1>
       <div class="subtitle">Scholar records, review queues and public forms</div>
