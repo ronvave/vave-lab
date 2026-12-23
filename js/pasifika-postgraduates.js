@@ -64,12 +64,12 @@
   async function search(extra, btn) {
     var given = $('#q-given').value.trim(), sur = $('#q-surname').value.trim(), err = $('#pp-search-err');
     clear();
-    if (!given || sur.length < 2) { fail(err, 'Enter at least one given name and the surname.'); $(given ? '#q-surname' : '#q-given').focus(); return; }
+    if (given && sur ? sur.length < 2 : (given || sur).length < 2) { fail(err, 'Enter a first name or a surname, with at least two letters.'); $(sur ? '#q-surname' : '#q-given').focus(); return; }
     var word = btn.textContent; btn.disabled = true; btn.textContent = 'Checking';
     try {
       var r = await call(Object.assign({ action: 'search', country: country, given: given, surname: sur }, extra));
       last = { given: given, surname: sur, extra: extra, country: r.country || (country === 'ALL' ? '' : country), ref: r.ref, gaps: r.gaps || [] };
-      if (!/^(found|possible|none|closed)$/.test(r.status)) { fail(err, r.reason || trouble); return; }
+      if (!/^(found|partial|possible|none|closed)$/.test(r.status)) { fail(err, r.reason || trouble); return; }
       result(r); $('#pp-result').focus({ preventScroll: true });
       $('#pp-result').scrollIntoView({ block: 'nearest' });
     } catch (_) { fail(err, trouble); }
@@ -88,7 +88,7 @@
     return out;
   }
   function result(r) {
-    var who = '<strong>' + esc(last.given + ' ' + last.surname) + '</strong>';
+    var who = '<strong>' + esc((last.given + ' ' + last.surname).trim()) + '</strong>';
     if (r.status === 'found') {
       var tags = gapLabels(r.country, r.gaps), where = country === 'ALL' ? ' (' + esc(NAME[r.country]) + ' list)' : '';
       if (tags.length) {
@@ -97,6 +97,12 @@
       } else {
         box('is-yes', 'YES: this scholar is already included', '<p>' + who + ' is in the database' + where + '. Thank you for checking. There are no obvious gaps in the key profile fields.</p><button type="button" class="pp-btn pp-btn--quiet" data-open="correction">Suggest additional information or a correction</button>');
       }
+    } else if (r.status === 'partial') { // one name only: a count, then ask for the other name
+      var isSur = r.part === 'surname', need = isSur ? 'First name' : 'Surname', one = r.count === 1;
+      box('is-maybe', one ? '1 SCHOLAR HAS THIS NAME' : r.count.toLocaleString() + ' SCHOLARS HAVE THIS NAME', '<p>' + (one ? 'One scholar' : r.count.toLocaleString() + ' scholars') + ' with the ' + (isSur ? 'surname ' : 'first or middle name ') + who + (one ? ' is' : ' are') + ' in the ' + (country === 'ALL' ? 'database' : esc(NAME[country]) + ' list') + '. ' +
+        'Add the ' + need.toLowerCase() + ' to check whether ' + (one ? 'this is' : 'one of them is') + ' the person you know.</p><div class="pp-row"><label>' + need + '<input id="r-need" data-side="' + (isSur ? 'given' : 'surname') + '" maxlength="120" autocomplete="off"></label><label>University attended (optional)<input id="r-uni" maxlength="160" autocomplete="off" value="' + esc(last.extra.university) + '"></label><label>Year completed (optional)<input id="r-year" inputmode="numeric" maxlength="4" autocomplete="off" value="' + esc(last.extra.year) + '"></label></div>' +
+        '<div class="pp-actions"><button type="button" class="pp-btn" id="r-go">Check again</button><button type="button" class="pp-btn pp-btn--quiet" data-open="possible">Send what I know</button></div>');
+      if (r.swapped) { last.given = isSur ? '' : last.surname || last.given; last.surname = isSur ? last.surname || $('#q-given').value.trim() : ''; }
     } else if (r.status === 'possible') {
       var again = last.extra.other || last.extra.university || last.extra.year;
       box('is-maybe', 'POSSIBLE MATCH', '<p>' + (r.elsewhere ? 'A similar name may be recorded under another Pasifika country. Choose “All Pasifika” and search again, or add another detail below.' : again ? 'We still cannot be certain. Try a different detail, or send us what you know and we will check it.' : 'We may have ' + who + ' recorded, perhaps under a different form of the name. Another detail will help us check.') +
@@ -114,8 +120,10 @@
     var o = e.target.closest('[data-open]');
     if (o) { form(o.dataset.open); $('#pp-form').scrollIntoView({ block: 'start', behavior: 'smooth' }); }
     if (e.target.id === 'r-go') {
-      var x = { other: $('#r-other').value.trim(), university: $('#r-uni').value.trim(), year: $('#r-year').value.trim() };
-      if (x.other || x.university || x.year) search(x, e.target); else $('#r-other').focus();
+      var need = $('#r-need'), alt = $('#r-other');
+      if (need && need.value.trim()) { $('#q-given').value = need.dataset.side === 'given' ? need.value.trim() : last.given; $('#q-surname').value = need.dataset.side === 'surname' ? need.value.trim() : last.surname; }
+      var x = { other: alt ? alt.value.trim() : '', university: $('#r-uni').value.trim(), year: $('#r-year').value.trim() };
+      if (x.other || x.university || x.year) search(x, e.target); else if (need && need.value.trim()) search({}, e.target); else (need || alt).focus();
     }
   });
   $('#pp-result').addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); $('#r-go').click(); } });
@@ -184,6 +192,7 @@
     var body = { action: 'submit', kind: f.dataset.kind, ref: last.ref, country: full ? $('#f-country').value : last.country, given: full ? $('#f-given').value.trim() : last.given, surname: full ? $('#f-surname').value.trim() : last.surname, fields: fields, relationship: $('#f-rel').value, name: $('#f-name').value.trim(), email: $('#f-email').value.trim(), website: $('#f-web').value };
     fail(err, '');
     if (!body.country) { fail(err, 'Choose the scholar’s Pasifika country.'); $('#f-country').focus(); return; }
+    if (full && (!body.given || !body.surname)) { fail(err, 'Enter the scholar’s first name and surname.'); $(body.given ? '#f-surname' : '#f-given').focus(); return; }
     if (!Object.keys(fields).length) { fail(err, 'Fill in at least one detail before sending.'); return; }
     if (!body.relationship) { fail(err, 'Choose your relationship to this postgraduate.'); $('#f-rel').focus(); return; }
     btn.disabled = true; btn.textContent = 'Sending';
