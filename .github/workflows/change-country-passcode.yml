@@ -5,6 +5,9 @@ name: Change country passcode
 #   VAVELAB_<COUNTRY>_PASSCODE               new data passcode (required, 12+ characters)
 #   VAVELAB_<COUNTRY>_COLLABORATOR_PASSCODE  collaborator password (optional, 12+, different)
 #   VAVELAB_<COUNTRY>_PASSCODE_OLD           only for a later change, once already on v2
+# Fiji is different: its only secret is VAVELAB_PASSCODE. Edit it, then run this
+# job with "fiji". The passcode being replaced comes from a sealed copy (see
+# scripts/rotate_fiji_passcode.py), so it never has to be typed again.
 # Re-encrypts the data, converts the gate to v2, protects the scholar profile
 # links, updates the Admin verifier, refreshes the Regional viewer copies, then
 # deploys and rebuilds Regional. Logs show step results only, never a passcode.
@@ -14,7 +17,11 @@ on:
       country:
         description: 'Which country dashboard'
         type: choice
-        options: [tongan, samoa, solomon, hawaii, cook, fsm, asm, nz, png, plw]
+        options: [fiji, tongan, samoa, solomon, hawaii, cook, fsm, asm, nz, png, plw]
+      practice:
+        description: 'Fiji only: practice run with a throwaway passcode (changes nothing live)'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -22,7 +29,7 @@ permissions:
 
 concurrency:
   # Shared with that country's refresh so the two never overlap.
-  group: refresh-${{ github.event.inputs.country }}-master-file
+  group: ${{ github.event.inputs.country == 'fiji' && 'refresh-master-file' || format('refresh-{0}-master-file', github.event.inputs.country) }}
   cancel-in-progress: false
 
 jobs:
@@ -36,7 +43,29 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install --quiet cryptography
+      - name: Practice run is for Fiji only
+        if: ${{ github.event.inputs.practice == 'true' && github.event.inputs.country != 'fiji' }}
+        run: echo "::error::Practice runs are only available for Fiji"; exit 1
+      - name: Practice run - keep the current passcode sealed and make a throwaway one
+        if: ${{ github.event.inputs.practice == 'true' }}
+        env:
+          VAVELAB_PASSCODE: ${{ secrets.VAVELAB_PASSCODE }}
+          FIJI_PASSCODE_KEEPER_KEY: ${{ secrets.FIJI_PASSCODE_KEEPER_KEY }}
+        run: |
+          set -euo pipefail
+          python3 scripts/rotate_fiji_passcode.py --keep
+          cp .github/fiji-passcode.sealed "$RUNNER_TEMP/sealed"
+          P=$(python3 -c "import secrets; print(secrets.token_urlsafe(18))")
+          echo "::add-mask::$P"
+          echo "PRACTICE_PASSCODE=$P" >> "$GITHUB_ENV"
+      - name: Re-encrypt Fiji data and update the dashboard
+        if: ${{ github.event.inputs.country == 'fiji' }}
+        env:
+          SAVED: ${{ secrets.VAVELAB_PASSCODE }}
+          FIJI_PASSCODE_KEEPER_KEY: ${{ secrets.FIJI_PASSCODE_KEEPER_KEY }}
+        run: VAVELAB_PASSCODE="${PRACTICE_PASSCODE:-$SAVED}" python3 scripts/rotate_fiji_passcode.py
       - name: Re-encrypt data and update the dashboard
+        if: ${{ github.event.inputs.country != 'fiji' }}
         env:
           VAVELAB_ASM_PASSCODE: ${{ secrets.VAVELAB_ASM_PASSCODE }}
           VAVELAB_ASM_COLLABORATOR_PASSCODE: ${{ secrets.VAVELAB_ASM_COLLABORATOR_PASSCODE }}
@@ -89,8 +118,34 @@ jobs:
           VAVELAB_SAMOA_PASSCODE: ${{ secrets.VAVELAB_SAMOA_PASSCODE }}
           VAVELAB_SOLOMON_PASSCODE: ${{ secrets.VAVELAB_SOLOMON_PASSCODE }}
           VAVELAB_TONGAN_PASSCODE: ${{ secrets.VAVELAB_TONGAN_PASSCODE }}
-        run: python3 scripts/regional_viewer_access.py all sync
+        run: |
+          if [ -n "${PRACTICE_PASSCODE:-}" ]; then export VAVELAB_PASSCODE="$PRACTICE_PASSCODE"; fi
+          python3 scripts/regional_viewer_access.py all sync
+      - name: Practice run - open the changed dashboard in a browser
+        if: ${{ github.event.inputs.practice == 'true' }}
+        env:
+          OLD_PASSCODE: ${{ secrets.VAVELAB_PASSCODE }}
+        run: |
+          set -euo pipefail
+          python3 scripts/bust_cache.py
+          pip install --quiet playwright
+          python3 -m playwright install --with-deps chromium >/dev/null 2>&1
+          python3 tests/fiji_passcode_browser.py
+      - name: Practice run - save only the sealed copy
+        if: ${{ github.event.inputs.practice == 'true' }}
+        run: |
+          set -euo pipefail
+          git reset -q --hard && git clean -fdq data js
+          cp "$RUNNER_TEMP/sealed" .github/fiji-passcode.sealed
+          if [ -z "$(git status --porcelain .github)" ]; then echo "Practice finished. Nothing live was changed."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .github/fiji-passcode.sealed
+          git commit -q -m "Keep the current Fiji passcode sealed for the next change"
+          git pull -q --rebase origin main && git push -q origin HEAD:main
+          echo "Practice finished. Only the sealed copy was saved."
       - name: Commit and deploy
+        if: ${{ github.event.inputs.practice != 'true' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -100,7 +155,34 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A data js *.html
+          if [ -f .github/fiji-passcode.sealed ]; then git add .github/fiji-passcode.sealed; fi
           git commit -q -m "${{ github.event.inputs.country }} dashboard: change passcode (v2, no passcode in public code)"
-          for i in 1 2 3 4; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done
+          PUSHED=
+          for i in 1 2 3 4; do
+            if git pull -q --rebase origin main && git push -q origin HEAD:main; then PUSHED=1; break; fi
+            git rebase --abort 2>/dev/null || true
+            sleep 5
+          done
+          if [ -z "$PUSHED" ]; then echo "::error::Another update was saved at the same moment. Nothing was changed; run this job again."; exit 1; fi
           gh workflow run deploy-pages-validated.yml --ref main
           gh workflow run rebuild-regional-dashboard.yml --ref main || true
+      - name: Wait until the new Fiji passcode is live
+        if: ${{ github.event.inputs.country == 'fiji' && github.event.inputs.practice != 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -uo pipefail
+          F=data/itaukei-master-aggregates.json.enc
+          WANT=$(sha256sum < "$F")
+          for i in $(seq 1 40); do
+            if [ "$(curl -fsS "https://ronvave.github.io/vave-lab/$F?t=$i-$GITHUB_RUN_ID" | sha256sum)" = "$WANT" ]; then
+              echo "The new passcode is live."; exit 0
+            fi
+            # GitHub's upload sometimes fails; start a fresh one when it does.
+            if [ $((i % 8)) = 0 ] && [ "$(gh run list -w deploy-pages-validated.yml -L 1 --json conclusion -q '.[0].conclusion')" = failure ]; then
+              gh workflow run deploy-pages-validated.yml --ref main
+            fi
+            sleep 15
+          done
+          echo "::error::The passcode was changed, but the site has not updated yet. Run the job 'Deploy validated site to Pages'; do not change the passcode again."
+          exit 1

@@ -1,7 +1,14 @@
 #!/usr/bin/env python3
 """Rotate the Fiji (iTaukei) data passcode.
 
-    VAVELAB_PASSCODE_OLD=... VAVELAB_PASSCODE=... python3 scripts/rotate_fiji_passcode.py
+    python3 scripts/rotate_fiji_passcode.py          change to VAVELAB_PASSCODE
+    python3 scripts/rotate_fiji_passcode.py --keep   only refresh the sealed copy
+
+Run by .github/workflows/change-country-passcode.yml (country: fiji).
+VAVELAB_PASSCODE is the new passcode. The one it replaces comes from
+.github/fiji-passcode.sealed, a copy sealed with the random secret
+FIJI_PASSCODE_KEEPER_KEY, so nobody has to look it up or retype it.
+VAVELAB_PASSCODE_OLD, when set, is used instead.
 
 1. Every Fiji encrypted file under data/ that opens with the OLD passcode is
    re-encrypted with the NEW one (IVAV .enc blobs and base64 .enc.b64
@@ -32,6 +39,48 @@ from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 ROOT = Path(__file__).resolve().parents[1]
 MAGIC = b"IVAV"
 SKIP_PREFIXES = ("vanuatu-",)
+SEALED = ROOT / ".github" / "fiji-passcode.sealed"
+SEALED_AAD = b"vavelab-fiji-passcode-keeper-v1"
+PROBE = ROOT / "data" / "itaukei-master-aggregates.json.enc"
+
+
+def keeper() -> AESGCM | None:
+    raw = os.environ.get("FIJI_PASSCODE_KEEPER_KEY", "")
+    return AESGCM(hashlib.sha256(raw.encode()).digest()) if len(raw) >= 40 else None
+
+
+def read_kept() -> str:
+    k = keeper()
+    if not k or not SEALED.exists():
+        return ""
+    raw = base64.b64decode(SEALED.read_text())
+    try:
+        return k.decrypt(raw[:12], raw[12:], SEALED_AAD).decode("utf-8")
+    except Exception:
+        return ""
+
+
+def keep(pw: str) -> None:
+    """Seal the passcode that opens the data now, ready for the next change."""
+    if opens(PROBE.read_bytes(), pw) is None:
+        sys.exit("This passcode does not open the Fiji data, so it was not kept")
+    if read_kept() == pw:
+        print("sealed copy: unchanged")
+        return
+    k = keeper()
+    if not k:
+        sys.exit("FIJI_PASSCODE_KEEPER_KEY secret is missing")
+    iv = os.urandom(12)
+    SEALED.write_text(base64.b64encode(iv + k.encrypt(iv, pw.encode("utf-8"), SEALED_AAD)).decode() + "\n")
+    print("sealed copy: updated")
+
+
+def fiji_files() -> list[Path]:
+    """Encrypted files the Fiji dashboard and Admin read."""
+    names = set()
+    for js in ("demo-gate.js", "db-gate.js"):
+        names |= set(re.findall(r"'(data/[^']+\.enc)'", (ROOT / "js" / js).read_text()))
+    return [ROOT / n for n in sorted(names) if (ROOT / n).exists()]
 
 
 def key(pw: str, salt: bytes) -> bytes:
@@ -54,12 +103,22 @@ def seal(plain: bytes, pw: str) -> bytes:
 
 
 def main() -> int:
-    old = os.environ.get("VAVELAB_PASSCODE_OLD", "")
     new = os.environ.get("VAVELAB_PASSCODE", "")
+    if sys.argv[1:] == ["--keep"]:
+        keep(new)
+        return 0
     if len(new) < 12:
-        sys.exit("VAVELAB_PASSCODE (new) is missing or shorter than 12 characters")
-    if not old or old == new:
-        sys.exit("VAVELAB_PASSCODE_OLD must be set and differ from the new passcode")
+        sys.exit("VAVELAB_PASSCODE is missing or shorter than 12 characters. Nothing was changed.")
+    # The unlock box trims spaces, so a passcode saved with one could never be typed.
+    if new != new.strip() or not new.isascii() or not new.isprintable():
+        sys.exit("VAVELAB_PASSCODE starts or ends with a space or line break, or has an accented or "
+                 "special letter. Save it again with plain letters, numbers and symbols. Nothing was changed.")
+    old = os.environ.get("VAVELAB_PASSCODE_OLD", "") or read_kept()
+    if old == new:
+        sys.exit("VAVELAB_PASSCODE still holds the current passcode. Save a new one first. Nothing was changed.")
+    if opens(PROBE.read_bytes(), old) is None and opens(PROBE.read_bytes(), new) is None:
+        sys.exit("The current passcode is not available, so the data cannot be unlocked. Nothing was changed.")
+    before = [f for f in fiji_files() if opens(f.read_bytes(), old) or opens(f.read_bytes(), new)]
 
     rotated = already = 0
     for f in sorted((ROOT / "data").rglob("*")):
@@ -109,6 +168,12 @@ def main() -> int:
         sys.exit("VERIFIER_HASH_HEX not found in js/db-gate.js")
     gate.write_text(text2)
 
+    missed = [f.name for f in before if opens(f.read_bytes(), new) is None]
+    if missed:
+        sys.exit("These files do not open with the new passcode: " + ", ".join(missed))
+    if read_kept() or keeper():
+        keep(new)
+    print(f"checked {len(before)} dashboard file(s): all open with the new passcode")
     print(f"rotated {rotated} file(s); {already} already on the new passcode")
     return 0
 
