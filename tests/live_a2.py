@@ -72,7 +72,8 @@ def one(b, c):
       const cc = {}; document.querySelectorAll('[data-a2t-cc]').forEach(e => { const w = e.closest('.db-kpi').getBoundingClientRect();
         const q = [...e.querySelectorAll('.a2t-pill')];
         cc[e.dataset.a2tCc] = { t: q.map(x => x.textContent), h: q.map(x => x.title).join(', '), ok: q.every(x => { const r = x.getBoundingClientRect(); return r.left >= w.left && r.right <= w.right && r.bottom <= w.bottom && x.scrollWidth <= x.clientWidth + 1; }) }; });
-      return { t, cc, k: k ? Number(k.textContent.replace(/,/g, '')) : null, m: b1('masters'), p: b1('phd'), s: s && s.map(x => [x['Scholar ID'], x['Medical Doctor']]), rows: p && p.rows.map(x => [x.sid, x.roles || [], !!x.cur, !!x.hide, String(x.country || '').trim(), parseInt(x.start || x.end, 10) || 0]) }; }""", data)
+      const tops = [...document.querySelectorAll('.a2t--pos')].every(r => new Set([...r.querySelectorAll('.a2t-cur b')].map(e => Math.round(e.getBoundingClientRect().top))).size === 1);
+      return { t, cc, tops, k: k ? Number(k.textContent.replace(/,/g, '')) : null, m: b1('masters'), p: b1('phd'), s: s && s.map(x => [x['Scholar ID'], x['Medical Doctor']]), rows: p && p.rows.map(x => [x.sid, x.roles || [], !!x.cur, !!x.hide, String(x.country || '').trim(), parseInt(x.start || x.end, 10) || 0]) }; }""", data)
     t = r["t"]
     if not ok and r["rows"] == []:
         print(f"NOTE {c}: no positions recorded yet, so ranks show dashes", flush=True)
@@ -87,6 +88,7 @@ def one(b, c):
         check(f"{c}: scholar records readable", False)
     check(f"{c}: degrees match Panel B1", r["m"] is not None and t.get("masters") == r["m"] and t.get("phd") == r["p"])
     check(f"{c}: degree card = Master's + PhDs", r["k"] is not None and r["k"] == t.get("masters", 0) + t.get("phd", 0))
+    check(f"{c}: Current numbers level across each row", r["tops"])
     if r["rows"] is not None:
         bad = [k for k in ROLES
                if t.get(k) != len({s for s, ro, _, h, *_x in r["rows"] if k in ro and not h})
