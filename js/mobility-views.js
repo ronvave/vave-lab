@@ -122,7 +122,7 @@ body.is-embed-fullscreen .mv-flow { max-height:calc(100vh - 260px); }
 .mv-grid-wrap--ax .mv-ban__t { font-size:14px; }
 .mv-ax { position:absolute; box-sizing:border-box; pointer-events:none; }
 .mv-ax--pill { height:46px; background:#0c3b78; border-radius:10px 10px 0 0; color:#fff; display:flex; align-items:center; justify-content:center; gap:10px; font-weight:700; font-size:17px; line-height:1; box-shadow:0 2px 6px rgba(0,0,0,.18); }
-.mv-ax--pill svg { width:22px; height:22px; fill:#fff; }
+.mv-ax--pill svg, .mv-ax--box svg { width:22px; height:22px; fill:#fff; }
 .mv-ax--tbr, .mv-ax--ttk, .mv-ax--lbr, .mv-ax--ltk { display:none; }
 .mv-ax--tbr { height:10px; border:2.5px solid #0c3b78; border-bottom:0; border-radius:8px 8px 0 0; }
 .mv-ax--ttk { width:2.5px; height:7px; background:#0c3b78; }
@@ -304,13 +304,12 @@ body.is-embed-fullscreen .mv-grid th, body.is-embed-fullscreen .mv-grid td { pad
       f.style.left = (r.left - base) + 'px'; f.style.width = r.width + 'px';
     });
   }
-  const ICON_SCROLL = '<svg viewBox="0 0 32 24" width="30" height="23" aria-hidden="true"><rect x="4" y="6" width="22" height="10" rx="2" fill="#fff"/><circle cx="4.5" cy="11" r="4" fill="#fff" stroke="#0c3b78" stroke-width="1.4"/><circle cx="26" cy="11" r="4" fill="#fff" stroke="#0c3b78" stroke-width="1.4"/><circle cx="15" cy="15" r="3.4" fill="#e8b830"/><path d="M13 17l-1.5 5 3.5-2 3.5 2-1.5-5z" fill="#e8b830"/></svg>';
   function addAxes(wrap) {
     wrap.classList.add('mv-grid-wrap--ax');
     wrap.insertAdjacentHTML('beforeend',
       '<div class="mv-ax mv-ax--pill" aria-hidden="true">' + ICON_CAP + '<span>PhD destination (columns)</span></div>' +
       '<div class="mv-ax mv-ax--tbr" aria-hidden="true"></div><div class="mv-ax mv-ax--ttk" aria-hidden="true"></div>' +
-      '<div class="mv-ax mv-ax--box" aria-hidden="true">' + ICON_SCROLL + '<span>Master’s<br>(rows)</span></div>' +
+      '<div class="mv-ax mv-ax--box" aria-hidden="true">' + ICON_CAP + '<span>Master’s<br>(rows)</span></div>' +
       '<div class="mv-ax mv-ax--lbr" aria-hidden="true"></div><div class="mv-ax mv-ax--ltk" aria-hidden="true"></div>');
   }
   function placeAxes(wrap, t) {
