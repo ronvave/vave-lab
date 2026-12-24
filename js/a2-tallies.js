@@ -29,7 +29,7 @@
       ['blue', 'i-cap', 'masters', 'Master\u2019s completed'],
       ['purple', 'i-cap', 'phd', 'PhDs completed']] },
     { h: 'Academic rank (ever held)', cls: 'a2t--pos', c: [
-      ['teal', 'i-book', 'asstlec', '<span class="a2t-tight">Assistant Lecturers</span> and Tutors'],
+      ['teal', 'i-book', 'asstlec', 'Assistant Lecturers and Tutors'],
       ['rust', 'i-book', 'lec', 'Lecturers'],
       ['olive', 'i-book', 'senlec', 'Senior Lecturers'],
       ['amber', 'i-book', 'asst', 'Assistant Professors'],

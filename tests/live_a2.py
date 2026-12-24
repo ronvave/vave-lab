@@ -95,6 +95,7 @@ def one(b, c):
         page.set_viewport_size({"width": 1440, "height": 1900})
         page.wait_for_timeout(500)
         seal(page.locator(".db-section--itaukei").first.screenshot(), f"a2out/{c}.bin")
+        seal(page.locator(".db-section--overview").first.screenshot(), f"a2out/{c}-a1.bin")
     page.close()
 
 
