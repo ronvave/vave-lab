@@ -76,6 +76,8 @@
     }).catch(function (e) { loading = null; throw e; });
     return loading;
   }
+  // Shared with js/a2-tallies.js so Panel A2 counts the same snapshot.
+  window.VaveCountryPositions = { load: load };
 
   // ---------------------------------------------------------------- cards
   function years(r) {
