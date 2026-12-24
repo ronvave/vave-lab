@@ -5,6 +5,8 @@
  *   scholars, medical doctors  scholars on this dashboard's roster
  *   Master's, PhDs             completed degrees, copied from the Panel B1
  *                              totals so the two panels always agree
+ *   degrees (top row card)     Master's + PhDs, so the card equals the sum of
+ *                              the two tiles beneath it
  *   ranks and leadership       unique scholars per role in the Positions
  *                              snapshot, same rules as "University careers":
  *                              ever held, with current holders in the strip
@@ -84,12 +86,15 @@
     set('md', Object.keys(md).length);
   }
 
+  var deg = {};
   function degrees() {
     [['masters', 'masters'], ['phd', 'phd']].forEach(function (p) {
       var src = document.querySelector('[data-b2-kpi="' + p[0] + '"]'); if (!src) return;
       var copy = function () {
         var t = src.textContent.trim();
-        if (/^[\d,]+$/.test(t)) set(p[1], Number(t.replace(/,/g, '')));
+        if (!/^[\d,]+$/.test(t)) return;
+        set(p[1], deg[p[1]] = Number(t.replace(/,/g, '')));
+        if ('masters' in deg && 'phd' in deg) set('degrees', deg.masters + deg.phd);
       };
       copy();
       new MutationObserver(copy).observe(src, { childList: true, characterData: true, subtree: true });

@@ -56,7 +56,7 @@ def one(b, c):
     page.wait_for_selector(".demo-gate-shell", timeout=30000)
     page.keyboard.press("Control+Alt+d")
     try:
-        page.wait_for_function("window.__masterHydrated && document.querySelectorAll('[data-a2t]').length === 28 && ![...document.querySelectorAll('[data-a2t]')].some(e => e.textContent.trim() === '\u2014')", timeout=60000)
+        page.wait_for_function("window.__masterHydrated && document.querySelectorAll('[data-a2t]').length >= 28 && ![...document.querySelectorAll('[data-a2t]')].some(e => e.textContent.trim() === '\u2014')", timeout=60000)
         ok = True
     except Exception:
         ok = False
@@ -66,7 +66,8 @@ def one(b, c):
       const b1 = k => { const e = document.querySelector('[data-b2-kpi="' + k + '"]'); return e ? Number(e.textContent.replace(/,/g, '')) : null; };
       const s = await g.fetchJson('data/' + d + '-master-scholars.json').catch(() => null);
       const p = await g.fetchJson('data/' + d + '-master-positions.json').catch(() => null);
-      return { t, m: b1('masters'), p: b1('phd'), s: s && s.map(x => [x['Scholar ID'], x['Medical Doctor']]), rows: p && p.rows.map(x => [x.sid, x.roles || [], !!x.cur, !!x.hide]) }; }""", data)
+      const k = document.querySelector('[data-a2t="degrees"], [data-kpi="it-theses"]');
+      return { t, k: k ? Number(k.textContent.replace(/,/g, '')) : null, m: b1('masters'), p: b1('phd'), s: s && s.map(x => [x['Scholar ID'], x['Medical Doctor']]), rows: p && p.rows.map(x => [x.sid, x.roles || [], !!x.cur, !!x.hide]) }; }""", data)
     t = r["t"]
     if not ok and r["rows"] == []:
         print(f"NOTE {c}: no positions recorded yet, so ranks show dashes", flush=True)
@@ -80,6 +81,7 @@ def one(b, c):
     else:
         check(f"{c}: scholar records readable", False)
     check(f"{c}: degrees match Panel B1", r["m"] is not None and t.get("masters") == r["m"] and t.get("phd") == r["p"])
+    check(f"{c}: degree card = Master's + PhDs", r["k"] is not None and r["k"] == t.get("masters", 0) + t.get("phd", 0))
     if r["rows"] is not None:
         bad = [k for k in ROLES
                if t.get(k) != len({s for s, ro, _, h in r["rows"] if k in ro and not h})
