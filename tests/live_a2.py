@@ -60,7 +60,6 @@ def one(b, c):
         ok = True
     except Exception:
         ok = False
-    check(f"{c}: every A2 number filled in", ok)
     page.wait_for_timeout(2500)
     r = page.evaluate("""async (d) => { const g = window.dbGate || window.demoGate;
       const t = {}; document.querySelectorAll('[data-a2t]').forEach(e => t[e.dataset.a2t] = Number(e.textContent.replace(/,/g, '')));
@@ -69,6 +68,11 @@ def one(b, c):
       const p = await g.fetchJson('data/' + d + '-master-positions.json').catch(() => null);
       return { t, m: b1('masters'), p: b1('phd'), s: s && s.map(x => [x['Scholar ID'], x['Medical Doctor']]), rows: p && p.rows.map(x => [x.sid, x.roles || [], !!x.cur, !!x.hide]) }; }""", data)
     t = r["t"]
+    if not ok and r["rows"] == []:
+        print(f"NOTE {c}: no positions recorded yet, so ranks show dashes", flush=True)
+        r["rows"] = None
+    else:
+        check(f"{c}: every A2 number filled in", ok)
     if r["s"] is not None:
         check(f"{c}: scholars", t.get("scholars") == len({x[0] for x in r["s"] if x[0]}))
         yes = lambda v: str(v).strip().lower() in ("true", "yes", "y", "1", "x")
@@ -81,7 +85,7 @@ def one(b, c):
                if t.get(k) != len({s for s, ro, _, h in r["rows"] if k in ro and not h})
                or t.get(k + ":cur") != len({s for s, ro, cu, h in r["rows"] if k in ro and cu and not h})]
         check(f"{c}: 12 ranks and roles, ever and current", not bad)
-    else:
+    elif ok:
         check(f"{c}: position records readable", False)
     if os.environ.get("A2_PUBKEY"):
         page.add_style_tag(content="header.site-header,.site-header,.nav,.demo-gate-controls{visibility:hidden!important}")
