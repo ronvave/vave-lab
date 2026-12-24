@@ -10,6 +10,9 @@
  *   ranks and leadership       unique scholars per role in the Positions
  *                              snapshot, same rules as "University careers":
  *                              ever held, with current holders in the strip
+ *   country pills              current holders by country of the position. Each
+ *                              person counts once per role, under their latest
+ *                              current position, so pills add up to "Current"
  * Every number shows a dash until its data has loaded.
  *
  * Configured from its own <script> tag:
@@ -51,7 +54,7 @@
       '<div class="db-kpi__icon" aria-hidden="true">' + icon + '</div>' +
       '<div class="db-kpi__body"><div class="db-kpi__num" data-a2t="' + c[2] + '">\u2014</div>' +
       '<div class="db-kpi__label' + one + '">' + c[3] + '</div></div>' +
-      (pos ? '<div class="a2t-cur"><b data-a2t="' + c[2] + ':cur">\u2014</b><span>Current</span></div>' : '') + '</div>';
+      (pos ? '<div class="a2t-cur"><b data-a2t="' + c[2] + ':cur">\u2014</b><span class="a2t-cur__l">Current</span><div class="a2t-cc" data-a2t-cc="' + c[2] + '"></div></div>' : '') + '</div>';
   }
 
   function build() {
@@ -101,6 +104,63 @@
     });
   }
 
+  // One fixed colour per country on every dashboard; any other country is grey.
+  var PILL = {
+    FJI: '#0a6fa8', NZL: '#222222', AUS: '#00703c', USA: '#b8142b', GBR: '#2b2f86', GUM: '#7b2fa0',
+    FSM: '#0f766e', PNG: '#944600', WSM: '#b0186a', TON: '#7a1f1f', SLB: '#4d6b12', VUT: '#7a5c00',
+    COK: '#4a5a9e', ASM: '#6b4a3a', PLW: '#0b7285', CAN: '#c2410c', JPN: '#a13d5c'
+  };
+  var GREY = '#56606b';
+
+  function pill(text, title, bg) {
+    var e = document.createElement('span');
+    e.className = 'a2t-pill'; e.textContent = text; e.title = title; e.style.background = bg;
+    return e;
+  }
+
+  // byP: scholar -> their latest current position in this role
+  function pills(k, byP, code) {
+    var n = {}, name = {};
+    Object.keys(byP).forEach(function (sid) {
+      var c = String(byP[sid].country || '').trim();
+      var id = !c ? 'N/R' : (code(c) || c.slice(0, 3).toUpperCase());
+      n[id] = (n[id] || 0) + 1; name[id] = name[id] || c || 'Country not recorded';
+    });
+    var L = Object.keys(n).sort(function (a, b) { return n[b] - n[a] || a.localeCompare(b); });
+    var top = L.length > 4 ? L.slice(0, 3) : L, rest = L.slice(top.length);
+    document.querySelectorAll('[data-a2t-cc="' + k + '"]').forEach(function (box) {
+      box.textContent = '';
+      box.classList.toggle('a2t-cc--four', L.length > 3);
+      top.forEach(function (id) { box.appendChild(pill(id + ': ' + n[id], name[id] + ': ' + n[id], PILL[id] || GREY)); });
+      if (rest.length) box.appendChild(pill('+' + rest.length + ' more', rest.map(function (id) { return name[id] + ': ' + n[id]; }).join(', '), GREY));
+    });
+  }
+
+  // Cream strips side by side share the tallest one's height.
+  function level() {
+    document.querySelectorAll('.a2t--pos').forEach(function (row) {
+      var S = [].slice.call(row.querySelectorAll('.a2t-cur')), by = {};
+      S.forEach(function (e) { e.style.minHeight = ''; });
+      S.forEach(function (e) {
+        var y = Math.round(e.parentNode.getBoundingClientRect().top);
+        (by[y] = by[y] || []).push(e);
+      });
+      Object.keys(by).map(function (y) {
+        return [by[y], Math.max.apply(null, by[y].map(function (e) { return e.offsetHeight; }))];
+      }).forEach(function (g) { if (g[1]) g[0].forEach(function (e) { e.style.minHeight = g[1] + 'px'; }); });
+    });
+  }
+  function watch() {
+    level();
+    if (!window.ResizeObserver) { window.addEventListener('resize', level); return; }
+    var w = 0, row = document.querySelector('.a2t--pos'); if (!row) return;
+    new ResizeObserver(function () {
+      if (row.clientWidth !== w) { w = row.clientWidth; requestAnimationFrame(level); }
+    }).observe(row);
+  }
+
+  function year(r) { return parseInt(r.start || r.end, 10) || 0; }
+
   function positions() {
     var CP = window.VaveCountryPositions; if (!CP) return;
     CP.load().then(function (P) {
@@ -110,15 +170,19 @@
         if (r.hide) return;
         (r.roles || []).forEach(function (k) {
           (ever[k] = ever[k] || {})[r.sid] = 1;
-          if (r.cur) (cur[k] = cur[k] || {})[r.sid] = 1;
+          if (!r.cur) return;
+          var C = cur[k] = cur[k] || {}, o = C[r.sid];
+          if (!o || year(r) > year(o)) C[r.sid] = r;
         });
       });
       ROWS.slice(1).forEach(function (row) {
         row.c.forEach(function (c) {
           set(c[2], Object.keys(ever[c[2]] || {}).length);
           set(c[2] + ':cur', Object.keys(cur[c[2]] || {}).length);
+          pills(c[2], cur[c[2]] || {}, CP.code || function () { return ''; });
         });
       });
+      watch();
     }).catch(function () { /* dashes stay */ });
   }
 

@@ -4,7 +4,7 @@ Logs in with the saved passcode, waits for the numbers, then recounts them here
 from the same records. Prints PASS/FAIL only (the job log is public). When
 A2_PUBKEY is set, a picture of Panel A2 is saved encrypted to that key.
 """
-import os, sys, time
+import os, re, sys, time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -25,6 +25,8 @@ C = {
     "vanuatu": ("vanuatu", "vanuatu", "VAVELAB_VANUATU_PASSCODE"),
 }
 ROLES = "asstlec lec senlec asst assoc prof head assocdean dean pvc vc chancellor".split()
+# names that share one country code
+SAME = {"Aotearoa New Zealand": "New Zealand", "United States of America": "United States", "USA": "United States", "Hawaii": "United States", "Hawaiʻi": "United States", "Micronesia": "Federated States of Micronesia", "FSM": "Federated States of Micronesia"}
 failed = []
 
 
@@ -67,7 +69,10 @@ def one(b, c):
       const s = await g.fetchJson('data/' + d + '-master-scholars.json').catch(() => null);
       const p = await g.fetchJson('data/' + d + '-master-positions.json').catch(() => null);
       const k = document.querySelector('[data-a2t="degrees"], [data-kpi="it-theses"]');
-      return { t, k: k ? Number(k.textContent.replace(/,/g, '')) : null, m: b1('masters'), p: b1('phd'), s: s && s.map(x => [x['Scholar ID'], x['Medical Doctor']]), rows: p && p.rows.map(x => [x.sid, x.roles || [], !!x.cur, !!x.hide]) }; }""", data)
+      const cc = {}; document.querySelectorAll('[data-a2t-cc]').forEach(e => { const w = e.closest('.db-kpi').getBoundingClientRect();
+        const q = [...e.querySelectorAll('.a2t-pill')];
+        cc[e.dataset.a2tCc] = { t: q.map(x => x.textContent), h: q.map(x => x.title).join(', '), ok: q.every(x => { const r = x.getBoundingClientRect(); return r.left >= w.left && r.right <= w.right && r.bottom <= w.bottom && x.scrollWidth <= x.clientWidth + 1; }) }; });
+      return { t, cc, k: k ? Number(k.textContent.replace(/,/g, '')) : null, m: b1('masters'), p: b1('phd'), s: s && s.map(x => [x['Scholar ID'], x['Medical Doctor']]), rows: p && p.rows.map(x => [x.sid, x.roles || [], !!x.cur, !!x.hide, String(x.country || '').trim(), parseInt(x.start || x.end, 10) || 0]) }; }""", data)
     t = r["t"]
     if not ok and r["rows"] == []:
         print(f"NOTE {c}: no positions recorded yet, so ranks show dashes", flush=True)
@@ -84,9 +89,27 @@ def one(b, c):
     check(f"{c}: degree card = Master's + PhDs", r["k"] is not None and r["k"] == t.get("masters", 0) + t.get("phd", 0))
     if r["rows"] is not None:
         bad = [k for k in ROLES
-               if t.get(k) != len({s for s, ro, _, h in r["rows"] if k in ro and not h})
-               or t.get(k + ":cur") != len({s for s, ro, cu, h in r["rows"] if k in ro and cu and not h})]
+               if t.get(k) != len({s for s, ro, _, h, *_x in r["rows"] if k in ro and not h})
+               or t.get(k + ":cur") != len({s for s, ro, cu, h, *_x in r["rows"] if k in ro and cu and not h})]
         check(f"{c}: 12 ranks and roles, ever and current", not bad)
+        wrong = []
+        for k in ROLES:
+            last = {}
+            for s, ro, cu, h, co, y in r["rows"]:
+                if k in ro and cu and not h and (s not in last or y > last[s][1]):
+                    last[s] = (re.sub(r"(?i)^guam\s*/\s*united states$", "Guam", co), y)
+            want = {}
+            for co, _y in last.values():
+                co = SAME.get(co, co) or "Country not recorded"
+                want[co] = want.get(co, 0) + 1
+            got = {}
+            for co, n in re.findall(r"(?:^|, )(.+?): (\d+)", r["cc"].get(k, {}).get("h", "")):
+                co = SAME.get(co, co)
+                got[co] = got.get(co, 0) + int(n)
+            if got != want:
+                wrong.append(k)
+        check(f"{c}: country pills match the records and add up to Current", not wrong)
+        check(f"{c}: country pills fit inside their cards", len(r["cc"]) == 12 and all(v["ok"] for v in r["cc"].values()))
     elif ok:
         check(f"{c}: position records readable", False)
     if os.environ.get("A2_PUBKEY"):
