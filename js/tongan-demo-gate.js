@@ -282,19 +282,45 @@
   function clearCollabPass() {
     try { sessionStorage.removeItem(COLLAB_PASS_KEY); } catch (e) {}
   }
-  async function passcodeOpens(passcode) {
-    if (!passcode) return false;
+  // Download the check file, retrying so a brief connection problem or a
+  // site update in progress is never mistaken for a wrong passcode.
+  async function fetchProbe() {
+    var waits = [0, 700, 1500, 3000];
+    for (var i = 0; i < waits.length; i++) {
+      if (waits[i]) await new Promise(function (r) { setTimeout(r, waits[i]); });
+      try {
+        var res = await fetch(bust(PROBE_ENC), { cache: 'no-store' });
+        if (res.ok) return parseBlob(await res.arrayBuffer());
+      } catch (e) {}
+    }
+    return null;
+  }
+  // 'yes' = opens the data, 'no' = really the wrong passcode,
+  // 'unknown' = the check file could not be downloaded.
+  async function checkPasscode(passcode) {
+    if (!passcode) return 'no';
+    var parts = await fetchProbe();
+    if (!parts) return 'unknown';
     try {
-      var res = await fetch(bust(PROBE_ENC), { cache: 'no-store' });
-      if (!res.ok) return false;
-      var parts = parseBlob(await res.arrayBuffer());
       var key = await deriveAesKey(passcode, parts.salt);
       await crypto.subtle.decrypt({ name: 'AES-GCM', iv: parts.iv }, key, parts.ct);
       keyBySaltHex[bytesToHex(parts.salt)] = key;
-      return true;
+      return 'yes';
     } catch (e) {
-      return false;
+      return 'no';
     }
+  }
+  // Passcodes are plain characters only, so undo what copy-paste and smart
+  // punctuation add: invisible characters, curly quotes and long dashes.
+  function cleanTyped(text) {
+    return String(text)
+      .replace(/[\u200B-\u200F\u2060\uFEFF\u00AD]/g, '')
+      .replace(/[\u2018\u2019]/g, "'")
+      .replace(/[\u201C\u201D]/g, '"')
+      .replace(/[\u2013\u2014]/g, '-')
+      .replace(/\u2026/g, '...')
+      .replace(/\u00A0/g, ' ')
+      .trim();
   }
   async function importAesRaw(bytes) {
     return crypto.subtle.importKey('raw', bytes, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
@@ -534,7 +560,7 @@
       var button = form.querySelector('button[type="submit"]');
       if (button) button.disabled = true;
       if (error) error.textContent = COLLAB_WRAP ? '' : 'Collaborator access is not set up yet.';
-      var pass = await unwrapCollaborator(input.value);
+      var pass = (await unwrapCollaborator(input.value)) || (await unwrapCollaborator(cleanTyped(input.value)));
       if (button) button.disabled = false;
       if (!pass) {
         if (error && COLLAB_WRAP) error.textContent = 'Incorrect password. Please try again.';
@@ -599,8 +625,13 @@
   async function promptAdminUnlock() {
     var entered = window.prompt('Admin passcode:');
     if (entered === null) return;
-    entered = String(entered).trim();
-    if (!(await passcodeOpens(entered))) {
+    entered = cleanTyped(entered);
+    var result = await checkPasscode(entered);
+    if (result === 'unknown') {
+      showToast('Could not check the passcode because the site did not respond. Your passcode may be fine. Try again in a minute.', true);
+      return;
+    }
+    if (result !== 'yes') {
       showToast('Wrong passcode.', true);
       return;
     }
@@ -889,9 +920,18 @@
 
     // Dev mode wins over everything (needs the passcode typed on this device).
     var storedPass = isDevMarked() ? readStoredPass() : '';
-    if (storedPass && !(await passcodeOpens(storedPass))) {
-      clearStoredPass();
-      storedPass = '';
+    // Forget the saved passcode only when it is really wrong, never because
+    // the site could not be reached.
+    if (storedPass) {
+      var storedCheck = await checkPasscode(storedPass);
+      if (storedCheck === 'unknown') {
+        renderPublicShell('The site did not respond, so the dashboard could not be opened. Your passcode is still saved on this device. Refresh the page in a minute.');
+        return;
+      }
+      if (storedCheck === 'no') {
+        clearStoredPass();
+        storedPass = '';
+      }
     }
     if (isDevMarked() && storedPass) {
       mode = 'dev';
@@ -906,9 +946,16 @@
 
     // Collaborator password access lasts for the current browser tab.
     var collabPass = readCollabPass();
-    if (collabPass && !(await passcodeOpens(collabPass))) {
-      clearCollabPass();
-      collabPass = '';
+    if (collabPass) {
+      var collabCheck = await checkPasscode(collabPass);
+      if (collabCheck === 'unknown') {
+        renderPublicShell('The site did not respond, so the dashboard could not be opened. You are still signed in on this tab. Refresh the page in a minute.');
+        return;
+      }
+      if (collabCheck === 'no') {
+        clearCollabPass();
+        collabPass = '';
+      }
     }
     if (collabPass) {
       mode = 'collaborator';
@@ -941,7 +988,12 @@
     }
 
     // A link made before the last passcode change no longer opens.
-    if (!(await passcodeOpens(verified.passcode))) {
+    var linkCheck = await checkPasscode(verified.passcode);
+    if (linkCheck === 'unknown') {
+      renderPublicShell('The site did not respond, so the dashboard could not be opened. Refresh the page in a minute.');
+      return;
+    }
+    if (linkCheck !== 'yes') {
       renderPublicShell('This demo link has ended.');
       return;
     }

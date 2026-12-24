@@ -1,4 +1,6 @@
-"""Log in to the LIVE Fiji dashboard with the saved passcode, then hard refresh.
+"""Log in to a LIVE country dashboard with the saved passcode, then hard refresh.
+
+COUNTRY is fiji or tongan. Where a collaborator password is saved, it is tested too.
 
 Prints PASS/FAIL only (the job log is public): no passcode, no page content.
 """
@@ -10,10 +12,15 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts" / "country_kit"))
 from v2_crypto import opens  # noqa: E402
 
-PW = os.environ["VAVELAB_PASSCODE"]
+COUNTRY = os.environ.get("COUNTRY", "fiji")
+PW = os.environ["PASSCODE"]
+COLLAB = os.environ.get("COLLABORATOR", "")
+PAGE, PROBE, FILES = {
+    "fiji": ("itaukei", "data/last-master-sync.json.enc", ["data/itaukei-master-aggregates.json.enc", "data/itaukei-master-scholars.json.enc"]),
+    "tongan": ("tongan", "data/tongan-last-sync.json.enc", ["data/tongan-master-aggregates.json.enc", "data/tongan-master-scholars.json.enc"]),
+}[COUNTRY]
 BASE = "https://ronvave.github.io/vave-lab/"
-URL = BASE + "itaukei-research-database-master.html"
-PROBE = "data/last-master-sync.json.enc"
+URL = BASE + PAGE + "-research-database-master.html"
 failed = []
 
 
@@ -36,7 +43,7 @@ def unlock(page):
     page.keyboard.press("Control+Alt+d")
 
 
-for f in (PROBE, "data/itaukei-master-aggregates.json.enc", "data/itaukei-master-scholars.json.enc"):
+for f in [PROBE] + FILES:
     blob = urllib.request.urlopen(f"{BASE}{f}?t={time.time()}").read()
     check(f"saved passcode opens live {f}", opens(blob, PW) is not None)
 
@@ -62,5 +69,20 @@ with sync_playwright() as p:
     ctx.unroute("**/" + PROBE + "*")
     page.reload(wait_until="domcontentloaded")
     check("passcode is not forgotten after a connection problem", loaded(page))
+    if COLLAB:
+        ctx = b.new_context()
+        page = ctx.new_page()
+        page.goto(URL, wait_until="domcontentloaded")
+        box = page.locator(".demo-gate-shell input")
+        box.fill(COLLAB)
+        box.press("Enter")
+        page.wait_for_timeout(2500)
+        check("collaborator password opens the dashboard", loaded(page))
+        ctx.route("**/" + PROBE + "*", lambda r: r.abort())
+        page.reload(wait_until="domcontentloaded")
+        page.wait_for_timeout(15000)
+        ctx.unroute("**/" + PROBE + "*")
+        page.reload(wait_until="domcontentloaded")
+        check("collaborator stays signed in after a connection problem", loaded(page))
     b.close()
 sys.exit(1 if failed else 0)
