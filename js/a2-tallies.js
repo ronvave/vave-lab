@@ -104,17 +104,35 @@
     });
   }
 
-  // One fixed colour per country on every dashboard; any other country is grey.
+  // One fixed colour per country on every dashboard, as [background, lettering];
+  // any other country is grey. USA and China are near-identical reds by choice,
+  // so China keeps yellow lettering to tell them apart.
   var PILL = {
-    FJI: '#0a6fa8', NZL: '#222222', AUS: '#00703c', USA: '#b8142b', GBR: '#2b2f86', GUM: '#7b2fa0',
-    FSM: '#0f766e', PNG: '#944600', WSM: '#b0186a', TON: '#7a1f1f', SLB: '#4d6b12', VUT: '#7a5c00',
-    COK: '#4a5a9e', ASM: '#6b4a3a', PLW: '#0b7285', CAN: '#c2410c', JPN: '#a13d5c'
+    FJI: ['#6adffc', '#06264a'],
+    NZL: ['#111111', '#ffffff'],
+    AUS: ['#ffd100', '#003d1c'],
+    USA: ['#db2616', '#ffffff'],
+    CHN: ['#ee1c25', '#ffff00'],
+    GBR: ['#1f3df5', '#ffffff'],
+    GUM: ['#a21cf0', '#ffffff'],
+    FSM: ['#00c9a7', '#06264a'],
+    PNG: ['#ff8a00', '#1a0d00'],
+    WSM: ['#ff3fa4', '#1f0012'],
+    TON: ['#8a0f45', '#ffffff'],
+    SLB: ['#008a2e', '#ffffff'],
+    VUT: ['#a8f000', '#142600'],
+    COK: ['#006d77', '#ffffff'],
+    ASM: ['#4a148c', '#ffffff'],
+    PLW: ['#0086d6', '#000000'],
+    CAN: ['#ffffff', '#c4001a'],
+    JPN: ['#ffb8d9', '#7a0030']
   };
-  var GREY = '#56606b';
+  var GREY = ['#56606b', '#ffffff'];
 
-  function pill(text, title, bg) {
+  function pill(text, title, c) {
     var e = document.createElement('span');
-    e.className = 'a2t-pill'; e.textContent = text; e.title = title; e.style.background = bg;
+    e.className = 'a2t-pill'; e.textContent = text; e.title = title; e.style.background = c[0]; e.style.color = c[1];
+    if (c[0] === '#ffffff') e.style.boxShadow = 'inset 0 0 0 1.5px ' + c[1]; // white pill needs an outline
     return e;
   }
 
