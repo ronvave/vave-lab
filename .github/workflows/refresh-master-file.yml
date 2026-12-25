@@ -135,7 +135,7 @@ jobs:
           PGPASSWORD: ${{ secrets.SUPABASE_FIJI_READER_PASSWORD }}
           PGSSLMODE: verify-full
           PGSSLROOTCERT: scripts/supabase-root-ca.crt
-        run: python3 scripts/supabase_fiji_export.py "$RUNNER_TEMP/fiji"
+        run: python3 scripts/supabase_fiji_export.py "$RUNNER_TEMP/fiji" --share-codes
 
       # With the Sheet source the Admin page writes these two files itself.
       - name: Rebuild photos, links and research insights from Supabase
@@ -168,9 +168,13 @@ jobs:
           # profile token in the same refresh that introduces the scholar.
           # Tokens for IDs no longer in the Indigenous scholar roster are
           # removed so excluded records cannot retain live profile links.
+          # With the Supabase source, a new scholar gets the code already saved
+          # in the database, which is the one the update forms check.
+          CODES=()
+          if [ "$FIJI_SOURCE" = "supabase" ]; then CODES=(--codes="$RUNNER_TEMP/fiji/share_codes.json"); fi
           python3 scripts/sync_scholar_share_tokens.py \
             --scholars=data/itaukei-master-scholars.json \
-            --data-dir=data
+            --data-dir=data "${CODES[@]}"
 
       - name: Reconcile against Master-file Dashboard sheet
         env:

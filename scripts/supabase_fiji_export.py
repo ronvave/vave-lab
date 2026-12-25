@@ -13,6 +13,9 @@ Two versions are written:
 source.json holds the date a Fiji record was last changed, for Regional's
 "Latest update". web_profile.json holds the photos, links and research insights saved in the
 Admin; scripts/fiji_web_profile.py turns it into the dashboard's files.
+With --share-codes, share_codes.json holds each scholar's profile Share code,
+so a new scholar's link uses the code the update forms check. It is private:
+never print it.
 """
 import base64
 import io
@@ -243,6 +246,10 @@ def web_profiles(cur):
     return rows
 
 
+def share_codes(cur):
+    return dict(cur.execute("SELECT scholar_id, lower(scholar_share_token) FROM fiji.scholar WHERE roster = 'core' AND scholar_share_token IS NOT NULL ORDER BY 1").fetchall())
+
+
 def build_tab(cur, tab):
     source, where, key, view = TABS[tab]
     columns = table(cur, "SELECT column_position, header, column_name, handling FROM fiji_archive.column_map WHERE tab = %s ORDER BY 1", (tab,))
@@ -303,7 +310,7 @@ def stored_tab(cur, tab):
     return [rows.get(i, []) for i in range(1, max(rows) + 1)]
 
 
-def main(out_dir):
+def main(out_dir, with_codes=False):
     corrected, original = {}, {}
     with psycopg.connect("", connect_timeout=20) as con:
         con.read_only = True
@@ -314,6 +321,7 @@ def main(out_dir):
             corrected[tab], original[tab] = build_tab(cur, tab)
         corrected["News"] = add_event_columns(cur, corrected["News"])
         profiles = web_profiles(cur)
+        codes = share_codes(cur) if with_codes else None
         last_change = cur.execute("SELECT changed_at FROM fiji.dashboard_last_change").fetchone()[0]
         if not last_change:
             raise SystemExit("Stopped: the date of the last change came back empty.")
@@ -339,10 +347,12 @@ def main(out_dir):
             name = tab.replace("/", "_").replace(">", "gt").replace(" ", "_")
             (target / f"{name}.json").write_text(json.dumps({"rows": rows}, ensure_ascii=False))
     (Path(out_dir) / "web_profile.json").write_text(json.dumps(profiles, ensure_ascii=False))
+    if with_codes:
+        (Path(out_dir) / "share_codes.json").write_text(json.dumps(codes))
     source = {"name": "Pacific Scholars Database (Supabase)", "modifiedTime": last_change.astimezone(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")}
     (Path(out_dir) / "source.json").write_text(json.dumps(source))
     print(f"Read {len(TABS)} tables plus the pathway list, coordinates and Dashboard totals.")
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(sys.argv[1], "--share-codes" in sys.argv[2:])

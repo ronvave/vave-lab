@@ -120,7 +120,11 @@ def main() -> int:
     parser.add_argument("--add-id", action="append", default=[])
     parser.add_argument("--no-prune", action="store_true")
     parser.add_argument("--data-dir", type=Path, default=Path("data"))
+    parser.add_argument("--codes", type=Path, help="Share codes saved in the database; new scholars use these")
     args = parser.parse_args()
+    if args.codes and not args.codes.exists():
+        raise SystemExit("The database share codes are missing")
+    codes = {sid: str(code).lower() for sid, code in load_json(args.codes, {}).items()} if args.codes else {}
 
     roster = set()
     if args.scholars.exists():
@@ -145,8 +149,21 @@ def main() -> int:
     for sid in sorted(roster):
         token = str(tokens.get(sid, "")).lower()
         if not HEX40_RE.fullmatch(token):
-            tokens[sid] = secrets.token_hex(20)
+            # The update forms check the database's code, so publish that one.
+            code = codes.get(sid, "")
+            if HEX40_RE.fullmatch(code) and code not in tokens.values():
+                tokens[sid] = code
+            else:
+                tokens[sid] = secrets.token_hex(20)
             new_ids.append(sid)
+    # Published codes are never replaced here, so links already sent keep
+    # working. The log is public: name the scholars only, never the codes.
+    if args.codes:
+        differ = sorted(sid for sid, token in tokens.items() if codes.get(sid) != token)
+        if differ:
+            print("::warning::Share code differs from the database for: " + ", ".join(differ))
+        else:
+            print("All published share codes match the database.")
 
     hex_digits = "0123456789abcdef"
     private_docs = {
