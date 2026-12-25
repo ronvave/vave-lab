@@ -24,13 +24,15 @@
   var me = document.currentScript;
   var ADJ = (me && me.dataset.adj) || '';
   var PEOPLE = (me && me.dataset.people) || ADJ;
+  // Long names (over 12 letters) take three lines so they stay inside the card.
+  var TITLE = ADJ.length > 12 ? ADJ.replace(/ (\S+)$/, ' <br>$1') : ADJ;
   var NB = '\u2011'; // non-breaking hyphen
   var ROWS = [
     { h: 'Scholars and degrees', cls: 'a2t--sum', c: [
-      ['pink', 'i-users', 'scholars', ADJ + ' scholars'],
-      ['teal', 'md', 'md', 'Medical Doctors'],
-      ['blue', 'i-cap', 'masters', 'Master\u2019s completed'],
-      ['purple', 'i-cap', 'phd', 'PhDs completed']] },
+      ['pink', 'i-users', 'scholars', TITLE + ' <br>scholars'],
+      ['teal', 'md', 'md', 'Medical <br>Doctors'],
+      ['blue', 'i-cap', 'masters', 'Master\u2019s <br>completed'],
+      ['purple', 'i-cap', 'phd', 'PhDs <br>completed']] },
     { h: 'Academic rank (ever held)', cls: 'a2t--pos', c: [
       ['teal', 'i-book', 'asstlec', 'Assistant <br>Lecturers and <br>Tutors'],
       ['rust', 'i-book', 'lec', 'Lecturers'],

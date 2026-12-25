@@ -52,14 +52,16 @@
 .tph-panel.db-section--itaukei .a2t .db-kpi__num { font-weight: 900; font-size: 2.2rem; line-height: 1; text-shadow: 0 2px 3px rgba(0,0,0,.35); }
 .tph-panel.db-section--itaukei .a2t .db-kpi__label { color: #fff; font-weight: 700; max-width: none; text-shadow: 0 1px 2px rgba(0,0,0,.45); }
 
-/* Scholars and degrees: four wide cards */
-.tph-panel.db-section--itaukei .db-kpis.a2t--sum { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
-.tph-panel.db-section--itaukei .a2t--sum .db-kpi { min-height: 80px; padding: 10px 8px 10px 15px; gap: 12px; }
+/* Scholars and degrees: icon, thin line, number and two-line title side by side */
+.tph-panel.db-section--itaukei .db-kpis.a2t--sum { gap: 12px; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
 .tph-panel.db-section--itaukei .a2t--sum .db-kpi::after { background-size: 560px auto; background-position: right -222px top -91px; }
-.tph-panel.db-section--itaukei .a2t--sum .db-kpi__icon { width: 54px; height: 54px; }
-.tph-panel.db-section--itaukei .a2t--sum .db-kpi__icon svg { width: 32px; height: 32px; }
-.a2t--sum .db-kpi__icon img { height: 29px; width: auto; display: block; }
-.tph-panel.db-section--itaukei .a2t--sum .db-kpi__label { font-size: .98rem; }
+.tph-panel.db-section--itaukei .a2t--sum .db-kpi { min-height: 78px; padding: 8px; gap: 13px; justify-content: center; align-items: center; border-radius: 13px; }
+.tph-panel.db-section--itaukei .a2t--sum .db-kpi__icon { flex: none; width: 50px; height: 50px; margin: 0; }
+.tph-panel.db-section--itaukei .a2t--sum .db-kpi__icon svg { width: 30px; height: 30px; }
+.a2t--sum .db-kpi__icon img { height: 27px; width: auto; display: block; }
+.tph-panel.db-section--itaukei .a2t--sum .db-kpi__body { flex: none; width: auto; display: flex; flex-direction: row; align-items: center; gap: 11px; padding-left: 13px; min-height: 48px; border-left: 1.5px solid rgba(255,255,255,.85); }
+.tph-panel.db-section--itaukei .a2t--sum .db-kpi__num { flex: none; font: 800 2.4rem/1 "Open Sans", Arial, sans-serif !important; font-stretch: 88% !important; letter-spacing: -.03em; }
+.tph-panel.db-section--itaukei .a2t--sum .db-kpi__label { flex: none; margin: 0; white-space: nowrap; font: 700 17px/1.18 "Open Sans", Arial, sans-serif; font-stretch: 80%; letter-spacing: -.01em; }
 
 /* Ranks and leadership: number, thin line and title side by side, "current" strip.
    Titles are one size on every card; line breaks are set in js/a2-tallies.js. */
@@ -102,18 +104,17 @@
 @media (max-width: 1100px) {
   .tph-panel.db-section--itaukei .db-kpis.a2t--sum { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
 }
-@media (max-width: 480px) {
-  .tph-panel.db-section--itaukei .a2t--sum .db-kpi { padding: 10px 8px; gap: 8px; }
-  .tph-panel.db-section--itaukei .a2t--sum .db-kpi__icon { width: 40px; height: 40px; }
-  .tph-panel.db-section--itaukei .a2t--sum .db-kpi__icon svg { width: 24px; height: 24px; }
-  .a2t--sum .db-kpi__icon img { height: 21px; }
-  .tph-panel.db-section--itaukei .a2t--sum .db-kpi__num { font-size: 1.7rem; }
-  .tph-panel.db-section--itaukei .a2t--sum .db-kpi__label { font-size: .84rem; }
-}
 /* Narrower cards: slightly smaller number and title, still one size. */
 @media (min-width: 1101px) and (max-width: 1260px), (max-width: 560px) {
   .tph-panel.db-section--itaukei .a2t--pos .db-kpi__body { gap: 5px; }
   .tph-panel.db-section--itaukei .a2t--pos .db-kpi__num { font-size: 2rem !important; }
   .tph-panel.db-section--itaukei .a2t--pos .db-kpi__num.a2t-big { font-size: 1.45rem !important; }
   .tph-panel.db-section--itaukei .a2t--pos .db-kpi__label { padding-left: 5px; font-size: 13.5px; }
+  .tph-panel.db-section--itaukei .a2t--sum .db-kpi { gap: 9px; padding: 8px 5px; }
+  .tph-panel.db-section--itaukei .a2t--sum .db-kpi__icon { width: 42px; height: 42px; }
+  .tph-panel.db-section--itaukei .a2t--sum .db-kpi__icon svg { width: 25px; height: 25px; }
+  .a2t--sum .db-kpi__icon img { height: 23px; }
+  .tph-panel.db-section--itaukei .a2t--sum .db-kpi__body { gap: 8px; padding-left: 9px; }
+  .tph-panel.db-section--itaukei .a2t--sum .db-kpi__num { font-size: 2.1rem !important; }
+  .tph-panel.db-section--itaukei .a2t--sum .db-kpi__label { font-size: 15.5px; }
 }
