@@ -28,6 +28,7 @@ jobs:
     timeout-minutes: 20
     strategy:
       fail-fast: false
+      max-parallel: 2  # the read-only login allows only a few connections at once
       matrix:
         country: [fiji, cook, tonga, solomon, vanuatu, samoa, hawaii, fsm, asm, png, nz]
     services:
