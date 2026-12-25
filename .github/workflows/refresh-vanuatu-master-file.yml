@@ -1,21 +1,33 @@
 name: Refresh Vanuatu Master File snapshot
 
+# VANUATU_SOURCE (a repository variable) says where the records are read from:
+#   supabase  the Pacific Scholars Database, with GitHub's own signed identity
+#   sheet     the Vanuatu Master Sheet (now an archive)
 on:
   push:
     branches: [main]
     paths:
       - '.github/workflows/refresh-vanuatu-master-file.yml'
+      - 'scripts/supabase_country_export.py'
+  schedule:
+    - cron: '5 */2 * * *'   # every 2 hours, 5 min after the hour (UTC)
   workflow_dispatch:
     inputs:
       dry_run:
         description: Validate source and exact field approval without committing
         type: boolean
         default: true
+      source:
+        description: Where to read from for this run (blank = the VANUATU_SOURCE setting)
+        type: choice
+        default: ''
+        options: ['', sheet, supabase]
 
 # Manual refreshes and changes to this workflow refresh the approved Vanuatu source.
 # Existing Vanuatu credentials and field approval rules remain authoritative.
 permissions:
   contents: write
+  id-token: write   # proves to Supabase that this is the repository's own refresh
 concurrency:
   group: refresh-vanuatu-master-file
   cancel-in-progress: false
@@ -24,6 +36,8 @@ jobs:
   refresh:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    env:
+      VANUATU_SOURCE: ${{ inputs.source || vars.VANUATU_SOURCE || 'sheet' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -32,7 +46,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install google-api-python-client google-auth cryptography
+      - run: pip install google-api-python-client google-auth cryptography pillow pymupdf 'psycopg[binary]==3.3.*'
       - name: Test Vanuatu schema, privacy and model
         run: |
           python3 -m unittest discover -s tests -p 'vanuatu_export_test.py'
@@ -47,13 +61,18 @@ jobs:
           VAN_DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || false }}
         run: |
           set -euo pipefail
+          READ=()
+          if [ "$VANUATU_SOURCE" = "supabase" ]; then
+            python3 scripts/supabase_country_export.py vanuatu /tmp/vanuatu-source --dump /tmp/vanuatu-dump
+            READ=(--source /tmp/vanuatu-dump/source.json --enrichment /tmp/vanuatu-dump/enrichment.json)
+          fi
           if [ "$VAN_DRY_RUN" = "true" ]; then
-            python3 scripts/vanuatu_master_file_transformer.py --dry-run
+            python3 scripts/vanuatu_master_file_transformer.py --dry-run "${READ[@]}"
           else
-            python3 scripts/vanuatu_master_file_transformer.py --out-dir=data
+            python3 scripts/vanuatu_master_file_transformer.py --out-dir=data "${READ[@]}"
           fi
       - name: Commit only the validated Vanuatu snapshot
-        if: github.event_name == 'push' || inputs.dry_run == false
+        if: github.event_name != 'workflow_dispatch' || inputs.dry_run == false
         run: |
           set -euo pipefail
           git config user.name 'Vave Lab Vanuatu snapshot'

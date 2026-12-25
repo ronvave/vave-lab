@@ -46,6 +46,16 @@ COUNTRIES = {
         "empty": "(empty Cook Islands slot",
     },
 }
+for _key, _name in (("tonga", "Tonga"), ("solomon", "Solomon Islands"), ("vanuatu", "Vanuatu"), ("samoa", "Samoa"), ("hawaii", "Hawaiʻi"),
+                    ("fsm", "Federated States of Micronesia"), ("asm", "American Samoa"), ("png", "Papua New Guinea"), ("nz", "New Zealand")):
+    COUNTRIES[_key] = {
+        "name": _name,
+        "schemas": (_key, f"{_key}_app", f"{_key}_intake", f"{_key}_archive", f"{_key}_audit"),
+        "core": (f"{_key}.scholar", f"{_key}.publication", f"{_key}.degree"),
+        "no_csv": (f"{_key}_app.file",),
+        "left_out": (f"{_key}_app.admin_key", f"{_key}_app.setting"),
+        "empty": f"(empty {_name} slot",
+    }
 READER = "fiji_backup_reader"  # reads every country listed above
 CONN = ("PGHOST", "PGPORT", "PGDATABASE", "PGUSER", "PGPASSWORD", "PGSSLMODE", "PGSSLROOTCERT")
 
@@ -89,6 +99,9 @@ ALTER TABLE cook_app.admin_key ENABLE ROW LEVEL SECURITY;
 CREATE POLICY cook_service_all ON cook_app.setting TO cook_service USING (true) WITH CHECK (true);
 CREATE POLICY cook_service_all ON cook_app.admin_key TO cook_service USING (true) WITH CHECK (true);
 """}
+for _key in COUNTRIES:
+    if _key not in ("fiji", "cook"):
+        AFTER[_key] = AFTER["cook"].replace("cook_", f"{_key}_").replace("COOK_", f"{_key.upper()}_")
 
 
 def stop(message):
@@ -202,7 +215,7 @@ def upload(target, live, now, c):
     files = build("drive", "v3", credentials=creds, cache_discovery=False).files()
     folder = os.environ["BACKUP_FOLDER_ID"]
     found = files.list(q=f"'{folder}' in parents and trashed = false and mimeType = 'application/zip'",
-                       fields="files(id,name,properties)", pageSize=100).execute()["files"]
+                       fields="files(id,name,properties)", pageSize=1000).execute()["files"]
     slots = [f for f in found if f["name"].startswith((c["empty"], f"{c['name']} backup "))]
     if len(slots) < 2:
         stop("The backup folder has too few files to rotate. No backup was saved.")

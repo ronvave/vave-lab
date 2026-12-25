@@ -510,8 +510,11 @@ def _sa_clients():
     return build('sheets', 'v4', http=mk(), cache_discovery=False), build('drive', 'v3', http=mk(), cache_discovery=False)
 
 
-def pull_gated(dump_dir: Path, code, sa_info=None):
-    """Write {code}.json from the country's public-release gate output."""
+def pull_gated(dump_dir: Path, code, sa_info=None, rows=None):
+    """Write {code}.json from the country's public-release gate output.
+
+    rows: the worksheets already read from Supabase; the Sheet is then not read.
+    """
     import os, shutil, tempfile
     if sa_info is not None:
         os.environ['GOOGLE_SERVICE_ACCOUNT_JSON'] = json.dumps(sa_info)
@@ -519,7 +522,11 @@ def pull_gated(dump_dir: Path, code, sa_info=None):
     import governance_dump
     tmp = Path(tempfile.mkdtemp(prefix=f'gate-{code}-'))
     try:
-        governance_dump.build(GATED[code], tmp)
+        if rows is None:
+            governance_dump.build(GATED[code], tmp)
+        else:
+            from supabase_country_export import write_inputs
+            write_inputs(GATED[code], rows, tmp, {})
         data = {}
         for f in sorted(tmp.glob('*.json')):
             sheet = f.stem.replace('_', ' ')
@@ -563,6 +570,25 @@ def use_supabase_cook(dump_dir: Path, folder: Path):
     meta['COK'] = json.loads((folder / 'source.json').read_text())
     json.dump(meta, open(dump_dir / 'meta.json', 'w'), indent=1)
     print('Cook Islands read from Supabase:', len(data), 'worksheets; last changed', meta['COK']['modifiedTime'], flush=True)
+
+
+# Countries scripts/supabase_country_export.py can read, by the word it uses.
+SUPABASE = {'tonga': 'TON', 'solomon': 'SLB', 'vanuatu': 'VUT', 'samoa': 'WSM', 'hawaii': 'HAW', 'fsm': 'FSM',
+            'asm': 'ASM', 'png': 'PNG', 'nz': 'NZL'}
+
+
+def use_supabase_country(dump_dir: Path, key, folder: Path):
+    """The same for the other countries, from scripts/supabase_country_export.py."""
+    code, rows = SUPABASE[key], json.loads((folder / 'rows.json').read_text())
+    if code in GATED:
+        pull_gated(dump_dir, code, rows=rows)
+    else:
+        data = {t: v for t, v in rows.items() if t in MASTER_TABS or t.startswith('Part-')}
+        json.dump({'titles': list(rows), 'data': data}, open(dump_dir / f'{code}.json', 'w'))
+    meta = json.load(open(dump_dir / 'meta.json'))
+    meta[code] = json.loads((folder / 'source.json').read_text())
+    json.dump(meta, open(dump_dir / 'meta.json', 'w'), indent=1)
+    print(key, 'read from Supabase; last changed', meta[code]['modifiedTime'], flush=True)
 
 
 def pull_sa(dump_dir: Path, sheets, drive, skip=()):
@@ -650,14 +676,19 @@ def main():
     ap.add_argument('--out', default=str(ROOT / 'data' / 'regional-scholars.json'))
     ap.add_argument('--fiji-dir', help='use the Fiji worksheets exported from Supabase in this folder')
     ap.add_argument('--cook-dir', help='use the Cook Islands worksheets exported from Supabase in this folder')
+    ap.add_argument('--supabase-dir', help='folder with one sub-folder for each other country exported from Supabase')
     a = ap.parse_args()
     d = Path(a.dump_dir)
+    others = {k: Path(a.supabase_dir) / k for k in SUPABASE if (Path(a.supabase_dir) / k / 'rows.json').exists()} if a.supabase_dir else {}
     if a.pull:
-        pull(d, skip=(('FJI',) if a.fiji_dir else ()) + (('COK',) if a.cook_dir else ()))
+        pull(d, skip=(('FJI',) if a.fiji_dir else ()) + (('COK',) if a.cook_dir else ())
+             + tuple(SUPABASE[k] for k in others))
     if a.fiji_dir:
         use_supabase_fiji(d, Path(a.fiji_dir))
     if a.cook_dir:
         use_supabase_cook(d, Path(a.cook_dir))
+    for key, folder in others.items():
+        use_supabase_country(d, key, folder)
     meta = json.load(open(d / 'meta.json'))
     countries, sources, first_list, dumps = [], [], [], {}
     from regional_positions import build_positions, card_positions

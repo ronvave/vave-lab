@@ -25,18 +25,20 @@ export function makeGoogle(data, hashes) {
   function sheet(name) {
     if (sheets[name]) return sheets[name];
     const w = data.tabs[name];
+    if (w === null) return null;
     if (!w) { need.tabs.add(name); throw new Need("loading " + name); }
-    const width = w.head[3].length, calc = new Set(w.calc), rows = new Map();
-    let last = 4;
+    const H = w.head.length, width = Math.max(...w.head.map((r) => r.length)), calc = new Set(w.calc), rows = new Map();
+    let last = H;
     w.head.forEach((r, i) => rows.set(i + 1, r.slice()));
     for (const k in w.rows) { rows.set(+k, w.rows[k].slice()); if (+k > last) last = +k; }
     const isNew = (r) => !w.rows[r];
     const get = (r, c) => { const x = rows.get(r); return x && x[c - 1] != null ? x[c - 1] : ""; };
     function set(r, c, v) {
       const t = cellText(v);
-      if (r <= 4) { if (get(r, c) !== t) throw new Error("The " + name + " column headings cannot be changed here."); return; }
+      if (w.fixed) { if (get(r, c) === t) return; throw new Error("The " + name + " worksheet is read-only here."); }
+      if (r <= H) { if (get(r, c) !== t) throw new Error("The " + name + " column headings cannot be changed here."); return; }
       if (c > width) { if (t === "") return; throw new Error(name + " has no column " + c + "."); }
-      if (calc.has(c)) { if (t === "" || isNew(r)) return; throw new Error(name + ": " + w.head[3][c - 1] + " is calculated automatically."); }
+      if (calc.has(c)) { if (t === "" || isNew(r)) return; throw new Error(name + ": " + w.head[H - 1][c - 1] + " is calculated automatically."); }
       if (!rows.has(r)) { if (t === "") return; rows.set(r, Array(width).fill("")); }
       if (get(r, c) === t) return;
       rows.get(r)[c - 1] = t;
@@ -46,7 +48,7 @@ export function makeGoogle(data, hashes) {
     }
     const range = (r, c, nr = 1, nc = 1) => {
       const grid = (f) => Array.from({ length: nr }, (_, i) => Array.from({ length: nc }, (_, j) => f(r + i, c + j)));
-      const formula = (a, b) => a > 4 && calc.has(b) && !isNew(a) ? "=calculated" : "";
+      const formula = (a, b) => a > H && calc.has(b) && !isNew(a) ? "=calculated" : "";
       const R = {
         getValues: () => grid(get), getDisplayValues: () => grid(get), getValue: () => get(r, c), getDisplayValue: () => get(r, c),
         getFormulas: () => grid(formula), getFormulasR1C1: () => grid(() => ""), getFormula: () => formula(r, c),
@@ -56,7 +58,7 @@ export function makeGoogle(data, hashes) {
       };
       return R;
     };
-    return sheets[name] = { getName: () => name, getLastRow: () => last, getLastColumn: () => width, getMaxRows: () => Math.max(last, 4) + 1000, getMaxColumns: () => width, getRange: range,
+    return sheets[name] = { getName: () => name, getSheetId: () => name, getLastRow: () => last, getLastColumn: () => width, getMaxRows: () => Math.max(last, H) + 1000, getMaxColumns: () => width, getRange: range,
       insertRowsAfter() {}, insertColumnsAfter() {}, setFrozenRows() {}, appendRow: (v) => range(last + 1, 1, 1, v.length).setValues([v]) };
   }
   const book = { getId: () => "supabase", getSheetByName: sheet, insertSheet: (n) => { throw new Error("The " + n + " table is missing."); } };

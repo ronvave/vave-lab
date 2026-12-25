@@ -1,4 +1,4 @@
-name: Weekly private backup of the Fiji and Cook Islands databases
+name: Weekly private backup of the country databases
 
 # Every Sunday at 3:17 AM Hawaii time. Copies each country's records from Supabase,
 # proves the copy restores, and saves it to a private Google Drive folder that
@@ -29,7 +29,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        country: [fiji, cook]
+        country: [fiji, cook, tonga, solomon, vanuatu, samoa, hawaii, fsm, asm, png, nz]
     services:
       restore:
         image: postgres:17

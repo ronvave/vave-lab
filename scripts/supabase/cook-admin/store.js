@@ -47,8 +47,13 @@ export async function runCook(sql, hashes, request, who) {
 
 async function save(tx, out, actor) {
   await tx`select set_config('cook_app.actor', ${actor || "public form"}, true)`;
-  for (const [id, f] of out.files) await tx`insert into cook_app.file(file_id,name,mime,size,content,public) values (${id},${f.name},${f.mime},${f.content.length},${bytesOf(f.content)},${!!f.public})
-    on conflict (file_id) do update set content=excluded.content, size=excluded.size, public=excluded.public`;
+  const PIECE = 1_500_000; // one large value is more than the function can send at once
+  for (const [id, f] of out.files) {
+    const b = bytesOf(f.content);
+    await tx`insert into cook_app.file(file_id,name,mime,size,content,public) values (${id},${f.name},${f.mime},${b.length},${b.subarray(0, PIECE)},${!!f.public})
+      on conflict (file_id) do update set content=excluded.content, size=excluded.size, public=excluded.public`;
+    for (let i = PIECE; i < b.length; i += PIECE) await tx`update cook_app.file set content=content||${b.subarray(i, i + PIECE)} where file_id=${id}`;
+  }
   for (const [k, v] of Object.entries(out.settings)) await tx`insert into cook_app.setting(key,value) values (${k},${v}) on conflict (key) do update set value=excluded.value, updated_at=now()`;
   for (const [tab, rows] of out.cells) for (const [r, cells] of [...rows].sort((a, b) => a[0] - b[0])) await tx`select cook_app.save_row(${tab}, ${r}, ${tx.json(cells)})`;
 }

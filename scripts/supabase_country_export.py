@@ -1,0 +1,166 @@
+#!/usr/bin/env python3
+"""Rebuild one country's worksheets from Supabase (read-only).
+
+Used by that country's refresh and by the Regional rebuild while the repository
+variable <COUNTRY>_SOURCE is "supabase". The rows come from the <country>-admin
+function, which gives them only to this repository's own GitHub runs on main
+(GitHub's signed identity), so no password is stored here. Logs show counts only.
+
+  supabase_country_export.py COUNTRY OUT_DIR    fetch; write rows.json and source.json
+  ... --dump DIR                                also write the refresh's input files
+  ... --previous DIR                            stop if records fell by more than 10%
+  ... --share-links                             publish the scholar profile links
+  ... --from-file FILE                          use a saved reply (local tests)
+"""
+import argparse
+import importlib
+import json
+import os
+import re
+import sys
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+COUNTRIES = {"tonga": "Tonga", "solomon": "Solomon Islands", "vanuatu": "Vanuatu", "samoa": "Samoa", "hawaii": "Hawaiʻi",
+             "fsm": "Federated States of Micronesia", "asm": "American Samoa", "png": "Papua New Guinea", "nz": "New Zealand"}
+FILES = {"tonga": "tongan"}  # the word used in file names, where it differs
+KIT = ("samoa", "hawaii", "fsm", "asm", "png", "nz")  # read through country_kit/governance_dump.py
+MAY_BE_EMPTY = {"nz": ("Publications", "Authorship")}
+PREVIOUS = {"scholars": "scholars", "publications": "publications", "authorship": "authorship", "degrees": "grad-degrees"}
+
+
+def fetch(c):
+    url = os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"] + f"&audience={c}-admin-export"
+    ask = urllib.request.Request(url, headers={"Authorization": "bearer " + os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
+    token = json.load(urllib.request.urlopen(ask, timeout=30))["value"]
+    ask = urllib.request.Request(f"https://jifqtyorvvoyotqvlphh.supabase.co/functions/v1/{c}-admin", data=b'{"action":"export"}', method="POST",
+                                 headers={"Authorization": "Bearer " + token, "Content-Type": "application/json"})
+    try:
+        return json.load(urllib.request.urlopen(ask, timeout=100))
+    except urllib.error.HTTPError as e:
+        raise SystemExit(f"Stopped: Supabase refused the request ({e.code}).")
+
+
+def worksheets(c, data):
+    """{worksheet: rows}, each row at its own row number, as the Sheet gave them."""
+    out, first = {}, {}
+    for tab, sheet in data["tabs"].items():
+        rows, top = {int(k): v for k, v in sheet["rows"].items()}, len(sheet["head"])
+        if top not in (1, 4) or min(rows, default=top + 1) <= top:
+            raise SystemExit("Stopped: a worksheet came back in an unexpected shape.")
+        out[tab], first[tab] = [list(r) for r in sheet["head"]] + [rows.get(i, []) for i in range(top + 1, max(rows, default=top) + 1)], top
+    for tab in ("Scholars", "Graduate Degrees", "Publications", "Authorship", "Positions"):
+        if len(out.get(tab, ())) <= first.get(tab, 0) and tab not in MAY_BE_EMPTY.get(c, ()):
+            raise SystemExit(f"Stopped: the {tab} worksheet came back empty.")
+    if c == "tonga":
+        tonga_lists(data, out)
+    return out, first
+
+
+def tonga_lists(data, out):
+    """The mobility map's two lists, worked out from the current degrees instead of a saved copy."""
+    def named(tab):
+        head = out[tab][3]
+        return [dict(zip(head, r + [""] * (len(head) - len(r)))) for r in out[tab][4:]]
+
+    places = {r[0]: r for r in data["coordinates"]}
+    degrees = {d["Degree ID"]: d for d in named("Graduate Degrees")}
+    people = {p["Scholar ID"]: p for p in named("Scholars") + named("Part-Tongan")}
+    if not places or not data["pathway"]:
+        raise SystemExit("Stopped: Tonga's mobility lists came back empty.")
+    look = out["Lookups"]
+    at = look[3].index("University")
+    look[4:] = [[""] * at + [str(v or "") for v in r] for r in data["coordinates"]]
+    head, rows = out["M>PhD mobility"][3], []
+    for m in data["pathway"]:
+        person = people.get(m["scholar_id"], {})
+        row = {"Scholar ID": m["scholar_id"], "scholar_id": m["scholar_id"], "scholar": m["scholar_name"],
+               "last": person.get("Family Name", ""), "first": person.get("Given Names", "")}
+        for k, side in (("m", "masters"), ("p", "phd")):
+            d, uni = degrees.get(m[side + "_degree_id"], {}), m[side + "_university"] or ""
+            place = places.get(uni, ["", "", "", ""])
+            year = re.search(r"(?:19|20)\d\d", d.get("Year / Status", "") or d.get("Finish / Completion Year", ""))
+            row |= {f"{k}_uni": uni, f"{k}_in": m[side + "_field"] or "", f"{k}_country": m[side + "_country"] or "", f"{k}_city": d.get("City", ""),
+                    f"{k}_lon": place[2], f"{k}_lat": place[3], f"{k}_year": year[0] if year else ""}
+        rows.append([str(row.get(h) or "") for h in head])
+    out["M>PhD mobility"][4:] = rows
+
+
+def check_totals(c, data, folder):
+    for what, name in PREVIOUS.items():
+        path = Path(folder) / f"{FILES.get(c, c)}-master-{name}.json"
+        if not path.exists():
+            continue
+        saved = json.loads(path.read_text())
+        lists = [saved] if isinstance(saved, list) else [v for v in saved.values() if isinstance(v, list)]
+        before, now = max(map(len, lists), default=0), data["counts"][what]
+        print(f"{what}: {before} on the dashboard, {now} in Supabase")
+        if now < before * 0.9:
+            raise SystemExit(f"Stopped: {what} fell by more than 10%; the published data was kept.")
+
+
+def share_links(c, rows, top):
+    sys.path.insert(0, str(HERE / "country_kit"))
+    from v2_crypto import publish_share_map
+
+    missing, mapping = importlib.import_module(f"{FILES.get(c, c)}_sync_share_tokens").prepare(rows, create_missing=False)
+    if len(mapping) != sum(1 for r in rows[top:] if r and r[0]):
+        raise SystemExit("Stopped: a scholar has no profile link code.")
+    publish_share_map(FILES.get(c, c), COUNTRIES[c], mapping)
+    print(f"Profile links published for {len(mapping)} scholars.")
+
+
+def write_inputs(c, rows, folder, data):
+    folder.mkdir(parents=True, exist_ok=True)
+    if c in KIT:
+        sys.path.insert(0, str(HERE / "country_kit"))
+        import governance_dump
+
+        def no_sheet(master, tab):
+            if tab.startswith("Part-"):  # not every country has this worksheet
+                return None
+            raise SystemExit(f"Stopped: the {tab} worksheet is missing from the Supabase reply.")
+
+        governance_dump.fetch = no_sheet
+        governance_dump.build(c, folder, cache=rows)
+    elif c == "vanuatu":
+        (folder / "source.json").write_text(json.dumps(rows, ensure_ascii=False))
+        (folder / "enrichment.json").write_text(json.dumps(data["enrichment"], ensure_ascii=False))
+    else:
+        for tab, r in rows.items():
+            name = tab.replace(" ", "_").replace("/", "_").replace(">", "gt")
+            (folder / f"{name}.json").write_text(json.dumps({"rows": r}, ensure_ascii=False))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("country", choices=COUNTRIES)
+    ap.add_argument("out")
+    ap.add_argument("--dump")
+    ap.add_argument("--previous")
+    ap.add_argument("--share-links", action="store_true")
+    ap.add_argument("--from-file")
+    a = ap.parse_args()
+    c = a.country
+    data = json.loads(Path(a.from_file).read_text()) if a.from_file else fetch(c)
+    rows, top = worksheets(c, data)
+    if a.previous:
+        check_totals(c, data, a.previous)
+    from supabase_cook_export import put_pictures
+
+    put_pictures(rows["News"], data.get("files") or {})
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "rows.json").write_text(json.dumps(rows, ensure_ascii=False))
+    (out / "source.json").write_text(json.dumps({"name": data["name"], "modifiedTime": data["modifiedTime"]}))
+    if a.dump:
+        write_inputs(c, rows, Path(a.dump), data)
+    if a.share_links:
+        share_links(c, rows["Scholars"], top["Scholars"])
+    print("Read from Supabase:", ", ".join(f"{v} {k}" for k, v in sorted(data["counts"].items())), "| last changed", data["modifiedTime"])
+
+
+if __name__ == "__main__":
+    main()

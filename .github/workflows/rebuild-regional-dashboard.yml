@@ -28,11 +28,16 @@ on:
         type: choice
         default: ''
         options: ['', sheet, supabase]
+      other_source:
+        description: 'Where to read the other nine countries from for this run (blank = each <COUNTRY>_SOURCE setting)'
+        type: choice
+        default: ''
+        options: ['', sheet, supabase]
 
 permissions:
   contents: write
   actions: write
-  id-token: write   # lets the Cook Islands records be read from Supabase
+  id-token: write   # lets the country records be read from Supabase
 
 concurrency:
   group: rotate-regional-passcode
@@ -44,6 +49,15 @@ jobs:
     env:
       FIJI_SOURCE: ${{ inputs.fiji_source || vars.FIJI_SOURCE || 'sheet' }}
       COOK_SOURCE: ${{ inputs.cook_source || vars.COOK_SOURCE || 'sheet' }}
+      TONGA_SOURCE: ${{ inputs.other_source || vars.TONGA_SOURCE || 'sheet' }}
+      SOLOMON_SOURCE: ${{ inputs.other_source || vars.SOLOMON_SOURCE || 'sheet' }}
+      VANUATU_SOURCE: ${{ inputs.other_source || vars.VANUATU_SOURCE || 'sheet' }}
+      SAMOA_SOURCE: ${{ inputs.other_source || vars.SAMOA_SOURCE || 'sheet' }}
+      HAWAII_SOURCE: ${{ inputs.other_source || vars.HAWAII_SOURCE || 'sheet' }}
+      FSM_SOURCE: ${{ inputs.other_source || vars.FSM_SOURCE || 'sheet' }}
+      ASM_SOURCE: ${{ inputs.other_source || vars.ASM_SOURCE || 'sheet' }}
+      PNG_SOURCE: ${{ inputs.other_source || vars.PNG_SOURCE || 'sheet' }}
+      NZ_SOURCE: ${{ inputs.other_source || vars.NZ_SOURCE || 'sheet' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -78,6 +92,13 @@ jobs:
       - name: Read the Cook Islands from Supabase
         if: env.COOK_SOURCE == 'supabase'
         run: python3 scripts/supabase_cook_export.py "$RUNNER_TEMP/cook"
+      - name: Read the other countries from Supabase
+        run: |
+          set -euo pipefail
+          for c in tonga solomon vanuatu samoa hawaii fsm asm png nz; do
+            v="${c^^}_SOURCE"
+            if [ "${!v}" = "supabase" ]; then python3 scripts/supabase_country_export.py "$c" "$RUNNER_TEMP/others/$c"; fi
+          done
       - name: Read Masters and build
         env:
           REGIONAL_GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.VANUATU_GOOGLE_SERVICE_ACCOUNT_JSON }}
@@ -86,7 +107,7 @@ jobs:
           if [ "$FIJI_SOURCE" = "supabase" ]; then FIJI=(--fiji-dir "$RUNNER_TEMP/fiji/corrected"); fi
           COOK=()
           if [ "$COOK_SOURCE" = "supabase" ]; then COOK=(--cook-dir "$RUNNER_TEMP/cook"); fi
-          python3 scripts/build_regional_scholars.py --pull --dump-dir "$RUNNER_TEMP/dumps" --out data/regional-scholars.json "${FIJI[@]}" "${COOK[@]}"
+          python3 scripts/build_regional_scholars.py --pull --dump-dir "$RUNNER_TEMP/dumps" --out data/regional-scholars.json "${FIJI[@]}" "${COOK[@]}" --supabase-dir "$RUNNER_TEMP/others"
       - name: Encrypt
         env:
           REGIONAL_PASSCODE: ${{ secrets.REGIONAL_PASSCODE }}
@@ -109,7 +130,7 @@ jobs:
         run: python3 scripts/regional_rebuild_check.py "$RUNNER_TEMP/live.enc" data/regional-scholars.json.enc
       - name: Remove plaintext before committing
         run: |
-          rm -rf "$RUNNER_TEMP/dumps" "$RUNNER_TEMP/fiji" "$RUNNER_TEMP/cook" /tmp/uni data/regional-scholars.json
+          rm -rf "$RUNNER_TEMP/dumps" "$RUNNER_TEMP/fiji" "$RUNNER_TEMP/cook" "$RUNNER_TEMP/others" /tmp/uni data/regional-scholars.json
           rm -f data/world-universities.json data/itaukei-master-worldpoints.json \
                 data/tongan-world-universities.json data/tongan-master-worldpoints.json
       - name: Commit and deploy
@@ -127,7 +148,7 @@ jobs:
       - name: Remove plaintext
         if: always()
         run: |
-          rm -rf "$RUNNER_TEMP/dumps" "$RUNNER_TEMP/fiji" "$RUNNER_TEMP/cook" /tmp/uni data/regional-scholars.json
+          rm -rf "$RUNNER_TEMP/dumps" "$RUNNER_TEMP/fiji" "$RUNNER_TEMP/cook" "$RUNNER_TEMP/others" /tmp/uni data/regional-scholars.json
           rm -f data/world-universities.json data/itaukei-master-worldpoints.json \
                 data/tongan-world-universities.json data/tongan-master-worldpoints.json
       - name: Flag a blocked rebuild

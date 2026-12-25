@@ -11,6 +11,10 @@ name: Refresh Tongan Master File snapshot
 # transforms + sanitizes, encrypts, and commits. NEVER touches
 # data/itaukei-* files, itaukei_* scripts, or refresh-master-file.yml.
 #
+# TONGA_SOURCE (a repository variable) says where the records are read from:
+#   supabase  the Pacific Scholars Database, with GitHub's own signed identity
+#   sheet     the country's Master Sheet (now an archive)
+#
 # Requires GitHub Secrets:
 #   GOOGLE_SERVICE_ACCOUNT_JSON  — raw JSON of a Google Cloud service account
 #                                   key (shared with the iTaukei workflow);
@@ -34,6 +38,7 @@ on:
     paths:
       - ".github/workflows/refresh-tongan-master-file.yml"
       - "scripts/tongan_sync_share_tokens.py"
+      - "scripts/supabase_country_export.py"
       - "scripts/tongan_master_file_config.py"
       - "scripts/tongan_master_file_transformer.py"
       - "scripts/country_news.py"
@@ -55,6 +60,11 @@ on:
         description: "Run transformer but don't commit"
         required: false
         default: "false"
+      source:
+        description: "Where to read from for this run (blank = the TONGA_SOURCE setting)"
+        type: choice
+        default: ""
+        options: ["", sheet, supabase]
 
 concurrency:
   group: refresh-tongan-master-file
@@ -62,11 +72,14 @@ concurrency:
 
 permissions:
   contents: write
+  id-token: write   # proves to Supabase that this is the repository's own refresh
 
 jobs:
   refresh:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    env:
+      TONGA_SOURCE: ${{ github.event.inputs.source || vars.TONGA_SOURCE || 'sheet' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -87,7 +100,7 @@ jobs:
           pip install \
             google-api-python-client \
             google-auth \
-            cryptography
+            cryptography pillow pymupdf "psycopg[binary]==3.3.*"
 
       - name: Decrypt current snapshot (bootstrap for diff)
         env:
@@ -124,6 +137,7 @@ jobs:
           done
 
       - name: Autofill missing university coordinates
+        if: env.TONGA_SOURCE != 'supabase'
         env:
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
         run: |
@@ -137,15 +151,21 @@ jobs:
       - name: Fetch, sanitize, and transform Tongan Master file
         env:
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          VAVELAB_TONGAN_PASSCODE: ${{ secrets.VAVELAB_TONGAN_PASSCODE }}
+          DRY_RUN: ${{ github.event.inputs.dry_run }}
         run: |
           set -euo pipefail
-          python3 scripts/tongan_master_file_transformer.py \
-            --mode=production \
-            --out-dir=data
+          if [ "$TONGA_SOURCE" = "supabase" ]; then
+            LINKS=(--share-links); [ "$DRY_RUN" = "true" ] && LINKS=()
+            python3 scripts/supabase_country_export.py tonga /tmp/tongan-source --dump /tmp/tongan-dump --previous /tmp/prev "${LINKS[@]}"
+            python3 scripts/tongan_master_file_transformer.py --mode=local --dump-dir=/tmp/tongan-dump --out-dir=data
+          else
+            python3 scripts/tongan_master_file_transformer.py --mode=production --out-dir=data
+          fi
 
       - name: Synchronize stable Tonga scholar links
         continue-on-error: true
-        if: github.event.inputs.dry_run != 'true'
+        if: github.event.inputs.dry_run != 'true' && env.TONGA_SOURCE != 'supabase'
         env:
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
           VAVELAB_TONGAN_PASSCODE: ${{ secrets.VAVELAB_TONGAN_PASSCODE }}
