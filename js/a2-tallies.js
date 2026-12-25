@@ -32,28 +32,27 @@
       ['blue', 'i-cap', 'masters', 'Master\u2019s completed'],
       ['purple', 'i-cap', 'phd', 'PhDs completed']] },
     { h: 'Academic rank (ever held)', cls: 'a2t--pos', c: [
-      ['teal', 'i-book', 'asstlec', 'Assistant Lecturers and Tutors'],
+      ['teal', 'i-book', 'asstlec', 'Assistant <br>Lecturers and <br>Tutors'],
       ['rust', 'i-book', 'lec', 'Lecturers'],
-      ['olive', 'i-book', 'senlec', 'Senior Lecturers'],
-      ['amber', 'i-book', 'asst', 'Assistant Professors'],
-      ['blue', 'i-book', 'assoc', 'Associate Professors'],
+      ['olive', 'i-book', 'senlec', 'Senior <br>Lecturers'],
+      ['amber', 'i-book', 'asst', 'Assistant <br>Professors'],
+      ['blue', 'i-book', 'assoc', 'Associate <br>Professors'],
       ['purple', 'i-book', 'prof', 'Professors']] },
     { h: 'University leadership (ever held)', cls: 'a2t--pos', c: [
-      ['teal', 'i-building', 'head', 'Heads of School or Department'],
-      ['rust', 'i-building', 'assocdean', 'Associate and Deputy Deans'],
+      ['teal', 'i-building', 'head', 'Heads of School <br>or Department'],
+      ['rust', 'i-building', 'assocdean', 'Associate and <br>Deputy Deans'],
       ['olive', 'i-building', 'dean', 'Deans'],
-      ['amber', 'i-award', 'pvc', 'Pro and Deputy Vice' + NB + 'Chancellors'],
-      ['blue', 'i-award', 'vc', 'Vice' + NB + 'Chancellors and Presidents'],
-      ['purple', 'i-star', 'chancellor', 'Chancellors and Pro' + NB + 'Chancellors']] }
+      ['amber', 'i-award', 'pvc', 'Pro and Deputy <br>Vice' + NB + 'Chancellors'],
+      ['blue', 'i-award', 'vc', 'Vice' + NB + 'Chancellors <br>and Presidents'],
+      ['purple', 'i-star', 'chancellor', 'Chancellors and <br>Pro' + NB + 'Chancellors']] }
   ];
 
   function card(c, pos) {
     var icon = c[1] === 'md' ? '<img src="img/medical-doctor-icon.png" alt="">' : '<svg><use href="#' + c[1] + '"/></svg>';
-    var one = pos && !/\s/.test(c[3]) ? ' a2t-one' : '';
     return '<div class="db-kpi db-kpi--solid db-kpi--' + c[0] + '">' +
-      '<div class="db-kpi__icon" aria-hidden="true">' + icon + '</div>' +
+      (pos ? '' : '<div class="db-kpi__icon" aria-hidden="true">' + icon + '</div>') +
       '<div class="db-kpi__body"><div class="db-kpi__num" data-a2t="' + c[2] + '">\u2014</div>' +
-      '<div class="db-kpi__label' + one + '">' + c[3] + '</div></div>' +
+      '<div class="db-kpi__label"><span>' + c[3] + '</span></div></div>' +
       (pos ? '<div class="a2t-cur"><b data-a2t="' + c[2] + ':cur">\u2014</b><span class="a2t-cur__l">Current</span><div class="a2t-cc" data-a2t-cc="' + c[2] + '"></div></div>' : '') + '</div>';
   }
 
@@ -74,6 +73,7 @@
     document.querySelectorAll('[data-a2t="' + k + '"]').forEach(function (e) {
       var t = typeof n === 'number' ? n.toLocaleString() : n;
       if (e.textContent !== t) e.textContent = t;
+      e.classList.toggle('a2t-big', t.length > 2); // three digits: smaller number
     });
   }
 
@@ -170,6 +170,7 @@
   }
   function watch() {
     level();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(level);
     if (!window.ResizeObserver) { window.addEventListener('resize', level); return; }
     var w = 0, row = document.querySelector('.a2t--pos'); if (!row) return;
     new ResizeObserver(function () {
