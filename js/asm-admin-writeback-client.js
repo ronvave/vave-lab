@@ -19,7 +19,7 @@
  *
  * The secret never leaves this browser. It is not sent to GitHub, not sent
  * to any AI, and not written to any downloaded file. It travels only over
- * HTTPS to the script.google.com endpoint.
+ * HTTPS to the Supabase function.
  *
  * All responses go through `contentService.createTextOutput(...)` on the
  * server, so we always parse JSON and inspect `.status`. HTTP status codes
@@ -31,9 +31,11 @@
   var LS_ENDPOINT = 'asmlab_writeback_endpoint';
   var LS_SECRET   = 'asmlab_writeback_secret';
 
-  function getEndpoint() { try { return localStorage.getItem(LS_ENDPOINT) || ''; } catch (_) { return ''; } }
+  // American Samoa records live in Supabase. An old Google address saved in this browser is ignored.
+  var ADDRESS = 'https://jifqtyorvvoyotqvlphh.supabase.co/functions/v1/asm-admin';
+  function getEndpoint() { return ADDRESS; }
   function getSecret()   { try { return localStorage.getItem(LS_SECRET)   || ''; } catch (_) { return ''; } }
-  function setEndpoint(v) { try { if (v) localStorage.setItem(LS_ENDPOINT, v); else localStorage.removeItem(LS_ENDPOINT); } catch (_) {} }
+  function setEndpoint() { try { localStorage.removeItem(LS_ENDPOINT); } catch (_) {} }
   function setSecret(v)   { try { if (v) localStorage.setItem(LS_SECRET,   v); else localStorage.removeItem(LS_SECRET);   } catch (_) {} }
   function clear()        { setEndpoint(''); setSecret(''); }
 

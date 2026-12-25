@@ -1,7 +1,7 @@
 /* Papua New Guinea scholar sharing and reviewed submissions. No admin credentials here. */
 (function(){
 'use strict';
-const ENDPOINT='https://script.google.com/macros/s/AKfycbzCmtvIDxUt6EwgX_QQ-4xVkxg3T1nMSiHgCt7gJ3cvWY3RRYb7Wf-H3mD1GXAoelCfuQ/exec';
+const ENDPOINT='https://jifqtyorvvoyotqvlphh.supabase.co/functions/v1/png-admin';
 const CLANS=window.PNG_CLANS||[];
 const DIVISIONS=['Southern','Highlands','Momase','Islands'];
 const PACIFIC=['American Samoa','Australia','Cook Islands','Fiji','French Polynesia','Guam','Kiribati','Marshall Islands','Micronesia (Federated States of)','Nauru','New Caledonia','New Zealand','Niue','Northern Mariana Islands','Palau','Papua New Guinea','Pitcairn','Samoa','Solomon Islands','Tokelau','Tuvalu','Vanuatu','Wallis and Futuna'];

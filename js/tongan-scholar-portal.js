@@ -1,7 +1,7 @@
 /* Tonga scholar sharing and reviewed submissions. No admin credentials here. */
 (function(){
 'use strict';
-const ENDPOINT='https://script.google.com/macros/s/AKfycbwm6ZOEFya_NOPmMswjxjpqLsoXaYuoH5tMvc2hP29YakWf7dV9728y0iEHmx3WsKGSow/exec';
+const ENDPOINT='https://jifqtyorvvoyotqvlphh.supabase.co/functions/v1/tonga-admin';
 const CLANS=window.TONGAN_CLANS||[];
 const DIVISIONS=['Tongatapu',"Ha'apai","Vava'u","'Eua",'Niuas'];
 const PACIFIC=['American Samoa','Australia','Cook Islands','Fiji','French Polynesia','Guam','Kiribati','Marshall Islands','Micronesia (Federated States of)','Nauru','New Caledonia','New Zealand','Niue','Northern Mariana Islands','Palau','Papua New Guinea','Pitcairn','Samoa','Solomon Islands','Tokelau','Tuvalu','Vanuatu','Wallis and Futuna'];

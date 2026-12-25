@@ -2,7 +2,7 @@
  * Submissions go only to the private Vanuatu Master review queues; nothing is public until the owner approves and refreshes. */
 (function(){
 'use strict';
-const ENDPOINT='https://script.google.com/macros/s/AKfycbwVPbJqKkMh6GXjftGz6OhPn0fHR-KxIYPWhAAwThmC0Nt2gJP7y5HsNOGiweSIqaYv/exec';
+const ENDPOINT='https://jifqtyorvvoyotqvlphh.supabase.co/functions/v1/vanuatu-admin';
 const G=window.VanuatuGeography||{provinces:[],inhabitedIslands:{}};
 const PROVINCES=G.provinces.slice();
 const PACIFIC=['American Samoa','Australia','Cook Islands','Fiji','French Polynesia','Guam','Kiribati','Marshall Islands','Micronesia (Federated States of)','Nauru','New Caledonia','New Zealand','Niue','Northern Mariana Islands','Palau','Papua New Guinea','Pitcairn','Samoa','Solomon Islands','Tokelau','Tuvalu','Wallis and Futuna'];

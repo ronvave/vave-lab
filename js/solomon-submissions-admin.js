@@ -50,7 +50,7 @@ document.querySelectorAll('[data-solomon-queue]').forEach(host=>{
   const top=el('div',null,card);top.className='solomon-review-heading';
   if(!scholar&&pending){const label=el('label',null,top);c.select=el('input',null,label);c.select.type='checkbox';c.select.checked=saved?.selected||false;c.select.setAttribute('aria-label','Select '+(row['Publication Title']||row['Submission ID']));label.append(' Select');}
   const heading=el('div',null,top);el('h3',scholar?(row['Scholar Name']||row['Scholar ID']):(row['Publication Title']||row['Publication Key']),heading);
-  el('div',[!scholar&&row['Scholar Name'],row['Scholar ID'],!scholar&&row.Year,row['Submission ID'],row['Submitted At']].filter(Boolean).join(' · '),heading).className='meta';
+  el('div',[!scholar&&row['Scholar Name'],row['Scholar ID'],!scholar&&row.Year,row['Submission ID'],row['Submitted At']&&AdminTime.format(row['Submitted At'])].filter(Boolean).join(' · '),heading).className='meta';
   el('span',row.Status,top).className='solomon-status-pill';
   const identity=el('p',null,card);identity.className='solomon-submitter';identity.append('Submitted by: '+(row['Submitter Name']||'Unknown')+(row.Relationship?' ('+row.Relationship+')':'')+' · ');link(row['Submitter Email'],'mailto:'+row['Submitter Email'],identity);if(row['Profile URL']){identity.append(' · ');link('Submitted scholar profile',row['Profile URL'],identity);}
   if(scholar)renderScholar(c,pending);else{
@@ -59,7 +59,7 @@ document.querySelectorAll('[data-solomon-queue]').forEach(host=>{
     if(!Array.isArray(row.currentSolomonLocations))el('p',row.currentGeographyError||'Current locations unavailable until the Solomon backend is updated. No locations have been inferred.',grid).className='solomon-error';
     chips(grid,'Proposed Solomon Islands locations',parse(row['Proposed Solomon Islands Locations JSON'],[]).map(locationText));chips(grid,'Proposed Pacific countries',countries(row['Proposed Pacific Countries']));chips(grid,'Proposed other countries',countries(row['Proposed Other Countries']));
   }
-  if(!pending){el('p',[row.Resolution,row['Review Notes'],row['Reviewed By'],row['Reviewed At']].filter(Boolean).join(' · '),card);return;}
+  if(!pending){el('p',[row.Resolution,row['Review Notes'],row['Reviewed By'],row['Reviewed At']&&AdminTime.format(row['Reviewed At'])].filter(Boolean).join(' · '),card);return;}
   const label=el('label','Optional review note',card);label.className='solomon-note-label';c.note=el('textarea',null,label);c.note.value=saved?.note||row.reviewPlan?.note||'';c.note.setAttribute('aria-label','Review note for '+row['Submission ID']);
   const actions=el('div',null,card);actions.className='solomon-review-actions';
   if(scholar){

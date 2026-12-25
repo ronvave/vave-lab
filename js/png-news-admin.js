@@ -93,7 +93,7 @@
         if (!x[0] || !/^data:image\/(png|jpeg);base64,/.test(x[0])) return;
         var f = el('figure', null, pics), im = el('img', null, f); im.src = x[0]; im.alt = x[1]; el('figcaption', x[1], f);
       });
-    } else if (row['Flyer File ID']) el('p', 'A flyer was uploaded (a PDF or a file too large to preview). Open the Event Flyers folder in Drive to see it.', box, 'meta');
+    } else if (row['Flyer File ID']) el('p', 'A flyer was uploaded (a PDF or a file too large to preview). It is saved with this submission and will show with the event if you approve it.', box, 'meta');
   }
   function safeUrl(u) { try { var x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : ''; } catch (_) { return ''; } }
   function api() {
@@ -137,7 +137,7 @@
     var head = el('div', null, c, 'tnews-head');
     el('span', row.Status, head, 'png-status-pill');
     el('strong', (TYPES.filter(function (t) { return t[0] === typeKey(row['Announcement Type']); })[0] || TYPES[0])[1], head);
-    el('span', row['Submitted At'], head, 'meta');
+    el('span', AdminTime.format(row['Submitted At']), head, 'meta');
     var u = safeUrl(row['Article URL']);
     var p = el('p', null, c, 'tnews-link');
     if (u) { var a = el('a', row['Article URL'], p); a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer'; } else p.textContent = row['Article URL'] || (row.event ? 'No web page given. This event was sent with the event form.' : '');
@@ -148,7 +148,7 @@
     var ev = row.event && row.event.title ? row.event : null;
     if (ev) evDetails(c, row);
     if (row.Status !== 'Pending') {
-      el('p', row.Status + ' by ' + (row['Reviewed By'] || '').split(' (')[0] + ' on ' + row['Reviewed At'] + (row['News ID'] ? ' · added as ' + row['News ID'] : '') + (row['Decision Notes'] ? ' · ' + row['Decision Notes'] : ''), c, 'meta');
+      el('p', row.Status + ' by ' + (row['Reviewed By'] || '').split(' (')[0] + ' on ' + AdminTime.format(row['Reviewed At']) + (row['News ID'] ? ' · added as ' + row['News ID'] : '') + (row['Decision Notes'] ? ' · ' + row['Decision Notes'] : ''), c, 'meta');
       return;
     }
     var form = el('div', null, c, 'tnews-form');

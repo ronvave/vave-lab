@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 const CLIENT_ID='736953802264-krjcv9i8onhoesmg5fe6vhaie9lc7o4k.apps.googleusercontent.com';
-const ENDPOINT='https://script.google.com/macros/s/AKfycbwLGQbpNunFLEHzN1vs2YdA64Q7IJyXwJ8Qo07XwI3PkVQY2yVlydESe_Gr8j1TwtXOsA/exec';
+const ENDPOINT='https://jifqtyorvvoyotqvlphh.supabase.co/functions/v1/hawaii-admin';
 const $=id=>document.getElementById(id);
 let token='',expiresAt=0,expiryTimer,renewTimer,signingIn=false,identitySub='';
 function renew(messageText){$('sign-in').hidden=false;message(messageText||'Sign in again to continue saving. Your open review and selections are preserved.');$('db-status').textContent='sign-in required';}

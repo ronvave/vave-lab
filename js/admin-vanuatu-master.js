@@ -168,7 +168,7 @@
   function log (msg, kind) {
     var box = $('#action-log');
     if (!box) return;
-    var t = new Date().toLocaleTimeString('en-GB');
+    var t = AdminTime.format(new Date());
     var cls = kind === 'error' ? 'log-error' : (kind === 'ok' ? 'log-ok' : '');
     var line = document.createElement('div');
     line.className = 'log-line';
@@ -504,7 +504,7 @@
     var flagLine = '';
     if (linkage === 'no-authorship-rows') {
       summaryClass += ' gap';
-      flagLine = '<span class="flag-note"><strong>Authorship linkage incomplete.</strong> Master `Authorship` has 0 rows for this scholar. Not treated as final; the number will refresh once the linkage is repaired in the sheet.</span>';
+      flagLine = '<span class="flag-note"><strong>Authorship linkage incomplete.</strong> Master `Authorship` has 0 rows for this scholar. Not treated as final; the number will refresh once the linkage is repaired in Supabase.</span>';
     } else if (linkage === 'sparse-authorship') {
       summaryClass += ' sparse';
       flagLine = '<span class="flag-note"><strong>Authorship linkage sparse.</strong> Master `Authorship` has only 1 row; likely incomplete.</span>';
@@ -706,7 +706,7 @@
 
   function renderPositionsRows (sid, rows, container) {
     if (!rows.length) {
-      container.innerHTML = '<div class="meta" style="color:var(--muted);">No Positions rows on the Master sheet for this scholar. Use \u201C+ Add a new role\u201D in the Current position section to add one.</div>';
+      container.innerHTML = '<div class="meta" style="color:var(--muted);">No Positions rows in the database for this scholar. Use \u201C+ Add a new role\u201D in the Current position section to add one.</div>';
       return;
     }
     var fields = [{'name': 'Title / Role', 'label': 'Title / Role'}, {'name': 'Institution', 'label': 'Institution'}, {'name': 'Department / Unit', 'label': 'Department / Unit'}, {'name': 'Institution Country', 'label': 'Institution Country'}, {'name': 'Start Year', 'label': 'Start Year'}, {'name': 'End Year', 'label': 'End Year'}, {'name': 'Current?', 'label': 'Role Status', 'options': ['', 'Current', 'Former', 'Unresolved']}, {'name': 'Leadership Category', 'label': 'Leadership Category'}, {'name': 'Leadership Level', 'label': 'Leadership Level'}, {'name': 'Profile URL', 'label': 'Profile URL'}, {'name': 'Evidence', 'label': 'Evidence'}, {'name': 'Source URL', 'label': 'Source URL'}, {'name': 'Verification Status', 'label': 'Verification Status'}, {'name': 'Public Display Approved', 'label': 'Public Display Approved'}, {'name': 'Record Notes', 'label': 'Record Notes'}];
@@ -753,7 +753,7 @@
 
   function renderGradDegreesRows (sid, rows, container) {
     if (!rows.length) {
-      container.innerHTML = '<div class="meta" style="color:var(--muted);">No Graduate Degrees rows on the Master sheet for this scholar.</div>';
+      container.innerHTML = '<div class="meta" style="color:var(--muted);">No Graduate Degrees rows in the database for this scholar.</div>';
       return;
     }
     var fields = [{'name': 'Degree Level', 'label': 'Degree Level'}, {'name': 'Degree Name', 'label': 'Degree Name'}, {'name': 'Field / Discipline', 'label': 'Field / Discipline'}, {'name': 'Canonical University Name (C_Uni)', 'label': 'Canonical University Name (C_Uni)'}, {'name': 'Original University Name (O_Uni)', 'label': 'Original University Name (O_Uni)'}, {'name': 'University Country', 'label': 'University Country'}, {'name': 'Completion Year', 'label': 'Completion Year'}, {'name': 'Completion Status', 'label': 'Completion Status'}, {'name': 'Thesis / Dissertation Title', 'label': 'Thesis / Dissertation Title'}, {'name': 'Thesis URL / Handle', 'label': 'Thesis URL / Handle'}, {'name': 'Repository URL', 'label': 'Repository URL'}, {'name': 'Source URL', 'label': 'Source URL'}, {'name': 'Verification Status', 'label': 'Verification Status'}, {'name': 'Public Display Approved', 'label': 'Public Display Approved'}, {'name': 'Start Year', 'label': 'Start Year'}, {'name': 'Record Notes', 'label': 'Record Notes'}];
@@ -1581,7 +1581,7 @@
         // Re-read the Master only when enrichment was saved here; a Master write has already re-read it.
         if(changed){await window.VanuatuBundle.rpc('saveVanuatuEnrichment',{scholarId:sid,expectedVersion:old._version||'',...changes,reason:'Explicitly saved in Vanuatu owner Admin',operationId:crypto.randomUUID()});await window.VanuatuBundle.nativeState();}
         await loadEverything();renderKpi();renderScholars();
-        if(!opts?.keepModalOpen)closeEditModal();let message='Saved to Vanuatu Master / enrichment.';try{await window.VanuatuBundle.rpc('refreshVanuatuSnapshot');message+=' Dashboard refresh queued.';}catch(e){message+=' Dashboard refresh failed: '+e.message;}toast(message,'ok',9000);
+        if(!opts?.keepModalOpen)closeEditModal();let message='Saved to the database.';message+=(await dispatchRefresh({silent:true}))?' Dashboard refresh queued.':' The dashboard will show it within 2 hours.';toast(message,'ok',9000);
       } catch(e){toast('Master edits may already be saved; supplementary save: '+e.message,'error');}
       return;
     }
@@ -2341,7 +2341,6 @@
   // Silent mode is used by the auto-trigger after a successful Master write;
   // interactive mode is used by the Data source tab's manual button.
   async function dispatchRefresh (opts) {
-    throw new Error('Use the configured Vanuatu owner deployment and publication workflow. Direct browser GitHub writes are disabled.');
     opts = opts || {};
     var token = getGhToken();
     var el = $('#dispatch-status');
@@ -2371,7 +2370,7 @@
       var res = await fetch(url, {
         method: 'POST',
         headers: Object.assign({ 'Content-Type': 'application/json' }, ghHeaders(token)),
-        body: JSON.stringify({ ref: GH_BRANCH })
+        body: JSON.stringify({ ref: GH_BRANCH, inputs: { dry_run: 'false' } })
       });
       if (res.status === 204) {
         state.lastDispatchAt = Date.now();
@@ -2787,7 +2786,6 @@
       var url = (wbEndpointInput.value || '').trim();
       var sec = (wbSecretInput.value   || '').trim();
       if (!url) { toast('Paste the endpoint URL first.', 'error'); return; }
-      if (!/^https:\/\/script\.google\.com\//.test(url)) { toast('Endpoint must be an https://script.google.com URL.', 'error'); return; }
       window.adminWriteback.setEndpoint(url);
       if (sec) { window.adminWriteback.setSecret(sec); wbSecretInput.value = ''; wbSecretInput.placeholder = '••• secret already saved in this browser — leave blank to keep'; }
       toast('Endpoint saved locally.', 'ok');

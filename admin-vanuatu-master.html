@@ -53,7 +53,11 @@
   /* dashboard shell */
   #dashboard { display: none; }
   #dashboard.is-visible { display: block; }
-  header.topbar { background: var(--teal-dark); color: #fff; padding: 14px 32px; display: flex; align-items: center; justify-content: space-between; }
+  /* Burgundy header = Admin saves to Supabase. Dark teal = Admin saves to Google Sheets. */
+  header.topbar { background: #7d2140; color: #fff; padding: 14px 32px; display: flex; align-items: center; justify-content: space-between; }
+  /* Country flag, far left. Every Supabase Admin has one: img/regional/flags-rect/<code>.webp */
+  header.topbar .topbar-flag { height: 44px; width: auto; flex: none; margin-right: 16px; border: 1px solid rgba(255,255,255,0.45); border-radius: 3px; }
+  header.topbar .topbar-flag + div { margin-right: auto; }
   header.topbar h1 { color: #fff; font-size: 1.35rem; margin: 0; }
   header.topbar .subtitle { color: rgba(255,255,255,0.72); font-size: 0.8rem; margin-top: 2px; }
   header.topbar .actions { display: flex; gap: 8px; align-items: center; }
@@ -270,13 +274,14 @@
 <!-- ============ DASHBOARD ============ -->
 <section id="dashboard">
   <header class="topbar">
+    <img class="topbar-flag" src="img/regional/flags-rect/vut.webp" alt="Vanuatu flag">
     <div>
       <h1>Vanuatu Scholar Database Admin (V2)</h1>
-      <div class="subtitle">Authoritative source: Vanuatu Master Google Sheet · Scholar-ID keyed profiles, degrees, enrichment and review</div>
+      <div class="subtitle">Authoritative source: Pacific Scholars Database in Supabase · Scholar-ID keyed profiles, degrees, enrichment and review</div>
     </div>
     <div class="actions">
       <span class="status-pill" id="db-status">unlocking…</span>
-      <button id="refresh-master" title="Re-read the Master Google Sheet and re-encrypt the repo files. Does NOT bump the cache-buster — viewers with cached JS won't see the change immediately.">Refresh from Sheet</button>
+      <button id="refresh-master" title="Re-read the database and re-encrypt the repo files. Does NOT bump the cache-buster — viewers with cached JS won't see the change immediately.">Refresh from database</button>
       <span class="mono" id="dispatch-status" style="font-size: 12px; color: var(--muted); margin-right: 8px;"></span>
       <button id="top-force-refresh" title="Refreshes content-hash cache-busters (?v=sha256[:8]) on every JS/CSS reference across the V2 HTML entrypoints AND dispatches the Master refresh workflow. Use this after any admin change — viewers get fresh JS/JSON on their next reload.">Force refresh</button>
       <span class="mono" id="top-force-refresh-status" style="font-size: 12px; color: var(--muted); margin-right: 8px;"></span>
@@ -311,7 +316,7 @@
     <div class="tab-panel active" id="tab-scholars">
       <div class="card">
         <h2>Scholar profiles</h2>
-        <p class="meta">Click any row to edit that scholar's admin-owned fields. Read-only fields are pulled from the Master sheet and cannot be changed here.</p>
+        <p class="meta">Click any row to edit that scholar's admin-owned fields. Read-only fields are pulled from the database and cannot be changed here.</p>
 
         <div class="filter-row">
           <input type="search" id="search-scholars" placeholder="Search Scholar ID, name, institution…" />
@@ -350,7 +355,7 @@
     <div class="tab-panel" id="tab-gaps">
       <div class="card">
         <h2>Master Authorship linkage gaps</h2>
-        <p class="meta">Scholars whose Master <span class="mono">Authorship</span> table is empty or sparse. This is a read-only diagnostic — repair happens in the Master Google Sheet, not here.</p>
+        <p class="meta">Scholars whose Master <span class="mono">Authorship</span> table is empty or sparse. This is a read-only diagnostic — repair happens in Supabase, not here.</p>
 
         <div class="filter-row">
           <select id="gap-filter-reason">
@@ -429,7 +434,7 @@
     <div class="tab-panel" id="tab-data-source">
       <div class="card">
         <h2>GitHub authentication</h2>
-        <p class="meta">Profile photos and summaries save through the Vanuatu owner service. The GitHub Actions token stays in Apps Script.</p>
+        <p class="meta">Profile photos and summaries save through the Vanuatu owner service. They are kept in the Pacific Scholars Database.</p>
         <div class="flex-row">
           <input type="password" id="gh-token" placeholder="ghp_… or github_pat_…" style="flex:1; padding: 9px 12px; font: inherit; border: 1px solid var(--border); border-radius: 6px;" />
           <button class="btn btn-primary" id="save-gh-token">Save token</button>
@@ -437,20 +442,20 @@
           <span class="status-pill" id="gh-token-status" style="background: var(--cream); color: var(--muted);">unchecked</span>
         </div>
         <div class="hint" style="margin-top: 8px; color: var(--muted); font-size: 0.85rem;">
-          Configure the owner connection below. No GitHub token is required in this browser.
+          Optional. Save a GitHub token here to refresh the dashboard as soon as you save a change. Without one, the dashboard refreshes by itself every 2 hours.
         </div>
       </div>
 
       <div class="card">
-        <h2>Master write-back endpoint</h2>
-        <p class="meta">Enter your Vanuatu Web app URL and owner secret, then Save endpoint and Test connection. The secret is kept for this browser session. Dashboard viewing passwords do not authorize edits.</p>
+        <h2>Connection to the database</h2>
+        <p class="meta">Edits made here are saved straight to the Pacific Scholars Database in Supabase. The address is fixed. The shared secret is the same one as before; it is stored only in this browser and is never sent to GitHub or any AI service.</p>
         <div class="form-row">
           <label for="writeback-endpoint">Endpoint URL</label>
-          <input id="writeback-endpoint" type="url" placeholder="https://script.google.com/macros/s/AKfyc.../exec" style="width: 100%; max-width: 700px;">
+          <input id="writeback-endpoint" type="url" readonly style="width: 100%; max-width: 700px;">
         </div>
         <div class="form-row">
           <label for="writeback-secret">Shared secret</label>
-          <input id="writeback-secret" type="password" placeholder="paste SHARED_SECRET from Apps Script properties" style="width: 100%; max-width: 700px;" autocomplete="off">
+          <input id="writeback-secret" type="password" placeholder="paste the shared secret" style="width: 100%; max-width: 700px;" autocomplete="off">
         </div>
         <div class="flex-row" style="margin-top:10px">
           <button class="btn btn-primary" id="writeback-save">Save endpoint</button>
@@ -465,10 +470,10 @@
         <h2>Refresh actions</h2>
         <p class="meta">The two refresh buttons are also in the top bar for quick access. Their differences:</p>
         <ul class="meta" style="margin: 6px 0 10px 18px; padding: 0;">
-          <li><strong>Refresh from Sheet</strong> — dispatches <span class="mono">refresh-vanuatu-master-file.yml</span> to re-read the Master Google Sheet and re-encrypt the repo files. Runs only after the Vanuatu workflow is configured and activated. <strong>Does NOT bump the cache-buster</strong> — viewers with cached JS/HTML will still see the stale copy on their next load. Since Phase 3.5, Save &amp; push in the edit modal auto-dispatches this whenever a Master-backed public field changed, so most of the time you no longer need to click it manually.</li>
+          <li><strong>Refresh from database</strong> — dispatches <span class="mono">refresh-vanuatu-master-file.yml</span> to re-read the database and re-encrypt the repo files. Runs automatically every 2 hours. <strong>Does NOT bump the cache-buster</strong> — viewers with cached JS/HTML will still see the stale copy on their next load. Since Phase 3.5, Save &amp; push in the edit modal auto-dispatches this whenever a Master-backed public field changed, so most of the time you no longer need to click it manually.</li>
           <li><strong>Force refresh</strong> — refreshes the content-hash cache-buster (<span class="mono">?v=&lt;sha256[:8]&gt;</span>) on every V2 script/stylesheet tag so viewers' browsers stop serving the stale copy immediately, <strong>and also</strong> dispatches <span class="mono">refresh-vanuatu-master-file.yml</span>. Mirrors <span class="mono">scripts/bust_cache.py</span>. Use this after any admin change (photo, insights, ORCID, etc.). GitHub Pages typically redeploys within ~30–90 seconds; then hard-refresh the public dashboard.</li>
         </ul>
-        <p class="meta" style="margin-top: 8px;">Rule of thumb: if you just edited the Master Sheet directly and can wait a couple of minutes, use <strong>Refresh from Sheet</strong>. If a viewer (including you) is looking at a stale public card right now, use <strong>Force refresh</strong>.</p>
+        <p class="meta" style="margin-top: 8px;">Rule of thumb: if you just edited the records in Supabase directly and can wait a couple of minutes, use <strong>Refresh from database</strong>. If a viewer (including you) is looking at a stale public card right now, use <strong>Force refresh</strong>.</p>
       </div>
 
       <div class="card">
@@ -484,10 +489,10 @@
         <table class="scholars" style="max-width: 900px;">
           <thead><tr><th>File</th><th>Ownership</th><th>Notes</th></tr></thead>
           <tbody>
-            <tr><td class="mono">data/vanuatu-master-scholars.json.enc</td><td>Master sheet</td><td>Read-only. Auto-refresh workflow updates.</td></tr>
-            <tr><td class="mono">data/vanuatu-master-publications.json.enc</td><td>Master sheet</td><td>Read-only.</td></tr>
-            <tr><td class="mono">data/vanuatu-master-authorship.json.enc</td><td>Master sheet</td><td>Read-only. Publication↔scholar linkage.</td></tr>
-            <tr><td class="mono">data/vanuatu-master-grad-degrees.json.enc</td><td>Master sheet</td><td>Read-only.</td></tr>
+            <tr><td class="mono">data/vanuatu-master-scholars.json.enc</td><td>Supabase</td><td>Read-only. Auto-refresh workflow updates.</td></tr>
+            <tr><td class="mono">data/vanuatu-master-publications.json.enc</td><td>Supabase</td><td>Read-only.</td></tr>
+            <tr><td class="mono">data/vanuatu-master-authorship.json.enc</td><td>Supabase</td><td>Read-only. Publication↔scholar linkage.</td></tr>
+            <tr><td class="mono">data/vanuatu-master-grad-degrees.json.enc</td><td>Supabase</td><td>Read-only.</td></tr>
             <tr><td class="mono">data/vanuatu-scholar-enrichment.json.enc</td><td>This admin</td><td>Photo / URLs / sector / years — Scholar-ID keyed.</td></tr>
             <tr><td class="mono">data/vanuatu-scholar-insights-master.json.enc</td><td>This admin</td><td>Keywords / summary / sources — Scholar-ID keyed.</td></tr>
             <tr><td class="mono">Approved HTTPS photo URL</td><td>This admin</td><td>Stored by the authenticated Vanuatu owner service.</td></tr>
@@ -658,7 +663,7 @@
 
       <fieldset class="fieldset section-border-black">
         <legend>Positions <span class="master-tag">multi-row · editable via write-back</span>
-          <span class="hint" style="font-size:0.75rem;color:var(--muted);">Fetched live from the Master sheet when the modal opens.</span>
+          <span class="hint" style="font-size:0.75rem;color:var(--muted);">Fetched live from the database when the modal opens.</span>
         </legend>
         <div id="positions-container">
           <div class="meta" id="positions-status" style="color:var(--muted);">Loading Positions rows…</div>
@@ -667,7 +672,7 @@
 
       <fieldset class="fieldset section-border-blue">
         <legend>Graduate Degrees <span class="master-tag">multi-row · editable via write-back</span>
-          <span class="hint" style="font-size:0.75rem;color:var(--muted);">Fetched live from the Master sheet when the modal opens.</span>
+          <span class="hint" style="font-size:0.75rem;color:var(--muted);">Fetched live from the database when the modal opens.</span>
         </legend>
         <div id="graddegrees-container">
           <div class="meta" id="graddegrees-status" style="color:var(--muted);">Loading Graduate Degrees rows…</div>
@@ -749,7 +754,7 @@
       <button class="close" id="preview-close" title="Close">&times;</button>
     </div>
     <div class="modal-body">
-      <p class="meta">Field-by-field classification of your edits against the <strong>current</strong> Master sheet. Only rows in <em>Will write</em> and rows in <em>Needs confirmation</em> that you explicitly change will be written; already-satisfied fields are skipped and stale-load fields adopt the current Master value silently. Blank <em>New value</em> = clear the cell.</p>
+      <p class="meta">Field-by-field classification of your edits against the <strong>current</strong> database. Only rows in <em>Will write</em> and rows in <em>Needs confirmation</em> that you explicitly change will be written; already-satisfied fields are skipped and stale-load fields adopt the current Master value silently. Blank <em>New value</em> = clear the cell.</p>
       <div id="preview-body"></div>
     </div>
     <div class="modal-footer">
@@ -762,19 +767,20 @@
 <div class="toast" id="toast"></div>
 
 <!-- scripts -->
+<script src="js/admin-time.js?v=c28821a0" defer></script>
 <script src="js/vanuatu-geography.js?v=7310d9f6" defer></script><script src="js/vanuatu-model.js?v=b8079a2c" defer></script><script src="js/vanuatu-config.js?v=dc4e4775" defer></script><script src="js/vanuatu-preview-data.js?v=ba76ab44" defer></script><script src="js/vanuatu-dashboard-model.js?v=0009ecec" defer></script>
 <script src="js/vanuatu-bundle-bridge.js?v=5c59030c" defer></script><script src="js/vanuatu-demo-gate.js?v=3af61c19" defer></script>
 
 <script src="js/vanuatu-database-adapter.js?v=1f6d5dec" defer></script>
 <script src="js/vanuatu-admin-insights-migration.js?v=78050838" defer></script>
-<script src="js/vanuatu-admin-writeback-client.js?v=43243e09" defer></script>
-<script src="js/tongan-news-admin.js?v=7b4146e5" defer></script>
-<script src="js/vanuatu-change-log.js?v=abe77536" defer></script>
+<script src="js/vanuatu-admin-writeback-client.js?v=f844ac67" defer></script>
+<script src="js/tongan-news-admin.js?v=baa64bab" defer></script>
+<script src="js/vanuatu-change-log.js?v=a7668ee0" defer></script>
 <script src="js/admin-add-position.js?v=acbcc0bc" defer></script>
 <script src="js/admin-coursework.js?v=18543639"></script>
-<script src="js/admin-vanuatu-master.js?v=9f59db9f" defer></script>
+<script src="js/admin-vanuatu-master.js?v=6b80102c" defer></script>
 
 <script src="js/vanuatu-countries.js?v=bdac3577" defer></script>
 
-<script src="js/vanuatu-admin-runtime.js?v=a3be1029" defer></script></body>
+<script src="js/vanuatu-admin-runtime.js?v=9c4156a6" defer></script></body>
 </html>

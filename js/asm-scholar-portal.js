@@ -1,7 +1,7 @@
 /* American Samoa scholar sharing and reviewed submissions. No admin credentials here. */
 (function(){
 'use strict';
-const ENDPOINT='https://script.google.com/macros/s/AKfycbw9fCUOLoh-E6vVy-Ib8hxzbT7xgBbmqMN2skozZr85li__OjrYCqUEa6kFG9GRguc04g/exec';
+const ENDPOINT='https://jifqtyorvvoyotqvlphh.supabase.co/functions/v1/asm-admin';
 const CLANS=window.ASM_CLANS||[];
 const DIVISIONS=['Eastern District',"Western District","Manuʻa District","Unorganized atolls"];
 const PACIFIC=['American Samoa','Australia','Cook Islands','Fiji','French Polynesia','Guam','Kiribati','Marshall Islands','Micronesia (Federated States of)','Nauru','New Caledonia','New Zealand','Niue','Northern Mariana Islands','Palau','Papua New Guinea','Pitcairn','Samoa','Solomon Islands','Tokelau','Tuvalu','Vanuatu','Wallis and Futuna'];

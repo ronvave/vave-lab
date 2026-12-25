@@ -1,7 +1,7 @@
 /* New Zealand scholar sharing and reviewed submissions. No admin credentials here. */
 (function(){
 'use strict';
-const ENDPOINT='https://script.google.com/macros/s/AKfycbw_3d6l0G0eU2z3jqJjXCofHNLDFzy4xRMwbxHMpJ7vjP86fqlwohH3zgjyUaWcU558/exec';
+const ENDPOINT='https://jifqtyorvvoyotqvlphh.supabase.co/functions/v1/nz-admin';
 const CLANS=window.NZ_CLANS||[];
 const DIVISIONS=['Te Tai Tokerau/Tāmaki-makaurau','Hauraki','Waikato/Te Rohe Pōtae','Te Arawa/Taupō','Tauranga Moana/Mātaatua','Te Tai Rāwhiti','Te Matau-a-Māui/Wairarapa','Taranaki','Whanganui/Rangitīkei','Manawatū/Horowhenua/Te Whanganui-a-Tara','Te Waipounamu/Wharekauri'];
 const PACIFIC=['American Samoa','Australia','Cook Islands','Fiji','French Polynesia','Guam','Kiribati','Marshall Islands','Micronesia (Federated States of)','Nauru','New Caledonia','New Zealand','Niue','Northern Mariana Islands','Palau','Papua New Guinea','Pitcairn','Samoa','Solomon Islands','Tokelau','Tuvalu','Vanuatu','Wallis and Futuna'];

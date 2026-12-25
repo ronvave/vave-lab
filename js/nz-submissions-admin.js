@@ -66,8 +66,8 @@ document.querySelectorAll('[data-nz-queue]').forEach(host=>{
    list.replaceChildren();cards=[];(out.rows||[]).forEach(row=>render(row,saved.get(row['Submission ID'])));
    syncCount();
    if(!cards.length)el('p',scholar?'No scholar-profile submissions in this view.':'No submissions in this view.',list).className='meta';
-   message(after||'');loaded=true;dirty=false;stale=false;lastLoaded=Date.now();freshness.textContent='Last refreshed from Master: '+new Date(lastLoaded).toLocaleString()+'.';
- }catch(e){stale=true;freshness.textContent=lastLoaded?'Refresh failed. Displayed submissions are from '+new Date(lastLoaded).toLocaleString()+' and may have changed.':'Refresh failed. No current queue data available.';badge.textContent='?';badge.hidden=false;badge.title='Queue refresh failed; pending count is unverified.';message((after?after+' Queue display could not reload: ':'')+e.message,true);}finally{controls.forEach((x,i)=>x.disabled=disabled[i]);busy=false;refresh.disabled=false;filter.disabled=false;syncSelection();}}
+   message(after||'');loaded=true;dirty=false;stale=false;lastLoaded=Date.now();freshness.textContent='Last refreshed from Master: '+AdminTime.format(lastLoaded)+'.';
+ }catch(e){stale=true;freshness.textContent=lastLoaded?'Refresh failed. Displayed submissions are from '+AdminTime.format(lastLoaded)+' and may have changed.':'Refresh failed. No current queue data available.';badge.textContent='?';badge.hidden=false;badge.title='Queue refresh failed; pending count is unverified.';message((after?after+' Queue display could not reload: ':'')+e.message,true);}finally{controls.forEach((x,i)=>x.disabled=disabled[i]);busy=false;refresh.disabled=false;filter.disabled=false;syncSelection();}}
  function pick(parent,label,key,enabled,selected,c){const box=el('input',null,parent);box.type='checkbox';box.setAttribute('aria-label',label);box.disabled=!enabled;box.checked=!!selected;const p={box,key};c.picks.push(p);return p;}
  function render(row,saved){
   const pending=row.Status==='Pending',card=el('article',null,list),c={row,card,picks:[]};cards.push(c);
@@ -75,7 +75,7 @@ document.querySelectorAll('[data-nz-queue]').forEach(host=>{
   const top=el('div',null,card);top.className='nz-review-heading';
   if(pending){const label=el('label',null,top);c.select=el('input',null,label);c.select.type='checkbox';c.select.checked=saved?.selected||false;c.select.setAttribute('aria-label','Select '+(row['Publication Title']||row['Scholar Name']||row['Submission ID']));label.append(' Select');}
   const heading=el('div',null,top);el('h3',scholar?(row['Scholar Name']||row['Scholar ID']):(row['Publication Title']||row['Publication Key']),heading);
-  el('div',[!scholar&&row['Scholar Name'],row['Scholar ID'],!scholar&&row.Year,row['Submission ID'],row['Submitted At']].filter(Boolean).join(' · '),heading).className='meta';
+  el('div',[!scholar&&row['Scholar Name'],row['Scholar ID'],!scholar&&row.Year,row['Submission ID'],row['Submitted At']&&AdminTime.format(row['Submitted At'])].filter(Boolean).join(' · '),heading).className='meta';
   el('span',row.Status,top).className='nz-status-pill';
   const identity=el('p',null,card);identity.className='nz-submitter';identity.append('Submitted by: '+(row['Submitter Name']||'Unknown')+(row.Relationship?' ('+row.Relationship+')':'')+' · ');link(row['Submitter Email'],'mailto:'+row['Submitter Email'],identity);if(row['Profile URL']){identity.append(' · ');link('Submitted scholar profile',row['Profile URL'],identity);}
   if(scholar)renderScholar(c,pending);else{
@@ -92,7 +92,7 @@ document.querySelectorAll('[data-nz-queue]').forEach(host=>{
      if(opts.length){const box=el('fieldset',null,card);box.className='nz-geo-select';el('legend','Choose which proposed locations to add',box);const savedKeys=saved?.geoKeys;c.geoPicks=opts.map(([key,text])=>{const l=el('label',null,box),cb=el('input',null,l);cb.type='checkbox';cb.value=key;cb.checked=savedKeys?savedKeys.includes(key):true;l.append(' '+text);return cb;});el('p','Unchecked locations are not added. Rows already in Research Geography are never duplicated.',box).className='meta';}
     }
   }
-  if(!pending){el('p',[row.Resolution,row['Review Notes'],row['Reviewed By'],row['Reviewed At']].filter(Boolean).join(' · '),card);return;}
+  if(!pending){el('p',[row.Resolution,row['Review Notes'],row['Reviewed By'],row['Reviewed At']&&AdminTime.format(row['Reviewed At'])].filter(Boolean).join(' · '),card);return;}
   const label=el('label','Optional review note',card);label.className='nz-note-label';c.note=el('textarea',null,label);c.note.value=saved?.note||row.reviewPlan?.note||'';c.note.setAttribute('aria-label','Review note for '+row['Submission ID']);
   const actions=el('div',null,card);actions.className='nz-review-actions';
   if(scholar){
