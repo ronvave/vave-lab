@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""Fiji scholar cards for the search result on pasifika-postgraduates.html.
+"""Scholar cards for the search results on pasifika-postgraduates.html (Fiji) and
+tonga-postgraduates.html (Tonga).
 
-Opens this repository's own Fiji dashboard in a headless browser, lets it draw every
+Opens this repository's own country dashboard in a headless browser, lets it draw every
 scholar card, and saves a trimmed copy of each one, so the public search always shows
 the same card as the dashboard. The research summary, news stories and position lists
 are left out: only the headings and counts of those tabs are kept. Scholar IDs, share
-codes and other data attributes are removed. Logs show counts only.
+codes and other data attributes are removed. Clan names on Tongan cards are left out,
+because these copies are public. Logs show counts only.
 
-  PASSCODE=... python3 scripts/pasifika_cards.py OUT.json
+  PASSCODE=... python3 scripts/pasifika_cards.py OUT.json [FJI|TON]
 """
 import functools
 import http.server
@@ -21,16 +23,25 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-PAGE = 'itaukei-research-database-master.html'
+# page, its script, scholar ID prefix, fewest cards and fewest degree tabs to accept
+COUNTRY = {
+    'FJI': ('itaukei-research-database-master.html', 'itaukei-database-master.js', 'ITK-S', 300, 200),
+    'TON': ('tongan-research-database-master.html', 'tongan-database-master.js', 'TNG-S', 220, 150),
+}
 CARDS = '[data-db-leaders] .db-scholar-card'
-TRIM = r"""() => {
+TRIM = r"""([prefix, dropClans]) => {
   const out = {};
   for (const src of document.querySelectorAll('[data-db-leaders] .db-scholar-card')) {
     const sid = (src.dataset.scholarId || '').toUpperCase();
-    if (!/^ITK-S\d+$/.test(sid)) continue;
+    if (!sid.startsWith(prefix) || !/^\d+$/.test(sid.slice(prefix.length))) continue;
     const c = src.cloneNode(true);
     c.classList.remove('is-active');
     c.querySelectorAll('.db-scholar-card__insight:not(.cdeg-panel), .db-scholar-card__matched, [class*="matched-on"], script, style').forEach(n => n.remove());
+    // "P: Village vlg (Clan)" or "P: (Clan)": keep the village only
+    if (dropClans) c.querySelectorAll('.db-scholar-card__paternal-line, .db-scholar-card__maternal-line').forEach(n => {
+      const m = n.textContent.match(/^([PM]: .+? vlg)(?: \(.*\))?$/);
+      if (m) n.textContent = m[1]; else { if (n.nextSibling && n.nextSibling.nodeName === 'BR') n.nextSibling.remove(); n.remove(); }
+    });
     const deg = c.querySelector('.cdeg-panel');
     if (deg) deg.hidden = false;
     c.querySelectorAll('.db-scholar-card__insight-btn').forEach(b => {
@@ -63,9 +74,11 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 
 def main():
     out, pw = Path(sys.argv[1]), os.environ['PASSCODE']
+    code = sys.argv[2] if len(sys.argv) > 2 else 'FJI'
+    page_file, script, prefix, few, few_deg = COUNTRY[code]
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=str(ROOT)))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
-    js = (ROOT / 'js/itaukei-database-master.js').read_text()
+    js = (ROOT / 'js' / script).read_text()
     js, n = re.subn(r'(const SCHOLAR_PAGE_SIZE\s*=\s*)\d+', r'\g<1>5000', js)
     if n != 1:
         raise SystemExit('Scholar page size setting not found')
@@ -73,28 +86,28 @@ def main():
         b = p.chromium.launch(executable_path=os.environ.get('CHROME') or None)
         page = b.new_page(viewport={'width': 1440, 'height': 1000})
         page.on('dialog', lambda d: d.accept(pw))
-        page.route('**/js/itaukei-database-master.js*', lambda r: r.fulfill(body=js, content_type='text/javascript'))
-        page.goto(f'http://127.0.0.1:{srv.server_port}/{PAGE}', wait_until='domcontentloaded')
+        page.route(f'**/js/{script}*', lambda r: r.fulfill(body=js, content_type='text/javascript'))
+        page.goto(f'http://127.0.0.1:{srv.server_port}/{page_file}', wait_until='domcontentloaded')
         page.wait_for_selector('.demo-gate-shell', timeout=30000)
         page.keyboard.press('Control+Alt+d')
-        page.wait_for_function(f"document.querySelectorAll('{CARDS}').length > 300", timeout=120000)
+        page.wait_for_function(f"document.querySelectorAll('{CARDS}').length > {few}", timeout=120000)
         last = None
         for _ in range(40):  # wait until the tabs, share buttons and degrees have all been added
             page.wait_for_timeout(1500)
             now = page.evaluate(f"[document.querySelectorAll('{CARDS}').length, document.querySelectorAll('.cdeg-panel').length, document.querySelectorAll('.cpos-btn').length, document.querySelectorAll('.cnews-btn').length, document.querySelectorAll('.db-scholar-card__insight-btn:not([data-sct])').length]")
-            if now == last and now[1] > 200 and not now[4]:
+            if now == last and now[1] > few_deg and not now[4]:
                 break
             last = now
-        cards = page.evaluate(TRIM)
+        cards = page.evaluate(TRIM, [prefix, code == 'TON'])
         # the dashboard's own publication totals, so both pages always show the same numbers
         tally = page.evaluate("['it-works','it-led'].map(k => parseInt((document.querySelector('[data-kpi=\"' + k + '\"]') || {textContent: ''}).textContent.replace(/\\D/g, ''), 10) || 0)")
         b.close()
     srv.shutdown()
-    if len(cards) < 300 or sum('cdeg-panel' in c for c in cards.values()) < 200:
+    if len(cards) < few or sum('cdeg-panel' in c for c in cards.values()) < few_deg:
         raise SystemExit('Too few cards drawn; nothing saved')
     if tally[0] >= tally[1] > 0:
         cards['_tally'] = tally
-    print('publications, led', tally)
+    print(code, 'publications, led', tally)
     out.write_text(json.dumps(cards, ensure_ascii=False))
     cards.pop('_tally', None)
     size = [len(c) for c in cards.values()]

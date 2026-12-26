@@ -1,7 +1,7 @@
 name: Refresh Pasifika postgraduates search
 
-# Updates the private name index behind pasifika-postgraduates.html from the 16
-# country Masters, four times a day and on demand. Read-only on the Masters.
+# Updates the private name index behind pasifika-postgraduates.html and
+# tonga-postgraduates.html from the 16 country Masters, four times a day and on demand. Read-only on the Masters.
 # Runs apart from the Regional rebuild, so a problem here cannot affect it.
 # Sends to Supabase with GitHub's signed identity token (no extra password).
 # Nothing is committed; logs show counts only.
@@ -39,6 +39,8 @@ jobs:
           PGSSLMODE: verify-full
           PGSSLROOTCERT: scripts/supabase-root-ca.crt
         run: python3 scripts/supabase_fiji_export.py "$RUNNER_TEMP/fiji"
+      - name: Read Tonga from Supabase
+        run: python3 scripts/supabase_country_export.py tonga "$RUNNER_TEMP/others/tonga"
       - name: Read the other Masters
         env:
           REGIONAL_GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.VANUATU_GOOGLE_SERVICE_ACCOUNT_JSON }}
@@ -51,7 +53,7 @@ jobs:
           import build_regional_scholars as b
           b.pull(Path(os.environ['DUMPS']), skip=('FJI',))
           PY
-      # Cards shown when a Fiji scholar is found. If this step fails, the saved cards stay as they are.
+      # Cards shown when a scholar is found. If this step fails, the saved cards stay as they are.
       - name: Read the Fiji scholar cards
         continue-on-error: true
         env:
@@ -59,8 +61,13 @@ jobs:
         run: |
           python3 -m playwright install --with-deps chromium >/dev/null 2>&1
           python3 scripts/pasifika_cards.py "$RUNNER_TEMP/fiji-cards.json"
+      - name: Read the Tonga scholar cards
+        continue-on-error: true
+        env:
+          PASSCODE: ${{ secrets.VAVELAB_TONGAN_PASSCODE }}
+        run: python3 scripts/pasifika_cards.py "$RUNNER_TEMP/tonga-cards.json" TON
       - name: Update the search index
-        run: python3 scripts/pasifika_postgrads_index.py "$RUNNER_TEMP/dumps" --fiji-dir "$RUNNER_TEMP/fiji/corrected" --cards "$RUNNER_TEMP/fiji-cards.json" --send
+        run: python3 scripts/pasifika_postgrads_index.py "$RUNNER_TEMP/dumps" --fiji-dir "$RUNNER_TEMP/fiji/corrected" --supabase-dir "$RUNNER_TEMP/others" --cards "FJI=$RUNNER_TEMP/fiji-cards.json" --cards "TON=$RUNNER_TEMP/tonga-cards.json" --send
       - name: Remove plaintext
         if: always()
-        run: rm -rf "$RUNNER_TEMP/dumps" "$RUNNER_TEMP/fiji" "$RUNNER_TEMP/fiji-cards.json"
+        run: rm -rf "$RUNNER_TEMP/dumps" "$RUNNER_TEMP/fiji" "$RUNNER_TEMP/others" "$RUNNER_TEMP/fiji-cards.json" "$RUNNER_TEMP/tonga-cards.json"

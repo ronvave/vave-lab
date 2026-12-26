@@ -205,13 +205,18 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('dumps', type=Path)
     ap.add_argument('--fiji-dir', type=Path)
-    ap.add_argument('--cards', type=Path)  # Fiji scholar cards from pasifika_cards.py
+    ap.add_argument('--supabase-dir', type=Path)  # one sub-folder per country from supabase_country_export.py
+    ap.add_argument('--cards', action='append', default=[], metavar='CODE=FILE')  # from pasifika_cards.py
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument('--check', action='store_true')
     g.add_argument('--send', action='store_true')
     a = ap.parse_args()
     if a.fiji_dir:
         b.use_supabase_fiji(a.dumps, a.fiji_dir)
+    for word in b.SUPABASE if a.supabase_dir else ():
+        if (a.supabase_dir / word / 'rows.json').exists():
+            b.use_supabase_country(a.dumps, word, a.supabase_dir / word)
+    drawn = {k: Path(v) for k, v in (x.split('=', 1) for x in a.cards)}
     out = []
     for code, name, *_ in b.COUNTRIES:
         fp = a.dumps / f'{code}.json'
@@ -222,13 +227,13 @@ def main():
         dump = json.loads(fp.read_text())
         b.scholar_names.sync_sheet(dump['data'].get('Scholars', []))
         c = index_country(code, name, dump)
-        if code == 'FJI' and a.cards and a.cards.exists():
-            cards = json.loads(a.cards.read_text())
+        if code in drawn and drawn[code].exists():
+            cards = json.loads(drawn[code].read_text())
             c['pubs'] = cards.pop('_tally', None)
             for p in c['people']:
                 if p['r'] and p['id'] in cards:
                     p['c'] = cards[p['id']]
-            print('FJI cards attached', sum('c' in p for p in c['people']))
+            print(code, 'cards attached', sum('c' in p for p in c['people']))
         out.append(c)
         gaps = Counter(x for p in c['people'] for x in p['g'])
         print(code, 'counted/masters/phd', c['stat'], 'searchable', len(c['people']),
