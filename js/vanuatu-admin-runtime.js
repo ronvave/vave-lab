@@ -6,12 +6,12 @@ function councils(side){const sel=document.getElementById('me-clan-'+side),prov=
 function protect(){const modal=document.getElementById('edit-modal');if(!modal?.classList.contains('is-visible'))return;
  // Choosing a local image does not save it; owner authorization is enforced on Save.
  document.getElementById('pf-photo-file').disabled=B.isPreview();
- const readonly=B.isPreview()||B.native()?.role!=='owner',save=document.getElementById('modal-save');save.disabled=readonly;save.textContent=readonly?(B.isPreview()?'Read-only preview':'Connect owner service in Data source'):'Save & push';
+ const readonly=B.isPreview()||B.native()?.role!=='owner',save=document.getElementById('modal-save');save.disabled=readonly;save.textContent=readonly?(B.isPreview()?'Read-only preview':'Sign in with the owner password'):'Save & push';
  for(const side of ['paternal','maternal'])councils(side);
 }
 async function queues(){for(const [name,id] of [['Scholar Profile Submissions','tab-scholar-submissions'],['Publication Geography Submissions','tab-geography-submissions'],['Review Queue','tab-review-queue']]){
  const card=document.querySelector('#'+id+' .card');if(!card)continue;card.querySelector('[data-vanuatu-queue-content]')?.remove();const out=el('div');out.dataset.vanuatuQueueContent='';card.append(out);
- if(B.isPreview()||!B.native()){out.textContent=B.isPreview()?'Read-only preview: no real submissions are loaded.':'Open the authenticated Vanuatu owner deployment to review submissions.';continue;}
+ if(B.isPreview()||!B.native()){out.textContent=B.isPreview()?'Read-only preview: no real submissions are loaded.':'Sign in with the owner password to review submissions.';continue;}
  const rows=B.current()?.tables[name]||[];if(!rows.length){out.textContent='No Vanuatu records in this queue.';continue;}
  for(const r of rows){const section=el('section');section.className='fieldset';section.append(el('h3',(r['Submission ID']||r['Candidate ID'])+' · '+(r['Scholar Name']||r['Scholar ID']||r.Author||'')+' · '+(r.Status||'Unresolved')));const details=el('dl');for(const [k,v] of Object.entries(r))if(k!=='_version'&&v){details.append(el('dt',k),el('dd',String(v)));}section.append(details);
  if(r.Status==='Pending'){
@@ -32,5 +32,5 @@ function blockLegacy(){for(const id of ['top-force-refresh','force-cache-bust','
 }
 document.addEventListener('DOMContentLoaded',()=>{document.getElementById('admin-preview').onclick=preview;new MutationObserver(protect).observe(document.getElementById('edit-modal'),{attributes:true,attributeFilter:['class']});for(const side of ['paternal','maternal'])document.getElementById('me-div-'+side+'-derived').addEventListener('change',()=>councils(side));document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',queues));blockLegacy();const url=w.VANUATU_CONFIG.adminURL;if(/^https:\/\/script\.google\.com\/macros\/s\//.test(url)){const a=el('a','Open Vanuatu owner Admin');a.href=url;document.getElementById('native-admin-link').append(a);}
  if(w.google?.script?.run)B.nativeState().then(()=>w.dispatchEvent(new Event('vanuatu:admin-unlocked'))).catch(e=>{document.getElementById('login-error').textContent=e.message;document.getElementById('login-error').classList.add('is-visible');});else if(new URLSearchParams(location.search).get('preview')==='1')preview();
-});w.addEventListener('vanuatu:admin-connected',protect);w.addEventListener('vanuatu:admin-unlocked',()=>{if(B.isPreview()&&!document.getElementById('vanuatu-admin-preview-notice')){const n=el('p','FICTIONAL LAYOUT PREVIEW — example records only; all writes are disabled.');n.id='vanuatu-admin-preview-notice';n.className='count-summary';document.querySelector('main.wrap').prepend(n);}queues();});
+});w.addEventListener('vanuatu:admin-connected',()=>{protect();queues();});w.addEventListener('vanuatu:admin-unlocked',()=>{if(B.isPreview()&&!document.getElementById('vanuatu-admin-preview-notice')){const n=el('p','FICTIONAL LAYOUT PREVIEW — example records only; all writes are disabled.');n.id='vanuatu-admin-preview-notice';n.className='count-summary';document.querySelector('main.wrap').prepend(n);}queues();});
 })(window);

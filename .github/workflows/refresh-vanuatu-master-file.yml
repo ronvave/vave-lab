@@ -85,5 +85,13 @@ jobs:
           git commit -m 'data: refresh validated Vanuatu Master snapshot'
           git pull --rebase origin main
           git push origin HEAD:main
+      # The owner password both opens the Admin page and lets it save. Supabase keeps only a
+      # salted check of it, accepted only from this workflow on main (GitHub's signed identity).
+      - name: Match the Admin sign-in to the owner password
+        if: env.VANUATU_SOURCE == 'supabase' && (github.event_name != 'workflow_dispatch' || inputs.dry_run == false)
+        continue-on-error: true
+        env:
+          OWNER_PASSWORD: ${{ secrets.VAVELAB_VANUATU_PASSCODE }}
+        run: python3 scripts/sync_vanuatu_admin_key.py
 
 # Refresh after ResearchSpace publication import, 2026-10-12.

@@ -196,7 +196,17 @@
   document.addEventListener('DOMContentLoaded', function () {
     document.getElementById('login-form').addEventListener('submit',async function(ev){
       ev.preventDefault(); var error=document.getElementById('login-error');
-      try { await window.VanuatuBundle.load(document.getElementById('pw').value); await startDashboard(); }
+      try {
+        // The owner password also connects this page to the database, so it can save and read
+        // submissions. The collaborators' viewing password only opens the approved data.
+        var pw=document.getElementById('pw').value;
+        await window.VanuatuBundle.load(pw);
+        var owner=window.VanuatuBundle.openedAs()==='owner';
+        window.adminWriteback.setSecret(owner?pw:'');
+        document.getElementById('pw').value='';
+        await startDashboard();
+        if(owner)$('#writeback-test').click();
+      }
       catch(e){error.textContent=e.message;error.classList.add('is-visible');}
     });
     document.getElementById('logout').addEventListener('click',function(){window.VanuatuBundle.clear();location.href=location.pathname;});
@@ -1041,7 +1051,7 @@
     var wrap = $('#changelog-table-wrap');
     var status = $('#changelog-status');
     if (!window.adminWriteback || !adminWriteback.isConfigured()) {
-      wrap.innerHTML = '<div class="meta" style="color:var(--muted);">Configure the write-back endpoint (Data source tab) to view the Master change log.</div>';
+      wrap.innerHTML = '<div class="meta" style="color:var(--muted);">Sign in with the owner password to view the Master change log.</div>';
       status.textContent = 'endpoint not configured';
       return;
     }
@@ -1356,7 +1366,7 @@
       return;
     }
     if (!window.adminWriteback || !adminWriteback.isConfigured()) {
-      toast('Master edits require the write-back endpoint (Data source tab).', 'error', 8000);
+      toast('Sign in with the owner password to save changes.', 'error', 8000);
       return;
     }
     // Step 1: dry-run classify. Server compares loaded / currentMaster /
@@ -2748,7 +2758,7 @@
     $('#export-gaps-csv').addEventListener('click', exportGapsCsv);
 
     // Master write-back endpoint (Phase 2, approval-doc #1). Endpoint URL +
-    // shared secret are held only in this browser's localStorage.
+    // owner password come from sign-in; the password stays in memory only.
     var wbEndpointInput = $('#writeback-endpoint');
     var wbSecretInput   = $('#writeback-secret');
     var wbStatus        = $('#writeback-status');
@@ -2757,15 +2767,15 @@
       if (!window.adminWriteback) return;
       var configured = window.adminWriteback.isConfigured();
       if (!configured) {
-        wbStatus.textContent = 'unconfigured';
+        wbStatus.textContent = 'view only';
         wbStatus.style.background = 'var(--cream)'; wbStatus.style.color = 'var(--muted)';
-        wbDetail.textContent = 'Paste the Web app URL + shared secret above, then click Test connection.';
+        wbDetail.textContent = 'You are signed in with the viewing password. Sign in with the owner password to save changes or see submissions.';
         return;
       }
       if (pingResult && pingResult.status === 'ok') {
         wbStatus.textContent = 'connected';
         wbStatus.style.background = '#e0f2e9'; wbStatus.style.color = '#0f5a3c';
-        wbDetail.textContent = 'ping ok · WRITE_ENABLED=' + pingResult.writeEnabled + ' · actor=' + (pingResult.actor || '(unknown)') + ' · tz=' + (pingResult.tz || '(unknown)');
+        wbDetail.textContent = 'Signed in as ' + (pingResult.actor || 'the owner') + '. Saving is ' + (pingResult.writeEnabled === false ? 'off.' : 'on.');
       } else if (pingResult) {
         wbStatus.textContent = pingResult.status || 'error';
         wbStatus.style.background = '#fde8e8'; wbStatus.style.color = '#7a1414';
@@ -2773,7 +2783,7 @@
       } else {
         wbStatus.textContent = 'unchecked';
         wbStatus.style.background = 'var(--cream)'; wbStatus.style.color = 'var(--muted)';
-        wbDetail.textContent = 'Endpoint saved. Click Test connection to verify.';
+        wbDetail.textContent = 'Signed in as the owner. Click Test connection to check.';
       }
     }
     // Prefill from localStorage on load (secret is shown as a placeholder-only mask).
@@ -2795,10 +2805,10 @@
       try {
         var r = await window.adminWriteback.ping();
         refreshWritebackStatus(r);
-        toast(r.status === 'ok' ? 'Endpoint reachable.' : ('Endpoint test: ' + r.status), r.status === 'ok' ? 'ok' : 'error');
+        toast(r.status === 'ok' ? 'Connected to the database.' : ('Connection test: ' + r.status), r.status === 'ok' ? 'ok' : 'error');
       } catch (e) {
         refreshWritebackStatus({ status: 'error', error: e.message });
-        toast('Endpoint test failed: ' + e.message, 'error');
+        toast('Not connected to the database: ' + e.message, 'error');
       }
     });
     $('#writeback-clear').addEventListener('click', function () {

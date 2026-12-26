@@ -2,7 +2,7 @@
  * renderer's schema. IDs, evidence and independent geography are preserved. */
 (function(w){
 'use strict';
-let bundle=null,password='',native=null;
+let bundle=null,password='',native=null,openedAs='';
 const str=v=>String(v??'').trim(),G=w.VanuatuGeography,M=w.VanuatuModel;
 const aliases={Salutation:'Title / Salutation','Vital Status':'Alive / Deceased','Paternal Province':'Paternal Island Division','Maternal Province':'Maternal Island Division','Paternal Island':'Specific Island Paternal','Maternal Island':'Specific Island Maternal','Paternal Village / Community':'Village/Town Paternal (Kolo)','Maternal Village / Community':'Village/Town Maternal (Kolo)','ORCID / Researcher ID':'ORCID URL','Degree Level':'Degree Stage','Degree Name':'Degree / Qualification','Canonical University Name (C_Uni)':'C_Uni name','Original University Name (O_Uni)':'O_Uni name','University Country':'Country','Completion Year':'Finish / Completion Year','Thesis / Dissertation Title':'Thesis / Research Title','Thesis URL / Handle':'Thesis / Repository URL','Publication ID':'Publication ID / BibTeX Key','Lead / First Author?':'Is First Author?'};
 function adapt(r){const a={...r};for(const [k,v] of Object.entries(aliases))if(k in r)a[v]=r[k];return a;}
@@ -21,7 +21,7 @@ async function load(pw){
   let r;try{r=await fetch(path,{cache:'no-store'});}catch{networkError=true;continue;}
   if(!r.ok){if(r.status!==404)networkError=true;continue;}
   found=true;let data;try{data=await decrypt(await r.arrayBuffer(),pw);}catch{continue;}
-  use(data);password=pw;return data;
+  use(data);password=pw;openedAs=path===w.VANUATU_CONFIG.snapshot?'owner':'viewer';return data;
  }
  throw Error(found?'Unable to unlock the Vanuatu data. Check your owner or collaborator password.':networkError?'Vanuatu snapshot could not load. Please try again.':'Vanuatu data is not connected yet. Preview the dashboard layout below.');
 }
@@ -90,6 +90,6 @@ async function fetchJson(path){inherit();path=path.split('?')[0];if(path==='data
  if(/\.json$/.test(path)&&/^data\/vanuatu-/.test(path)&&password){const r=await fetch(path+'.enc',{cache:'no-store'});if(r.ok)return decrypt(await r.arrayBuffer(),password);}
  throw Error('Vanuatu resource is not available: '+path);
 }
-w.VanuatuBundle={disconnectAdmin:()=>{native=null;},load,use,preview,clear:()=>{bundle=null;password='';native=null;},current:()=>bundle,isPreview:()=>!!bundle?.preview,rows,adapt,rpc,nativeState,native:()=>native,fetchJson};
+w.VanuatuBundle={disconnectAdmin:()=>{native=null;},load,use,preview,clear:()=>{bundle=null;password='';native=null;openedAs='';},openedAs:()=>openedAs,current:()=>bundle,isPreview:()=>!!bundle?.preview,rows,adapt,rpc,nativeState,native:()=>native,fetchJson};
 w.VanuatuAdapter=w.VanuatuBundle;
 })(window);

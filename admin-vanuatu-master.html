@@ -450,19 +450,19 @@
 
       <div class="card">
         <h2>Connection to the database</h2>
-        <p class="meta">Edits made here are saved straight to the Pacific Scholars Database in Supabase. The address is fixed. The shared secret is the same one as before; it is stored only in this browser and is never sent to GitHub or any AI service.</p>
-        <div class="form-row">
+        <p class="meta">Edits made here are saved straight to the Pacific Scholars Database in Supabase. Your owner sign-in password connects this page by itself, so there is nothing to paste here. The password is kept only until you close or reload the page.</p>
+        <div class="form-row" hidden>
           <label for="writeback-endpoint">Endpoint URL</label>
           <input id="writeback-endpoint" type="url" readonly style="width: 100%; max-width: 700px;">
         </div>
-        <div class="form-row">
+        <div class="form-row" hidden>
           <label for="writeback-secret">Shared secret</label>
           <input id="writeback-secret" type="password" placeholder="paste the shared secret" style="width: 100%; max-width: 700px;" autocomplete="off">
         </div>
         <div class="flex-row" style="margin-top:10px">
-          <button class="btn btn-primary" id="writeback-save">Save endpoint</button>
+          <button class="btn btn-primary" id="writeback-save" hidden>Save endpoint</button>
           <button class="btn" id="writeback-test">Test connection</button>
-          <button class="btn" id="writeback-clear">Clear</button>
+          <button class="btn" id="writeback-clear" hidden>Clear</button>
           <span class="status-pill" id="writeback-status" style="background: var(--cream); color: var(--muted);">unchecked</span>
         </div>
         <div class="meta" id="writeback-detail" style="margin-top:10px;"></div>
@@ -772,19 +772,19 @@
 <!-- scripts -->
 <script src="js/admin-time.js?v=c28821a0" defer></script>
 <script src="js/vanuatu-geography.js?v=7310d9f6" defer></script><script src="js/vanuatu-model.js?v=b8079a2c" defer></script><script src="js/vanuatu-config.js?v=dc4e4775" defer></script><script src="js/vanuatu-preview-data.js?v=ba76ab44" defer></script><script src="js/vanuatu-dashboard-model.js?v=0009ecec" defer></script>
-<script src="js/vanuatu-bundle-bridge.js?v=5c59030c" defer></script><script src="js/vanuatu-demo-gate.js?v=3af61c19" defer></script>
+<script src="js/vanuatu-bundle-bridge.js?v=2b528eba" defer></script><script src="js/vanuatu-demo-gate.js?v=3af61c19" defer></script>
 
 <script src="js/vanuatu-database-adapter.js?v=1f6d5dec" defer></script>
 <script src="js/vanuatu-admin-insights-migration.js?v=78050838" defer></script>
-<script src="js/vanuatu-admin-writeback-client.js?v=18ee48fd" defer></script>
+<script src="js/vanuatu-admin-writeback-client.js?v=ccc15b46" defer></script>
 <script src="js/tongan-news-admin.js?v=baa64bab" defer></script>
 <script src="js/vanuatu-change-log.js?v=a7668ee0" defer></script>
 <script src="js/admin-add-position.js?v=acbcc0bc" defer></script>
 <script src="js/admin-coursework.js?v=18543639"></script>
-<script src="js/admin-vanuatu-master.js?v=6b80102c" defer></script>
+<script src="js/admin-vanuatu-master.js?v=50d35f38" defer></script>
 
 <script src="js/vanuatu-countries.js?v=bdac3577" defer></script>
 
-<script src="js/vanuatu-admin-runtime.js?v=9c4156a6" defer></script><script src="fiji-admin/js/pasifika-submissions.js?v=0c18e0c1" defer></script>
+<script src="js/vanuatu-admin-runtime.js?v=6d7def6a" defer></script><script src="fiji-admin/js/pasifika-submissions.js?v=0c18e0c1" defer></script>
 </body>
 </html>
