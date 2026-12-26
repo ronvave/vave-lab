@@ -86,11 +86,17 @@ def main():
                 break
             last = now
         cards = page.evaluate(TRIM)
+        # the dashboard's own publication totals, so both pages always show the same numbers
+        tally = page.evaluate("['it-works','it-led'].map(k => parseInt((document.querySelector('[data-kpi=\"' + k + '\"]') || {textContent: ''}).textContent.replace(/\\D/g, ''), 10) || 0)")
         b.close()
     srv.shutdown()
     if len(cards) < 300 or sum('cdeg-panel' in c for c in cards.values()) < 200:
         raise SystemExit('Too few cards drawn; nothing saved')
+    if tally[0] >= tally[1] > 0:
+        cards['_tally'] = tally
+    print('publications, led', tally)
     out.write_text(json.dumps(cards, ensure_ascii=False))
+    cards.pop('_tally', None)
     size = [len(c) for c in cards.values()]
     print('cards', len(cards), 'with degrees', sum('cdeg-panel' in c for c in cards.values()), 'with share', sum('data-card-share' in c for c in cards.values()),
           'average size', sum(size) // len(size), 'largest', max(size))

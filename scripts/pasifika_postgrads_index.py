@@ -224,6 +224,7 @@ def main():
         c = index_country(code, name, dump)
         if code == 'FJI' and a.cards and a.cards.exists():
             cards = json.loads(a.cards.read_text())
+            c['pubs'] = cards.pop('_tally', None)
             for p in c['people']:
                 if p['r'] and p['id'] in cards:
                     p['c'] = cards[p['id']]

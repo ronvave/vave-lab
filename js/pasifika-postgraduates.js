@@ -25,7 +25,7 @@
   /* ---- progress figures ---- */
   function showStats(rows) {
     var r = rows.find(function (x) { return x[0] === COUNTRY; });
-    ['scholars', 'masters', 'phd'].forEach(function (k, i) { $('[data-k="' + k + '"]').textContent = r ? r[i + 1].toLocaleString() : '–'; });
+    ['scholars', 'masters', 'phd', 'works', 'led'].forEach(function (k, i) { $('[data-k="' + k + '"]').textContent = r && r[i + 1] != null ? r[i + 1].toLocaleString() : '–'; });
   }
   function live(ok) { var p = $('#pp-live'); p.classList.toggle('is-stale', !ok); p.lastElementChild.textContent = ok ? 'Search is open' : 'Search is unavailable'; }
   call({ action: 'stats' }).then(function (r) {
