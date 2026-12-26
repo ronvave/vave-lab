@@ -353,16 +353,18 @@
 
   /* The site bar hides 2 seconds after the page loads. Moving the pointer to the top edge, or tabbing to its links, brings it back. */
   (function () {
-    var bar = $('.site-header'), t; if (!bar) return;
+    var bar = $('.site-header'), t, leaving = false; if (!bar) return;
     bar.classList.add('pp-bar');
-    var busy = function () { return bar.matches(':hover') || bar.contains(document.activeElement); };
-    function rest() { clearTimeout(t); t = setTimeout(function () { if (!busy()) bar.classList.remove('pp-bar--peek'); }, 500); }
+    var busy = function () { return bar.matches(':hover') || !!bar.querySelector(':focus-visible'); };
+    function rest() { clearTimeout(t); leaving = true; t = setTimeout(function () { leaving = false; if (!busy()) bar.classList.remove('pp-bar--peek'); }, 500); }
     function away() {
       if (busy()) bar.classList.add('pp-bar--peek');
       bar.style.setProperty('--bar-h', bar.offsetHeight + 'px'); bar.classList.add('pp-bar--away');
     }
-    function peek() { clearTimeout(t); bar.classList.add('pp-bar--peek'); }
-    document.addEventListener('mousemove', function (e) { if (e.clientY <= 10 && bar.classList.contains('pp-bar--away')) peek(); });
+    function peek() { clearTimeout(t); leaving = false; bar.classList.add('pp-bar--peek'); }
+    document.addEventListener('mousemove', function (e) { if (e.clientY <= 10 && bar.classList.contains('pp-bar--away')) peek();
+      else if (e.clientY > bar.offsetHeight && bar.classList.contains('pp-bar--peek') && !leaving) rest(); }); // a quick pass never enters the bar itself
+    document.documentElement.addEventListener('mouseleave', rest);
     bar.addEventListener('mouseenter', peek); bar.addEventListener('mouseleave', rest);
     bar.addEventListener('focusin', peek); bar.addEventListener('focusout', rest);
     var go = function () { setTimeout(away, 2000); };
