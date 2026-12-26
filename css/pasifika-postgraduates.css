@@ -135,3 +135,20 @@
 .pp-again:hover { background: #ffe9a8; }
 #t-a2, .db-section:has(#pp-search) { scroll-margin-top: 80px; }
 @media (max-width: 640px) { .pp-out:has(.pp-again) h3 { padding-right: 18px; } .pp-again { position: static; margin: 10px 18px 0; border: 1px solid var(--c); } }
+
+/* example of the positions summary (fixed, made-up numbers) and the positions part of the form */
+.pp .pp-ex { margin-top: 26px; padding: 16px 18px 20px; border: 2px dashed #0b6b7a; border-radius: 14px; background: rgba(255,255,255,.72); }
+.pp-ex > p { margin: 0 0 10px; color: #111; line-height: 1.5; max-width: none; }
+.pp-ex-title { margin: 0 0 6px; font: 700 1.25rem/1.25 Arial, Helvetica, sans-serif; color: #0b4f5a; }
+.pp .pp-ex-note { padding: 9px 14px; border-left: 5px solid #c62828; border-radius: 6px; background: #fff3da; }
+.pp-ex-tag { display: inline-block; margin-left: 8px; padding: 2px 10px; border-radius: 999px; background: #c62828; color: #fff; font: 700 .8rem/1.5 Arial, Helvetica, sans-serif; vertical-align: 2px; }
+.pp .pp-ex .a2t { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.pp-ex .a2t-cur { min-height: 64px; }
+.pp-pos { margin: 12px 0 14px; padding: 12px 14px 0; border: 1px solid rgba(14,116,144,.35); border-radius: 8px; background: #fff; }
+.pp-pos-top { display: flex; align-items: center; justify-content: space-between; min-height: 34px; font: 700 1rem Arial, Helvetica, sans-serif; color: #0b4f5a; }
+.pp-pos-top button { padding: 5px 12px; border: 1px solid #8c1d18; border-radius: 8px; background: #fff; color: #8c1d18; font: 600 .9rem var(--font-body); cursor: pointer; }
+.pp-group .pp-pos-cv { margin: 10px 0 0; padding: 12px 14px; border: 1px solid #d9a441; border-radius: 8px; background: #fff8e8; font-size: .98rem; }
+.pp-pos-cv .pp-btn { display: block; margin-top: 10px; }
+.pp-group > .pp-pos-add { margin: 0 0 14px; }
+@media (max-width: 1100px) { .pp .pp-ex .a2t { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .pp .pp-ex .a2t { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

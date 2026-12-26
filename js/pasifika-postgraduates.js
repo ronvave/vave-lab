@@ -169,19 +169,45 @@
     return group('Current work', '', input('work_place', 'Current institution or employer') + input('work_role', 'Position') +
       '<label class="pp-wide">Profile link at current institution<input data-f="profile" type="url" maxlength="500" autocomplete="off" placeholder="https://"><small>The scholar’s own page on the website of the university or organisation where they work now.</small></label>', '', 'work');
   }
+  /* Positions at universities, past and present: one block each, up to eight. Sent as pos1_rank, pos1_lead and so on. */
+  var RANKS = ['Teaching or Graduate Assistant', 'Tutor', 'Assistant Lecturer', 'Lecturer', 'Senior Lecturer', 'Assistant Professor', 'Associate Professor', 'Professor', 'Emeritus Professor', 'Research Fellow or Postdoctoral Fellow', 'Adjunct, Honorary or Visiting', 'Other'];
+  var LEADS = ['Head of Department', 'Head of School', 'Associate or Deputy Dean', 'Dean', 'Director of a centre or institute', 'Pro Vice-Chancellor', 'Deputy Vice-Chancellor', 'Vice-Chancellor or President', 'Pro-Chancellor', 'Chancellor', 'Other'];
+  var MOST = 8;
+  function position(n) {
+    var k = 'pos' + n + '_';
+    return '<div class="pp-pos" data-pos="' + n + '"><div class="pp-pos-top"><span>Position ' + n + '</span>' + (n > 1 ? '<button type="button" data-pos-remove>Remove</button>' : '') + '</div><div class="pp-row">' +
+      select(k + 'rank', 'Academic rank', RANKS, 'Choose, if any') + select(k + 'lead', 'University leadership position', LEADS, 'Choose, if any') + input(k + 'title', 'Exact title, if different') +
+      input(k + 'uni', 'University') + input(k + 'unit', 'School, faculty or department') + input(k + 'country', 'Country') +
+      select(k + 'now', 'Past or present', ['Present', 'Past']) + input(k + 'from', 'Start year', { num: 1 }) + input(k + 'to', 'End year', { num: 1 }) + '</div></div>';
+  }
+  function positions() {
+    return '<fieldset class="pp-group" data-sect="pos"><legend>University positions, past and present</legend><p>Add each academic rank or university leadership position the scholar has held, one at a time. Once checked, these go in the Positions tab on the scholar’s profile and are counted in the positions summary.</p>' +
+      '<div class="pp-pos-cv"><strong>A CV is ideal here.</strong> It shows past and present positions together, so there is no need to type them in. If you are the scholar, you can send your CV instead of filling in this part.<button type="button" class="pp-btn pp-btn--quiet" data-to-cv>Send my CV instead</button></div>' +
+      position(1) + '<button type="button" class="pp-btn pp-btn--quiet pp-pos-add" data-pos-add>Add another position</button></fieldset>';
+  }
+  function posYears(p) { var now = $('[data-f$="_now"]', p), to = $('[data-f$="_to"]', p); to.parentNode.hidden = now.value === 'Present'; }
+  $('#pp-form').addEventListener('click', function (e) {
+    if (e.target.matches('[data-to-cv]')) { var c = $('[data-sect="files"]', this); c.scrollIntoView({ block: 'center', behavior: 'smooth' }); $('[data-file="cv"]', c).focus({ preventScroll: true }); }
+    if (e.target.matches('[data-pos-remove]')) { e.target.closest('.pp-pos').remove(); $('[data-pos-add]', this).hidden = false; }
+    if (e.target.matches('[data-pos-add]')) {
+      var all = this.querySelectorAll('.pp-pos'), n = 1; while ($('[data-pos="' + n + '"]', this)) n++;
+      var at = all[n - 2]; at.insertAdjacentHTML('afterend', position(n)); $('select', at.nextElementSibling).focus();
+      e.target.hidden = this.querySelectorAll('.pp-pos').length >= MOST;
+    }
+  });
   // What a visitor can add to, or correct on, a scholar already recorded. Gaps are ticked first.
-  var TOPICS = [['m', 'Completed Master’s'], ['d', 'Completed PhD'], ['ip', 'Master’s or PhD in progress'], ['origins', 'Province, district and village'], ['work', 'Current work and profile link'], ['prof', 'ORCID and Google Scholar'], ['other', 'Something else']];
+  var TOPICS = [['m', 'Completed Master’s'], ['d', 'Completed PhD'], ['ip', 'Master’s or PhD in progress'], ['origins', 'Province, district and village'], ['work', 'Current work and profile link'], ['pos', 'University positions, past and present'], ['prof', 'ORCID and Google Scholar'], ['other', 'Something else']];
   function form(kind) {
     var f = $('#pp-form'), g = last.gaps, full = kind === 'new' || kind === 'possible', h = '';
     var intro = { 'new': ['Add this scholar', 'Fill in what you know and leave the rest blank. For someone still studying, choose In progress.'], possible: ['Send what you know', 'We will check whether this scholar is already recorded.'], progress: ['Add a Master’s or PhD in progress', 'Fill in what you know and leave the rest blank.'], files: ['Send your CV or photo', 'You can also tick anything below that you would like to type in yourself.'] }[kind] || ['Add or correct information', 'Tick what you would like to add or correct. Fill in what you know and leave the rest blank.'];
     h += '<h3 class="pp-form-title">' + intro[0] + '</h3><p class="pp-note" style="margin-top:0">' + intro[1] + '</p>';
-    if (full) h += group('The scholar', '', '<label>First and middle names<input id="f-given" maxlength="120" value="' + esc(last.given) + '"></label><label>Surname<input id="f-surname" maxlength="120" value="' + esc(last.surname) + '"></label>' + select('p0', 'Paternal province, if known', PROVINCES, 'Not known')) + degree('m') + degree('d') + work();
+    if (full) h += group('The scholar', '', '<label>First and middle names<input id="f-given" maxlength="120" value="' + esc(last.given) + '"></label><label>Surname<input id="f-surname" maxlength="120" value="' + esc(last.surname) + '"></label>' + select('p0', 'Paternal province, if known', PROVINCES, 'Not known')) + degree('m') + degree('d') + work() + positions();
     else {
       var gap = function (re) { return g.some(function (x) { return re.test(x); }); }, og = gap(/^[pm]\d$/);
-      var on = kind === 'progress' ? { ip: 1 } : kind === 'files' ? {} : { m: gap(/^m_|^degree$/), d: gap(/^d_|^degree$/), origins: og, work: gap(/^(work|profile)$/), prof: gap(/^profile$/), other: !g.length };
+      var on = kind === 'progress' ? { ip: 1 } : kind === 'files' ? {} : { m: gap(/^m_|^degree$/), d: gap(/^d_|^degree$/), origins: og, work: gap(/^(work|profile)$/), pos: 1, prof: gap(/^profile$/), other: !g.length };
       h += '<fieldset class="pp-topics"><legend>What would you like to add or correct?</legend>' + TOPICS.map(function (t) { return '<label class="pp-chip"><input type="checkbox" data-topic="' + t[0] + '"' + (on[t[0]] ? ' checked' : '') + '>' + t[1] + '</label>'; }).join('') + '</fieldset>';
       h += degree('m', 1) + degree('d', 1) + progress() + origins(og ? g : null) +
-        work() +
+        work() + positions() +
         group('ORCID and Google Scholar', '', input('orcid', 'ORCID') + input('scholar', 'Google Scholar link', { ph: 'https://' }), '', 'prof') +
         group('Something else', '', '<label class="pp-wide">Details<textarea data-f="correction" maxlength="3000"></textarea></label>', '', 'other');
     }
@@ -223,6 +249,7 @@
   $('#pp-form').addEventListener('change', function (e) {
     fail($('#f-err'), '');
     if (e.target.dataset.topic) topics();
+    if (/^pos\d_now$/.test(e.target.dataset.f)) posYears(e.target.closest('.pp-pos'));
     if (/^[md]_(mode|status)$/.test(e.target.dataset.f)) degrees();
     if (e.target.dataset.file) {
       var bad = fileFault(e.target), old = $('.pp-file-err', e.target.parentNode); if (old) old.remove();
@@ -242,6 +269,8 @@
     var body = { action: 'submit', kind: /^(progress|files)$/.test(f.dataset.kind) ? 'correction' : f.dataset.kind, files: files.map(function (x) { return { kind: x.kind, name: x.name, size: x.size }; }), ref: last.ref, country: COUNTRY, given: full ? $('#f-given').value.trim() : last.given, surname: full ? $('#f-surname').value.trim() : last.surname, fields: fields, relationship: $('#f-rel').value, name: $('#f-name').value.trim(), email: $('#f-email').value.trim(), website: $('#f-web').value };
     fail(err, '');
     if (full && (!body.given || !body.surname)) { fail(err, 'Enter the scholar’s first name and surname.'); $(body.given ? '#f-surname' : '#f-given').focus(); return; }
+    var bare = [].find.call(f.querySelectorAll('.pp-pos'), function (p) { var k = 'pos' + p.dataset.pos + '_'; return !p.closest('[hidden]') && Object.keys(fields).some(function (x) { return x.indexOf(k) === 0; }) && !fields[k + 'rank'] && !fields[k + 'lead'] && !fields[k + 'title']; });
+    if (bare) { fail(err, 'Choose an academic rank or a leadership position for Position ' + bare.dataset.pos + ', or type the title.'); $('select', bare).focus(); return; }
     if (!Object.keys(fields).length && !files.length) { fail(err, 'Fill in at least one detail, or attach a CV or photo, before sending.'); return; }
     var LINK = /^(https?:\/\/\S+\.\S+|(doi\.org\/|doi:\s*)?10\.\d{4,}\/\S+)$/i;
     for (var t of ['m', 'd']) {
