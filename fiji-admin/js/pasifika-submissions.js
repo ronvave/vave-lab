@@ -6,7 +6,7 @@
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var KIND = { 'new': 'New scholar', missing: 'Missing information', correction: 'Addition or correction', possible: 'Possible match' };
   var L = ['province', 'district', 'village'];
-  var F = { alt_names: 'Other names', work_place: 'Institution or employer', work_role: 'Position', profile: 'Profile link', orcid: 'ORCID', scholar: 'Google Scholar', correction: 'Details', evidence: 'Evidence', file_cv: 'CV sent', file_photo: 'Photo sent' };
+  var F = { alt_names: 'Other names', work_place: 'Institution or employer', work_role: 'Position', profile: 'Profile link at current institution', orcid: 'ORCID', scholar: 'Google Scholar', correction: 'Details', evidence: 'Evidence', file_cv: 'CV sent', file_photo: 'Photo sent' };
   var P = { status: 'status', degree: 'degree', uni: 'university', country: 'country of study', year: 'year', mode: 'pathway', title: 'thesis title', link: 'thesis link' };
   function label(k) {
     if (F[k]) return F[k];
