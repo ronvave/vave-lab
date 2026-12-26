@@ -61,6 +61,7 @@
 .pp-found { display: grid; grid-template-columns: minmax(0, 620px) minmax(280px, 1fr); gap: 24px; align-items: start; margin-top: 16px; }
 .pp-card .db-scholar-card, .pp-card .db-scholar-card:hover { cursor: default; transform: none; }
 .pp-card .sct-btn { cursor: default; pointer-events: none; }
+.pp-card [data-card-share]:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; transform: none; }
 .pp-card .cdeg-btn .sct-chev svg { transform: rotate(180deg); }
 .pp-side { padding: 16px 18px 18px; border: 1px solid rgba(14,116,144,.3); border-left: 5px solid #005f6b; border-radius: 10px; background: rgba(255,255,255,.92); }
 .pp-side h3 { margin: 0 0 8px; font: 700 1.15rem Arial, Helvetica, sans-serif; color: #0b4f5a; }

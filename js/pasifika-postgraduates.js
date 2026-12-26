@@ -85,11 +85,7 @@
     var news = $('.pp-card .cnews-wrap'), first = $('.pp-card .cpos-wrap') || $('.pp-card .cdeg-wrap');
     if (news && first) first.parentNode.insertBefore(news, first); // Degrees last, so the open list closes the tabs
     $('#pp-result').querySelectorAll('.sct-btn:not(.cdeg-btn)').forEach(function (b) { b.setAttribute('aria-disabled', 'true'); });
-  }
-  function share(b) {
-    var u = location.href.split(/[?#]/)[0] + '?' + new URLSearchParams({ given: last.given, surname: last.surname }), s = $('span', b) || b;
-    var done = function () { s.textContent = 'Link copied'; setTimeout(function () { s.textContent = 'Share'; }, 2500); };
-    navigator.clipboard.writeText(u).then(done, function () { window.prompt('Copy this link', u); });
+    $('#pp-result').querySelectorAll('[data-card-share]').forEach(function (b) { b.disabled = true; b.title = 'Sharing is not available on this page'; });
   }
   function result(r) {
     var who = '<strong>' + esc((last.given + ' ' + last.surname).trim()) + '</strong>';
@@ -119,8 +115,7 @@
   }
   $('#pp-result').addEventListener('click', function (e) {
     if (e.target.closest('[data-again]')) return again();
-    var o = e.target.closest('[data-open]'), up = e.target.closest('[data-submit-info], [data-cdeg-flag]'), sh = e.target.closest('[data-card-share]');
-    if (sh) return share(sh);
+    var o = e.target.closest('[data-open]'), up = e.target.closest('[data-submit-info], [data-cdeg-flag]');
     if (up) o = $('.pp-side > [data-open]');
     if (o) {
       form(o.dataset.open); var to = $('#pp-form');
