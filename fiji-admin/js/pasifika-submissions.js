@@ -13,9 +13,11 @@
     var m = k.match(/^([pm])(\d)$/);
     if (m) return (m[1] === 'p' ? 'Paternal ' : 'Maternal ') + (L[m[2]] || 'origin');
     m = k.match(/^([md])_(.+)$/);
-    return m ? (m[1] === 'm' ? 'Master’s ' : 'PhD ') + (P[m[2]] || m[2]) : k;
+    if (m) return (m[1] === 'm' ? 'Master’s ' : 'PhD ') + (P[m[2]] || m[2]);
+    m = k.match(/^ip_(.+)$/);
+    return m ? 'In progress: ' + ({ level: 'Master’s or PhD', year: 'expected year', title: 'thesis title or topic' }[m[1]] || P[m[1]] || m[1]) : k;
   }
-  var ORDER = ['alt_names', 'p0', 'p1', 'p2', 'm0', 'm1', 'm2'].concat(['m', 'd'].reduce(function (a, t) { return a.concat(Object.keys(P).map(function (k) { return t + '_' + k; })); }, []), Object.keys(F).slice(1));
+  var ORDER = ['alt_names', 'p0', 'p1', 'p2', 'm0', 'm1', 'm2'].concat(['m', 'd'].reduce(function (a, t) { return a.concat(Object.keys(P).map(function (k) { return t + '_' + k; })); }, []), ['ip_level', 'ip_degree', 'ip_uni', 'ip_country', 'ip_year', 'ip_title'], Object.keys(F).slice(1));
   var link = function (v) { return esc(v).replace(/https?:\/\/[^\s<]+/g, function (u) { return '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + u + '</a>'; }); };
   var css = document.createElement('style');
   css.textContent = '#pp-queue .ppq-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 12px}#pp-queue select,#pp-queue input,#pp-queue button{font:inherit;padding:8px 12px;border:1px solid #9bb;border-radius:8px;background:#fff;color:#111}#pp-queue button{background:#005f6b;color:#fff;border-color:#005f6b;font-weight:600;cursor:pointer}#pp-queue button:disabled{opacity:.6}.ppq{border:1px solid #cdd;border-left:5px solid #c9552a;border-radius:10px;padding:14px 16px;margin:0 0 12px;background:#fff;color:#111}.ppq[data-s=Added]{border-left-color:#1d6b3a}.ppq[data-s=Declined]{border-left-color:#777}.ppq[data-s=Checking]{border-left-color:#c8a84b}.ppq h3{margin:0 0 4px;font-size:1.1rem}.ppq .meta{margin:0 0 8px}.ppq dl{display:grid;grid-template-columns:minmax(140px,210px) 1fr;gap:4px 14px;margin:0 0 12px}.ppq dt{font-weight:600}.ppq dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.ppq .ppq-note{flex:1 1 240px}';

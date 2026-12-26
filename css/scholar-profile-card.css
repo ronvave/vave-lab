@@ -1,0 +1,87 @@
+/* Scholar card on pasifika-postgraduates.html. Copied from the card rules inside
+   itaukei-research-database-master.html; update both if the card design changes there. */
+.db-scholar-card { position: relative; background: rgb(255, 255, 255); border-radius: 18px; border: 1px solid var(--color-border); overflow: hidden; box-shadow: rgba(6, 47, 53, 0.04) 0px 1px 2px, rgba(6, 47, 53, 0.06) 0px 8px 20px; transition: transform 0.15s, box-shadow 0.15s; cursor: pointer; }
+.db-scholar-card:hover { transform: translateY(-2px); box-shadow: rgba(6, 47, 53, 0.12) 0px 12px 28px; }
+.db-scholar-card.is-active { outline: 3px solid var(--color-primary); outline-offset: -1px; }
+.db-scholar-card__banner { height: 78px; background: linear-gradient(135deg, var(--conf-from, #0e7490) 0%, var(--conf-to, #062f35) 100%); position: relative; }
+.db-scholar-card__conf-label { position: absolute; top: 24px; left: 20px; font-family: "Cormorant Garamond", serif; font-size: 1.15rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: rgb(17, 17, 17); line-height: 1; }
+.db-scholar-card--neutral .db-scholar-card__conf-label { color: rgb(255, 255, 255); }
+.db-scholar-card__photo-col { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 110px; }
+.db-scholar-card__submit { display: inline-flex; align-items: center; justify-content: center; width: 110px; height: 32px; padding: 0px 12px; background: rgb(24, 95, 165); color: rgb(255, 255, 255); font-style: inherit; font-variant: inherit; font-stretch: inherit; line-height: inherit; font-family: inherit; font-optical-sizing: inherit; font-size-adjust: inherit; font-kerning: inherit; font-feature-settings: inherit; font-variation-settings: inherit; font-language-override: inherit; font-size: 0.82rem; font-weight: 500; border-width: medium; border-style: none; border-color: currentcolor; border-image: initial; border-radius: 8px; cursor: pointer; box-shadow: rgba(24, 95, 165, 0.22) 0px 2px 6px; transition: transform 0.12s, background 0.12s; }
+.db-scholar-card__submit:hover { transform: scale(1.04); background: rgb(12, 68, 124); }
+.db-scholar-card__submit:focus-visible { outline: rgb(24, 95, 165) solid 2px; outline-offset: 2px; }
+.db-scholar-card__body { padding: 18px 22px 20px; display: grid; grid-template-columns: 110px 1fr; column-gap: 20px; align-items: start; }
+.db-scholar-card__photo { width: 110px; height: 110px; border-radius: 16px; background: center center / cover no-repeat rgb(241, 245, 249); border: 4px solid rgb(255, 255, 255); box-shadow: 0 0 0 1px var(--color-border), 0 4px 10px rgba(6,47,53,0.12); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.db-scholar-card__initials { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-family: "Cormorant Garamond", serif; font-weight: 700; font-size: 2.3rem; color: rgb(255, 255, 255); background: linear-gradient(135deg, var(--conf-from, #0e7490) 0%, var(--conf-to, #062f35) 100%); }
+.db-scholar-card__photo-col--is-deceased .db-scholar-card__photo { border-color: rgb(44, 44, 42); box-shadow: rgb(44, 44, 42) 0px 0px 0px 1px, rgba(6, 47, 53, 0.12) 0px 4px 10px; }
+.db-scholar-card__memorial { width: 110px; margin-top: -10px; padding: 4px 6px; background: rgb(44, 44, 42); color: rgb(255, 255, 255); font-size: 0.68rem; font-weight: 600; letter-spacing: 0.04em; line-height: 1.2; text-align: center; border-radius: 0px 0px 4px 4px; box-shadow: rgba(0, 0, 0, 0.15) 0px 1px 3px; box-sizing: border-box; }
+.db-scholar-card__info { padding-top: 4px; min-width: 0px; }
+.db-scholar-card h3.db-scholar-card__name { font-family: "Cormorant Garamond", serif; font-weight: 600; font-size: 1.4rem; line-height: 1.15; margin: 0px 0px 4px; color: var(--color-text); text-transform: none; letter-spacing: 0px; }
+.db-scholar-card__meta { font-size: 0.86rem; color: var(--color-text-muted); line-height: 1.35; }
+.db-scholar-card__meta .sep { opacity: 0.4; margin: 0px 5px; }
+.db-scholar-card__meta--empty { color: rgb(176, 176, 176); font-style: italic; }
+.db-scholar-card__institution { font-size: 0.9rem; color: var(--color-text); font-weight: 500; margin: 5px 0px 0px; line-height: 1.3; }
+.db-scholar-card__institution a { color: var(--color-primary); text-decoration: none; }
+.db-scholar-card__institution a:hover { text-decoration: underline; }
+.db-scholar-card__department { font-size: 0.88rem; color: rgb(71, 85, 105); margin-top: 1px; margin-bottom: 4px; font-style: italic; }
+.db-scholar-card__department a { color: var(--color-primary); text-decoration: none; font-style: italic; }
+.db-scholar-card__department a:hover { text-decoration: underline; }
+.db-scholar-card__institution--empty { color: rgb(148, 163, 184); font-style: italic; }
+.db-scholar-card__title { font-size: 0.88rem; color: var(--color-text); font-weight: 500; margin-top: 4px; line-height: 1.35; }
+.db-scholar-card__updated { font-size: 0.78rem; color: var(--color-text-muted); margin-top: 2px; }
+.db-scholar-card__updated em { font-style: italic; color: rgb(148, 163, 184); }
+.db-scholar-card__stats { display: flex; gap: 24px; margin: 14px 22px 10px; padding-top: 12px; border-top: 1px solid var(--color-border); }
+.db-scholar-card__stat { display: flex; align-items: baseline; gap: 6px; }
+.db-scholar-card__stat-num { font-family: "Cormorant Garamond", serif; font-weight: 700; font-size: 1.9rem; line-height: 1; color: rgb(6, 47, 53); font-variant-numeric: tabular-nums; }
+.db-scholar-card__stat-num.accent { color: var(--color-primary); }
+.db-scholar-card__stat-label { font-size: 0.78rem; color: var(--color-text-muted); font-weight: 500; }
+.db-scholar-card__linkage-flag { display: flex; align-items: center; gap: 6px; margin: 4px 22px 8px; font-size: 0.78rem; color: rgb(122, 74, 0); background: rgb(255, 245, 224); border: 1px solid rgb(240, 210, 138); border-radius: 6px; padding: 6px 10px; line-height: 1.3; }
+.db-scholar-card__linkage-flag-icon { font-size: 0.9rem; }
+.db-scholar-card__types { display: flex; flex-wrap: wrap; gap: 6px; padding: 0px 22px 18px; }
+.db-scholar-card__type-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 0.8rem; padding: 3px 10px; border-radius: 999px; border: 1px solid; line-height: 1.4; }
+.db-scholar-card__type-chip .n { font-weight: 700; font-variant-numeric: tabular-nums; }
+.db-scholar-card__flag { display: block; position: absolute; top: 18px; right: 106px; width: 49px; height: 34px; border-radius: 4px; box-shadow: rgba(6, 47, 53, 0.18) 0px 2px 6px; background: rgba(255, 255, 255, 0.4); object-fit: cover; cursor: default; transition: transform 0.12s; }
+.db-scholar-card__flag:hover { transform: scale(1.06); }
+.db-scholar-card__orcid { position: absolute; top: 18px; right: 62px; width: 34px; height: 34px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; box-shadow: rgba(6, 47, 53, 0.15) 0px 2px 6px; transition: transform 0.12s; }
+.db-scholar-card__orcid:hover { transform: scale(1.08); }
+.db-scholar-card__orcid svg { width: 34px; height: 34px; display: block; }
+.db-scholar-card__orcid.is-missing { opacity: 0.55; box-shadow: none; cursor: not-allowed; }
+.db-scholar-card__orcid.is-missing:hover { transform: none; }
+.db-scholar-card__gs { position: absolute; top: 18px; right: 18px; width: 34px; height: 34px; border-radius: 8px; background: rgb(255, 255, 255); color: rgb(66, 133, 244); display: inline-flex; align-items: center; justify-content: center; text-decoration: none; box-shadow: rgba(6, 47, 53, 0.15) 0px 2px 6px; transition: transform 0.12s, background 0.12s; }
+.db-scholar-card__gs:hover { transform: scale(1.08); background: rgb(240, 247, 255); }
+.db-scholar-card__gs svg { width: 22px; height: 22px; }
+.db-scholar-card__gs.is-missing { opacity: 0.55; box-shadow: none; cursor: not-allowed; }
+.db-scholar-card__gs.is-missing:hover { transform: none; background: rgb(255, 255, 255); }
+.db-scholar-card__insight-btn { appearance: none; width: 100%; margin: 14px 0px 0px; padding: 10px 14px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 10px; cursor: pointer; font: 500 0.9rem "Source Sans Pro", "Segoe UI", sans-serif; color: var(--color-text); display: flex; align-items: center; justify-content: center; gap: 6px; transition: background 0.15s, border-color 0.15s; }
+.db-scholar-card__insight-btn:hover { background: rgba(14, 116, 144, 0.05); border-color: rgba(14, 116, 144, 0.25); }
+.db-scholar-card__insight-btn:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.db-scholar-card__insight-btn[aria-expanded="true"] { background: rgba(14, 116, 144, 0.08); border-color: rgba(14, 116, 144, 0.25); }
+.db-scholar-card__insight-btn-tag { color: var(--color-text-muted); font-weight: 400; }
+.db-scholar-card__insight-btn-chev { color: var(--color-text-muted); transition: transform 0.2s; margin-left: 4px; }
+.db-scholar-card__insight-btn[aria-expanded="true"] .db-scholar-card__insight-btn-chev { transform: rotate(180deg); }
+.db-scholar-card__insight { margin: 10px 0px 0px; padding: 12px 14px 14px; background: rgba(14, 116, 144, 0.04); border: 1px solid var(--color-border); border-radius: 10px; }
+.db-scholar-card__insight-heading { font-family: Arial, Helvetica, "Helvetica Neue", sans-serif; font-weight: 700; font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-text-muted); margin-bottom: 6px; }
+.db-scholar-card__insight-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.db-scholar-card__insight-tag { display: inline-block; padding: 4px 10px; border-radius: 999px; font: 500 0.82rem "Source Sans Pro", "Segoe UI", sans-serif; border: 1px solid transparent; white-space: nowrap; }
+.db-scholar-card__insight-tag[data-tag-color="0"] { background: rgb(209, 250, 229); color: rgb(6, 95, 70); border-color: rgb(167, 243, 208); }
+.db-scholar-card__insight-tag[data-tag-color="1"] { background: rgb(254, 215, 170); color: rgb(124, 45, 18); border-color: rgb(253, 186, 116); }
+.db-scholar-card__insight-tag[data-tag-color="2"] { background: rgb(237, 233, 254); color: rgb(76, 29, 149); border-color: rgb(196, 181, 253); }
+.db-scholar-card__insight-tag[data-tag-color="3"] { background: rgb(219, 234, 254); color: rgb(30, 58, 138); border-color: rgb(147, 197, 253); }
+.db-scholar-card__insight-tag[data-tag-color="4"] { background: rgb(254, 205, 211); color: rgb(127, 29, 29); border-color: rgb(253, 164, 175); }
+.db-scholar-card__insight-tag[data-tag-color="5"] { background: rgb(254, 243, 199); color: rgb(120, 53, 15); border-color: rgb(253, 230, 138); }
+.db-scholar-card__insight-tag[data-tag-color="6"] { background: rgb(207, 250, 254); color: rgb(22, 78, 99); border-color: rgb(125, 211, 252); }
+.db-scholar-card__insight-tag[data-tag-color="7"] { background: rgb(224, 231, 255); color: rgb(49, 46, 129); border-color: rgb(165, 180, 252); }
+.db-scholar-card__insight-caption { font-size: 0.78rem; color: var(--color-text-muted); line-height: 1.4; }
+.db-scholar-card__insight-section + .db-scholar-card__insight-section { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--color-border); }
+.db-scholar-card__meta { font-size: 0.94rem; }
+.db-scholar-card__stat-label { font-size: 0.88rem; }
+.db-scholar-card__updated { font-size: 0.78rem; }
+.db-item__title, .db-bars__total, .db-conf-row__total, .db-kpi__num, .db-nonfiji__num, .db-conf-panel__name, .db-conf-panel__total, .db-scholar-card__conf-label, .db-scholar-card__initials, .db-scholar-card h3.db-scholar-card__name, .db-scholar-card__stat-num, .db-popup-title, .db-about__body h4 { font-family: Arial, Helvetica, "Helvetica Neue", sans-serif !important; font-weight: 700 !important; font-style: normal !important; }
+.db-scholar-card__share { position: relative; overflow: visible !important; }
+.db-scholar-card__share.is-holding::after { content: ""; position: absolute; inset: -5px; border-radius: 11px; padding: 3px; background: conic-gradient(#f6c445 var(--ea-p),rgba(246,196,69,.18) 0); mask: linear-gradient(rgb(0, 0, 0) 0px, rgb(0, 0, 0) 0px) content-box exclude, linear-gradient(rgb(0, 0, 0) 0px, rgb(0, 0, 0) 0px); animation: 2s linear 0s 1 normal forwards running eaHold; pointer-events: none; }
+.db-scholar-card__share { margin-top: 6px !important; background: rgb(183, 45, 79) !important; border-color: rgb(183, 45, 79) !important; color: rgb(255, 255, 255) !important; display: flex !important; align-items: center !important; justify-content: center !important; gap: 6px !important; text-align: center !important; box-sizing: border-box !important; transition: background-color 0.16s, border-color 0.16s !important; }
+.db-scholar-card__share:hover { background: rgb(159, 35, 66) !important; border-color: rgb(159, 35, 66) !important; }
+.db-scholar-card__share:disabled { opacity: 0.62; cursor: wait; }
+.db-scholar-card__share svg { flex: 0 0 auto; }
+.db-scholar-card__share.is-copied, .db-scholar-card__share.is-copied:hover { background: rgb(22, 131, 74) !important; border-color: rgb(22, 131, 74) !important; }
+.scholar-direct-main .db-scholar-card { width: min(680px, 100%); max-width: none; margin: 0px auto; }

@@ -55,6 +55,23 @@
 .pp-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 0 0 14px; align-items: end; }
 .pp-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 
+.db-lede + .db-lede { margin-top: 10px; }
+.db-lede a { color: #005f6b; text-decoration: underline; text-underline-offset: 2px; }
+/* found: the scholar's card beside what is still needed */
+.pp-found { display: grid; grid-template-columns: minmax(0, 620px) minmax(280px, 1fr); gap: 24px; align-items: start; margin-top: 16px; }
+.pp-card .db-scholar-card, .pp-card .db-scholar-card:hover { cursor: default; transform: none; }
+.pp-card .sct-btn { cursor: default; pointer-events: none; }
+.pp-card .cdeg-btn .sct-chev svg { transform: rotate(180deg); }
+.pp-side { padding: 16px 18px 18px; border: 1px solid rgba(14,116,144,.3); border-left: 5px solid #005f6b; border-radius: 10px; background: rgba(255,255,255,.92); }
+.pp-side h3 { margin: 0 0 8px; font: 700 1.15rem Arial, Helvetica, sans-serif; color: #0b4f5a; }
+.pp-side p { margin: 0 0 12px; color: #111; line-height: 1.5; max-width: none; }
+.pp-side .pp-btn { display: block; width: 100%; padding: 10px 14px; }
+.pp-side .pp-btn + .pp-btn { margin-top: 10px; }
+.pp-add { background: #c62828; font-size: 1.1rem; animation: pp-blink 1.2s ease-in-out infinite; }
+.pp-add:hover, .pp-add:focus-visible { background: #8e0000; animation: none; }
+@keyframes pp-blink { 50% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .pp-add { animation: none; } }
+
 #pp-form { margin-top: var(--space-5); }
 .pp-form-title { margin: 0 0 4px; font: 700 1.35rem Arial, Helvetica, sans-serif; color: #0b4f5a; }
 .pp-group { background: rgba(255,255,255,.88); border: 1px solid rgba(14,116,144,.3) !important; border-left: 5px solid #005f6b !important; border-radius: 10px; padding: 14px 18px 4px !important; }
@@ -80,6 +97,7 @@
 @media (max-width: 900px) {
   .db-narrative__insights { grid-template-columns: 1fr 1fr; }
   .pp-row { grid-template-columns: 1fr 1fr; }
+  .pp-found { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
   .page-banner__inner img { display: none; }

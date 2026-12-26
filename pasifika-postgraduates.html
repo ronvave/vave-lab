@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Help us find Our Fiji Postgraduates — Prof. Ron Vave | UH Mānoa</title>
-  <meta name="description" content="Check whether an iTaukei postgraduate from Fiji is already in the Fiji scholar database, and help fill the gaps." />
+  <meta name="description" content="Check whether a Fijian postgraduate is already in the Fijian Scholars Database, see what is recorded, and help fill the gaps." />
   <meta name="copyright" content="© 2026 Ron Vave / Vave Lab. All rights reserved." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -12,7 +12,12 @@
   <link rel="stylesheet" href="css/tokens.css?v=ec2c3516" />
   <link rel="stylesheet" href="css/base.css?v=c71999b9" />
   <link rel="stylesheet" href="css/fiji-panel-hero.css?v=36363c67" />
-  <link rel="stylesheet" href="css/pasifika-postgraduates.css?v=2307f3d1" />
+  <link rel="stylesheet" href="css/scholar-profile-card.css?v=ffe38a03" />
+  <link rel="stylesheet" href="css/country-degrees.css?v=74967ae7" />
+  <link rel="stylesheet" href="css/scholar-card-tabs.css?v=8c434f61" />
+  <link rel="stylesheet" href="css/medical-doctor.css?v=35f3f497" />
+  <link rel="stylesheet" href="css/scholar-card-buttons.css?v=ef8453b7" />
+  <link rel="stylesheet" href="css/pasifika-postgraduates.css?v=dbfbe416" />
 </head>
 <body>
 <header class="site-header" role="banner">
@@ -109,7 +114,8 @@
     </symbol></defs></svg>
 <main id="main-content" class="pp">
 <div class="container">
-  <p class="db-lede">The Fiji scholar database is dedicated to documenting, celebrating and increasing the visibility of iTaukei (Indigenous Fijian) scholars and their academic achievements, in Fiji and around the world. Much has been recorded, but some scholars may not yet be represented and some records are incomplete. <strong>We invite you to help us build a fuller record of iTaukei postgraduate scholarship.</strong></p>
+  <p class="db-lede">Curated by <a href="https://ronvave.github.io/vave-lab/">Assistant Professor Ron Vave</a>, an iTaukei (Indigenous Fijian) faculty member at the <a href="https://manoa.hawaii.edu/" target="_blank" rel="noopener">University of Hawaiʻi at Mānoa</a>’s <a href="https://hawaii.edu/cpis/" target="_blank" rel="noopener">Center for Pacific Islands Studies</a>, the Fijian Scholars Database documents and celebrates the research and achievements of Fijian scholars in Fiji and around the world. Its first priority is Indigenous Fijian scholars, followed by the gradual inclusion of all Fijian scholars, regardless of ethnicity. It is a growing resource: some scholars are not yet included, and some records are incomplete.</p>
+  <p class="db-lede">By raising the visibility of our scholars, the database aims to strengthen connections, encourage collaboration and create opportunities for mentorship, particularly for students considering postgraduate study, academia or careers in research. <strong>Help us build a fuller record: search for a scholar below, check what is recorded, and add anyone who is missing.</strong></p>
   <div class="db-status-row" aria-live="polite"><span class="db-pill db-pill--status" id="pp-live"><span class="db-pill__dot"></span><span>Connecting</span></span><span class="db-pill"><img src="img/regional/flags-rect/fji.webp" alt="" width="26" height="17"> Fiji</span><span class="db-pill db-pill--muted" id="pp-updated" hidden></span></div>
 
   <section class="db-section tph-panel" aria-labelledby="t-a1">
@@ -119,14 +125,14 @@
   </section>
 
   <section class="db-section tph-panel" aria-labelledby="t-a2">
-    <div class="tph-hero"><div class="tph-art" aria-hidden="true"></div><div class="tph-text"><h2 class="tph-title"><span id="t-a2">Search for a scholar</span></h2><p>Do you know an iTaukei postgraduate from Fiji who has completed, or is pursuing, a Master’s or PhD? Check whether they are already included.</p></div><span class="db-panel__label" aria-hidden="true">A2</span></div>
+    <div class="tph-hero"><div class="tph-art" aria-hidden="true"></div><div class="tph-text"><h2 class="tph-title"><span id="t-a2">Search for a scholar</span></h2><p>Do you know a Fijian postgraduate who has completed, or is pursuing, a Master’s or PhD? Check whether they are already included.</p></div><span class="db-panel__label" aria-hidden="true">A2</span></div>
     <form id="pp-search" novalidate>
       <fieldset class="pp-names"><legend>Enter their name</legend>
         <label>First and middle names<input id="q-given" autocomplete="off" maxlength="120" placeholder="Enter given names"></label>
         <label>Surname<input id="q-surname" autocomplete="off" maxlength="120" placeholder="Enter surname"></label>
         <button class="pp-btn" type="submit">Search</button>
       </fieldset>
-      <p class="pp-note"><strong>Enter a first name, a surname or both.</strong> Both names give the clearest answer. Spelling differences, macrons, the ʻokina, hyphens and titles such as Dr or Ratu are ignored. Only the name is checked; no records are shown.</p>
+      <p class="pp-note"><strong>Enter a first name, a surname or both.</strong> Both names give the clearest answer. Spelling differences, macrons, the ʻokina, hyphens and titles such as Dr or Ratu are ignored. When both names match, the scholar’s profile card is shown.</p>
       <p class="pp-err" id="pp-search-err" role="alert" hidden></p>
     </form>
     <div id="pp-result" tabindex="-1" aria-live="polite"></div>
@@ -201,6 +207,6 @@
   </div>
 </footer>
 <script src="js/main.js?v=b2ab847f"></script>
-<script src="js/pasifika-postgraduates.js?v=55d5a16c" defer></script>
+<script src="js/pasifika-postgraduates.js?v=36d14b15" defer></script>
 </body>
 </html>
