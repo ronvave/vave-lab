@@ -254,6 +254,7 @@
   .me-retired-group .hint { margin-top:6px; font-size:.8rem; color:#000; }
 </style>
 <link rel="stylesheet" href="css/admin-look.css?v=aa36f1e7">
+<link rel="stylesheet" href="css/country-add-records.css?v=0bac89fe">
 </head>
 <body>
 
@@ -298,6 +299,7 @@
     <!-- Tabs -->
     <div class="tabs">
       <button class="tab-btn active" data-tab="scholars">Scholar profiles</button>
+      <button class="tab-btn" data-tab="add-records">Add records</button>
       <button class="tab-btn" data-tab="gaps">Authorship linkage gaps</button>
       <button class="tab-btn" data-tab="review-queue">Review Queue</button>
       <button class="tab-btn" data-tab="migration">Migration &amp; tools</button>
@@ -354,6 +356,17 @@
     </div>
 
     <!-- ========= GAPS TAB ========= -->
+    <div class="tab-panel" id="tab-add-records">
+      <div class="card">
+        <h2>Add records</h2>
+        <p class="meta">Add a person, degree or publication that is not recorded yet. IDs are given automatically. Everything here saves to the main Vanuatu records in Supabase.</p>
+        <div id="ar-pick" role="group" aria-label="What are you adding?" hidden><button type="button" data-kind="scholar">Add a scholar</button><button type="button" data-kind="degree">Add a degree</button><button type="button" data-kind="publication">Add a publication</button></div>
+        <div id="ar-done" role="status" tabindex="-1" hidden></div>
+        <p id="ar-msg" class="meta" role="status"></p>
+        <div id="ar-root" data-country="VUT"></div>
+      </div>
+    </div>
+
     <div class="tab-panel" id="tab-gaps">
       <div class="card">
         <h2>Master Authorship linkage gaps</h2>
@@ -786,5 +799,6 @@
 <script src="js/vanuatu-countries.js?v=bdac3577" defer></script>
 
 <script src="js/vanuatu-admin-runtime.js?v=6d7def6a" defer></script><script src="fiji-admin/js/pasifika-submissions.js?v=f6af747e" defer></script>
+<script src="js/country-add-records.js?v=c41c9d32" defer></script>
 </body>
 </html>

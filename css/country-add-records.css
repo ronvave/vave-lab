@@ -1,0 +1,90 @@
+/* Add records tab on the country Admins. Same look as fiji-admin/css/add-records.css; every rule is limited to this tab. */
+#tab-add-records .pf2-sec{border:2px solid #0b7479;border-radius:12px;margin:0 0 20px;padding:0 20px 20px;background:#fff;overflow:hidden}
+#tab-add-records .pf2-sec h3{margin:0 -20px 14px;padding:11px 20px;background:#0b7479;color:#fff;font-size:1.05rem}
+#tab-add-records .pf2-sec p{font-size:.92rem;line-height:1.5;margin:0 0 12px;max-width:80ch}
+#tab-add-records .pf2-sec.is-who{border-color:#062f35;overflow:visible}
+#tab-add-records .pf2-sec.is-who h3{background:#062f35;border-radius:9px 9px 0 0}
+#tab-add-records .pf2-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 12px}
+#tab-add-records .pf2-row[hidden]{display:none}
+#tab-add-records .pf2-row input{flex:1 1 260px;min-width:0;padding:9px 10px;font:inherit;font-size:.92rem;border:1px solid #a1a1aa;border-radius:6px}
+#tab-add-records .pf2-find{position:relative;max-width:620px}
+#tab-add-records .pf2-find label{display:block;font-weight:600;font-size:.9rem;margin:0 0 5px}
+#tab-add-records .pf2-find input{box-sizing:border-box;width:100%;padding:10px 12px;font:inherit;border:1px solid #a1a1aa;border-radius:6px}
+#tab-add-records .pf2-sec>button,#tab-add-records .pf2-row button{padding:8px 14px;font:inherit;font-size:.88rem;font-weight:600;border:1px solid #a1a1aa;border-radius:6px;background:#fff;color:#18181b;cursor:pointer}
+#tab-add-records button:disabled{opacity:.5;cursor:not-allowed}
+#tab-add-records #ar-pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0 20px}
+#tab-add-records #ar-pick button{padding:14px 16px;border:2px solid #0b7479;border-radius:10px;background:#fff;color:#062f35;font:inherit;font-weight:700;text-align:left;cursor:pointer}
+#tab-add-records #ar-pick button:hover{background:#eaf7f9}
+#tab-add-records #ar-pick button.is-on{background:#062f35;border-color:#062f35;color:#fff}
+#tab-add-records .meta{color:#374151}
+#tab-add-records #ar-root .pf2-sec:has(.ar-hits){overflow:visible}
+#tab-add-records #ar-root .pf2-sec h3{border-radius:9px 9px 0 0}
+#tab-add-records #ar-msg:empty{display:none}
+#tab-add-records .ar-form[hidden],#tab-add-records .ar-f[hidden]{display:none}
+#tab-add-records .ar-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px}
+#tab-add-records .ar-f.is-wide{grid-column:1/-1}
+#tab-add-records .ar-f label{display:block;font-weight:600;font-size:.9rem;margin:0 0 5px}
+#tab-add-records .ar-need{font-weight:400;color:#374151}
+#tab-add-records .ar-f input,#tab-add-records .ar-f select,#tab-add-records .ar-f textarea,#tab-add-records .ar-authors input{box-sizing:border-box;width:100%;padding:9px 11px;font:inherit;font-size:.93rem;border:1px solid #a1a1aa;border-radius:6px;background:#fff;color:#18181b}
+#tab-add-records .ar-f textarea{resize:vertical}
+#tab-add-records .ar-f small,#tab-add-records .pf2-find small{display:block;margin-top:4px;font-size:.82rem;color:#374151}
+#tab-add-records #ar-root .ar-err{margin:4px 0 0;font-size:.86rem;font-weight:600;color:#991b1b}
+#tab-add-records .ar-err:empty{display:none}
+#tab-add-records .ar-f.is-bad input,#tab-add-records .ar-f.is-bad select,#tab-add-records .ar-f.is-bad textarea{border:2px solid #b91c1c}
+#tab-add-records .ar-hits{position:absolute;left:0;right:0;top:100%;z-index:20;background:#fff;border:1px solid #a1a1aa;border-radius:8px;box-shadow:0 10px 26px rgba(0,0,0,.18);max-height:320px;overflow:auto}
+#tab-add-records .ar-hits[hidden]{display:none}
+#tab-add-records #ar-root .ar-hits p{margin:0;padding:10px 12px}
+#tab-add-records .ar-hits button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #eee;background:none;padding:9px 12px;font:inherit;font-size:.9rem;cursor:pointer}
+#tab-add-records .ar-hits button:hover,#tab-add-records .ar-hits button:focus-visible{background:#eaf7f9}
+#tab-add-records #ar-root .ar-chosen{margin:12px 0 0}
+#tab-add-records .ar-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start;margin-bottom:14px}
+#tab-add-records .ar-two .pf2-row{margin:0;flex-wrap:nowrap}
+#tab-add-records .ar-two .pf2-row input{flex:1 1 0}
+#tab-add-records .ar-authors{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#tab-add-records .ar-authors li{display:grid;grid-template-columns:26px minmax(0,1fr) minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid #b9c4c3;border-radius:8px;padding:9px 12px}
+#tab-add-records .ar-authors li.is-empty{display:block;color:#374151}
+#tab-add-records .ar-num{font-weight:700}
+#tab-add-records .ar-tag{font-size:.86rem;color:#374151}
+#tab-add-records .ar-tag.is-on{color:#0b5d6b;font-weight:600}
+#tab-add-records .ar-acts{display:flex;gap:6px}
+#tab-add-records .ar-acts button{padding:6px 10px;font:inherit;font-size:.82rem;font-weight:600;border:1px solid #a1a1aa;border-radius:6px;background:#fff;color:#18181b;cursor:pointer}
+#tab-add-records .ar-provs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 16px;font-size:.92rem}
+#tab-add-records .ar-provs label:last-child{grid-column:1/-1;border-top:1px solid #b9c4c3;padding-top:9px}
+#tab-add-records .ar-out:focus{outline:none}
+#tab-add-records #ar-root .ar-verdict{max-width:none;font-weight:700;padding:11px 14px;border-radius:8px;border:1px solid #b91c1c;color:#7f1d1d;background:#fef2f2}
+#tab-add-records #ar-root .ar-verdict.is-ok{border-color:#15803d;color:#14532d;background:#f0fdf4}
+#tab-add-records .ar-dup,#tab-add-records .ar-hint{border:2px solid #b45309;border-radius:10px;padding:12px 14px;margin:0 0 12px;background:#fffbeb}
+#tab-add-records .ar-dup.is-block{border-color:#b91c1c;background:#fef2f2}
+#tab-add-records .ar-hint{border-color:#0b7479;background:#eaf7f9}
+#tab-add-records #ar-root .ar-dup p,#tab-add-records #ar-root .ar-hint p{margin:4px 0 9px;font-size:.88rem;overflow-wrap:anywhere}
+#tab-add-records .ar-why{font-size:.8rem;font-weight:700;color:#7c2d12}
+#tab-add-records .ar-tick{display:block;font-weight:600;font-size:.93rem}
+#tab-add-records .ar-hint button{padding:8px 14px;font:inherit;font-size:.88rem;font-weight:600;border:1px solid #a1a1aa;border-radius:6px;background:#fff;cursor:pointer}
+#tab-add-records .ar-notes{margin:0 0 14px;padding-left:20px;font-size:.9rem;line-height:1.55}
+#tab-add-records .ar-out summary{font-weight:700;cursor:pointer;margin-bottom:8px}
+#tab-add-records .ar-table{width:100%;border-collapse:collapse;font-size:.88rem;table-layout:fixed}
+#tab-add-records .ar-table th,#tab-add-records .ar-table td{text-align:left;vertical-align:top;padding:7px 10px;border-bottom:1px solid #d4d4d8;overflow-wrap:anywhere;text-transform:none;letter-spacing:0;background:none;color:#18181b}
+#tab-add-records .ar-table th{width:34%;font-weight:600}
+#tab-add-records #ar-done{border:2px solid #15803d;border-radius:12px;background:#f0fdf4;padding:14px 18px;margin:0 0 20px}
+#tab-add-records #ar-done[hidden]{display:none}
+#tab-add-records #ar-done p{margin:0 0 10px;font-weight:700;overflow-wrap:anywhere}
+#tab-add-records #ar-done .pf2-row{margin:0}
+#tab-add-records .pf2-row button.pf2-main{background:#062f35;border-color:#062f35;color:#fff}
+#tab-add-records #ar-pick[hidden]{display:none}
+#tab-add-records .ar-provs label:last-child{grid-column:auto;border-top:0;padding-top:0}
+#tab-add-records .ar-provs{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+#tab-add-records .ar-provs.is-last{display:block;border-top:1px solid #b9c4c3;margin-top:14px;padding-top:10px}
+#tab-add-records .ar-group{margin:0 0 12px}
+#tab-add-records .ar-group h4{margin:0 0 7px;font-size:.93rem;color:#062f35}
+#tab-add-records details.ar-group{border:1px solid #b9c4c3;border-radius:8px;padding:9px 13px;margin:0 0 8px}
+#tab-add-records .ar-group summary{font-weight:700;font-size:.93rem;color:#062f35;cursor:pointer}
+#tab-add-records .ar-group[open] summary{margin-bottom:10px}
+#tab-add-records .ar-count{color:#0b5d6b}
+@media (max-width:700px){#tab-add-records #ar-pick,#tab-add-records .ar-grid,#tab-add-records .ar-two{grid-template-columns:minmax(0,1fr)}
+#tab-add-records .ar-authors li{grid-template-columns:22px minmax(0,1fr)}
+#tab-add-records .ar-tag,#tab-add-records .ar-acts{grid-column:2}
+#tab-add-records .ar-table th{width:42%}}
+#tab-add-records .pf2-sec h3{font-family:inherit;font-weight:700;letter-spacing:0}
+/* One more tab in the menu: slightly tighter spacing keeps it on the same number of rows as before. */
+@media (min-width:1301px) and (max-width:1439px){main.wrap .tabs{padding-left:44px;padding-right:44px}main.wrap .tabs button{padding-left:13px;padding-right:13px;gap:9px}}
+@media (min-width:1501px) and (max-width:1700px){main.wrap .tabs{padding-left:50px;padding-right:50px}main.wrap .tabs button{padding-left:16px;padding-right:16px}}
