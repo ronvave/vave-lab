@@ -50,6 +50,13 @@ TRIM = r"""([prefix, lines]) => {
     c.querySelectorAll('.db-scholar-card__insight:not(.cdeg-panel), .db-scholar-card__matched, [class*="matched-on"], script, style').forEach(n => n.remove());
     // "P: Village vlg (Clan)" or "P: (Clan)": keep the village only
     if (lines === 'none') c.querySelectorAll('.db-scholar-card__paternal-line, .db-scholar-card__maternal-line').forEach(n => { if (n.nextSibling && n.nextSibling.nodeName === 'BR') n.nextSibling.remove(); n.remove(); });
+    // FSM banners name the scholar's state, which is an origin too: use one plain banner
+    if (prefix === 'FSM-S') {
+      const lab = c.querySelector('.db-scholar-card__conf-label');
+      if (lab) lab.textContent = 'FSM scholar';
+      c.style.setProperty('--conf-from', '#0e7490'); c.style.setProperty('--conf-to', '#062f35');
+      c.classList.add('db-scholar-card--neutral');
+    }
     if (lines === 'village') c.querySelectorAll('.db-scholar-card__paternal-line, .db-scholar-card__maternal-line').forEach(n => {
       const m = n.textContent.match(/^([PM]: .+? vlg)(?: \(.*\))?$/);
       if (m) n.textContent = m[1]; else { if (n.nextSibling && n.nextSibling.nodeName === 'BR') n.nextSibling.remove(); n.remove(); }
