@@ -189,7 +189,7 @@
   // become one card. Every later one gets an invisible mark after the given names:
   // the name looks the same on screen, but each person keeps their own records.
   function separateSharedNames(scholars) {
-    if (!document.querySelector('[data-db-leaders]')) return scholars; // dashboard only: Admin must keep the exact saved names
+    if (typeof document === 'undefined' || !document.querySelector('[data-db-leaders]')) return scholars; // dashboard only: Admin must keep the exact saved names
     var seen = {};
     return (scholars || []).map(function (s) {
       var k = toZoteroCreator(s['Scholar Name'], s['Family Name'], s['Given Names']);
