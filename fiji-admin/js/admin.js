@@ -1203,7 +1203,7 @@
       renderKpi(); $('#import-card').hidden = res.webReady;
       $('#login').style.display = 'none'; $('#dashboard').classList.add('is-visible');
       $('#db-status').textContent = 'main records open';
-      wireControls(); renderScholars(); FT.badges();
+      wireControls(); renderScholars(); FT.badges(); FT.postgrads();
       // Email alerts link to a queue, for example fiji-admin/#pasifika.
       var ask = location.hash.slice(1), open = $$('.tab-btn').find(function (b) { return b.getAttribute('data-tab') === ask; });
       if (open) { open.click(); open.scrollIntoView({ block: 'nearest', inline: 'center' }); }

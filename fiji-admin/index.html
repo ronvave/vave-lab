@@ -261,8 +261,8 @@
   #tab-news-submissions .tonga-queue-status:empty{display:none}
   #tab-news-submissions .tonga-error{color:#991b1b;background:#fff1f2;padding:10px;border-radius:6px;font-size:.85rem}
   #tab-news-submissions .tonga-status-pill{font-size:.75rem;border:1px solid #e2e0d4;border-radius:999px;padding:2px 8px;background:#f8fafc}
-  .tab-btn .tonga-submission-badge{display:inline-block;background:#b23a48;color:#fff;border-radius:999px;padding:1px 7px;margin-left:5px;font-size:.7rem;font-weight:700}
-  .tab-btn .tonga-submission-badge[hidden]{display:none}
+  .tab-btn .queue-badge, .tab-btn .tonga-submission-badge{display:inline-block;background:#b23a48;color:#fff;border-radius:999px;padding:1px 7px;margin-left:5px;font-size:.7rem;font-weight:700}
+  .tab-btn .queue-badge[hidden], .tab-btn .tonga-submission-badge[hidden]{display:none}
 </style>
 <style>.test-banner{background:#7f1d1d!important;color:#fff!important;border-color:#7f1d1d!important}.test-banner *{color:#fff!important}/* message closes 5 seconds after the Admin opens */.test-banner{overflow:hidden;animation:banner-away .4s ease 5s forwards}@keyframes banner-away{from{max-height:120px;opacity:1}to{max-height:0;opacity:0;padding-top:0;padding-bottom:0;border-bottom-width:0;visibility:hidden}}</style><link rel="stylesheet" href="../css/cook-change-log.css?v=91647388"><link rel="stylesheet" href="css/admin-look.css?v=5f15627c">
 </head>
@@ -308,7 +308,7 @@
       <button class="tab-btn" data-tab="add-records">Add records</button>
       <button class="tab-btn" data-tab="news-submissions">News Story Submissions</button>
       <button class="tab-btn" data-tab="public-forms">Public forms</button>
-      <button class="tab-btn" data-tab="pasifika">Find postgraduate</button>
+      <button class="tab-btn" data-tab="pasifika">Find postgraduate<span id="pp-badge" class="queue-badge" hidden></span></button>
       <button class="tab-btn" data-tab="changelog">Master change log</button>
       <button class="tab-btn" data-tab="log">Action log</button>
     </div>
@@ -679,7 +679,7 @@
 <script src="js/tongan-news-admin.js?v=cd68e9d0" defer></script>
 <script src="js/admin-add-position.js?v=6a71f2af" defer></script>
 <script src="js/admin-coursework.js?v=18543639" defer></script>
-<script src="js/admin.js?v=365b8b31" defer></script>
+<script src="js/admin.js?v=c955ed11" defer></script>
 <script src="js/publication-geography-admin.js?v=a24e1ae7" defer></script>
 <script src="js/scholar-profile-submissions-admin.js?v=0001fbce" defer></script>
 <script src="js/edit-access-admin.js?v=deaecbb2" defer></script>
@@ -687,7 +687,7 @@
 <script src="js/scholar-update-page.js?v=f7ac1fe7" defer></script>
 <script src="js/edit-access-request.js?v=585e670c" defer></script>
 <script src="js/public-forms.js?v=2a479c4e" defer></script>
-<script src="js/pasifika-submissions.js?v=adbb4597" defer></script>
+<script src="js/pasifika-submissions.js?v=9308b23a" defer></script>
 <script src="js/add-records.js?v=42ac1619" defer></script>
 </body>
 </html>

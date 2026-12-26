@@ -26,17 +26,36 @@
   css.textContent = '#pp-queue .ppq-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 12px}#pp-queue select,#pp-queue input,#pp-queue button{font:inherit;padding:8px 12px;border:1px solid #9bb;border-radius:8px;background:#fff;color:#111}#pp-queue button{background:#005f6b;color:#fff;border-color:#005f6b;font-weight:600;cursor:pointer}#pp-queue button:disabled{opacity:.6}.ppq{border:1px solid #cdd;border-left:5px solid #c9552a;border-radius:10px;padding:14px 16px;margin:0 0 12px;background:#fff;color:#111}.ppq[data-s=Added]{border-left-color:#1d6b3a}.ppq[data-s=Declined]{border-left-color:#777}.ppq[data-s=Checking]{border-left-color:#c8a84b}.ppq h3{margin:0 0 4px;font-size:1.1rem}.ppq .meta{margin:0 0 8px}.ppq dl{display:grid;grid-template-columns:minmax(140px,210px) 1fr;gap:4px 14px;margin:0 0 12px}.ppq dt{font-weight:600}.ppq dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.ppq .ppq-del{background:#fff!important;color:#8c1d18!important;border-color:#8c1d18!important}.ppq .ppq-note{flex:1 1 240px}';
   document.head.appendChild(css);
 
+  /* Number on the tab: submissions still waiting (New or Checking). Counted after login, when the
+     page is looked at again and every two minutes, so a new one shows without opening the tab. */
+  var badge = document.getElementById('pp-badge'), fresh = false, counted = 0;
+  var open = function (r) { return r.status === 'New' || r.status === 'Checking'; };
+  var fiji = function (r) { return r.rows.filter(function (x) { return x.country === 'FJI'; }); };
+  function mark(list) { var n = list.filter(open).length; badge.textContent = n; badge.hidden = !n; badge.title = n + (n === 1 ? ' submission' : ' submissions') + ' waiting'; }
+  async function count() {
+    if (!window.adminWriteback.isConfigured() || document.hidden) return;
+    counted = Date.now();
+    try {
+      var r = await window.adminWriteback.pasifika({ action: 'list' }); if (r.status !== 'ok') return;
+      var now = fiji(r); mark(now);
+      if (rows && now.some(function (x) { return !rows.some(function (y) { return y.id === x.id; }); })) fresh = true;
+    } catch (_) { /* the next count tries again */ }
+  }
+  window.FT.postgrads = count;
+  setInterval(count, 120000);
+  document.addEventListener('visibilitychange', function () { if (Date.now() - counted > 20000) count(); });
+
   async function load() {
     root.innerHTML = '<p>Loading submissions.</p>';
     try {
       var r = await window.adminWriteback.pasifika({ action: 'list' });
       if (r.status !== 'ok') throw new Error(r.reason || (r.status === 'unauthorized' ? 'Please log in again.' : 'The submissions could not be opened.'));
-      rows = r.rows.filter(function (x) { return x.country === 'FJI'; }); draw();
+      rows = fiji(r); fresh = false; draw();
     } catch (e) { root.innerHTML = '<p role="alert">' + esc(e.message) + '</p><button type="button" data-reload>Try again</button>'; }
   }
   var show = 'open';
   function draw() {
-    var open = function (r) { return r.status === 'New' || r.status === 'Checking'; };
+    mark(rows);
     var list = rows.filter(function (r) { return (show === 'all' || (show === 'open') === open(r)); });
     root.innerHTML = '<div class="ppq-bar"><label>Show <select data-show><option value="open">Waiting (' + rows.filter(open).length + ')</option><option value="done">Decided</option><option value="all">All</option></select></label><button type="button" data-reload>Refresh</button></div>' +
       (list.length ? list.map(function (r) {
@@ -78,10 +97,10 @@
     try {
       var r = await window.adminWriteback.pasifika({ action: 'decide', id: a.dataset.id, to: to, note: note });
       if (r.status !== 'ok') throw new Error(r.reason || 'Not saved.');
-      var row = rows.find(function (x) { return x.id === a.dataset.id; }); row.status = to; row.review_note = note; a.dataset.s = to; if (r.files) row.files = r.files; say.textContent = 'Saved';
+      var row = rows.find(function (x) { return x.id === a.dataset.id; }); row.status = to; row.review_note = note; mark(rows); a.dataset.s = to; if (r.files) row.files = r.files; say.textContent = 'Saved';
       if (r.files && a.querySelector('[data-get="cv"]') && r.files.indexOf('cv') < 0) { draw(); }
     } catch (x) { say.textContent = x.message; }
     e.target.disabled = false;
   });
-  document.querySelector('[data-tab="pasifika"]').addEventListener('click', function () { if (!rows) load(); });
+  document.querySelector('[data-tab="pasifika"]').addEventListener('click', function () { if (!rows || fresh) load(); });
 })();
