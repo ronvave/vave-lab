@@ -45,9 +45,9 @@
   // Samoa Admin password lives here (never the password or a fast hash).
   // Rotated 2026-12-21; independent of the js/samoa-db-gate.js data passcode.
   var ADMIN_VERIFIER = {
-    salt: 'd5eb32d6075b4149273cb8903ec1fe19',
+    salt: '859ce3933108a7a1cd016e3fcec51789',
     iterations: 600000,
-    hash: '6a7f59e36fb34ce38555f903b9adce3bd217614a2a70b5a4c4465b05afeae0ca'
+    hash: 'e866e22db8018f9abb7fab88cbb25d2e6226f9ebeea687d8515f47227f26a76f'
   };
   var SESSION_KEY   = 'samoalab_admin_master_session_v2';
   var GH_TOKEN_KEY  = 'samoalab_gh_token';
