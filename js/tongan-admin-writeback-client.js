@@ -96,6 +96,13 @@
     return callPost(Object.assign({}, params, {action: action}));
   }
 
+  // Find postgraduate submissions (Tonga) use the same sign-in but their own service.
+  async function pasifika(request) {
+    requireConfigured();
+    var res = await fetch('https://jifqtyorvvoyotqvlphh.supabase.co/functions/v1/pasifika-postgrads-review', { method: 'POST', cache: 'no-store', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ country: 'TON', secret: getSecret(), clientTs: Date.now(), request: request }) });
+    try { return await res.json(); } catch (_) { return { status: 'error', reason: 'unexpected reply (' + res.status + ')' }; }
+  }
+
   // Convenience wrappers.
   async function ping()     { return callGet('ping'); }
   async function describe() { return callGet('describe'); }
@@ -118,6 +125,7 @@
   }
 
   window.adminWriteback = {
+    pasifika: pasifika,
     readAttachmentAnalysis: submissionId => callPost({action:'readAttachmentAnalysis',submissionId}),
     refreshAttachmentProposals: params => callPost(Object.assign({},params,{action:'refreshAttachmentProposals'})),
     analyseScholarAttachment: params => callPost(Object.assign({},params,{action:'analyseScholarAttachment'})),

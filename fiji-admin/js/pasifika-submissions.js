@@ -1,11 +1,12 @@
-/* Find postgraduate tab: Fiji submissions from pasifika-postgraduates.html.
+/* Find postgraduate tab in the Fiji and Tonga Admins (data-country on #pp-queue): submissions from
+   pasifika-postgraduates.html and tonga-postgraduates.html.
    Shows and tracks them (New, Checking, Added, Declined). It never writes to a Master. */
 (function () {
   'use strict';
-  var root = document.getElementById('pp-queue'), rows = null;
+  var root = document.getElementById('pp-queue'), rows = null, COUNTRY = root.dataset.country || 'FJI';
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var KIND = { 'new': 'New scholar', missing: 'Missing information', correction: 'Addition or correction', possible: 'Possible match' };
-  var L = ['province', 'district', 'village'];
+  var L = [COUNTRY === 'TON' ? 'island division' : 'province', 'district', 'village'];
   var F = { alt_names: 'Other names', work_place: 'Institution or employer', work_role: 'Position', profile: 'Profile link at current institution', orcid: 'ORCID', scholar: 'Google Scholar', correction: 'Details', evidence: 'Evidence', file_cv: 'CV sent', file_photo: 'Photo sent' };
   var P = { status: 'status', degree: 'degree', uni: 'university', country: 'country of study', year: 'year', mode: 'pathway', title: 'thesis title', link: 'thesis link' };
   var POS = { rank: 'academic rank', lead: 'leadership position', title: 'exact title', uni: 'university', unit: 'school or department', country: 'country', now: 'past or present', from: 'start year', to: 'end year' };
@@ -30,18 +31,18 @@
      page is looked at again and every two minutes, so a new one shows without opening the tab. */
   var badge = document.getElementById('pp-badge'), fresh = false, counted = 0;
   var open = function (r) { return r.status === 'New' || r.status === 'Checking'; };
-  var fiji = function (r) { return r.rows.filter(function (x) { return x.country === 'FJI'; }); };
+  var ours = function (r) { return r.rows.filter(function (x) { return x.country === COUNTRY; }); };
   function mark(list) { var n = list.filter(open).length; badge.textContent = n; badge.hidden = !n; badge.title = n + (n === 1 ? ' submission' : ' submissions') + ' waiting'; }
   async function count() {
     if (!window.adminWriteback.isConfigured() || document.hidden) return;
     counted = Date.now();
     try {
       var r = await window.adminWriteback.pasifika({ action: 'list' }); if (r.status !== 'ok') return;
-      var now = fiji(r); mark(now);
+      var now = ours(r); mark(now);
       if (rows && now.some(function (x) { return !rows.some(function (y) { return y.id === x.id; }); })) fresh = true;
     } catch (_) { /* the next count tries again */ }
   }
-  window.FT.postgrads = count;
+  if (window.FT) window.FT.postgrads = count;
   setInterval(count, 120000);
   document.addEventListener('visibilitychange', function () { if (Date.now() - counted > 20000) count(); });
 
@@ -50,7 +51,7 @@
     try {
       var r = await window.adminWriteback.pasifika({ action: 'list' });
       if (r.status !== 'ok') throw new Error(r.reason || (r.status === 'unauthorized' ? 'Please log in again.' : 'The submissions could not be opened.'));
-      rows = fiji(r); fresh = false; draw();
+      rows = ours(r); fresh = false; draw();
     } catch (e) { root.innerHTML = '<p role="alert">' + esc(e.message) + '</p><button type="button" data-reload>Try again</button>'; }
   }
   var show = 'open';
@@ -102,5 +103,16 @@
     } catch (x) { say.textContent = x.message; }
     e.target.disabled = false;
   });
-  document.querySelector('[data-tab="pasifika"]').addEventListener('click', function () { if (!rows || fresh) load(); });
+  var tab = document.querySelector('[data-tab="pasifika"]');
+  tab.addEventListener('click', function () { if (!rows || fresh) load(); });
+  // Tonga Admin: count once the records are open. Email alerts link straight to this tab.
+  var state = COUNTRY === 'TON' && document.getElementById('db-status');
+  if (state) {
+    var watch = new MutationObserver(function () {
+      if (state.textContent.trim() !== 'ready') return;
+      watch.disconnect(); count();
+      if (location.hash === '#pasifika') { tab.click(); tab.scrollIntoView({ block: 'nearest', inline: 'center' }); }
+    });
+    watch.observe(state, { childList: true, characterData: true, subtree: true });
+  }
 })();

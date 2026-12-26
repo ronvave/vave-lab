@@ -1,4 +1,5 @@
-/* Help us find Our Fiji Postgraduates (Fiji only since 25 Dec 2026): name check and submissions through the Supabase
+/* Help us find Our Fiji Postgraduates and Help us find Our Tongan Postgraduates (the page's
+   <body data-country> says which): name check and submissions through the Supabase
    function `pasifika-postgrads`. This file and the page hold no scholar data. When both
    names match one scholar, the function returns that scholar's card (made by scripts/pasifika_cards.py)
    and which fields are still missing; every other reply is only possible / no / a count. */
@@ -7,13 +8,19 @@
   var API = 'https://jifqtyorvvoyotqvlphh.supabase.co/functions/v1/pasifika-postgrads';
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-  // Origin fields as the Fiji records hold them. Order matches scripts/pasifika_postgrads_index.py.
-  var ORIGINS = ['Province', 'District (tikina)', 'Village (koro)'];
+  // Wording for each country. Origin fields are as its records hold them, in the order of scripts/pasifika_postgrads_index.py.
+  var SITES = {
+    FJI: { name: 'Fiji', origins: ['Province', 'District (tikina)', 'Village (koro)'], area: 'province', topic: 'Province, district and village', near: 'From the same village, district or province',
+      areas: ['Ba', 'Bua', 'Cakaudrove', 'Kadavu', 'Lau', 'Lomaiviti', 'Macuata', 'Nadroga/Navosa', 'Naitasiri', 'Namosi', 'Ra', 'Rewa', 'Serua', 'Tailevu'] },
+    TON: { name: 'Tongan', origins: ['Island Division', 'District', 'Village or town (kolo)'], area: 'island division', topic: 'Island, district and village', near: 'From the same village, district or island',
+      areas: ['Tongatapu', 'Haʻapai', 'Vavaʻu', 'ʻEua', 'Niuas'] }
+  };
+  var COUNTRY = document.body.dataset.country || 'FJI', SITE = SITES[COUNTRY], last = null;
+  var ORIGINS = SITE.origins;
   var side = function (s) { return s === 'p' ? 'Paternal origins (father’s side)' : 'Maternal origins (mother’s side)'; };
   var GAP = { m_mode: 'Master’s pathway', m_uni: 'Master’s university', m_year: 'Master’s year', m_title: 'Master’s thesis title', m_link: 'Master’s thesis link', d_uni: 'PhD university', d_year: 'PhD year', d_title: 'PhD thesis title', d_link: 'PhD thesis link', degree: 'Master’s or PhD details', work: 'Current workplace', profile: 'Research profile links' };
-  var PROVINCES = ['Ba', 'Bua', 'Cakaudrove', 'Kadavu', 'Lau', 'Lomaiviti', 'Macuata', 'Nadroga/Navosa', 'Naitasiri', 'Namosi', 'Ra', 'Rewa', 'Serua', 'Tailevu'];
-  var RELATION = ['I am the scholar', 'Family member or relative', 'From the same village, district or province', 'Academic colleague', 'Former or current student', 'Friend or acquaintance', 'University or institutional representative', 'Other'];
-  var COUNTRY = 'FJI', last = null;
+  var PROVINCES = SITE.areas;
+  var RELATION = ['I am the scholar', 'Family member or relative', SITE.near, 'Academic colleague', 'Former or current student', 'Friend or acquaintance', 'University or institutional representative', 'Other'];
 
   async function call(body) {
     var res = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
@@ -81,10 +88,10 @@
     gaps.forEach(function (g) { if (GAP[g]) out.push(GAP[g]); });
     return out;
   }
-  var CARD_NOTE = '<div class="pp-about"><p><strong>About this card.</strong> It is part of <strong class="pp-soon">the Fiji Scholar Database and Dashboard, which is yet to be launched</strong>. After the launch, every tab on the card (Explain their research, In the news, Positions and Degrees) will open.</p>' +
-    '<p><strong>Is this you?</strong> The easiest way to complete your profile is to send your CV. The Fiji team takes the details for your profile from it, then deletes it. It is not shared with anyone. Sending a CV is optional, so please do so only if you are comfortable.</p>' +
+  var CARD_NOTE = '<div class="pp-about"><p><strong>About this card.</strong> It is part of <strong class="pp-soon">the ' + SITE.name + ' Scholar Database and Dashboard, which is yet to be launched</strong>. After the launch, every tab on the card (Explain their research, In the news, Positions and Degrees) will open.</p>' +
+    '<p><strong>Is this you?</strong> The easiest way to complete your profile is to send your CV. The ' + SITE.name + ' team takes the details for your profile from it, then deletes it. It is not shared with anyone. Sending a CV is optional, so please do so only if you are comfortable.</p>' +
     '<button type="button" class="pp-btn pp-btn--quiet" data-open="files">Send my CV or photo</button></div>';
-  /* The scholar's own card, as on the Fiji dashboard: Degrees open, the other tabs shown but closed. */
+  /* The scholar's own card, as on the country's dashboard: Degrees open, the other tabs shown but closed. */
   function profile(card, who, tags, near) {
     if (near) { var d = document.createElement('div'); d.innerHTML = card; var nm = $('.db-scholar-card__name', d); if (nm) who = '<strong>' + esc(nm.textContent.trim()) + '</strong>'; }
     var many = last.people.length;
@@ -110,13 +117,13 @@
       }
     } else if (r.status === 'partial') { // one name only: a count, then ask for the other name
       var isSur = r.part === 'surname', need = isSur ? 'First name' : 'Surname', one = r.count === 1;
-      box('is-maybe', r.starts ? (one ? '1 SCHOLAR HAS A NAME' : r.count.toLocaleString() + ' SCHOLARS HAVE A NAME') + ' STARTING THIS WAY' : one ? '1 SCHOLAR HAS THIS NAME' : r.count.toLocaleString() + ' SCHOLARS HAVE THIS NAME', '<p>' + (one ? 'One scholar' : r.count.toLocaleString() + ' scholars') + ' with ' + (r.starts ? 'a ' : 'the ') + (isSur ? 'surname ' : 'first or middle name ') + (r.starts ? 'starting with ' : '') + who + (one ? ' is' : ' are') + ' in the Fiji list. ' +
+      box('is-maybe', r.starts ? (one ? '1 SCHOLAR HAS A NAME' : r.count.toLocaleString() + ' SCHOLARS HAVE A NAME') + ' STARTING THIS WAY' : one ? '1 SCHOLAR HAS THIS NAME' : r.count.toLocaleString() + ' SCHOLARS HAVE THIS NAME', '<p>' + (one ? 'One scholar' : r.count.toLocaleString() + ' scholars') + ' with ' + (r.starts ? 'a ' : 'the ') + (isSur ? 'surname ' : 'first or middle name ') + (r.starts ? 'starting with ' : '') + who + (one ? ' is' : ' are') + ' in the ' + SITE.name + ' list. ' +
         'Add the ' + need.toLowerCase() + ' to check whether ' + (one ? 'this is' : 'one of them is') + ' the person you know.</p><div class="pp-row"><label>' + need + '<input id="r-need" data-side="' + (isSur ? 'given' : 'surname') + '" maxlength="120" autocomplete="off"></label><label>University attended (optional)<input id="r-uni" maxlength="160" autocomplete="off" value="' + esc(last.extra.university) + '"></label><label>Year completed (optional)<input id="r-year" inputmode="numeric" maxlength="4" autocomplete="off" value="' + esc(last.extra.year) + '"></label></div>' +
         '<div class="pp-actions"><button type="button" class="pp-btn" id="r-go">Check again</button><button type="button" class="pp-btn pp-btn--quiet" data-open="possible">Send what I know</button></div>');
       if (r.swapped) { last.given = isSur ? '' : last.surname || last.given; last.surname = isSur ? last.surname || $('#q-given').value.trim() : ''; }
     } else if (r.status === 'possible') {
       var again = last.extra.other || last.extra.university || last.extra.year;
-      box('is-maybe', 'POSSIBLE MATCH', '<p>' + (r.elsewhere ? 'This name is not in the Fiji list, but a similar name is recorded under another Pacific country. Add another detail below, or send us what you know.' : r.count ? r.count + ' scholars have names that start with the letters in ' + who + '. Type more of the first name or surname above, or add another detail below.' : again ? 'We still cannot be certain. Try a different detail, or send us what you know and we will check it.' : 'We may have ' + who + ' recorded, perhaps under a different form of the name. Another detail will help us check.') +
+      box('is-maybe', 'POSSIBLE MATCH', '<p>' + (r.elsewhere ? 'This name is not in the ' + SITE.name + ' list, but a similar name is recorded under another Pacific country. Add another detail below, or send us what you know.' : r.count ? r.count + ' scholars have names that start with the letters in ' + who + '. Type more of the first name or surname above, or add another detail below.' : again ? 'We still cannot be certain. Try a different detail, or send us what you know and we will check it.' : 'We may have ' + who + ' recorded, perhaps under a different form of the name. Another detail will help us check.') +
         '</p><div class="pp-row"><label>Alternative, maiden or married name<input id="r-other" maxlength="160" autocomplete="off" value="' + esc(last.extra.other) + '"></label><label>University attended<input id="r-uni" maxlength="160" autocomplete="off" value="' + esc(last.extra.university) + '"></label><label>Year a degree was completed<input id="r-year" inputmode="numeric" maxlength="4" autocomplete="off" value="' + esc(last.extra.year) + '"></label></div>' +
         '<div class="pp-actions"><button type="button" class="pp-btn" id="r-go">Check again</button><button type="button" class="pp-btn pp-btn--quiet" data-open="possible">Send what I know</button></div>');
     } else {
@@ -165,8 +172,8 @@
       return f && group(side(s), 'Voluntary. Share only if you are comfortable doing so.', f + '<label>Or choose<select data-origin="' + s + '"><option value="">I can share this</option><option>Unknown</option><option>Prefer not to disclose</option></select></label>', '', 'origins');
     }).join('');
   }
-  // The 14 provinces, plus the two answers the "Or choose" list fills in.
-  function province(k, label) { return select(k, label, PROVINCES, 'Choose a province').replace('</select>', '<option hidden>Unknown</option><option hidden>Prefer not to disclose</option></select>'); }
+  // The provinces or island divisions, plus the two answers the "Or choose" list fills in.
+  function province(k, label) { return select(k, label, PROVINCES, 'Choose ' + (/^[aeiou]/.test(SITE.area) ? 'an ' : 'a ') + SITE.area).replace('</select>', '<option hidden>Unknown</option><option hidden>Prefer not to disclose</option></select>'); }
   var MODES = ['Coursework', 'Research (thesis)', 'Mixed coursework and research', 'Unknown'], STATES = ['Completed', 'In progress', 'Not completed', 'Unknown'];
   var LINK_HINT = 'A library or repository page for the thesis is fine. Please do not use a staff or student profile page.';
   // done: a completed degree, added to or corrected on an existing record. Otherwise the scholar form, with a status.
@@ -212,12 +219,12 @@
     }
   });
   // What a visitor can add to, or correct on, a scholar already recorded. Gaps are ticked first.
-  var TOPICS = [['m', 'Completed Master’s'], ['d', 'Completed PhD'], ['ip', 'Master’s or PhD in progress'], ['origins', 'Province, district and village'], ['work', 'Current work and profile link'], ['pos', 'University positions, past and present'], ['prof', 'ORCID and Google Scholar'], ['other', 'Something else']];
+  var TOPICS = [['m', 'Completed Master’s'], ['d', 'Completed PhD'], ['ip', 'Master’s or PhD in progress'], ['origins', SITE.topic], ['work', 'Current work and profile link'], ['pos', 'University positions, past and present'], ['prof', 'ORCID and Google Scholar'], ['other', 'Something else']];
   function form(kind) {
     var f = $('#pp-form'), g = last.gaps, full = kind === 'new' || kind === 'possible', h = '';
     var intro = { 'new': ['Add this scholar', 'Fill in what you know and leave the rest blank. For someone still studying, choose In progress.'], possible: ['Send what you know', 'We will check whether this scholar is already recorded.'], progress: ['Add a Master’s or PhD in progress', 'Fill in what you know and leave the rest blank.'], files: ['Send your CV or photo', 'You can also tick anything below that you would like to type in yourself.'] }[kind] || ['Add or correct information', 'Tick what you would like to add or correct. Fill in what you know and leave the rest blank.'];
     h += '<h3 class="pp-form-title">' + intro[0] + '</h3><p class="pp-note" style="margin-top:0">' + intro[1] + '</p>';
-    if (full) h += group('The scholar', '', '<label>First and middle names<input id="f-given" maxlength="120" value="' + esc(last.given) + '"></label><label>Surname<input id="f-surname" maxlength="120" value="' + esc(last.surname) + '"></label>' + select('p0', 'Paternal province, if known', PROVINCES, 'Not known')) + degree('m') + degree('d') + work() + positions();
+    if (full) h += group('The scholar', '', '<label>First and middle names<input id="f-given" maxlength="120" value="' + esc(last.given) + '"></label><label>Surname<input id="f-surname" maxlength="120" value="' + esc(last.surname) + '"></label>' + select('p0', 'Paternal ' + SITE.area + ', if known', PROVINCES, 'Not known')) + degree('m') + degree('d') + work() + positions();
     else {
       var gap = function (re) { return g.some(function (x) { return re.test(x); }); }, og = gap(/^[pm]\d$/);
       var on = kind === 'progress' ? { ip: 1 } : kind === 'files' ? {} : { m: gap(/^m_|^degree$/), d: gap(/^d_|^degree$/), origins: og, work: gap(/^(work|profile)$/), pos: 1, prof: gap(/^profile$/), other: !g.length };
@@ -228,7 +235,7 @@
         group('Something else', '', '<label class="pp-wide">Details<textarea data-f="correction" maxlength="3000"></textarea></label>', '', 'other');
     }
     h += group('Supporting evidence', 'For example a graduation announcement, university repository page or news story.', '<label class="pp-wide">Links or a short description<textarea data-f="evidence" maxlength="3000"></textarea></label>');
-    h += group('CV and photo (optional)', 'If you are the scholar, sending your CV saves you filling in this form. The Fiji team takes the details for your profile from it, then deletes it. It is not shared with anyone. Please send one only if you are comfortable, and please do not send another person’s CV without their permission.',
+    h += group('CV and photo (optional)', 'If you are the scholar, sending your CV saves you filling in this form. The ' + SITE.name + ' team takes the details for your profile from it, then deletes it. It is not shared with anyone. Please send one only if you are comfortable, and please do not send another person’s CV without their permission.',
       upload('cv', 'CV', 'PDF or Word, up to 100 MB', '.pdf,.doc,.docx') + upload('photo', 'Preferred profile photo (headshot only)', 'JPG, PNG or WebP, up to 100 MB. This photo may be shown on the profile card.', '.jpg,.jpeg,.png,.webp'), '', 'files');
     h += group('About you', 'All three are required. Your name and email are used only to follow up and are never published.', '<label>Your relationship to this postgraduate<select id="f-rel" required><option value="">Choose</option><option>' + RELATION.join('</option><option>') + '</option></select></label><label>Your name<input id="f-name" maxlength="160" autocomplete="name" required></label><label>Your email<input id="f-email" type="email" maxlength="200" autocomplete="email" required></label>', 'is-you');
     h += '<div class="pp-trap" aria-hidden="true"><label>Website<input id="f-web" tabindex="-1" autocomplete="off"></label></div><div class="pp-actions" style="margin-top:18px"><button type="submit" class="pp-btn">Send for review</button></div><p class="pp-err" id="f-err" role="alert" hidden></p>';
