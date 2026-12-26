@@ -8,9 +8,9 @@
  *   By thesis      Study Mode is "Thesis", or a thesis title is recorded
  * No pill is shown when the mode is not recorded.
  * A degree without a thesis link gets a red flag that opens Update info:
- *   PhD       "Thesis link needed" ("Thesis title and link needed" when no
+ *   PhD       "Need weblink to thesis" ("Thesis title and link needed" when no
  *             title is recorded either)
- *   Master's  the same, plus ", or confirm if by coursework" (blinking;
+ *   Master's  the same; with no title, plus ", or confirm if by coursework" (blinking;
  *             not shown when the Study Mode is coursework)
  * Professional doctorates with no PhD thesis are labelled "Medical degree"
  * (MBChB, MBBS, MD) or "Professional doctorate" (JD, OD, dental, pharmacy,
@@ -204,10 +204,10 @@
       // may be by coursework, so ask for the link or a coursework confirmation.
       // Degrees still in progress have no thesis yet, so they get no flag.
       var md = mode(g), flag = '', ip = inProgress(g);
-      var need = t ? 'Thesis link needed' : 'Thesis title and link needed';
+      var need = t ? 'Need weblink to thesis' : 'Thesis title and link needed';
       if (ip) flag = '';
       else if (!tl && st === 'phd') flag = '<button type="button" class="cdeg-flag" data-cdeg-flag title="Add the thesis details through Update info">' + need + '</button>';
-      else if (!tl && st === 'ms' && md !== 'cw' && md !== 'cwr') flag = '<button type="button" class="cdeg-flag is-blink" data-cdeg-flag title="Add the thesis details, or confirm the degree was by coursework, through Update info">' + need + ', or confirm if by coursework</button>';
+      else if (!tl && st === 'ms' && md !== 'cw' && md !== 'cwr') flag = '<button type="button" class="cdeg-flag is-blink" data-cdeg-flag title="Add the thesis details, or confirm the degree was by coursework, through Update info">' + need + (t ? '' : ', or confirm if by coursework') + '</button>';
       return '<li class="cdeg-item is-' + (st === 'ms' ? 'ms' : 'phd') + '"><div class="cdeg-item__stage">' + CAP + '<span>' + lab + '</span></div>' +
         '<div class="cdeg-item__body">' + (head ? '<div class="cdeg-item__head">' + head + '</div>' : '') +
         flag +
