@@ -53,6 +53,8 @@
 .pp-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; padding: 0; list-style: none; }
 .pp-tags li { padding: 5px 12px; border-radius: 999px; background: #fff3da; border: 1px solid #d9a441; color: #5a3500; font-size: .92rem; font-weight: 600; }
 .pp-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 0 0 14px; align-items: end; }
+.pp-row:has(.pp-land) { align-items: start; }
+.pp-land label + label { margin-top: 10px; }
 .pp-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 
 .db-lede + .db-lede { margin-top: 10px; }

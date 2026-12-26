@@ -138,6 +138,14 @@
   /* ---- contribution form ---- */
   function input(k, label, o) { o = o || {}; return '<label' + (o.wide ? ' class="pp-wide"' : '') + '>' + label + '<input data-f="' + k + '" maxlength="500" autocomplete="off"' + (o.ph ? ' placeholder="' + o.ph + '"' : '') + (o.num ? ' inputmode="numeric"' : '') + (o.val ? ' value="' + esc(o.val) + '"' : '') + '></label>'; }
   function select(k, label, list, first) { return '<label>' + label + '<select data-f="' + k + '"><option value="">' + (first || 'Choose') + '</option><option>' + list.join('</option><option>') + '</option></select></label>'; }
+  /* Country of study: countries already in the degree records first, then every other country, then a box to type one. */
+  var STUDIED = 'Australia|Barbados|Canada|China|Cook Islands|Cuba|Czech Republic|Federated States of Micronesia|Fiji|France|French Polynesia|Germany|Guam|India|Indonesia|Ireland|Israel|Italy|Japan|Kiribati|Malta|Marshall Islands|Naoero|Netherlands|New Caledonia|New Zealand|Norway|Palau|Papua New Guinea|Philippines|Portugal|Samoa|Singapore|Solomon Islands|South Africa|South Korea|Spain|Sweden|Switzerland|Taiwan|Thailand|Tonga|Trinidad and Tobago|Türkiye|Tuvalu|United Kingdom|United States|United States Virgin Islands|Vanuatu'.split('|');
+  var ELSEWHERE = 'Afghanistan|Albania|Algeria|American Samoa|Andorra|Angola|Antigua and Barbuda|Argentina|Armenia|Austria|Azerbaijan|Bahamas|Bahrain|Bangladesh|Belarus|Belgium|Belize|Benin|Bhutan|Bolivia|Bosnia and Herzegovina|Botswana|Brazil|Brunei|Bulgaria|Burkina Faso|Burundi|Cabo Verde|Cambodia|Cameroon|Central African Republic|Chad|Chile|Colombia|Comoros|Costa Rica|Côte d’Ivoire|Croatia|Cyprus|Democratic Republic of the Congo|Denmark|Djibouti|Dominica|Dominican Republic|Ecuador|Egypt|El Salvador|Equatorial Guinea|Eritrea|Estonia|Eswatini|Ethiopia|Finland|Gabon|Gambia|Georgia|Ghana|Greece|Grenada|Guatemala|Guinea|Guinea-Bissau|Guyana|Haiti|Honduras|Hong Kong|Hungary|Iceland|Iran|Iraq|Jamaica|Jordan|Kazakhstan|Kenya|Kosovo|Kuwait|Kyrgyzstan|Laos|Latvia|Lebanon|Lesotho|Liberia|Libya|Liechtenstein|Lithuania|Luxembourg|Macau|Madagascar|Malawi|Malaysia|Maldives|Mali|Mauritania|Mauritius|Mexico|Moldova|Monaco|Mongolia|Montenegro|Morocco|Mozambique|Myanmar|Namibia|Nepal|Nicaragua|Niger|Nigeria|Niue|North Korea|North Macedonia|Northern Mariana Islands|Oman|Pakistan|Palestine|Panama|Paraguay|Peru|Poland|Puerto Rico|Qatar|Republic of the Congo|Romania|Russia|Rwanda|Saint Kitts and Nevis|Saint Lucia|Saint Vincent and the Grenadines|San Marino|São Tomé and Príncipe|Saudi Arabia|Senegal|Serbia|Seychelles|Sierra Leone|Slovakia|Slovenia|Somalia|South Sudan|Sri Lanka|Sudan|Suriname|Syria|Tajikistan|Tanzania|Timor-Leste|Togo|Tokelau|Tunisia|Turkmenistan|Uganda|Ukraine|United Arab Emirates|Uruguay|Uzbekistan|Vatican City|Venezuela|Vietnam|Wallis and Futuna|Yemen|Zambia|Zimbabwe'.split('|');
+  function land(k) {
+    var set = function (name, list) { return '<optgroup label="' + name + '"><option>' + list.join('</option><option>') + '</option></optgroup>'; };
+    return '<div class="pp-land"><label>Country of study<select data-land data-f="' + k + '"><option value="">Choose a country</option>' + set('Where our scholars have studied', STUDIED) + set('All other countries', ELSEWHERE) +
+      '<optgroup label="Not in this list"><option value="+">Add another country</option></optgroup></select></label><label hidden>Name of the country<input data-f="' + k + '" maxlength="120" autocomplete="off"></label></div>';
+  }
   function group(title, note, html, cls, sect) { return '<fieldset class="pp-group ' + (cls || '') + '"' + (sect ? ' data-sect="' + sect + '"' : '') + '><legend>' + title + '</legend>' + (note ? '<p>' + note + '</p>' : '') + '<div class="pp-row">' + html + '</div></fieldset>'; }
   function origins(want) {
     return ['p', 'm'].map(function (s) {
@@ -153,13 +161,13 @@
   function degree(t, done) {
     var n = t === 'm' ? 'Master’s' : 'PhD or doctorate';
     var h = (done ? '' : select(t + '_status', 'Status', STATES)) + input(t + '_degree', 'Degree name', { ph: t === 'm' ? 'e.g. Master of Arts' : 'e.g. PhD in Education' }) +
-      input(t + '_uni', 'University') + input(t + '_country', 'Country of study') + input(t + '_year', 'Year completed', { num: 1 }) + select(t + '_mode', 'Pathway (coursework or thesis)', MODES) +
+      input(t + '_uni', 'University') + land(t + '_country') + input(t + '_year', 'Year completed', { num: 1 }) + select(t + '_mode', 'Pathway (coursework or thesis)', MODES) +
       input(t + '_title', 'Thesis title', { wide: 1 }) + '<label class="pp-wide"><span data-lab>Thesis link or DOI</span><input data-f="' + t + '_link" type="url" maxlength="500" autocomplete="off" placeholder="https://"><small>' + LINK_HINT + '</small></label>';
     return group(done ? 'Completed ' + n + ': add or correct' : n, done ? 'Fill in only what is missing or wrong. If this scholar has more than one ' + n + ', give the degree name so we know which one you mean.' : '', h, '', done ? t : '');
   }
   // A degree the scholar is studying for now, kept apart from the degrees already recorded.
   function progress() {
-    return group('Master’s or PhD in progress', 'For a scholar who is still studying. Leave this blank if it does not apply.', select('ip_level', 'Degree in progress', ['Master’s', 'PhD or doctorate']) + input('ip_degree', 'Degree name', { ph: 'e.g. PhD in Education' }) + input('ip_uni', 'University') + input('ip_country', 'Country of study') + input('ip_year', 'Expected year of completion', { num: 1 }) + input('ip_title', 'Thesis title or research topic, if known', { wide: 1 }), '', 'ip');
+    return group('Master’s or PhD in progress', 'For a scholar who is still studying. Leave this blank if it does not apply.', select('ip_level', 'Degree in progress', ['Master’s', 'PhD or doctorate']) + input('ip_degree', 'Degree name', { ph: 'e.g. PhD in Education' }) + input('ip_uni', 'University') + land('ip_country') + input('ip_year', 'Expected year of completion', { num: 1 }) + input('ip_title', 'Thesis title or research topic, if known', { wide: 1 }), '', 'ip');
   }
   function work() {
     return group('Current work', '', input('work_place', 'Current institution or employer') + input('work_role', 'Position') +
@@ -245,6 +253,7 @@
   $('#pp-form').addEventListener('change', function (e) {
     fail($('#f-err'), '');
     if (e.target.dataset.topic) topics();
+    if (e.target.matches('[data-land]')) { var own = e.target.parentNode.nextElementSibling; own.hidden = e.target.value !== '+'; if (!own.hidden) $('input', own).focus(); }
     if (/^pos\d_now$/.test(e.target.dataset.f)) posYears(e.target.closest('.pp-pos'));
     if (/^[md]_(mode|status)$/.test(e.target.dataset.f)) degrees();
     if (e.target.dataset.file) {
@@ -257,7 +266,7 @@
   $('#pp-form').addEventListener('submit', async function (e) {
     e.preventDefault();
     var f = this, full = !!$('#f-given'), err = $('#f-err'), btn = $('button[type=submit]', f), fields = {};
-    f.querySelectorAll('[data-f]').forEach(function (i) { if (i.value.trim() && !i.closest('[hidden]')) fields[i.dataset.f] = i.value.trim(); });
+    f.querySelectorAll('[data-f]').forEach(function (i) { if (i.value.trim() && i.value !== '+' && !i.closest('[hidden]')) fields[i.dataset.f] = i.value.trim(); });
     if (!full) ['m', 'd'].forEach(function (t) { if (Object.keys(fields).some(function (k) { return k.indexOf(t + '_') === 0; })) fields[t + '_status'] = 'Completed'; });
     var files = [].map.call(f.querySelectorAll('[data-file]'), function (i) { return i.files[0] && { kind: i.dataset.file, name: i.files[0].name, size: i.files[0].size, blob: i.files[0] }; }).filter(Boolean);
     if (last.extra.other && full) fields.alt_names = last.extra.other;
@@ -268,6 +277,8 @@
     var bare = [].find.call(f.querySelectorAll('.pp-pos'), function (p) { var k = 'pos' + p.dataset.pos + '_'; return !p.closest('[hidden]') && Object.keys(fields).some(function (x) { return x.indexOf(k) === 0; }) && !fields[k + 'rank'] && !fields[k + 'lead'] && !fields[k + 'title']; });
     if (bare) { fail(err, 'Choose an academic rank or a leadership position for Position ' + bare.dataset.pos + ', or type the title.'); $('select', bare).focus(); return; }
     if (!Object.keys(fields).length && !files.length) { fail(err, 'Fill in at least one detail, or attach a CV or photo, before sending.'); return; }
+    var typed = [].find.call(f.querySelectorAll('[data-land]'), function (x) { return x.value === '+' && !x.closest('[hidden]') && !fields[x.dataset.f]; });
+    if (typed) { fail(err, 'Type the name of the country, or choose one from the list.'); $('input', typed.closest('.pp-land')).focus(); return; }
     var LINK = /^(https?:\/\/\S+\.\S+|(doi\.org\/|doi:\s*)?10\.\d{4,}\/\S+)$/i;
     for (var t of ['m', 'd']) {
       var x = thesis(t), v = fields[t + '_link'];
