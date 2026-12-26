@@ -205,6 +205,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('dumps', type=Path)
     ap.add_argument('--fiji-dir', type=Path)
+    ap.add_argument('--cook-dir', type=Path)
     ap.add_argument('--supabase-dir', type=Path)  # one sub-folder per country from supabase_country_export.py
     ap.add_argument('--cards', action='append', default=[], metavar='CODE=FILE')  # from pasifika_cards.py
     g = ap.add_mutually_exclusive_group(required=True)
@@ -213,6 +214,8 @@ def main():
     a = ap.parse_args()
     if a.fiji_dir:
         b.use_supabase_fiji(a.dumps, a.fiji_dir)
+    if a.cook_dir:
+        b.use_supabase_cook(a.dumps, a.cook_dir)
     for word in b.SUPABASE if a.supabase_dir else ():
         if (a.supabase_dir / word / 'rows.json').exists():
             b.use_supabase_country(a.dumps, word, a.supabase_dir / word)

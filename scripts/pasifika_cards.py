@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
-"""Scholar cards for the search results on pasifika-postgraduates.html (Fiji) and
-tonga-postgraduates.html (Tonga).
+"""Scholar cards for the search results on each country's Find postgraduate page.
+Only the countries listed as CARDS in the Supabase function pasifika-postgrads are
+shown to the public; the others are kept privately until their release is approved.
 
 Opens this repository's own country dashboard in a headless browser, lets it draw every
 scholar card, and saves a trimmed copy of each one, so the public search always shows
 the same card as the dashboard. The research summary, news stories and position lists
 are left out: only the headings and counts of those tabs are kept. Scholar IDs, share
-codes and other data attributes are removed. Clan names on Tongan cards are left out,
-because these copies are public. Logs show counts only.
+codes and other data attributes are removed. Clan and family names are left out of the
+origin lines (all origin lines for FSM, Hawaiʻi and New Zealand), because these copies
+are meant for public pages. Logs show counts only.
 
-  PASSCODE=... python3 scripts/pasifika_cards.py OUT.json [FJI|TON]
+  PASSCODE=... python3 scripts/pasifika_cards.py OUT.json [COUNTRY CODE]
 """
 import functools
 import http.server
@@ -23,13 +25,22 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-# page, its script, scholar ID prefix, fewest cards and fewest degree tabs to accept
+# page, its script, scholar ID prefix, fewest cards and fewest degree tabs to accept, origin lines
 COUNTRY = {
-    'FJI': ('itaukei-research-database-master.html', 'itaukei-database-master.js', 'ITK-S', 300, 200),
-    'TON': ('tongan-research-database-master.html', 'tongan-database-master.js', 'TNG-S', 220, 150),
+    'FJI': ('itaukei-research-database-master.html', 'itaukei-database-master.js', 'ITK-S', 300, 200, 'keep'),
+    'TON': ('tongan-research-database-master.html', 'tongan-database-master.js', 'TNG-S', 220, 150, 'village'),
+    'SLB': ('solomon-islands-research-database-master.html', 'solomon-database-master.js', 'SOL-S', 75, 55, 'village'),
+    'WSM': ('samoa-research-database-master.html', 'samoa-database-master.js', 'WSM-S', 48, 40, 'village'),
+    'VUT': ('vanuatu-research-database-master.html', 'vanuatu-database-master.js', 'VAN-S', 80, 60, 'village'),
+    'COK': ('cook-research-database-master.html', 'cook-database-master.js', 'COK-S', 47, 40, 'village'),
+    'FSM': ('fsm-research-database-master.html', 'fsm-database-master.js', 'FSM-S', 65, 45, 'none'),
+    'ASM': ('asm-research-database-master.html', 'asm-database-master.js', 'ASM-S', 120, 90, 'village'),
+    'PNG': ('png-research-database-master.html', 'png-database-master.js', 'PNG-S', 73, 55, 'village'),
+    'NZL': ('nz-research-database-master.html', 'nz-database-master.js', 'NZ-S-', 105, 75, 'none'),
+    'HAW': ('hawaii-research-database-master.html', 'hawaii-database-master.js', 'HAW-S', 80, 60, 'none'),
 }
 CARDS = '[data-db-leaders] .db-scholar-card'
-TRIM = r"""([prefix, dropClans]) => {
+TRIM = r"""([prefix, lines]) => {
   const out = {};
   for (const src of document.querySelectorAll('[data-db-leaders] .db-scholar-card')) {
     const sid = (src.dataset.scholarId || '').toUpperCase();
@@ -38,7 +49,8 @@ TRIM = r"""([prefix, dropClans]) => {
     c.classList.remove('is-active');
     c.querySelectorAll('.db-scholar-card__insight:not(.cdeg-panel), .db-scholar-card__matched, [class*="matched-on"], script, style').forEach(n => n.remove());
     // "P: Village vlg (Clan)" or "P: (Clan)": keep the village only
-    if (dropClans) c.querySelectorAll('.db-scholar-card__paternal-line, .db-scholar-card__maternal-line').forEach(n => {
+    if (lines === 'none') c.querySelectorAll('.db-scholar-card__paternal-line, .db-scholar-card__maternal-line').forEach(n => { if (n.nextSibling && n.nextSibling.nodeName === 'BR') n.nextSibling.remove(); n.remove(); });
+    if (lines === 'village') c.querySelectorAll('.db-scholar-card__paternal-line, .db-scholar-card__maternal-line').forEach(n => {
       const m = n.textContent.match(/^([PM]: .+? vlg)(?: \(.*\))?$/);
       if (m) n.textContent = m[1]; else { if (n.nextSibling && n.nextSibling.nodeName === 'BR') n.nextSibling.remove(); n.remove(); }
     });
@@ -75,7 +87,7 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 def main():
     out, pw = Path(sys.argv[1]), os.environ['PASSCODE']
     code = sys.argv[2] if len(sys.argv) > 2 else 'FJI'
-    page_file, script, prefix, few, few_deg = COUNTRY[code]
+    page_file, script, prefix, few, few_deg, lines = COUNTRY[code]
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=str(ROOT)))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     js = (ROOT / 'js' / script).read_text()
@@ -98,7 +110,7 @@ def main():
             if now == last and now[1] > few_deg and not now[4]:
                 break
             last = now
-        cards = page.evaluate(TRIM, [prefix, code == 'TON'])
+        cards = page.evaluate(TRIM, [prefix, lines])
         # the dashboard's own publication totals, so both pages always show the same numbers
         tally = page.evaluate("['it-works','it-led'].map(k => parseInt((document.querySelector('[data-kpi=\"' + k + '\"]') || {textContent: ''}).textContent.replace(/\\D/g, ''), 10) || 0)")
         b.close()
