@@ -28,7 +28,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install --quiet google-auth google-api-python-client "psycopg[binary]==3.3.*"
+      - run: pip install --quiet google-auth google-api-python-client "psycopg[binary]==3.3.*" playwright
       - name: Read Fiji from Supabase
         env:
           PGHOST: aws-1-us-west-2.pooler.supabase.com
@@ -51,8 +51,16 @@ jobs:
           import build_regional_scholars as b
           b.pull(Path(os.environ['DUMPS']), skip=('FJI',))
           PY
+      # Cards shown when a Fiji scholar is found. If this step fails, the saved cards stay as they are.
+      - name: Read the Fiji scholar cards
+        continue-on-error: true
+        env:
+          PASSCODE: ${{ secrets.VAVELAB_PASSCODE }}
+        run: |
+          python3 -m playwright install --with-deps chromium >/dev/null 2>&1
+          python3 scripts/pasifika_cards.py "$RUNNER_TEMP/fiji-cards.json"
       - name: Update the search index
-        run: python3 scripts/pasifika_postgrads_index.py "$RUNNER_TEMP/dumps" --fiji-dir "$RUNNER_TEMP/fiji/corrected" --send
+        run: python3 scripts/pasifika_postgrads_index.py "$RUNNER_TEMP/dumps" --fiji-dir "$RUNNER_TEMP/fiji/corrected" --cards "$RUNNER_TEMP/fiji-cards.json" --send
       - name: Remove plaintext
         if: always()
-        run: rm -rf "$RUNNER_TEMP/dumps" "$RUNNER_TEMP/fiji"
+        run: rm -rf "$RUNNER_TEMP/dumps" "$RUNNER_TEMP/fiji" "$RUNNER_TEMP/fiji-cards.json"

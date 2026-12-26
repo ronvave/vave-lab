@@ -1,0 +1,100 @@
+#!/usr/bin/env python3
+"""Fiji scholar cards for the search result on pasifika-postgraduates.html.
+
+Opens this repository's own Fiji dashboard in a headless browser, lets it draw every
+scholar card, and saves a trimmed copy of each one, so the public search always shows
+the same card as the dashboard. The research summary, news stories and position lists
+are left out: only the headings and counts of those tabs are kept. Scholar IDs, share
+codes and other data attributes are removed. Logs show counts only.
+
+  PASSCODE=... python3 scripts/pasifika_cards.py OUT.json
+"""
+import functools
+import http.server
+import json
+import os
+import re
+import sys
+import threading
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+PAGE = 'itaukei-research-database-master.html'
+CARDS = '[data-db-leaders] .db-scholar-card'
+TRIM = r"""() => {
+  const out = {};
+  for (const src of document.querySelectorAll('[data-db-leaders] .db-scholar-card')) {
+    const sid = (src.dataset.scholarId || '').toUpperCase();
+    if (!/^ITK-S\d+$/.test(sid)) continue;
+    const c = src.cloneNode(true);
+    c.classList.remove('is-active');
+    c.querySelectorAll('.db-scholar-card__insight:not(.cdeg-panel), .db-scholar-card__matched, [class*="matched-on"], script, style').forEach(n => n.remove());
+    const deg = c.querySelector('.cdeg-panel');
+    if (deg) deg.hidden = false;
+    c.querySelectorAll('.db-scholar-card__insight-btn').forEach(b => {
+      const d = document.createElement('div'), isDeg = b.classList.contains('cdeg-btn');
+      d.className = b.className; d.innerHTML = b.innerHTML;
+      if (isDeg) d.classList.add('is-open');
+      b.replaceWith(d);
+    });
+    const keep = /^(data-submit-info|data-cdeg-flag|data-card-share|data-tip)$/;
+    c.querySelectorAll('button').forEach(b => {
+      if (/^\s*Share\s*$/.test(b.textContent)) b.setAttribute('data-card-share', '');
+      else if (!b.hasAttribute('data-submit-info') && !b.hasAttribute('data-cdeg-flag')) b.remove();
+    });
+    for (const n of [c, ...c.querySelectorAll('*')])
+      for (const a of [...n.attributes])
+        if (/^on/i.test(a.name) || a.name === 'id' || a.name === 'aria-controls' || a.name === 'aria-expanded' ||
+            (a.name.startsWith('data-') && !keep.test(a.name)) || (a.name === 'href' && !/^https?:\/\//i.test(a.value)))
+          n.removeAttribute(a.name);
+    c.removeAttribute('title');
+    out[sid] = c.outerHTML.replace(/<!--[\s\S]*?-->/g, '').replace(/\s*\n\s*/g, ' ');
+  }
+  return out;
+}"""
+
+
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+
+def main():
+    out, pw = Path(sys.argv[1]), os.environ['PASSCODE']
+    srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=str(ROOT)))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    js = (ROOT / 'js/itaukei-database-master.js').read_text()
+    js, n = re.subn(r'(const SCHOLAR_PAGE_SIZE\s*=\s*)\d+', r'\g<1>5000', js)
+    if n != 1:
+        raise SystemExit('Scholar page size setting not found')
+    with sync_playwright() as p:
+        b = p.chromium.launch(executable_path=os.environ.get('CHROME') or None)
+        page = b.new_page(viewport={'width': 1440, 'height': 1000})
+        page.on('dialog', lambda d: d.accept(pw))
+        page.route('**/js/itaukei-database-master.js*', lambda r: r.fulfill(body=js, content_type='text/javascript'))
+        page.goto(f'http://127.0.0.1:{srv.server_port}/{PAGE}', wait_until='domcontentloaded')
+        page.wait_for_selector('.demo-gate-shell', timeout=30000)
+        page.keyboard.press('Control+Alt+d')
+        page.wait_for_function(f"document.querySelectorAll('{CARDS}').length > 300", timeout=120000)
+        last = None
+        for _ in range(40):  # wait until the tabs, share buttons and degrees have all been added
+            page.wait_for_timeout(1500)
+            now = page.evaluate(f"[document.querySelectorAll('{CARDS}').length, document.querySelectorAll('.cdeg-panel').length, document.querySelectorAll('.cpos-btn').length, document.querySelectorAll('.cnews-btn').length, document.querySelectorAll('.db-scholar-card__insight-btn:not([data-sct])').length]")
+            if now == last and now[1] > 200 and not now[4]:
+                break
+            last = now
+        cards = page.evaluate(TRIM)
+        b.close()
+    srv.shutdown()
+    if len(cards) < 300 or sum('cdeg-panel' in c for c in cards.values()) < 200:
+        raise SystemExit('Too few cards drawn; nothing saved')
+    out.write_text(json.dumps(cards, ensure_ascii=False))
+    size = [len(c) for c in cards.values()]
+    print('cards', len(cards), 'with degrees', sum('cdeg-panel' in c for c in cards.values()), 'with share', sum('data-card-share' in c for c in cards.values()),
+          'average size', sum(size) // len(size), 'largest', max(size))
+
+
+if __name__ == '__main__':
+    main()

@@ -156,7 +156,9 @@ def index_country(code, name, dump):
             if not t:
                 continue
             mode = fold(d.get('Study Mode'))
-            if t == 'm' and not mode:
+            title = ok(first(d, 'Thesis / Research Title', 'Thesis Title', 'Thesis / Dissertation Title'))
+            # A recorded thesis title means "By thesis", as on the scholar card (js/country-degrees.js).
+            if t == 'm' and not mode and not title:
                 gaps.append('m_mode')
             if not b.completed(d):
                 continue
@@ -166,7 +168,6 @@ def index_country(code, name, dump):
                 gaps.append(t + '_year')
             if t == 'm' and mode.startswith('coursework'):
                 continue
-            title = ok(first(d, 'Thesis / Research Title', 'Thesis Title', 'Thesis / Dissertation Title'))
             link = ok(first(d, 'Thesis / Repository URL', 'Thesis URL / Handle', 'Repository URL', 'DOI/Handle'))
             if not title:
                 gaps.append(t + '_title')
@@ -204,6 +205,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('dumps', type=Path)
     ap.add_argument('--fiji-dir', type=Path)
+    ap.add_argument('--cards', type=Path)  # Fiji scholar cards from pasifika_cards.py
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument('--check', action='store_true')
     g.add_argument('--send', action='store_true')
@@ -220,6 +222,12 @@ def main():
         dump = json.loads(fp.read_text())
         b.scholar_names.sync_sheet(dump['data'].get('Scholars', []))
         c = index_country(code, name, dump)
+        if code == 'FJI' and a.cards and a.cards.exists():
+            cards = json.loads(a.cards.read_text())
+            for p in c['people']:
+                if p['r'] and p['id'] in cards:
+                    p['c'] = cards[p['id']]
+            print('FJI cards attached', sum('c' in p for p in c['people']))
         out.append(c)
         gaps = Counter(x for p in c['people'] for x in p['g'])
         print(code, 'counted/masters/phd', c['stat'], 'searchable', len(c['people']),
