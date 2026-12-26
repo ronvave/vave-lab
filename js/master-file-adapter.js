@@ -185,6 +185,21 @@
     });
   }
 
+  // Panels join scholars by name, so two people with exactly the same name would
+  // become one card. Every later one gets an invisible mark after the given names:
+  // the name looks the same on screen, but each person keeps their own records.
+  function separateSharedNames(scholars) {
+    if (!document.querySelector('[data-db-leaders]')) return scholars; // dashboard only: Admin must keep the exact saved names
+    var seen = {};
+    return (scholars || []).map(function (s) {
+      var k = toZoteroCreator(s['Scholar Name'], s['Family Name'], s['Given Names']);
+      if (!k || !s['Given Names'] || !s['Family Name']) return s;
+      seen[k] = (seen[k] || 0) + 1;
+      if (seen[k] === 1) return s;
+      return Object.assign({}, s, { 'Given Names': s['Given Names'] + new Array(seen[k]).join('\u200C') });
+    });
+  }
+
   // -------------------------------------------------------------------
   // Load raw Master JSON (encrypted through the gate).
   // -------------------------------------------------------------------
@@ -238,7 +253,7 @@
       fetchJson('data/itaukei-master-abstract-index.json').catch(function () { return null; })
     ]).then(function (arr) {
       return {
-        scholars:            arr[0],
+        scholars:            separateSharedNames(arr[0]),
         publications:        arr[1],
         authorship:          arr[2],
         researcherAuthorship: arr[3],

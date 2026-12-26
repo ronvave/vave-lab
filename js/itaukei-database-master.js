@@ -7402,8 +7402,9 @@
     const nameQ = (state.scholarNameSearch || '').trim().toLowerCase();
     if (nameQ) {
       rows = rows.filter(r => {
-        const nm = (r.name || '').toLowerCase();
-        const [last, first] = (r.name || '').split(',').map(s => (s || '').trim());
+        const plain = (r.name || '').replace(/\u200C/g, ''); // mark that separates scholars with the same name
+        const nm = plain.toLowerCase();
+        const [last, first] = plain.split(',').map(s => (s || '').trim());
         const alt = first && last ? `${first} ${last}`.toLowerCase() : '';
         return nm.includes(nameQ) || alt.includes(nameQ);
       });

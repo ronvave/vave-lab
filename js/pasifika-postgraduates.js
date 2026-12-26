@@ -52,13 +52,22 @@
     var word = btn.textContent; btn.disabled = true; btn.textContent = 'Checking';
     try {
       var r = await call(Object.assign({ action: 'search', country: COUNTRY, given: given, surname: sur }, extra));
-      last = { given: given, surname: sur, extra: extra, ref: r.ref, gaps: r.gaps || [] };
+      last = { given: given, surname: sur, extra: extra, ref: r.ref, gaps: r.gaps || [], people: r.people || [], at: 0 };
       if (!/^(found|partial|possible|none)$/.test(r.status)) { fail(err, r.reason || trouble); return; }
-      result(r); $('#pp-result .pp-out h3').insertAdjacentHTML('afterend', '<button type="button" class="pp-again" data-again>Search for another scholar</button>');
+      result(r); addAgain();
       $('#pp-result').focus({ preventScroll: true });
       $('#pp-result').scrollIntoView({ block: 'nearest' });
     } catch (_) { fail(err, trouble); }
     finally { btn.disabled = false; btn.textContent = word; }
+  }
+  function addAgain() { $('#pp-result .pp-out h3').insertAdjacentHTML('afterend', '<button type="button" class="pp-again" data-again>Search for another scholar</button>'); }
+  /* Several scholars with exactly the same name: move to the next or previous one, going round at the ends. */
+  function step(by) {
+    var n = last.people.length, p;
+    last.at = (last.at + by + n) % n; p = last.people[last.at];
+    last.ref = p.ref; last.gaps = p.gaps || [];
+    closeForm(); result({ status: 'found', gaps: last.gaps, card: p.card }); addAgain();
+    $('#pp-result [data-step="' + by + '"]').focus({ preventScroll: true });
   }
   function box(cls, title, html) { $('#pp-result').innerHTML = '<div class="pp-out ' + cls + '"><h3>' + title + '</h3><div>' + html + '</div></div>'; }
   function gapLabels(gaps) {
@@ -78,7 +87,8 @@
   /* The scholar's own card, as on the Fiji dashboard: Degrees open, the other tabs shown but closed. */
   function profile(card, who, tags, near) {
     if (near) { var d = document.createElement('div'); d.innerHTML = card; var nm = $('.db-scholar-card__name', d); if (nm) who = '<strong>' + esc(nm.textContent.trim()) + '</strong>'; }
-    $('#pp-result').innerHTML = '<div class="pp-out is-yes"><h3>' + (near ? 'LIKELY MATCH: is this the scholar?' : 'YES: this scholar is already included') + '</h3></div><div class="pp-found"><div class="pp-card">' + card + '</div>' +
+    var many = last.people.length;
+    $('#pp-result').innerHTML = '<div class="pp-out is-yes"><h3>' + (many > 1 ? 'YES: ' + many + ' scholars have this name' : near ? 'LIKELY MATCH: is this the scholar?' : 'YES: this scholar is already included') + '</h3>' + (many > 1 ? '<div><p>They are recorded as different people. Use the buttons to see each one.</p></div>' : '') + '</div>' + (many > 1 ? '<div class="pp-cycle" role="group" aria-label="Scholars with this name"><button type="button" class="pp-btn" data-step="-1">Previous</button><strong aria-live="polite">Scholar ' + (last.at + 1) + ' of ' + many + '</strong><button type="button" class="pp-btn" data-step="1">Next scholar</button></div>' : '') + '<div class="pp-found"><div class="pp-card">' + card + '</div>' +
       '<aside class="pp-side">' + (near ? '<div class="pp-near"><p>You typed <strong>' + esc((last.given + ' ' + last.surname).trim()) + '</strong>. The closest name we have is ' + who + '.</p><button type="button" class="pp-btn pp-btn--quiet" data-open="possible">No, this is someone else</button></div>' : '') + CARD_NOTE + '<h3>Can you add to this profile?</h3>' + (tags.length ? '<p>We are still looking for this information about ' + who + ':</p><ul class="pp-tags"><li>' + tags.map(esc).join('</li><li>') + '</li></ul>' : '<p>The key details for ' + who + ' are recorded. You can still suggest a change.</p>') +
       '<button type="button" class="pp-btn" data-open="' + (tags.length ? 'missing' : 'correction') + '">' + (tags.length ? 'Add missing information' : 'Suggest a change') + '</button>' +
       '<button type="button" class="pp-btn pp-btn--quiet" data-open="progress">Add a Master’s or PhD in progress</button></aside></div>';
@@ -115,6 +125,8 @@
   }
   $('#pp-result').addEventListener('click', function (e) {
     if (e.target.closest('[data-again]')) return again();
+    var st = e.target.closest('[data-step]');
+    if (st) return step(+st.dataset.step);
     var o = e.target.closest('[data-open]'), up = e.target.closest('[data-submit-info], [data-cdeg-flag]');
     if (up) o = $('.pp-side > [data-open]');
     if (o) {

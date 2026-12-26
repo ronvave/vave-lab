@@ -50,7 +50,7 @@ TRIM = r"""() => {
             (a.name.startsWith('data-') && !keep.test(a.name)) || (a.name === 'href' && !/^https?:\/\//i.test(a.value)))
           n.removeAttribute(a.name);
     c.removeAttribute('title');
-    out[sid] = c.outerHTML.replace(/<!--[\s\S]*?-->/g, '').replace(/\s*\n\s*/g, ' ');
+    out[sid] = c.outerHTML.replace(/\u200C/g, '').replace(/<!--[\s\S]*?-->/g, '').replace(/\s*\n\s*/g, ' ');
   }
   return out;
 }"""

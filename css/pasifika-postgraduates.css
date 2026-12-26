@@ -60,6 +60,8 @@
 .db-lede + .db-lede { margin-top: 10px; }
 .db-lede a { color: #005f6b; text-decoration: underline; text-underline-offset: 2px; }
 /* found: the scholar's card beside what is still needed */
+.pp-cycle { display: flex; align-items: center; gap: 16px; max-width: 620px; margin-top: 16px; }
+.pp-cycle strong { flex: 1; text-align: center; color: #111; font-size: 1.05rem; }
 .pp-found { display: grid; grid-template-columns: minmax(0, 620px) minmax(280px, 1fr); gap: 24px; align-items: start; margin-top: 16px; }
 .pp-card .db-scholar-card, .pp-card .db-scholar-card:hover { cursor: default; transform: none; }
 .pp-card .sct-btn { cursor: default; pointer-events: none; }
