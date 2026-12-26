@@ -154,3 +154,9 @@
 @media (max-width: 560px) { .pp .pp-ex .a2t { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .pp-near { margin-bottom: 14px; padding: 12px 14px; border: 1px solid #d9a441; border-radius: 8px; background: #fff8e8; }
 .pp-near p { margin: 0 0 10px; }
+
+/* The site bar folds away 2 seconds after the page loads; it comes back over the page when the pointer reaches the top edge. */
+.site-header.pp-bar { transition: transform .3s ease, margin-bottom .3s ease; }
+.site-header.pp-bar--away { transform: translateY(-101%); margin-bottom: calc(-1 * var(--bar-h)); box-shadow: none; }
+.site-header.pp-bar--away.pp-bar--peek { transform: none; box-shadow: var(--shadow-sm); }
+@media (prefers-reduced-motion: reduce) { .site-header.pp-bar { transition: none; } }

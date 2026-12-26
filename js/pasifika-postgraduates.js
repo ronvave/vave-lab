@@ -326,6 +326,24 @@
     } finally { next.disabled = false; removeEventListener('beforeunload', leave); }
   }
 
+  /* The site bar hides 2 seconds after the page loads. Moving the pointer to the top edge, or tabbing to its links, brings it back. */
+  (function () {
+    var bar = $('.site-header'), t; if (!bar) return;
+    bar.classList.add('pp-bar');
+    var busy = function () { return bar.matches(':hover') || bar.contains(document.activeElement); };
+    function rest() { clearTimeout(t); t = setTimeout(function () { if (!busy()) bar.classList.remove('pp-bar--peek'); }, 500); }
+    function away() {
+      if (busy()) bar.classList.add('pp-bar--peek');
+      bar.style.setProperty('--bar-h', bar.offsetHeight + 'px'); bar.classList.add('pp-bar--away');
+    }
+    function peek() { clearTimeout(t); bar.classList.add('pp-bar--peek'); }
+    document.addEventListener('mousemove', function (e) { if (e.clientY <= 10 && bar.classList.contains('pp-bar--away')) peek(); });
+    bar.addEventListener('mouseenter', peek); bar.addEventListener('mouseleave', rest);
+    bar.addEventListener('focusin', peek); bar.addEventListener('focusout', rest);
+    var go = function () { setTimeout(away, 2000); };
+    if (document.readyState === 'complete') go(); else addEventListener('load', go);
+  })();
+
   /* A shared link opens the same search. */
   var q = new URLSearchParams(location.search);
   if (q.get('given') && q.get('surname')) {
