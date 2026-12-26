@@ -159,8 +159,8 @@
     if (up) o = $('.pp-side > [data-open]');
     if (o) {
       form(o.dataset.open); var to = $('#pp-form');
-      if (up && up.matches('[data-cdeg-flag]')) { // the red thesis text opens the matching completed degree
-        var it = up.closest('.cdeg-item'), t = it && it.classList.contains('is-phd') ? 'd' : 'm', c = $('[data-topic="' + t + '"]');
+      if (up && up.matches('[data-cdeg-flag]')) { // the red thesis text opens the matching degree
+        var it = up.closest('.cdeg-item'), t = up.dataset.cdegFlag === 'ip' ? 'ip' : it && it.classList.contains('is-phd') ? 'd' : 'm', c = $('[data-topic="' + t + '"]');
         if (c) { c.checked = true; topics(); to = $('[data-sect="' + t + '"]'); }
       }
       if (o.dataset.open === 'files') to = $('[data-sect="files"]');

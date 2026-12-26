@@ -16,7 +16,8 @@
  * (MBChB, MBBS, MD) or "Professional doctorate" (JD, OD, dental, pharmacy,
  * veterinary) and get no flag. Keep practiceDegree() in step with
  * practice_degree() in scripts/regional_directory.py.
- * Degrees still in progress get no flag.
+ * A Master's or PhD still in progress with no thesis title gets a blinking "Thesis title
+ * needed" (a Master's adds ", or confirm if by coursework"). No link is asked for yet.
  *
  * Update info form (all six countries): the first Masters and PhD sections
  * get a thesis title field, a red note when the degree has no thesis link,
@@ -202,10 +203,12 @@
       var t = titleOf(g), tl = t ? thesisLink(g) : '', traw = val(g, 'Thesis / Research Title');
       // No thesis link: PhDs are by research, so ask for the link; a Master's
       // may be by coursework, so ask for the link or a coursework confirmation.
-      // Degrees still in progress have no thesis yet, so they get no flag.
+      // Degrees still in progress have no thesis to link to, so ask only for the title.
       var md = mode(g), flag = '', ip = inProgress(g);
       var need = t ? 'Need weblink to thesis' : 'Thesis title and link needed';
-      if (ip) flag = '';
+      if (ip) {
+        if (!t && (st === 'phd' || (st === 'ms' && md !== 'cw' && md !== 'cwr'))) flag = '<button type="button" class="cdeg-flag is-blink" data-cdeg-flag="ip" title="Add the thesis title through Update info">Thesis title needed' + (st === 'ms' ? ', or confirm if by coursework' : '') + '</button>';
+      }
       else if (!tl && st === 'phd') flag = '<button type="button" class="cdeg-flag" data-cdeg-flag title="Add the thesis details through Update info">' + need + '</button>';
       else if (!tl && st === 'ms' && md !== 'cw' && md !== 'cwr') flag = '<button type="button" class="cdeg-flag is-blink" data-cdeg-flag title="Add the thesis details, or confirm the degree was by coursework, through Update info">' + need + (t ? '' : ', or confirm if by coursework') + '</button>';
       return '<li class="cdeg-item is-' + (st === 'ms' ? 'ms' : 'phd') + '"><div class="cdeg-item__stage">' + CAP + '<span>' + lab + '</span></div>' +
@@ -316,6 +319,7 @@
         var md = g ? mode(g) : '', ip = g ? inProgress(g) : false;
         // Same rule as the card flag, so the note and the flag always agree.
         var flagged = g && !ip && !tl && (st === 'phd' || (md !== 'cw' && md !== 'cwr'));
+        var ipAsk = g && ip && !t && (st === 'phd' || (md !== 'cw' && md !== 'cwr'));
         var cert = st === 'ms' && opts.certificate !== false;
         var first = lg.nextSibling, put = function (n) { fs.insertBefore(n, first); };
         if (flagged) {
@@ -330,6 +334,12 @@
               (cert ? ' and upload a screenshot or PDF of your degree certificate or diploma.' : '.');
           }
           put(note);
+        }
+        if (ipAsk) {
+          var ipNote = mk('div', 'dfx dfx-note wide');
+          ipNote.innerHTML = '<b>This ' + (st === 'phd' ? 'PhD' : 'Master\u2019s') + ' is in progress and has no thesis title yet.</b> Please add the working title of the thesis' +
+            (st === 'phd' ? '.' : ', or choose \u201cBy coursework\u201d below.');
+          put(ipNote);
         }
         var entry = { st: st, prefix: prefix, label: st === 'ms' ? 'Masters' : 'PhD' };
         if (st === 'ms') {
