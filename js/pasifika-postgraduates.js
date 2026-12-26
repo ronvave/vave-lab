@@ -36,6 +36,11 @@
   }).catch(function () { live(false); });
 
   function clear() { $('#pp-result').innerHTML = ''; closeForm(); fail($('#pp-search-err'), ''); }
+  function again() { // empty the boxes, the result and the form, ready for the next name
+    clear(); $('#q-given').value = ''; $('#q-surname').value = '';
+    if (location.search) history.replaceState(null, '', location.pathname);
+    $('#t-a2').closest('section').scrollIntoView({ block: 'start', behavior: 'smooth' }); $('#q-given').focus({ preventScroll: true });
+  }
   function closeForm() { var f = $('#pp-form'); f.hidden = true; f.innerHTML = ''; }
 
   /* ---- search ---- */
@@ -49,7 +54,8 @@
       var r = await call(Object.assign({ action: 'search', country: COUNTRY, given: given, surname: sur }, extra));
       last = { given: given, surname: sur, extra: extra, ref: r.ref, gaps: r.gaps || [] };
       if (!/^(found|partial|possible|none)$/.test(r.status)) { fail(err, r.reason || trouble); return; }
-      result(r); $('#pp-result').focus({ preventScroll: true });
+      result(r); $('#pp-result .pp-out h3').insertAdjacentHTML('afterend', '<button type="button" class="pp-again" data-again>Search for another scholar</button>');
+      $('#pp-result').focus({ preventScroll: true });
       $('#pp-result').scrollIntoView({ block: 'nearest' });
     } catch (_) { fail(err, trouble); }
     finally { btn.disabled = false; btn.textContent = word; }
@@ -111,6 +117,7 @@
     }
   }
   $('#pp-result').addEventListener('click', function (e) {
+    if (e.target.closest('[data-again]')) return again();
     var o = e.target.closest('[data-open]'), up = e.target.closest('[data-submit-info], [data-cdeg-flag]'), sh = e.target.closest('[data-card-share]');
     if (sh) return share(sh);
     if (up) o = $('.pp-side > [data-open]');
@@ -249,7 +256,7 @@
       closeForm(); $('#q-given').value = ''; $('#q-surname').value = '';
       box('is-yes', 'THANK YOU', '<p>Your information about <strong>' + esc(body.given + ' ' + body.surname) + '</strong> has been received and will be checked before anything is added to the database.</p><div id="pp-up"></div><button type="button" class="pp-btn pp-btn--quiet" id="pp-next">Search for another scholar</button>');
       if (files.length) sendFiles(r, files, $('#pp-up'));
-      $('#pp-next').addEventListener('click', function () { clear(); $('#q-given').focus(); });
+      $('#pp-next').addEventListener('click', again);
       $('#pp-result').scrollIntoView({ block: 'center' }); $('#pp-result').focus({ preventScroll: true });
     } catch (_) { fail(err, trouble); }
     finally { btn.disabled = false; btn.textContent = 'Send for review'; }
