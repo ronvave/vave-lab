@@ -6,7 +6,7 @@
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var KIND = { 'new': 'New scholar', missing: 'Missing information', correction: 'Addition or correction', possible: 'Possible match' };
   var L = ['province', 'district', 'village'];
-  var F = { alt_names: 'Other names', work_place: 'Institution or employer', work_role: 'Position', profile: 'Profile link', orcid: 'ORCID', scholar: 'Google Scholar', correction: 'Details', evidence: 'Evidence' };
+  var F = { alt_names: 'Other names', work_place: 'Institution or employer', work_role: 'Position', profile: 'Profile link', orcid: 'ORCID', scholar: 'Google Scholar', correction: 'Details', evidence: 'Evidence', file_cv: 'CV sent', file_photo: 'Photo sent' };
   var P = { status: 'status', degree: 'degree', uni: 'university', country: 'country of study', year: 'year', mode: 'pathway', title: 'thesis title', link: 'thesis link' };
   function label(k) {
     if (F[k]) return F[k];
@@ -20,7 +20,7 @@
   var ORDER = ['alt_names', 'p0', 'p1', 'p2', 'm0', 'm1', 'm2'].concat(['m', 'd'].reduce(function (a, t) { return a.concat(Object.keys(P).map(function (k) { return t + '_' + k; })); }, []), ['ip_level', 'ip_degree', 'ip_uni', 'ip_country', 'ip_year', 'ip_title'], Object.keys(F).slice(1));
   var link = function (v) { return esc(v).replace(/https?:\/\/[^\s<]+/g, function (u) { return '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + u + '</a>'; }); };
   var css = document.createElement('style');
-  css.textContent = '#pp-queue .ppq-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 12px}#pp-queue select,#pp-queue input,#pp-queue button{font:inherit;padding:8px 12px;border:1px solid #9bb;border-radius:8px;background:#fff;color:#111}#pp-queue button{background:#005f6b;color:#fff;border-color:#005f6b;font-weight:600;cursor:pointer}#pp-queue button:disabled{opacity:.6}.ppq{border:1px solid #cdd;border-left:5px solid #c9552a;border-radius:10px;padding:14px 16px;margin:0 0 12px;background:#fff;color:#111}.ppq[data-s=Added]{border-left-color:#1d6b3a}.ppq[data-s=Declined]{border-left-color:#777}.ppq[data-s=Checking]{border-left-color:#c8a84b}.ppq h3{margin:0 0 4px;font-size:1.1rem}.ppq .meta{margin:0 0 8px}.ppq dl{display:grid;grid-template-columns:minmax(140px,210px) 1fr;gap:4px 14px;margin:0 0 12px}.ppq dt{font-weight:600}.ppq dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.ppq .ppq-note{flex:1 1 240px}';
+  css.textContent = '#pp-queue .ppq-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 12px}#pp-queue select,#pp-queue input,#pp-queue button{font:inherit;padding:8px 12px;border:1px solid #9bb;border-radius:8px;background:#fff;color:#111}#pp-queue button{background:#005f6b;color:#fff;border-color:#005f6b;font-weight:600;cursor:pointer}#pp-queue button:disabled{opacity:.6}.ppq{border:1px solid #cdd;border-left:5px solid #c9552a;border-radius:10px;padding:14px 16px;margin:0 0 12px;background:#fff;color:#111}.ppq[data-s=Added]{border-left-color:#1d6b3a}.ppq[data-s=Declined]{border-left-color:#777}.ppq[data-s=Checking]{border-left-color:#c8a84b}.ppq h3{margin:0 0 4px;font-size:1.1rem}.ppq .meta{margin:0 0 8px}.ppq dl{display:grid;grid-template-columns:minmax(140px,210px) 1fr;gap:4px 14px;margin:0 0 12px}.ppq dt{font-weight:600}.ppq dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.ppq .ppq-del{background:#fff!important;color:#8c1d18!important;border-color:#8c1d18!important}.ppq .ppq-note{flex:1 1 240px}';
   document.head.appendChild(css);
 
   async function load() {
@@ -38,24 +38,45 @@
     root.innerHTML = '<div class="ppq-bar"><label>Show <select data-show><option value="open">Waiting (' + rows.filter(open).length + ')</option><option value="done">Decided</option><option value="all">All</option></select></label><button type="button" data-reload>Refresh</button></div>' +
       (list.length ? list.map(function (r) {
         var ks = Object.keys(r.fields).sort(function (a, b) { return ORDER.indexOf(a) - ORDER.indexOf(b); });
+        var kinds = ['cv', 'photo'].filter(function (k) { return r.fields['file_' + k]; });
+        var files = kinds.map(function (k) { return '<div class="ppq-bar">' + (r.files && r.files.indexOf(k) >= 0 ? '<button type="button" data-get="' + k + '">Download ' + (k === 'cv' ? 'CV' : 'photo') + '</button><button type="button" class="ppq-del" data-drop="' + k + '">Delete ' + (k === 'cv' ? 'CV' : 'photo') + '</button><span role="status"></span>' : '<span>' + (k === 'cv' ? 'CV' : 'Photo') + ': no file stored (deleted, or the upload did not finish)</span>') + '</div>'; }).join('') + (r.files && r.files.indexOf('cv') >= 0 ? '<p class="meta">The CV is deleted automatically when you save this submission as Added or Declined. Download it first if you still need it.</p>' : '');
         return '<article class="ppq" data-id="' + r.id + '" data-s="' + r.status + '"><h3>' + esc(r.given_names + ' ' + r.surname) + '</h3><p class="meta">' + [KIND[r.kind], r.scholar_id && 'Record ' + r.scholar_id, AdminTime.format(r.created_at)].filter(Boolean).map(esc).join(' · ') + '</p><dl>' +
           ks.map(function (k) { return '<dt>' + esc(label(k)) + '</dt><dd>' + link(r.fields[k]) + '</dd>'; }).join('') +
-          '<dt>Sent by</dt><dd>' + esc([r.contributor_name || 'Name not given', r.relationship, r.contributor_email].filter(Boolean).join(' · ')) + '</dd></dl><div class="ppq-bar" style="margin:0"><label>Status <select data-to>' + ['New', 'Checking', 'Added', 'Declined'].map(function (s) { return '<option' + (s === r.status ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></label><input class="ppq-note" data-note maxlength="2000" aria-label="Review note" placeholder="Review note (optional)" value="' + esc(r.review_note) + '"><button type="button" data-save>Save</button><span role="status"></span></div></article>';
+          '<dt>Sent by</dt><dd>' + esc([r.contributor_name || 'Name not given', r.relationship, r.contributor_email].filter(Boolean).join(' · ')) + '</dd></dl>' + files + '<div class="ppq-bar" style="margin:0" data-decide><label>Status <select data-to>' + ['New', 'Checking', 'Added', 'Declined'].map(function (s) { return '<option' + (s === r.status ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></label><input class="ppq-note" data-note maxlength="2000" aria-label="Review note" placeholder="Review note (optional)" value="' + esc(r.review_note) + '"><button type="button" data-save>Save</button><span role="status"></span></div></article>';
       }).join('') : '<p>No submissions here.</p>');
     root.querySelector('[data-show]').value = show;
   }
   root.addEventListener('change', function (e) {
     if (e.target.matches('[data-show]')) { show = e.target.value; draw(); }
   });
+  /* Private files: short-lived links from the review service. A large file is stored in parts and joined here. */
+  async function file(b) {
+    var a = b.closest('.ppq'), row = rows.find(function (x) { return x.id === a.dataset.id; }), k = b.dataset.get || b.dataset.drop, say = b.parentNode.querySelector('[role=status]');
+    if (b.dataset.drop && !window.confirm('Delete this file permanently?')) return;
+    b.disabled = true; say.textContent = b.dataset.get ? 'Downloading' : 'Deleting';
+    try {
+      var r = await window.adminWriteback.pasifika({ action: b.dataset.get ? 'file' : 'drop', id: row.id, file: k });
+      if (r.status !== 'ok') throw new Error(r.reason || 'The file could not be opened.');
+      if (b.dataset.drop) { row.files = row.files.filter(function (x) { return x !== k; }); return draw(); }
+      var bits = [];
+      for (var u of r.urls) { var got = await fetch(u); if (!got.ok) throw new Error('The download did not finish. Please try again.'); bits.push(await got.blob()); }
+      var l = document.createElement('a'); l.href = URL.createObjectURL(new Blob(bits, { type: bits[0].type }));
+      l.download = (row.given_names + ' ' + row.surname + ' ' + (k === 'cv' ? 'CV' : 'photo')).replace(/[\\/:*?"<>|]/g, '') + r.ext; l.click();
+      setTimeout(function () { URL.revokeObjectURL(l.href); }, 60000); say.textContent = 'Downloaded';
+    } catch (x) { say.textContent = x.message; }
+    b.disabled = false;
+  }
   root.addEventListener('click', async function (e) {
     if (e.target.matches('[data-reload]')) return load();
+    if (e.target.matches('[data-get], [data-drop]')) return file(e.target);
     if (!e.target.matches('[data-save]')) return;
-    var a = e.target.closest('.ppq'), say = a.querySelector('[role=status]'), to = a.querySelector('[data-to]').value, note = a.querySelector('[data-note]').value.trim();
+    var a = e.target.closest('.ppq'), say = a.querySelector('[data-decide] [role=status]'), to = a.querySelector('[data-to]').value, note = a.querySelector('[data-note]').value.trim();
     e.target.disabled = true; say.textContent = 'Saving';
     try {
       var r = await window.adminWriteback.pasifika({ action: 'decide', id: a.dataset.id, to: to, note: note });
       if (r.status !== 'ok') throw new Error(r.reason || 'Not saved.');
-      var row = rows.find(function (x) { return x.id === a.dataset.id; }); row.status = to; row.review_note = note; a.dataset.s = to; say.textContent = 'Saved';
+      var row = rows.find(function (x) { return x.id === a.dataset.id; }); row.status = to; row.review_note = note; a.dataset.s = to; if (r.files) row.files = r.files; say.textContent = 'Saved';
+      if (r.files && a.querySelector('[data-get="cv"]') && r.files.indexOf('cv') < 0) { draw(); }
     } catch (x) { say.textContent = x.message; }
     e.target.disabled = false;
   });
