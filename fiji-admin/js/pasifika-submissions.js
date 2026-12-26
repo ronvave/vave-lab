@@ -1,19 +1,17 @@
-/* Pasifika postgraduates tab: submissions from pasifika-postgraduates.html, for all countries.
+/* Find postgraduate tab: Fiji submissions from pasifika-postgraduates.html.
    Shows and tracks them (New, Checking, Added, Declined). It never writes to a Master. */
 (function () {
   'use strict';
   var root = document.getElementById('pp-queue'), rows = null;
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-  var C = { FJI: 'Fiji', TON: 'Tonga', SLB: 'Solomon Islands', WSM: 'Samoa', VUT: 'Vanuatu', TUV: 'Tuvalu', KIR: 'Kiribati', PLW: 'Palau', COK: 'Cook Islands', MHL: 'Marshall Islands', FSM: 'Federated States of Micronesia', ASM: 'American Samoa', PNG: 'Papua New Guinea', NRO: 'Naoero', NZL: 'New Zealand', HAW: 'Hawaiʻi' };
   var KIND = { 'new': 'New scholar', missing: 'Missing information', correction: 'Addition or correction', possible: 'Possible match' };
-  // Level names in the order the public page shows them for each country.
-  var L = { FJI: 'province|district|village', TON: 'island division|district|village or town', SLB: 'province|island|village', WSM: 'island|traditional district|village', VUT: 'province|island|village', TUV: 'island|village', KIR: 'island|village', PLW: 'state|hamlet|village', COK: 'island|village or tapere', MHL: 'atoll or island|village', FSM: 'state|island or atoll|village', ASM: 'district|county|village', PNG: 'province|district|village', NRO: 'district|village', NZL: 'iwi|rohe|marae', HAW: 'island|moku|ahupuaʻa' };
+  var L = ['province', 'district', 'village'];
   var F = { alt_names: 'Other names', work_place: 'Institution or employer', work_role: 'Position', profile: 'Profile link', orcid: 'ORCID', scholar: 'Google Scholar', correction: 'Details', evidence: 'Evidence' };
   var P = { status: 'status', degree: 'degree', uni: 'university', country: 'country of study', year: 'year', mode: 'pathway', title: 'thesis title', link: 'thesis link' };
-  function label(c, k) {
+  function label(k) {
     if (F[k]) return F[k];
     var m = k.match(/^([pm])(\d)$/);
-    if (m) return (c === 'FSM' ? (m[1] === 'p' ? 'Affiliation 1 ' : 'Affiliation 2 ') : m[1] === 'p' ? 'Paternal ' : 'Maternal ') + ((L[c] || '').split('|')[m[2]] || 'origin');
+    if (m) return (m[1] === 'p' ? 'Paternal ' : 'Maternal ') + (L[m[2]] || 'origin');
     m = k.match(/^([md])_(.+)$/);
     return m ? (m[1] === 'm' ? 'Master’s ' : 'PhD ') + (P[m[2]] || m[2]) : k;
   }
@@ -28,25 +26,24 @@
     try {
       var r = await window.adminWriteback.pasifika({ action: 'list' });
       if (r.status !== 'ok') throw new Error(r.reason || (r.status === 'unauthorized' ? 'Please log in again.' : 'The submissions could not be opened.'));
-      rows = r.rows; draw();
+      rows = r.rows.filter(function (x) { return x.country === 'FJI'; }); draw();
     } catch (e) { root.innerHTML = '<p role="alert">' + esc(e.message) + '</p><button type="button" data-reload>Try again</button>'; }
   }
-  var show = 'open', country = '';
+  var show = 'open';
   function draw() {
     var open = function (r) { return r.status === 'New' || r.status === 'Checking'; };
-    var list = rows.filter(function (r) { return (show === 'all' || (show === 'open') === open(r)) && (!country || r.country === country); });
-    root.innerHTML = '<div class="ppq-bar"><label>Show <select data-show><option value="open">Waiting (' + rows.filter(open).length + ')</option><option value="done">Decided</option><option value="all">All</option></select></label><label>Country <select data-country><option value="">All countries</option>' + Object.keys(C).map(function (k) { return '<option value="' + k + '">' + C[k] + '</option>'; }).join('') + '</select></label><button type="button" data-reload>Refresh</button></div>' +
+    var list = rows.filter(function (r) { return (show === 'all' || (show === 'open') === open(r)); });
+    root.innerHTML = '<div class="ppq-bar"><label>Show <select data-show><option value="open">Waiting (' + rows.filter(open).length + ')</option><option value="done">Decided</option><option value="all">All</option></select></label><button type="button" data-reload>Refresh</button></div>' +
       (list.length ? list.map(function (r) {
         var ks = Object.keys(r.fields).sort(function (a, b) { return ORDER.indexOf(a) - ORDER.indexOf(b); });
-        return '<article class="ppq" data-id="' + r.id + '" data-s="' + r.status + '"><h3>' + esc(r.given_names + ' ' + r.surname) + '</h3><p class="meta">' + [C[r.country], KIND[r.kind], r.scholar_id && 'Record ' + r.scholar_id, AdminTime.format(r.created_at)].filter(Boolean).map(esc).join(' · ') + '</p><dl>' +
-          ks.map(function (k) { return '<dt>' + esc(label(r.country, k)) + '</dt><dd>' + link(r.fields[k]) + '</dd>'; }).join('') +
+        return '<article class="ppq" data-id="' + r.id + '" data-s="' + r.status + '"><h3>' + esc(r.given_names + ' ' + r.surname) + '</h3><p class="meta">' + [KIND[r.kind], r.scholar_id && 'Record ' + r.scholar_id, AdminTime.format(r.created_at)].filter(Boolean).map(esc).join(' · ') + '</p><dl>' +
+          ks.map(function (k) { return '<dt>' + esc(label(k)) + '</dt><dd>' + link(r.fields[k]) + '</dd>'; }).join('') +
           '<dt>Sent by</dt><dd>' + esc([r.contributor_name || 'Name not given', r.relationship, r.contributor_email].filter(Boolean).join(' · ')) + '</dd></dl><div class="ppq-bar" style="margin:0"><label>Status <select data-to>' + ['New', 'Checking', 'Added', 'Declined'].map(function (s) { return '<option' + (s === r.status ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></label><input class="ppq-note" data-note maxlength="2000" aria-label="Review note" placeholder="Review note (optional)" value="' + esc(r.review_note) + '"><button type="button" data-save>Save</button><span role="status"></span></div></article>';
       }).join('') : '<p>No submissions here.</p>');
-    root.querySelector('[data-show]').value = show; root.querySelector('[data-country]').value = country;
+    root.querySelector('[data-show]').value = show;
   }
   root.addEventListener('change', function (e) {
     if (e.target.matches('[data-show]')) { show = e.target.value; draw(); }
-    if (e.target.matches('[data-country]')) { country = e.target.value; draw(); }
   });
   root.addEventListener('click', async function (e) {
     if (e.target.matches('[data-reload]')) return load();

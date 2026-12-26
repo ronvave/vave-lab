@@ -7,7 +7,7 @@
     var res = await fetch(URL_, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ password: pw, request: request }) });
     try { return await res.json(); } catch (_) { return { status: 'error', reason: 'unexpected reply (' + res.status + ')' }; }
   }
-  // Pasifika postgraduate submissions (all countries) use the same password but their own service.
+  // Find postgraduate submissions (Fiji) use the same password but their own service.
   async function pasifika(request) {
     if (!pw) throw new Error('Please log in again.');
     var res = await fetch('https://jifqtyorvvoyotqvlphh.supabase.co/functions/v1/pasifika-postgrads-review', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ password: pw, request: request }) });
