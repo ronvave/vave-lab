@@ -97,6 +97,13 @@
     catch (_) { return { status: 'error', error: 'non-JSON response (HTTP ' + res.status + ')' }; }
   }
 
+  // Find postgraduate submissions use the same sign-in but their own service.
+  async function pasifika(request) {
+    requireConfigured();
+    var res = await fetch('https://jifqtyorvvoyotqvlphh.supabase.co/functions/v1/pasifika-postgrads-review', { method: 'POST', cache: 'no-store', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ country: 'SLB', secret: getSecret(), clientTs: Date.now(), request: request }) });
+    try { return await res.json(); } catch (_) { return { status: 'error', reason: 'unexpected reply (' + res.status + ')' }; }
+  }
+
   // Convenience wrappers.
   var EXPECTED_SPREADSHEET_ID = '1um6pHKriEhbtvmkm7e8E1j0_Zt9A-oYpY88fuPoAmFY';
   async function verifySolomonEndpoint() {
@@ -128,6 +135,7 @@
   }
 
   window.adminWriteback = {
+    pasifika: pasifika,
     reviewCapabilities: function () { return callPost({action:'reviewCapabilities'}); },
     beginScholarReview: function (submissionId, selectedChanges, selectedFiles, reviewNotes) { return callPost({action:'beginScholarReview',submissionId:submissionId,selectedChanges:selectedChanges,selectedFiles:selectedFiles,reviewNotes:reviewNotes}); },
     recordAttachmentReview: function (submissionId, fileId, disposition, evidence) { return callPost({action:'recordScholarAttachmentReview',submissionId:submissionId,fileId:fileId,disposition:disposition,evidence:evidence}); },

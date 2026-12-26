@@ -1,19 +1,30 @@
-/* Find postgraduate tab in the Fiji and Tonga Admins (data-country on #pp-queue): submissions from
-   pasifika-postgraduates.html and tonga-postgraduates.html.
+/* Find postgraduate tab in each country's Admin (data-country on #pp-queue): submissions from that
+   country's public Find postgraduate page.
    Shows and tracks them (New, Checking, Added, Declined). It never writes to a Master. */
 (function () {
   'use strict';
   var root = document.getElementById('pp-queue'), rows = null, COUNTRY = root.dataset.country || 'FJI';
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var KIND = { 'new': 'New scholar', missing: 'Missing information', correction: 'Addition or correction', possible: 'Possible match' };
-  var L = [COUNTRY === 'TON' ? 'island division' : 'province', 'district', 'village'];
+  var L = {
+    FJI: ['province', 'district', 'village'], TON: ['island division', 'district', 'village'],
+    SLB: ['province', 'specific island', 'village or community'],
+    WSM: ['island', 'traditional district (itūmālō)', 'village'],
+    VUT: ['province', 'island', 'village or community'],
+    COK: ['island', 'village or tapere'],
+    FSM: ['state', 'island or atoll', 'village'],
+    ASM: ['district', 'county', 'village'],
+    PNG: ['province', 'district', 'village'],
+    NZL: ['iwi', 'rohe', 'marae'],
+    HAW: ['island', 'moku', 'ahupuaʻa']
+  }[COUNTRY];
   var F = { alt_names: 'Other names', work_place: 'Institution or employer', work_role: 'Position', profile: 'Profile link at current institution', orcid: 'ORCID', scholar: 'Google Scholar', correction: 'Details', evidence: 'Evidence', file_cv: 'CV sent', file_photo: 'Photo sent' };
   var P = { status: 'status', degree: 'degree', uni: 'university', country: 'country of study', year: 'year', mode: 'pathway', title: 'thesis title', link: 'thesis link' };
   var POS = { rank: 'academic rank', lead: 'leadership position', title: 'exact title', uni: 'university', unit: 'school or department', country: 'country', now: 'past or present', from: 'start year', to: 'end year' };
   function label(k) {
     if (F[k]) return F[k];
     var m = k.match(/^([pm])(\d)$/);
-    if (m) return (m[1] === 'p' ? 'Paternal ' : 'Maternal ') + (L[m[2]] || 'origin');
+    if (m) return (COUNTRY === 'FSM' ? (m[1] === 'p' ? 'Community affiliation 1: ' : 'Community affiliation 2: ') : m[1] === 'p' ? 'Paternal ' : 'Maternal ') + (L[m[2]] || 'origin');
     m = k.match(/^([md])_(.+)$/);
     if (m) return (m[1] === 'm' ? 'Master’s ' : 'PhD ') + (P[m[2]] || m[2]);
     m = k.match(/^pos(\d)_(.+)$/);
@@ -24,7 +35,7 @@
   var ORDER = ['alt_names', 'p0', 'p1', 'p2', 'm0', 'm1', 'm2'].concat(['m', 'd'].reduce(function (a, t) { return a.concat(Object.keys(P).map(function (k) { return t + '_' + k; })); }, []), ['ip_level', 'ip_degree', 'ip_uni', 'ip_country', 'ip_year', 'ip_title'], [1, 2, 3, 4, 5, 6, 7, 8].reduce(function (a, n) { return a.concat(Object.keys(POS).map(function (k) { return 'pos' + n + '_' + k; })); }, []), Object.keys(F).slice(1));
   var link = function (v) { return esc(v).replace(/https?:\/\/[^\s<]+/g, function (u) { return '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + u + '</a>'; }); };
   var css = document.createElement('style');
-  css.textContent = '#pp-queue .ppq-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 12px}#pp-queue select,#pp-queue input,#pp-queue button{font:inherit;padding:8px 12px;border:1px solid #9bb;border-radius:8px;background:#fff;color:#111}#pp-queue button{background:#005f6b;color:#fff;border-color:#005f6b;font-weight:600;cursor:pointer}#pp-queue button:disabled{opacity:.6}.ppq{border:1px solid #cdd;border-left:5px solid #c9552a;border-radius:10px;padding:14px 16px;margin:0 0 12px;background:#fff;color:#111}.ppq[data-s=Added]{border-left-color:#1d6b3a}.ppq[data-s=Declined]{border-left-color:#777}.ppq[data-s=Checking]{border-left-color:#c8a84b}.ppq h3{margin:0 0 4px;font-size:1.1rem}.ppq .meta{margin:0 0 8px}.ppq dl{display:grid;grid-template-columns:minmax(140px,210px) 1fr;gap:4px 14px;margin:0 0 12px}.ppq dt{font-weight:600}.ppq dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.ppq .ppq-del{background:#fff!important;color:#8c1d18!important;border-color:#8c1d18!important}.ppq .ppq-note{flex:1 1 240px}';
+  css.textContent = '#pp-badge{display:inline-block;background:#b23a48;color:#fff;border-radius:999px;padding:1px 7px;margin-left:5px;font-size:.7rem;font-weight:700}#pp-badge[hidden]{display:none}#pp-queue .ppq-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 12px}#pp-queue select,#pp-queue input,#pp-queue button{font:inherit;padding:8px 12px;border:1px solid #9bb;border-radius:8px;background:#fff;color:#111}#pp-queue button{background:#005f6b;color:#fff;border-color:#005f6b;font-weight:600;cursor:pointer}#pp-queue button:disabled{opacity:.6}.ppq{border:1px solid #cdd;border-left:5px solid #c9552a;border-radius:10px;padding:14px 16px;margin:0 0 12px;background:#fff;color:#111}.ppq[data-s=Added]{border-left-color:#1d6b3a}.ppq[data-s=Declined]{border-left-color:#777}.ppq[data-s=Checking]{border-left-color:#c8a84b}.ppq h3{margin:0 0 4px;font-size:1.1rem}.ppq .meta{margin:0 0 8px}.ppq dl{display:grid;grid-template-columns:minmax(140px,210px) 1fr;gap:4px 14px;margin:0 0 12px}.ppq dt{font-weight:600}.ppq dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.ppq .ppq-del{background:#fff!important;color:#8c1d18!important;border-color:#8c1d18!important}.ppq .ppq-note{flex:1 1 240px}';
   document.head.appendChild(css);
 
   /* Number on the tab: submissions still waiting (New or Checking). Counted after login, when the
@@ -106,7 +117,7 @@
   var tab = document.querySelector('[data-tab="pasifika"]');
   tab.addEventListener('click', function () { if (!rows || fresh) load(); });
   // Tonga Admin: count once the records are open. Email alerts link straight to this tab.
-  var state = COUNTRY === 'TON' && document.getElementById('db-status');
+  var state = COUNTRY !== 'FJI' && document.getElementById('db-status');
   if (state) {
     var watch = new MutationObserver(function () {
       if (state.textContent.trim() !== 'ready') return;

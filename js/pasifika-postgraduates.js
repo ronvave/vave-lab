@@ -1,4 +1,4 @@
-/* Help us find Our Fiji Postgraduates and Help us find Our Tongan Postgraduates (the page's
+/* Help us find Our Postgraduates, one page for each country (the page's
    <body data-country> says which): name check and submissions through the Supabase
    function `pasifika-postgrads`. This file and the page hold no scholar data. When both
    names match one scholar, the function returns that scholar's card (made by scripts/pasifika_cards.py)
@@ -13,13 +13,32 @@
     FJI: { name: 'Fiji', origins: ['Province', 'District (tikina)', 'Village (koro)'], area: 'province', topic: 'Province, district and village', near: 'From the same village, district or province',
       areas: ['Ba', 'Bua', 'Cakaudrove', 'Kadavu', 'Lau', 'Lomaiviti', 'Macuata', 'Nadroga/Navosa', 'Naitasiri', 'Namosi', 'Ra', 'Rewa', 'Serua', 'Tailevu'] },
     TON: { name: 'Tongan', origins: ['Island Division', 'District', 'Village or town (kolo)'], area: 'island division', topic: 'Island, district and village', near: 'From the same village, district or island',
-      areas: ['Tongatapu', 'Haʻapai', 'Vavaʻu', 'ʻEua', 'Niuas'] }
+      areas: ['Tongatapu', 'Haʻapai', 'Vavaʻu', 'ʻEua', 'Niuas'] },
+    SLB: { name: 'Solomon Islands', origins: ['Province', 'Specific island', 'Village or community'], area: 'province', topic: 'Province, island and village', near: 'From the same village, island or province',
+      areas: ['Central', 'Choiseul', 'Guadalcanal', 'Honiara City', 'Isabel', 'Makira-Ulawa', 'Malaita', 'Rennell-Bellona', 'Temotu', 'Western'] },
+    WSM: { name: 'Samoan', origins: ['Island', 'Traditional district (itūmālō)', 'Village (nuʻu)'], area: 'island', topic: 'Island, district and village', near: 'From the same village, district or island',
+      areas: ['Upolu', 'Savaiʻi', 'Manono', 'Apolima'] },
+    VUT: { name: 'Vanuatu', origins: ['Province', 'Island', 'Village or community'], area: 'province', topic: 'Province, island and village', near: 'From the same village, island or province',
+      areas: ['Malampa', 'Penama', 'Sanma', 'Shefa', 'Tafea', 'Torba'] },
+    COK: { name: 'Cook Islands', origins: ['Island', 'Village or tapere'], area: 'island', topic: 'Island and village or tapere', near: 'From the same village, tapere or island',
+      areas: ['Aitutaki', 'Atiu', 'Mangaia', 'Manihiki', 'Maʻuke', 'Mitiʻaro', 'Nassau', 'Palmerston', 'Penrhyn (Tongareva)', 'Pukapuka', 'Rakahanga', 'Rarotonga'] },
+    FSM: { name: 'FSM', origins: ['State', 'Island or atoll', 'Village'], area: 'state', topic: 'Community affiliations', near: 'From the same village, island or state',
+      sides: ['Community affiliation 1', 'Community affiliation 2'],
+      areas: ['Chuuk', 'Kosrae', 'Pohnpei', 'Yap'] },
+    ASM: { name: 'American Samoa', origins: ['District', 'County', 'Village'], area: 'district', topic: 'District, county and village', near: 'From the same village, county or district',
+      areas: ['Eastern', 'Western', 'Manuʻa', 'Swains Island'] },
+    PNG: { name: 'Papua New Guinea', origins: ['Province', 'District', 'Village'], area: 'province', topic: 'Province, district and village', near: 'From the same village, district or province',
+      areas: ['Bougainville', 'Central', 'Chimbu (Simbu)', 'East New Britain', 'East Sepik', 'Eastern Highlands', 'Enga', 'Gulf', 'Hela', 'Jiwaka', 'Madang', 'Manus', 'Milne Bay', 'Morobe', 'National Capital District', 'New Ireland', 'Northern (Oro)', 'Southern Highlands', 'West New Britain', 'West Sepik (Sandaun)', 'Western', 'Western Highlands'] },
+    NZL: { name: 'Māori', origins: ['Iwi', 'Rohe', 'Marae'], area: 'iwi', topic: 'Iwi, rohe and marae', near: 'From the same iwi, rohe or marae',
+      areas: null },
+    HAW: { name: 'Native Hawaiian', origins: ['Island (mokupuni)', 'Moku', 'Ahupuaʻa'], area: 'island', topic: 'Island, moku and ahupuaʻa', near: 'From the same ahupuaʻa, moku or island',
+      areas: ['Hawaiʻi', 'Maui', 'Molokaʻi', 'Lānaʻi', 'Kahoʻolawe', 'Oʻahu', 'Kauaʻi', 'Niʻihau'] }
   };
   var COUNTRY = document.body.dataset.country || 'FJI', SITE = SITES[COUNTRY], last = null;
   var ORIGINS = SITE.origins;
-  var side = function (s) { return s === 'p' ? 'Paternal origins (father’s side)' : 'Maternal origins (mother’s side)'; };
+  var side = function (s) { return SITE.sides ? SITE.sides[s === 'p' ? 0 : 1] : s === 'p' ? 'Paternal origins (father’s side)' : 'Maternal origins (mother’s side)'; };
   var GAP = { m_mode: 'Master’s pathway', m_uni: 'Master’s university', m_year: 'Master’s year', m_title: 'Master’s thesis title', m_link: 'Master’s thesis link', d_uni: 'PhD university', d_year: 'PhD year', d_title: 'PhD thesis title', d_link: 'PhD thesis link', degree: 'Master’s or PhD details', work: 'Current workplace', profile: 'Research profile links' };
-  var PROVINCES = SITE.areas;
+  var PROVINCES = SITE.areas, FIRST = (SITE.sides ? 'State of community affiliation 1' : 'Paternal ' + SITE.area) + ', if known';
   var RELATION = ['I am the scholar', 'Family member or relative', SITE.near, 'Academic colleague', 'Former or current student', 'Friend or acquaintance', 'University or institutional representative', 'Other'];
 
   async function call(body) {
@@ -82,7 +101,7 @@
     ['p', 'm'].forEach(function (s) {
       var miss = gaps.filter(function (g) { return g[0] === s && /^\d$/.test(g[1]) && g.length === 2; });
       if (!miss.length) return;
-      var lead = s === 'p' ? 'Paternal' : 'Maternal';
+      var lead = SITE.sides ? side(s) : s === 'p' ? 'Paternal' : 'Maternal';
       out.push(lead + ': ' + miss.map(function (g) { return ORIGINS[+g[1]].replace(/ \(.*/, '').toLowerCase(); }).join(', '));
     });
     gaps.forEach(function (g) { if (GAP[g]) out.push(GAP[g]); });
@@ -105,6 +124,8 @@
     $('#pp-result').querySelectorAll('[data-card-share]').forEach(function (b) { b.disabled = true; b.title = 'Sharing is not available on this page'; });
   }
   function result(r) {
+    // A close spelling with no card to compare is not a certain match: ask for another detail
+    if (r.near && !r.card) { r = { status: 'possible' }; last.ref = undefined; last.gaps = []; }
     var who = '<strong>' + esc((last.given + ' ' + last.surname).trim()) + '</strong>';
     if (r.status === 'found') {
       var tags = gapLabels(r.gaps);
@@ -172,8 +193,8 @@
       return f && group(side(s), 'Voluntary. Share only if you are comfortable doing so.', f + '<label>Or choose<select data-origin="' + s + '"><option value="">I can share this</option><option>Unknown</option><option>Prefer not to disclose</option></select></label>', '', 'origins');
     }).join('');
   }
-  // The provinces or island divisions, plus the two answers the "Or choose" list fills in.
-  function province(k, label) { return select(k, label, PROVINCES, 'Choose ' + (/^[aeiou]/.test(SITE.area) ? 'an ' : 'a ') + SITE.area).replace('</select>', '<option hidden>Unknown</option><option hidden>Prefer not to disclose</option></select>'); }
+  // Typed when a country has no short list (iwi). Otherwise the provinces or island divisions, plus the two answers the "Or choose" list fills in.
+  function province(k, label) { return !PROVINCES ? input(k, label) : select(k, label, PROVINCES, 'Choose ' + (/^[aeiou]/.test(SITE.area) ? 'an ' : 'a ') + SITE.area).replace('</select>', '<option hidden>Unknown</option><option hidden>Prefer not to disclose</option></select>'); }
   var MODES = ['Coursework', 'Research (thesis)', 'Mixed coursework and research', 'Unknown'], STATES = ['Completed', 'In progress', 'Not completed', 'Unknown'];
   var LINK_HINT = 'A library or repository page for the thesis is fine. Please do not use a staff or student profile page.';
   // done: a completed degree, added to or corrected on an existing record. Otherwise the scholar form, with a status.
@@ -224,7 +245,7 @@
     var f = $('#pp-form'), g = last.gaps, full = kind === 'new' || kind === 'possible', h = '';
     var intro = { 'new': ['Add this scholar', 'Fill in what you know and leave the rest blank. For someone still studying, choose In progress.'], possible: ['Send what you know', 'We will check whether this scholar is already recorded.'], progress: ['Add a Master’s or PhD in progress', 'Fill in what you know and leave the rest blank.'], files: ['Send your CV or photo', 'You can also tick anything below that you would like to type in yourself.'] }[kind] || ['Add or correct information', 'Tick what you would like to add or correct. Fill in what you know and leave the rest blank.'];
     h += '<h3 class="pp-form-title">' + intro[0] + '</h3><p class="pp-note" style="margin-top:0">' + intro[1] + '</p>';
-    if (full) h += group('The scholar', '', '<label>First and middle names<input id="f-given" maxlength="120" value="' + esc(last.given) + '"></label><label>Surname<input id="f-surname" maxlength="120" value="' + esc(last.surname) + '"></label>' + select('p0', 'Paternal ' + SITE.area + ', if known', PROVINCES, 'Not known')) + degree('m') + degree('d') + work() + positions();
+    if (full) h += group('The scholar', '', '<label>First and middle names<input id="f-given" maxlength="120" value="' + esc(last.given) + '"></label><label>Surname<input id="f-surname" maxlength="120" value="' + esc(last.surname) + '"></label>' + (PROVINCES ? select('p0', FIRST, PROVINCES, 'Not known') : input('p0', FIRST))) + degree('m') + degree('d') + work() + positions();
     else {
       var gap = function (re) { return g.some(function (x) { return re.test(x); }); }, og = gap(/^[pm]\d$/);
       var on = kind === 'progress' ? { ip: 1 } : kind === 'files' ? {} : { m: gap(/^m_|^degree$/), d: gap(/^d_|^degree$/), origins: og, work: gap(/^(work|profile)$/), pos: 1, prof: gap(/^profile$/), other: !g.length };
