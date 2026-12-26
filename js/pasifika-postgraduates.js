@@ -72,7 +72,7 @@
     gaps.forEach(function (g) { if (GAP[g]) out.push(GAP[g]); });
     return out;
   }
-  var CARD_NOTE = '<div class="pp-about"><p><strong>About this card.</strong> It is part of the Fiji Scholar Database and Dashboard, which is yet to be launched. After the launch, every tab on the card (Explain their research, In the news, Positions and Degrees) will open.</p>' +
+  var CARD_NOTE = '<div class="pp-about"><p><strong>About this card.</strong> It is part of <strong class="pp-soon">the Fiji Scholar Database and Dashboard, which is yet to be launched</strong>. After the launch, every tab on the card (Explain their research, In the news, Positions and Degrees) will open.</p>' +
     '<p><strong>Is this you?</strong> The easiest way to complete your profile is to send your CV. The Fiji team takes the details for your profile from it, then deletes it. It is not shared with anyone. Sending a CV is optional, so please do so only if you are comfortable.</p>' +
     '<button type="button" class="pp-btn pp-btn--quiet" data-open="files">Send my CV or photo</button></div>';
   /* The scholar's own card, as on the Fiji dashboard: Degrees open, the other tabs shown but closed. */

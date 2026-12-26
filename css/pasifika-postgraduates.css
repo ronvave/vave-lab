@@ -68,6 +68,7 @@
 .pp-side { padding: 16px 18px 18px; border: 1px solid rgba(14,116,144,.3); border-left: 5px solid #005f6b; border-radius: 10px; background: rgba(255,255,255,.92); }
 .pp-side h3 { margin: 0 0 8px; font: 700 1.15rem Arial, Helvetica, sans-serif; color: #0b4f5a; }
 .pp-side p { margin: 0 0 12px; color: #111; line-height: 1.5; max-width: none; }
+.pp-soon { color: #C62828; font-weight: 700; }
 .pp-side .pp-btn { display: block; width: 100%; padding: 10px 14px; }
 .pp-side .pp-btn + .pp-btn { margin-top: 10px; }
 .pp-add { background: #c62828; font-size: 1.1rem; animation: pp-blink 1.2s ease-in-out infinite; }
