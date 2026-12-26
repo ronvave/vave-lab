@@ -76,9 +76,10 @@
     '<p><strong>Is this you?</strong> The easiest way to complete your profile is to send your CV. The Fiji team takes the details for your profile from it, then deletes it. It is not shared with anyone. Sending a CV is optional, so please do so only if you are comfortable.</p>' +
     '<button type="button" class="pp-btn pp-btn--quiet" data-open="files">Send my CV or photo</button></div>';
   /* The scholar's own card, as on the Fiji dashboard: Degrees open, the other tabs shown but closed. */
-  function profile(card, who, tags) {
-    $('#pp-result').innerHTML = '<div class="pp-out is-yes"><h3>YES: this scholar is already included</h3></div><div class="pp-found"><div class="pp-card">' + card + '</div>' +
-      '<aside class="pp-side">' + CARD_NOTE + '<h3>Can you add to this profile?</h3>' + (tags.length ? '<p>We are still looking for this information about ' + who + ':</p><ul class="pp-tags"><li>' + tags.map(esc).join('</li><li>') + '</li></ul>' : '<p>The key details for ' + who + ' are recorded. You can still suggest a change.</p>') +
+  function profile(card, who, tags, near) {
+    if (near) { var d = document.createElement('div'); d.innerHTML = card; var nm = $('.db-scholar-card__name', d); if (nm) who = '<strong>' + esc(nm.textContent.trim()) + '</strong>'; }
+    $('#pp-result').innerHTML = '<div class="pp-out is-yes"><h3>' + (near ? 'LIKELY MATCH: is this the scholar?' : 'YES: this scholar is already included') + '</h3></div><div class="pp-found"><div class="pp-card">' + card + '</div>' +
+      '<aside class="pp-side">' + (near ? '<div class="pp-near"><p>You typed <strong>' + esc((last.given + ' ' + last.surname).trim()) + '</strong>. The closest name we have is ' + who + '.</p><button type="button" class="pp-btn pp-btn--quiet" data-open="possible">No, this is someone else</button></div>' : '') + CARD_NOTE + '<h3>Can you add to this profile?</h3>' + (tags.length ? '<p>We are still looking for this information about ' + who + ':</p><ul class="pp-tags"><li>' + tags.map(esc).join('</li><li>') + '</li></ul>' : '<p>The key details for ' + who + ' are recorded. You can still suggest a change.</p>') +
       '<button type="button" class="pp-btn" data-open="' + (tags.length ? 'missing' : 'correction') + '">' + (tags.length ? 'Add missing information' : 'Suggest a change') + '</button>' +
       '<button type="button" class="pp-btn pp-btn--quiet" data-open="progress">Add a Master’s or PhD in progress</button></aside></div>';
     var news = $('.pp-card .cnews-wrap'), first = $('.pp-card .cpos-wrap') || $('.pp-card .cdeg-wrap');
@@ -94,7 +95,7 @@
     var who = '<strong>' + esc((last.given + ' ' + last.surname).trim()) + '</strong>';
     if (r.status === 'found') {
       var tags = gapLabels(r.gaps);
-      if (r.card) return profile(r.card, who, tags);
+      if (r.card) return profile(r.card, who, tags, r.near);
       if (tags.length) {
         box('is-yes', 'YES: this scholar is already included', '<p>' + who + ' is in the database. We are still seeking the information below. Please contribute what you know.</p><ul class="pp-tags"><li>' + tags.map(esc).join('</li><li>') + '</li></ul>');
         form('missing');
@@ -103,13 +104,13 @@
       }
     } else if (r.status === 'partial') { // one name only: a count, then ask for the other name
       var isSur = r.part === 'surname', need = isSur ? 'First name' : 'Surname', one = r.count === 1;
-      box('is-maybe', one ? '1 SCHOLAR HAS THIS NAME' : r.count.toLocaleString() + ' SCHOLARS HAVE THIS NAME', '<p>' + (one ? 'One scholar' : r.count.toLocaleString() + ' scholars') + ' with the ' + (isSur ? 'surname ' : 'first or middle name ') + who + (one ? ' is' : ' are') + ' in the Fiji list. ' +
+      box('is-maybe', r.starts ? (one ? '1 SCHOLAR HAS A NAME' : r.count.toLocaleString() + ' SCHOLARS HAVE A NAME') + ' STARTING THIS WAY' : one ? '1 SCHOLAR HAS THIS NAME' : r.count.toLocaleString() + ' SCHOLARS HAVE THIS NAME', '<p>' + (one ? 'One scholar' : r.count.toLocaleString() + ' scholars') + ' with ' + (r.starts ? 'a ' : 'the ') + (isSur ? 'surname ' : 'first or middle name ') + (r.starts ? 'starting with ' : '') + who + (one ? ' is' : ' are') + ' in the Fiji list. ' +
         'Add the ' + need.toLowerCase() + ' to check whether ' + (one ? 'this is' : 'one of them is') + ' the person you know.</p><div class="pp-row"><label>' + need + '<input id="r-need" data-side="' + (isSur ? 'given' : 'surname') + '" maxlength="120" autocomplete="off"></label><label>University attended (optional)<input id="r-uni" maxlength="160" autocomplete="off" value="' + esc(last.extra.university) + '"></label><label>Year completed (optional)<input id="r-year" inputmode="numeric" maxlength="4" autocomplete="off" value="' + esc(last.extra.year) + '"></label></div>' +
         '<div class="pp-actions"><button type="button" class="pp-btn" id="r-go">Check again</button><button type="button" class="pp-btn pp-btn--quiet" data-open="possible">Send what I know</button></div>');
       if (r.swapped) { last.given = isSur ? '' : last.surname || last.given; last.surname = isSur ? last.surname || $('#q-given').value.trim() : ''; }
     } else if (r.status === 'possible') {
       var again = last.extra.other || last.extra.university || last.extra.year;
-      box('is-maybe', 'POSSIBLE MATCH', '<p>' + (r.elsewhere ? 'This name is not in the Fiji list, but a similar name is recorded under another Pacific country. Add another detail below, or send us what you know.' : again ? 'We still cannot be certain. Try a different detail, or send us what you know and we will check it.' : 'We may have ' + who + ' recorded, perhaps under a different form of the name. Another detail will help us check.') +
+      box('is-maybe', 'POSSIBLE MATCH', '<p>' + (r.elsewhere ? 'This name is not in the Fiji list, but a similar name is recorded under another Pacific country. Add another detail below, or send us what you know.' : r.count ? r.count + ' scholars have names that start with the letters in ' + who + '. Type more of the first name or surname above, or add another detail below.' : again ? 'We still cannot be certain. Try a different detail, or send us what you know and we will check it.' : 'We may have ' + who + ' recorded, perhaps under a different form of the name. Another detail will help us check.') +
         '</p><div class="pp-row"><label>Alternative, maiden or married name<input id="r-other" maxlength="160" autocomplete="off" value="' + esc(last.extra.other) + '"></label><label>University attended<input id="r-uni" maxlength="160" autocomplete="off" value="' + esc(last.extra.university) + '"></label><label>Year a degree was completed<input id="r-year" inputmode="numeric" maxlength="4" autocomplete="off" value="' + esc(last.extra.year) + '"></label></div>' +
         '<div class="pp-actions"><button type="button" class="pp-btn" id="r-go">Check again</button><button type="button" class="pp-btn pp-btn--quiet" data-open="possible">Send what I know</button></div>');
     } else {
