@@ -213,7 +213,7 @@
       '<li><strong>iTaukei:</strong> the father is iTaukei, whether or not the mother is.</li>' +
       '<li><strong>Part iTaukei:</strong> the mother is iTaukei, but the father is not, or is not known.</li>' +
       '<li><strong>Rotuman:</strong> the father is Rotuman, whether or not the mother is.</li>' +
-      '<li><strong>Unsure:</strong> you do not know, or you know about only one parent and that parent is not iTaukei.</li></ul>' +
+      '<li><strong>Unsure:</strong> you do not know, or you know about only one parent and that parent is not iTaukei or Rotuman.</li></ul>' +
       '<p>Your answer helps us organise the database. It does not decide anyone’s identity, land rights or place in their vanua.</p></div>';
     var both = function (n) { return [n + ' and part-' + n + ' scholars', ' If the scholar is part-' + n + ', choose Yes.']; };
     var who = { TON: both('Tongan'), SLB: both('Solomon Islander'), WSM: both('Samoan'), VUT: both('ni-Vanuatu'), COK: both('Cook Islander'), ASM: both('American Samoan'), PNG: both('Papua New Guinean'),
