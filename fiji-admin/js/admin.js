@@ -1158,7 +1158,8 @@
       closeEditModal();
       renderKpi(); renderScholars();
       state.logStale = true;
-      toast('Saved ' + okCount + ' change' + (okCount === 1 ? '' : 's') + ' to the main records.', 'ok', 6000);
+      toast('Saved ' + okCount + ' change' + (okCount === 1 ? '' : 's') + ' to the main records.', 'ok', window.FijiPublish && FijiPublish.on() ? 12000 : 6000);
+      if (window.FijiPublish) FijiPublish.saved();
     } catch (e) {
       console.error(e);
       toast('Save failed: ' + (e.message || e), 'error', 9000);

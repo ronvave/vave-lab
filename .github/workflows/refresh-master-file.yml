@@ -1,4 +1,6 @@
 name: Refresh iTaukei Master File snapshot
+# Fiji Admin's Publish now button ignores runs whose title starts with "Trial run".
+run-name: ${{ github.event.inputs.dry_run == 'true' && 'Trial run (publishes nothing)' || 'Refresh iTaukei Master File snapshot' }}
 
 # Runs every 2 hours (guide requirement §5) and on manual dispatch.
 # Reads the iTaukei_Master_file Google Sheet via a service account,

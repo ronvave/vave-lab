@@ -1,0 +1,14 @@
+import test from 'node:test'; import assert from 'node:assert/strict';
+import { readRuns, settle } from '../scripts/supabase/fiji-publish/state.js';
+const at = (m) => new Date(Date.UTC(2026, 11, 27, 14, m)).toISOString();
+const run = (s, e, c = 'success', title = 'Refresh') => ({ display_title: title, created_at: at(s), run_started_at: at(s), updated_at: at(e), status: c ? 'completed' : 'in_progress', conclusion: c });
+const now = (m) => Date.parse(at(m)), old = run(0, 1), oldD = run(1, 3);
+test('idle after a published refresh', () => { const r = readRuns([old], [oldD], now(9)); assert.deepEqual([r.phase, r.since, r.publishedAt], ['idle', at(0), at(3)]); });
+test('refresh running', () => { const r = readRuns([run(10, 10, null), old], [oldD], now(11)); assert.deepEqual([r.phase, r.startedAt, r.since], ['publishing', at(10), at(0)]); });
+test('refresh done, site not yet deployed', () => { for (const d of [[oldD], [run(11, 11, null), oldD]]) assert.equal(readRuns([run(10, 11), old], d, now(12)).phase, 'publishing'); });
+test('deploy failed', () => assert.equal(readRuns([run(10, 11), old], [run(11, 12, 'failure'), oldD], now(13)).phase, 'failed'));
+test('deploy never started', () => assert.equal(readRuns([run(10, 11), old], [oldD], now(30)).phase, 'failed'));
+test('later deploy rescues a failed one', () => { const r = readRuns([run(10, 11), old], [run(20, 22), run(11, 12, 'failure'), oldD], now(23)); assert.deepEqual([r.phase, r.since, r.publishedAt], ['idle', at(10), at(22)]); });
+test('refresh failed keeps the older published time', () => { const r = readRuns([run(10, 11, 'failure'), old], [oldD], now(13)); assert.deepEqual([r.phase, r.since], ['failed', at(0)]); });
+test('trial runs are ignored', () => assert.equal(readRuns([run(10, 11, 'success', 'Trial run (publishes nothing)'), old], [oldD], now(30)).since, at(0)));
+test('wording', () => assert.deepEqual([settle('idle', 0), settle('idle', 2), settle('failed', 0), settle('failed', 2), settle('publishing', 0)], ['published', 'waiting', 'published', 'failed', 'publishing']));
