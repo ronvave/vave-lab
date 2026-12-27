@@ -68,10 +68,13 @@
     live(true); showStats(r.countries);
     var u = $('#pp-updated'); u.hidden = false;
     var when = { day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit' };
-    if (COUNTRY !== 'FJI') { u.textContent = 'Last updated ' + new Date(r.updated).toLocaleString(undefined, when); return; }
-    // Fiji: the same moment in Hawaiʻi and in Fiji, whatever zone the visitor is in
-    u.innerHTML = [['Last updated ', 'Pacific/Honolulu', 'HST', 'haw', 'Hawaiʻi'], ['', 'Pacific/Fiji', 'FJT', 'fji', 'Fiji']].map(function (z) {
-      return '<span class="pp-when">' + z[0] + esc(new Date(r.updated).toLocaleString('en-US', Object.assign({ timeZone: z[1] }, when))) + ' ' + z[2] + ' <img src="img/regional/flags-rect/' + z[3] + '.webp" alt="' + z[4] + '" width="26" height="17"></span>';
+    // The same moment in Hawaiʻi and in this country (its capital), whatever zone the visitor is in
+    var at = function (zone, o) { return new Date(r.updated).toLocaleString('en-US', Object.assign({ timeZone: zone }, o)); };
+    var hour = { hour: 'numeric' }, nz = at('Pacific/Auckland', hour) === at('Pacific/Fiji', hour) ? 'NZST' : 'NZDT'; // Fiji stays on UTC+12
+    var local = { FJI: ['Pacific/Fiji', 'FJT', 'Fiji'], TON: ['Pacific/Tongatapu', 'TOT', 'Tonga'], SLB: ['Pacific/Guadalcanal', 'SBT', 'Solomon Islands'], WSM: ['Pacific/Apia', 'WST', 'Samoa'], VUT: ['Pacific/Efate', 'VUT', 'Vanuatu'], COK: ['Pacific/Rarotonga', 'CKT', 'Cook Islands'],
+      FSM: ['Pacific/Pohnpei', 'PONT', 'Federated States of Micronesia'], ASM: ['Pacific/Pago_Pago', 'SST', 'American Samoa'], PNG: ['Pacific/Port_Moresby', 'PGT', 'Papua New Guinea'], NZL: ['Pacific/Auckland', nz, 'New Zealand'] }[COUNTRY];
+    u.innerHTML = [['Pacific/Honolulu', 'HST', 'Hawaiʻi', 'haw']].concat(local ? [local.concat(COUNTRY.toLowerCase())] : []).map(function (z, i) {
+      return '<span class="pp-when">' + (i ? '' : 'Last updated ') + esc(at(z[0], when)) + ' ' + z[1] + ' <img src="img/regional/flags-rect/' + z[3] + '.webp" alt="' + z[2] + '" width="26" height="17"></span>';
     }).join('');
   }).catch(function () { live(false); });
 
