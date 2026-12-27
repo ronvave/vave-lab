@@ -189,6 +189,8 @@
   function group(title, note, html, cls, sect) { return '<fieldset class="pp-group ' + (cls || '') + '"' + (sect ? ' data-sect="' + sect + '"' : '') + '><legend>' + title + '</legend>' + (note ? '<p>' + note + '</p>' : '') + '<div class="pp-row">' + html + '</div></fieldset>'; }
   // First question about the scholar, worded for each country. Shown in Admin as part of the submission.
   var IDENTITY = { FJI: 'Indigenous Fijian (iTaukei)?', TON: 'Indigenous Tongan?', SLB: 'Indigenous Solomon Islander?', WSM: 'Indigenous Samoan?', VUT: 'ni-Vanuatu?', COK: 'Indigenous Cook Islander?', FSM: 'Indigenous to FSM?', ASM: 'Indigenous American Samoan?', PNG: 'Indigenous Papua New Guinean?', NZL: 'Māori?', HAW: 'Native Hawaiian?' };
+  // Shown above the question; only on the pages listed here.
+  var WHY = { FJI: '<strong>Why the first question is required:</strong> the database’s first priority is iTaukei (Indigenous Fijian) scholars, so your answer tells us which scholars to add first. Fijian scholars of all ethnicities will be included over time. If you do not know, choose Unsure.' };
   function identity() { return select('indigenous', IDENTITY[COUNTRY] + ' (required)', ['Yes', 'No', 'Unsure']).replace('<select', '<select required'); }
   function gender() { return select('gender', 'Gender', ['Male', 'Female', 'Other']); }
   function origins(want) {
@@ -249,12 +251,12 @@
     var f = $('#pp-form'), g = last.gaps, full = kind === 'new' || kind === 'possible', h = '';
     var intro = { 'new': ['Add this scholar', 'Fill in what you know and leave the rest blank. For someone still studying, choose In progress.'], possible: ['Send what you know', 'We will check whether this scholar is already recorded.'], progress: ['Add a Master’s or PhD in progress', 'Fill in what you know and leave the rest blank.'], files: ['Send your CV or photo', 'You can also tick anything below that you would like to type in yourself.'] }[kind] || ['Add or correct information', 'Tick what you would like to add or correct. Fill in what you know and leave the rest blank.'];
     h += '<h3 class="pp-form-title">' + intro[0] + '</h3><p class="pp-note" style="margin-top:0">' + intro[1] + '</p>';
-    if (full) h += group('The scholar', '', identity() + '<label>First and middle names<input id="f-given" maxlength="120" value="' + esc(last.given) + '"></label><label>Surname<input id="f-surname" maxlength="120" value="' + esc(last.surname) + '"></label>' + gender() + (PROVINCES ? select('p0', FIRST, PROVINCES, 'Not known') : input('p0', FIRST))) + degree('m') + degree('d') + work() + positions();
+    if (full) h += group('The scholar', WHY[COUNTRY], identity() + '<label>First and middle names<input id="f-given" maxlength="120" value="' + esc(last.given) + '"></label><label>Surname<input id="f-surname" maxlength="120" value="' + esc(last.surname) + '"></label>' + gender() + (PROVINCES ? select('p0', FIRST, PROVINCES, 'Not known') : input('p0', FIRST))) + degree('m') + degree('d') + work() + positions();
     else {
       var gap = function (re) { return g.some(function (x) { return re.test(x); }); }, og = gap(/^[pm]\d$/);
       var on = kind === 'progress' ? { ip: 1 } : kind === 'files' ? {} : { m: gap(/^m_|^degree$/), d: gap(/^d_|^degree$/), origins: og, work: gap(/^(work|profile)$/), pos: 1, prof: gap(/^profile$/), other: !g.length };
       h += '<fieldset class="pp-topics"><legend>What would you like to add or correct?</legend>' + TOPICS.map(function (t) { return '<label class="pp-chip"><input type="checkbox" data-topic="' + t[0] + '"' + (on[t[0]] ? ' checked' : '') + '>' + t[1] + '</label>'; }).join('') + '</fieldset>';
-      h += group('The scholar', '', identity() + gender()) + degree('m', 1) + degree('d', 1) + progress() + origins(og ? g : null) +
+      h += group('The scholar', WHY[COUNTRY], identity() + gender()) + degree('m', 1) + degree('d', 1) + progress() + origins(og ? g : null) +
         work() + positions() +
         group('ORCID and Google Scholar', '', input('orcid', 'ORCID') + input('scholar', 'Google Scholar link', { ph: 'https://' }), '', 'prof') +
         group('Something else', '', '<label class="pp-wide">Details<textarea data-f="correction" maxlength="3000"></textarea></label>', '', 'other');
