@@ -147,6 +147,7 @@
   var say = function (t) { var s = cur && cur.el.querySelector('[data-say]'); if (s) s.textContent = t || ''; };
   async function open(r, art) {
     if (cur && cur.touched && cur.r.id !== r.id && !await FT.confirm('Another draft is open and has changes you have not saved. Close it and lose those changes?')) return;
+    if (window.UpdateProfile && !await window.UpdateProfile.before()) return;
     shut(); var el = document.createElement('div'); el.className = 'cp'; el.innerHTML = '<div class="cp-hd">Preparing the draft</div>'; art.appendChild(el);
     var me = cur = { r: r, el: el, mail: !!r.contributor_email, last: null, dirty: true, busy: false, touched: false, d: { fields: {}, degrees: [], tags: {}, notes: [], different: [] } };
     try {
@@ -211,13 +212,15 @@
   // ---- what each submission in the list gets ----
   window.CreateProfile = {
     // false keeps an open draft from being wiped by a redraw of the list
-    before: async function () { if (cur && cur.touched && !await FT.confirm('A draft is open and has changes you have not saved. Refresh and lose those changes?')) return false; shut(); return true; },
+    before: async function () { if (cur && cur.touched && !await FT.confirm('A draft is open and has changes you have not saved. Refresh and lose those changes?')) return false; if (window.UpdateProfile && !await window.UpdateProfile.before()) return false; shut(); return true; },
+    done: done,
     dress: function (art, r, again) {
       reload = again; art.cpRow = r; var waiting = r.status === 'New' || r.status === 'Checking', f = r.fields, first = art.querySelector('dl'), decide = art.querySelector('[data-decide]');
       if (r.status === 'Added' && r.thanks) { var t = r.thanks, p = document.createElement('p'); p.className = 'cp-mail'; p.textContent = 'Thank-you email: ' + (t.sent ? 'sent ' + AdminTime.format(t.sent) : t.claimed && Date.now() - new Date(t.claimed) > 9e5 ? 'not confirmed as sent. Please check your Sent folder.' : 'waiting for the scholar card to reach the form'); decide.before(p); }
       if (!waiting) return;
       if (r.contributor_email) { var l = document.createElement('label'); l.className = 'cp-tick'; l.style.margin = '0 0 10px'; l.innerHTML = '<input type="checkbox" data-thanks checked>Send a thank-you email when I save this as Added'; decide.before(l); l.dataset.cpMail = '1'; }
-      if (r.scholar_id || !/^(new|possible)$/.test(r.kind)) return;
+      if (r.scholar_id) { if (window.UpdateProfile) window.UpdateProfile.dress(art, r, again); return; } // already in the database: update-profile.js
+      if (!/^(new|possible)$/.test(r.kind)) return;
       var bar = document.createElement('div'), ok = ['iTaukei', 'Yes', 'Part iTaukei', 'Rotuman'].indexOf(f.indigenous) >= 0; bar.className = 'cp-bar';
       if (!ok) { bar.innerHTML = '<span><strong>Create profile is not available:</strong> this person is marked “' + esc(f.indigenous || 'not answered') + '”. Only iTaukei, part iTaukei and Rotuman scholars are added to the Fiji database.</span>'; first.before(bar); return; }
       var deg = [['m'], ['m2'], ['m3'], ['m4'], ['d'], ['d2'], ['d3'], ['d4'], ['ip']].map(function (x) { var n = f[x[0] + '_degree']; return [fold(n) === fold(r.given_names + ' ' + r.surname) ? '' : n, f[x[0] + '_uni'], f[x[0] + '_year']].filter(Boolean).join(', '); }).filter(Boolean).join(' · ');
