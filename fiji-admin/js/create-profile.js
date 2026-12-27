@@ -21,6 +21,7 @@
     '.cp{border:1px solid #9bb;border-radius:14px;overflow:hidden;margin:14px 0 4px;background:#fff;color:#111}.cp-hd{background:#005f6b;color:#fff;padding:13px 20px;font-size:1.2rem;font-weight:700;display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center}.cp-hd span{font-size:.92rem;font-weight:600;background:#fff;color:#7b2040;border-radius:99px;padding:4px 14px}.cp-two{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:20px;padding:18px 20px}.cp-side{position:sticky;top:12px;align-self:start}' +
     '.cp-sec{border:1px solid var(--h);border-radius:12px;overflow:hidden;margin:0 0 14px}.cp-sec h4{margin:0;background:var(--h);color:#fff;font-size:1.02rem;padding:8px 14px;display:flex;justify-content:space-between;align-items:center}#pp-queue .cp-sec h4 button{background:#fff;color:#8c1d18;border-color:#fff;padding:3px 10px;font-size:.85rem}.cp-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;padding:12px 14px 14px}.cp-w{grid-column:1/-1}.cp-f label{font-weight:600;font-size:.92rem;display:flex;justify-content:space-between;gap:6px;align-items:flex-end;margin:0 0 4px}.cp-f i{font-style:normal;font-size:.78rem;font-weight:600;border-radius:99px;padding:1px 8px;white-space:nowrap;background:#dceef0;color:#0b4f5a}.cp-f i:empty{display:none}.cp-f i.calc{background:#ece3f7;color:#4a148c}.cp-f i.mine{background:#e4f1e6;color:#14532d}.cp-f i.need{background:#c62828;color:#fff}#pp-queue .cp-f input,#pp-queue .cp-f select{box-sizing:border-box;width:100%;min-width:0;border:1px solid #6d8a90;padding:8px 11px;text-overflow:ellipsis}#pp-queue .cp-f.is-bad input,#pp-queue .cp-f.is-bad select{border:2px solid #c62828;background:#fff5f4}.cp-f p{margin:4px 0 0;font-size:.88rem;font-weight:600;color:#991b1b}.cp-f p:empty{display:none}' +
     '.cp-side>div{border:1px solid #9bb;border-radius:12px;padding:14px 16px;margin:0 0 14px}.cp-side h4{margin:0 0 10px;font-size:1.05rem;color:#0b4f5a}.cp-side .cp-card{border-top:7px solid #6a1b9a}.cp-face{display:flex;gap:14px;align-items:flex-start}.cp-av{width:70px;height:70px;border-radius:50%;background:#d5ecee;color:#0b4f5a;display:grid;place-items:center;font-weight:700;font-size:1.5rem;flex:none}.cp-nm{font-size:1.3rem;font-weight:700;line-height:1.2;overflow-wrap:anywhere}.cp-pill{display:inline-block;background:#6a1b9a;color:#fff;border-radius:99px;padding:3px 12px;font-weight:600;font-size:.9rem;margin:8px 0 3px}.cp-pill.is-m{background:#016b7f}.cp-side ul{margin:0;padding:0;list-style:none}.cp-side li{padding:8px 0 8px 30px;position:relative;border-top:1px solid #dde3e3;overflow-wrap:anywhere}.cp-side li:first-child{border:0}.cp-side li:before{content:"!";position:absolute;left:0;top:9px;width:20px;height:20px;border-radius:50%;color:#fff;font-size:.82rem;font-weight:700;display:grid;place-items:center;background:#a34f00}.cp-side li.ok:before{content:"✓";background:#1d6b3a}.cp-side li.stop:before{background:#c62828}.cp-side li .cp-tick{margin:6px 0 0}.cp-ft{padding:14px 20px;background:#eef5f5;border-top:1px solid #9bb}.cp-ft .cp-bar{margin:0}.cp-ft p{margin:0 0 10px}' +
+    '.cp-show>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px 14px 14px}.cp-show label{display:flex;gap:10px;align-items:flex-start;border:1px solid #6d8a90;border-radius:10px;padding:10px 12px;cursor:pointer}.cp-show label:has(:checked){border:2px solid #0e7490;background:#e8f5f8;padding:9px 11px}.cp-show strong{display:block}#pp-queue .cp-show input{width:18px;height:18px;padding:0;margin:3px 0 0;flex:none}.cp-show.is-bad{border:2px solid #c62828}.cp-show p{grid-column:1/-1;margin:0;font-weight:600;color:#991b1b}.cp-show p:empty{display:none}@media(max-width:640px){.cp-show>div{grid-template-columns:minmax(0,1fr)}}' +
     '#cp-done{border:2px solid #15803d;border-radius:12px;background:#f0fdf4;color:#111;padding:14px 18px;margin:0 0 16px}#cp-done p{margin:0 0 10px}#cp-done button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid #005f6b;background:#005f6b;color:#fff;font-weight:600;cursor:pointer;margin-right:8px}@media(max-width:1000px){.cp-two{grid-template-columns:minmax(0,1fr)}.cp-side{position:static}}@media(max-width:640px){.cp-g{grid-template-columns:minmax(0,1fr)}}';
   document.head.appendChild(css);
 
@@ -61,7 +62,7 @@
     var spare = []; clean.forEach(function (u, i) { var D = degrees[0], k = D && [1, 2].map(function (n) { return 'Evidence URL ' + n; }).find(function (n) { return !D[n] || D[n] === u; }); if (k) { D[k] = u; tags['0:' + k] = u === ev[i] ? 'form' : 'calc'; } else spare.push(u); });
     if (spare.length) notes.push('More evidence links were sent: ' + spare.join(' '));
     var main = degrees.length && degrees[degrees.length - 1]['Field / Discipline']; if (main) put(S, 's:', 'Primary Discipline / Field', main, 'calc');
-    if (f.indigenous === 'Part iTaukei') notes.push('Marked Part iTaukei: leave the father’s province blank. The card will say iTaukei Scholar, with no confederacy.');
+    if (f.indigenous === 'Part iTaukei') notes.push('Marked Part iTaukei: leave the father’s province blank, so no confederacy is counted.');
     if (Object.keys(f).some(function (k) { return /^pos\d_/.test(k); })) notes.push('Positions were sent. They are not added here. Add them in the full profile after you approve.');
     if (f.correction) notes.push('Note from the sender: “' + f.correction + '”');
     if (f.file_photo) notes.push('A photo was sent. Download it from the full submission and add it in the full profile after you approve.');
@@ -79,16 +80,23 @@
   }
   var sec = function (t, c, pre, list, extra) { return '<section class="cp-sec" style="--h:' + c + '"><h4>' + t + (extra || '') + '</h4><div class="cp-g">' + list.map(function (x) { return box(pre, x); }).join('') + '</div></section>'; };
   var kin = function (r) { var a = r.fields.indigenous; return a === 'Rotuman' ? 'Rotuman' : a === 'Part iTaukei' ? 'part iTaukei' : 'iTaukei'; };
+  // Part iTaukei only: Ron decides, person by person, whether the scholar is hidden or shown like Dr Aporosa.
+  var part = function () { return cur.r.fields.indigenous === 'Part iTaukei'; }, off = function () { return part() && cur.d.display === 'hide'; };
+  function choice() {
+    var o = function (v, t, s) { return '<label><input type="radio" name="cp-display" value="' + v + '"' + (cur.d.display === v ? ' checked' : '') + '><span><strong>' + t + '</strong>' + s + '</span></label>'; };
+    return '<section class="cp-sec cp-show" style="--h:#0e7490" data-part><h4>Part iTaukei: hide or show this scholar?</h4><div role="radiogroup" aria-label="Hide or show this scholar">' +
+      o('hide', 'Hide for now', 'Kept in the database only. Not on the dashboard, and not in the public search.') + o('show', 'Show, like Dr Aporosa', 'On the dashboard with the iTaukei Scholar label. Not counted under any province or confederacy.') + '<p></p></div></section>';
+  }
   function draw() {
     var r = cur.r, d = cur.d;
     ['Province Paternal', 'Province Maternal'].forEach(function (k) { var v = d.fields[k]; if (!v) return; var hit = (opts.vanua || opts.provinces || []).find(function (p) { return fold(p) === fold(v); }); if (hit) d.fields[k] = hit; else { d.notes.push(k.replace(' ', ' (').toLowerCase().replace(/^p/, 'P') + '): “' + v + '” is not in the province list. Please choose it.'); delete d.fields[k]; } });
-    cur.el.innerHTML = '<div class="cp-hd">Draft profile: ' + esc(r.given_names + ' ' + r.surname) + '<span>Draft only. Nothing is in the database yet.</span></div><div class="cp-two"><div>' +
+    cur.el.innerHTML = '<div class="cp-hd">Draft profile: ' + esc(r.given_names + ' ' + r.surname) + '<span>Draft only. Nothing is in the database yet.</span></div><div class="cp-two"><div>' + (part() ? choice() : '') +
       WHO.map(function (s) { return sec(s[0], s[1], 's:', s[2].map(function (x) { return x[0] === 'Identity Verification Status' ? [x[0], 'How do you know they are ' + kin(r) + '?'].concat(x.slice(2)) : x; })); }).join('') +
       d.degrees.map(function (g, i) { var m = g['Degree Stage'] === "Master's"; return sec(m ? 'Master’s degree' : 'PhD or doctorate', m ? '#016b7f' : '#6a1b9a', i + ':', DEG, '<button type="button" data-cp="cut" data-i="' + i + '">Remove</button>'); }).join('') +
       '<div class="cp-bar"><button type="button" class="cp-quiet" data-cp="add" data-stage="Master\'s">Add a Master’s</button><button type="button" class="cp-quiet" data-cp="add" data-stage="PhD/Doctorate">Add a PhD</button></div>' +
       sec(WORK[0], WORK[1], 's:', WORK[2]) + '</div><div class="cp-side"><div class="cp-card"><h4>How the card will look</h4><div data-face></div></div><div><h4>Checks</h4><ul data-checks aria-live="polite"></ul></div></div></div>' +
       '<div class="cp-ft">' + (r.files && r.files.indexOf('cv') >= 0 ? '<p><strong>The CV is deleted when you approve or decline.</strong> Download it first from the full submission if you still need it.</p>' : '') +
-      (r.contributor_email ? '<p><label class="cp-tick"><input type="checkbox" data-mail' + (cur.mail ? ' checked' : '') + '>Send a thank-you email to ' + esc((r.contributor_name ? r.contributor_name + ', ' : '') + r.contributor_email) + ' once the scholar card can be found on the form</label></p>' : '<p>No email address was given, so no thank-you email can be sent.</p>') +
+      (r.contributor_email ? '<p data-nomail class="cp-hide">No thank-you email will be sent, because a hidden scholar has no card to look at.</p><p data-mailrow><label class="cp-tick"><input type="checkbox" data-mail' + (cur.mail ? ' checked' : '') + '>Send a thank-you email to ' + esc((r.contributor_name ? r.contributor_name + ', ' : '') + r.contributor_email) + ' once the scholar card can be found on the form</label></p>' : '<p>No email address was given, so no thank-you email can be sent.</p>') +
       '<div class="cp-bar"><button type="button" class="cp-go" data-cp="approve" disabled>Approve and add to database</button><button type="button" class="cp-quiet" data-cp="save">Save draft for later</button><button type="button" class="cp-no" data-cp="decline">Decline</button><button type="button" class="cp-quiet" data-cp="close">Close</button><span role="status" data-say></span></div></div>' +
       ['fields', 'universities', 'countries'].map(function (k) { return '<datalist id="cp-dl-' + k + '">' + (opts[k] || []).map(function (o) { return '<option value="' + esc(o.n || o) + '">'; }).join('') + '</datalist>'; }).join('');
     paint(); check();
@@ -102,6 +110,9 @@
       b.classList.toggle('is-bad', miss || !!e); t.className = miss ? 'need' : d.tags[k] || ''; t.textContent = miss ? 'Needs you' : v ? { form: 'From the form', calc: 'Filled in for you', mine: 'Your edit' }[d.tags[k]] || '' : '';
       b.querySelector('p').textContent = e && v ? e : '';
     });
+    if (part()) { var miss = !d.display, w = cur.el.querySelector('[data-part]'); if (miss) need++; w.classList.toggle('is-bad', miss); w.querySelector('p').textContent = miss ? 'Choose one before you approve.' : ''; }
+    if (cur.el.querySelector('[data-mailrow]')) { cur.el.querySelector('[data-mailrow]').classList.toggle('cp-hide', off()); cur.el.querySelector('[data-nomail]').classList.toggle('cp-hide', !off()); }
+    cur.el.querySelector('.cp-card h4').textContent = off() ? 'Hidden: no card on the dashboard' : 'How the card will look';
     var look, S = d.fields, nm = [S['Given Names'], S['Family Name']].filter(Boolean).join(' '), ini = [S['Given Names'], S['Family Name']].map(function (w) { return (w || '')[0] || ''; }).join('').toUpperCase();
     cur.el.querySelector('[data-face]').innerHTML = '<div style="' + (look = S['Province Paternal'] === 'Rotuma' ? 'background:#5b2a9d' : !opts.confed || !opts.confed[S['Province Paternal']] ? 'background:#0e7490' : 'background:#f1ece2;color:#111') + ';' + (look.indexOf('color:#111') < 0 ? 'color:#fff;' : '') + 'padding:6px 12px;border-radius:8px;margin:0 0 12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;font-size:.9rem">' + (S['Province Paternal'] === 'Rotuma' ? 'Rotuman Scholar' : opts.confed && opts.confed[S['Province Paternal']] ? opts.confed[S['Province Paternal']] + ' Confederacy' : 'iTaukei Scholar') + '</div><div class="cp-face"><div class="cp-av">' + esc(ini) + '</div><div><div class="cp-nm">' + esc(nm || 'No name yet') + '</div>' + [S['Current Title / Role'], S['Current Institution']].filter(Boolean).map(function (t) { return '<div>' + esc(t) + '</div>'; }).join('') +
       d.degrees.map(function (g) { var m = g['Degree Stage'] === "Master's", y = g['Completion Status'] === 'In progress' ? 'in progress' : g['Completion Status'] === 'Completed' ? g['Year / Status'] || '' : ''; return '<div><span class="cp-pill' + (m ? ' is-m' : '') + '">' + (m ? 'Master’s ' : 'PhD ') + esc(y) + '</span></div><div>' + esc([g['O_Uni name'], g.Country].filter(Boolean).join(', ')) + '</div>'; }).join('') +
@@ -117,14 +128,14 @@
     if (!d.degrees.length) add('', 'There is no degree in this draft. Add one, unless this scholar is a medical doctor.');
     // a problem with no box of its own on the page (two degrees too alike) still has to be named, or Approve stays grey without a reason
     var boxes = [].map.call(cur.el.querySelectorAll('[data-box]'), function (b) { return b.dataset.box; });
-    Object.keys(errs).forEach(function (k) { if (boxes.indexOf(k) >= 0 || boxes.indexOf('s:' + k) >= 0) return; var m = /^(\d+):/.exec(k); add('stop', (m ? 'Degree ' + (+m[1] + 1) + ': ' : '') + esc(errs[k]) + (m ? '. Change it, or remove it if it is the same degree.' : '')); });
+    Object.keys(errs).forEach(function (k) { if (boxes.indexOf(k) >= 0 || boxes.indexOf('s:' + k) >= 0) return; if (k === 'Display' && part()) return; var m = /^(\d+):/.exec(k); add('stop', (m ? 'Degree ' + (+m[1] + 1) + ': ' : '') + esc(errs[k]) + (m ? '. Change it, or remove it if it is the same degree.' : '')); });
     if (need) add('stop', need === 1 ? 'One answer is needed before you can approve.' : need + ' answers are needed before you can approve.');
     var ready = !!x && x.status === 'ok' && !cur.dirty && !need; if (ready) add('ok', 'Ready to approve.');
     cur.el.querySelector('[data-checks]').innerHTML = li.join(''); cur.el.querySelector('[data-cp=approve]').disabled = !ready || cur.busy;
   }
   function request(dry) {
     var deg = cur.d.degrees.map(function (g, i) { var o = {}; Object.keys(g).forEach(function (k) { if (!hidden(i + ':' + k)) o[k] = g[k]; }); return o; });
-    return { action: 'createProfile', submissionId: cur.r.id, fields: cur.d.fields, degrees: deg, different: cur.d.different, email: cur.mail, dryRun: dry };
+    return { action: 'createProfile', submissionId: cur.r.id, fields: cur.d.fields, degrees: deg, different: cur.d.different, display: part() ? cur.d.display || '' : '', email: cur.mail && !off(), dryRun: dry };
   }
   var timer = 0, turn = 0;
   function check() { if (!cur) return; cur.dirty = true; clearTimeout(timer); timer = setTimeout(run, 500); paint(); }
@@ -151,12 +162,12 @@
   }
   async function approve() {
     var r = cur.r, name = get('s:Given Names') + ' ' + get('s:Family Name'), n = cur.d.degrees.length;
-    if (!await FT.confirm('Add ' + name + (n ? ' and ' + (n === 1 ? 'one degree' : n + ' degrees') : '') + ' to the Fiji database?')) return;
+    if (!await FT.confirm('Add ' + name + (n ? ' and ' + (n === 1 ? 'one degree' : n + ' degrees') : '') + ' to the Fiji database?' + (off() ? ' This scholar will be hidden: not on the dashboard, and not in the public search.' : ''))) return;
     cur.busy = true; paint(); say('Saving'); var me = cur, x;
     try { x = await FT.call(request(false)); } catch (e) { x = { status: 'error', reason: e.message + ' Refresh the list to see whether it was saved before trying again.' }; }
     if (cur !== me) return; cur.busy = false;
     if (!x.saved) { if (x.errors) cur.last = x; paint(); say(x.reason || 'Not saved. Please look at the checks.'); return; }
-    var t = '<p><strong>' + esc(name) + ' is in the Fiji database as ' + esc(x.id) + '.</strong> The submission is marked Added.</p>', more = '';
+    var t = '<p><strong>' + esc(name) + ' is in the Fiji database as ' + esc(x.id) + '.</strong> The submission is marked Added.' + (x.hidden ? ' This scholar is hidden from the dashboard and the public search.' : '') + '</p>', more = '';
     try { var c = await window.adminWriteback.pasifika({ action: 'decide', id: r.id, to: 'Added', note: r.review_note || '' }); if (c.status !== 'ok') more = c.reason || 'The CV could not be deleted.'; } catch (_) { more = 'The CV could not be deleted. Use the Delete button.'; }
     t += '<p>' + (x.thanks === 'queued' ? 'The thank-you email will go out by itself once the scholar card can be found on the form. This can take a few hours.' : 'No thank-you email will be sent.') + '</p>' + (r.files && r.files.indexOf('cv') >= 0 && more ? '<p>' + esc(more) + '</p>' : '');
     shut(); try { await window.VaveLabAdminReload(); } catch (_) { t += '<p>Refresh the Admin to see the new record in the list.</p>'; }
@@ -179,6 +190,7 @@
       if (cur.last && cur.last.errors) delete cur.last.errors[t.dataset.k.indexOf('s:') ? t.dataset.k : t.dataset.k.slice(2)];
       if (/:Field \/ Discipline$/.test(t.dataset.k) && cur.d.tags['s:Primary Discipline / Field'] !== 'mine') { put('s:Primary Discipline / Field', t.value.trim()); cur.d.tags['s:Primary Discipline / Field'] = 'calc'; var m = cur.el.querySelector('[data-k="s:Primary Discipline / Field"]'); m.value = t.value.trim(); }
       check(); }
+    if (t.name === 'cp-display') { cur.d.display = t.value; if (cur.last && cur.last.errors) delete cur.last.errors.Display; check(); }
     if (t.matches('[data-mail]')) cur.mail = t.checked;
     if (t.dataset.diff) { cur.d.different = cur.d.different.filter(function (i) { return i !== t.dataset.diff; }); if (t.checked) cur.d.different.push(t.dataset.diff); check(); }
   });

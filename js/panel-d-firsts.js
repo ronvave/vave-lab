@@ -42,10 +42,10 @@
   }
 
   var COLS = {
-    // Only Fiji's 14 provinces and Rotuma count as a Province. Confederacy names
+    // Fiji counts by the father's side only. Only Fiji's 14 provinces and Rotuma count as a Province. Confederacy names
     // (e.g. Tovata) or village names entered in a province field are skipped.
-    fj: [['prov', 'Province', function (s, p) { return pm(fjProv([s['Province Paternal'], s.effective_paternal_province, p.paternalProvince]), fjProv([s['Province Maternal'], p.maternalProvince])); }],
-         ['conf', 'Confederacy', function (s, p) { return pm([s['Paternal Confederacy'], s.effective_confederacy, p.paternalConfederacy], [p.maternalConfederacy]); }]],
+    fj: [['prov', 'Province', function (s, p) { return pm(fjProv([s['Province Paternal'], s.effective_paternal_province, p.paternalProvince]), []); }],
+         ['conf', 'Confederacy', function (s, p) { return pm([s['Paternal Confederacy'], s.effective_confederacy, p.paternalConfederacy], []); }]],
     to: [['clan', 'Clan', function (s, p) { return pm([s['Clan Paternal'], p.paternalClan, p.haaLineagePaternal], [s['Clan Maternal'], p.maternalClan, p.haaLineageMaternal]); }],
          ['isl', 'Island', function (s, p) { return pm([s['Specific Island Paternal'], p.paternalSpecificIsland, s['Island Paternal'], s['Paternal Island Division'], p.paternalIslandDivision], [s['Specific Island Maternal'], p.maternalSpecificIsland, s['Island Maternal'], s['Maternal Island Division'], p.maternalIslandDivision]); }]],
     sb: [['isl', 'Island', function (s, p) { return pm([s['Paternal Specific Island'], s.effective_specific_island, p.paternalSpecificIsland], [p.maternalSpecificIsland]); }],

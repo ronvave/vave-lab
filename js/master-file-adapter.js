@@ -727,14 +727,14 @@
       });
 
       // Paternal province: for every linked iTaukei scholar, add their
-      // paternal province collection (falling back to maternal) so Panel B
+      // paternal province collection (never the maternal one) so Panel B
       // "paternal province" filter works.
       authRows.forEach(function (a) {
         var sid = a['Scholar ID'];
         if (!sid) return;
         var scholar = master.scholars.find(function (s) { return s['Scholar ID'] === sid; });
         if (!scholar) return;
-        var prov = (scholar['Province Paternal'] || '').trim() || (scholar['Province Maternal'] || '').trim();
+        var prov = (scholar['Province Paternal'] || '').trim();
         if (prov && provPaternalKeyByName[prov]) collections.push(provPaternalKeyByName[prov]);
       });
 
@@ -960,7 +960,7 @@
         effectivePaternalProvince: paternal,
         // Paternal confederacy: Master column if present, else derived from paternal province.
         // (Kept in existing `confederacy` field for backwards-compat with dashboards.)
-        confederacy: (s['Paternal Confederacy'] || s._effective_confederacy || PROVINCE_TO_CONFED[paternal] || PROVINCE_TO_CONFED[maternal] || ''),
+        confederacy: (s['Paternal Confederacy'] || s._effective_confederacy || PROVINCE_TO_CONFED[paternal] || ''),
         paternalConfederacy: (s['Paternal Confederacy'] || PROVINCE_TO_CONFED[paternal] || ''),
         // Maternal confederacy: derived from maternal province via Lookups tab
         // (Doc 1 req #5, #14). Currently read-only — becomes editable once

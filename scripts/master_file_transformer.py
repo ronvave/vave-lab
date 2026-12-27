@@ -207,7 +207,9 @@ def is_truthy(v: Any) -> bool:
 
 def extract_scholars(rows: list[list]) -> list[dict]:
     """Sanitized scholar records. Adds derived fields:
-    - effective_paternal_province: falls back to maternal if paternal blank
+    - effective_paternal_province: the father's province only. A scholar with
+      only a mother's province is counted under no province or confederacy
+      (Ron, 26 Dec 2026).
     - effective_confederacy: from effective_paternal_province via lookup
     """
     _, dicts = rows_to_dicts(
@@ -217,8 +219,6 @@ def extract_scholars(rows: list[list]) -> list[dict]:
     clean = sanitize(dicts, SCHOLAR_PUBLIC_FIELDS)
     for s in clean:
         prov = (s.get("Province Paternal") or "").strip()
-        if not prov or prov.lower() == "unclassified":
-            prov = (s.get("Province Maternal") or "").strip()
         s["effective_paternal_province"] = prov or "Unclassified"
         s["effective_confederacy"] = PROVINCE_TO_CONFEDERACY.get(
             s["effective_paternal_province"], "Unclassified"

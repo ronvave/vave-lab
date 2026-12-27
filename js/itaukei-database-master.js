@@ -100,18 +100,12 @@
   // removes them from state.snapshot.items entirely.
   const TYPE_ORDER = ['thesisPhd','thesisMasters','journalArticle','bookSection','book','report'];
 
-  // Effective paternal-province for a scholar profile: prefer the explicit
-  // paternal province, but fall back to the maternal province when paternal
-  // is blank. Used for confederacy chips, Panel B2 grouping, and every place
-  // the dashboard describes a scholar's 'home' province. This handles the
-  // case where a scholar considers themselves iTaukei via their mother
-  // (e.g. Aporosa Apo — Naduri village, Macuata Province via mother).
-  // The admin form records `nonItaukeiDad` and `maternalProvince` explicitly;
-  // the public dashboard doesn't need those flags separately, just the
-  // effective province.
+  // The province a scholar is counted under, everywhere on the dashboard:
+  // the father's province only. A scholar with only a mother's province is
+  // counted under no province and no confederacy (Ron, 26 Dec 2026).
   function effectivePaternalProvince(profile) {
     if (!profile) return '';
-    return (profile.paternalProvince || profile.maternalProvince || '').trim();
+    return (profile.paternalProvince || '').trim();
   }
 
   // ------------------------------------------------------------------
@@ -3634,12 +3628,12 @@
     return null;
   }
 
-  // Confederacy for a scholar name (uses paternalProvince, then maternalProvince).
+  // Confederacy for a scholar name (father's province only).
   // Profile.confederacy may be the literal string 'Unclassified' — treat that
   // as "not set" so the province → confederacy fallback still fires.
   function scholarConfProv(name) {
     const p = findProfileForScholarName(name);
-    const province = (p && (p.paternalProvince || p.maternalProvince) || '').trim();
+    const province = (p && p.paternalProvince || '').trim();
     let confederacy = (p && p.confederacy || '').trim();
     if (!confederacy || confederacy.toLowerCase() === 'unclassified') {
       confederacy = PROVINCE_TO_CONFEDERACY[province] || '';
@@ -3770,14 +3764,13 @@
       const c = (profile.confederacy || '').trim();
       if (c !== conf) {
         // Try inferring from province if confederacy was blank.
-        const pp = (profile.paternalProvince || profile.maternalProvince || '').trim();
+        const pp = (profile.paternalProvince || '').trim();
         if (!pp || PROVINCE_TO_CONFEDERACY[pp] !== conf) return false;
       }
     }
     if (prov) {
       const pp = (profile.paternalProvince || '').trim();
-      const mp = (profile.maternalProvince || '').trim();
-      if (pp !== prov && mp !== prov) return false;
+      if (pp !== prov) return false;
     }
     if (sector) {
       const s = (profile.sector || '').trim();

@@ -246,7 +246,7 @@ line("")
 line("## Panel C3 — Research output by iTaukei scholar home (paternal) province")
 scholar_prov = {}
 for s in scholars:
-    p = (s.get("Province Paternal") or "").strip() or (s.get("Province Maternal") or "").strip()
+    p = (s.get("Province Paternal") or "").strip()
     scholar_prov[s["Scholar ID"]] = p
 by_home_prov = Counter()
 for pub in publications:
@@ -293,7 +293,7 @@ line("")
 line("## Panel E — Confederacy analysis (scholar's paternal confederacy)")
 scholar_conf = Counter()
 for s in scholars:
-    p = (s.get("Province Paternal") or "").strip() or (s.get("Province Maternal") or "").strip()
+    p = (s.get("Province Paternal") or "").strip()
     for cf, provs in CONFED.items():
         if p in provs:
             scholar_conf[cf] += 1
