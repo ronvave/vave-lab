@@ -111,6 +111,9 @@
     }
     d.notes.forEach(function (n) { if (n.indexOf('OK:') === 0) add('ok', esc(n.slice(3))); else add('', esc(n)); });
     if (!d.degrees.length) add('', 'There is no degree in this draft. Add one, unless this scholar is a medical doctor.');
+    // a problem with no box of its own on the page (two degrees too alike) still has to be named, or Approve stays grey without a reason
+    var boxes = [].map.call(cur.el.querySelectorAll('[data-box]'), function (b) { return b.dataset.box; });
+    Object.keys(errs).forEach(function (k) { if (boxes.indexOf(k) >= 0 || boxes.indexOf('s:' + k) >= 0) return; var m = /^(\d+):/.exec(k); add('stop', (m ? 'Degree ' + (+m[1] + 1) + ': ' : '') + esc(errs[k]) + (m ? '. Change it, or remove it if it is the same degree.' : '')); });
     if (need) add('stop', need === 1 ? 'One answer is needed before you can approve.' : need + ' answers are needed before you can approve.');
     var ready = !!x && x.status === 'ok' && !cur.dirty && !need; if (ready) add('ok', 'Ready to approve.');
     cur.el.querySelector('[data-checks]').innerHTML = li.join(''); cur.el.querySelector('[data-cp=approve]').disabled = !ready || cur.busy;
