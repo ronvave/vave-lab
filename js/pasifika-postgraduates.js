@@ -188,9 +188,9 @@
   }
   function group(title, note, html, cls, sect) { return '<fieldset class="pp-group ' + (cls || '') + '"' + (sect ? ' data-sect="' + sect + '"' : '') + '><legend>' + title + '</legend>' + (note ? (note.indexOf('<div') ? '<p>' + note + '</p>' : note) : '') + '<div class="pp-row">' + html + '</div></fieldset>'; }
   // First question about the scholar, worded for each country. Shown in Admin as part of the submission.
-  var IDENTITY = { FJI: 'Is this scholar Indigenous Fijian (iTaukei)?', TON: 'Indigenous Tongan?', SLB: 'Indigenous Solomon Islander?', WSM: 'Indigenous Samoan?', VUT: 'ni-Vanuatu?', COK: 'Indigenous Cook Islander?', FSM: 'Indigenous to FSM?', ASM: 'Indigenous American Samoan?', PNG: 'Indigenous Papua New Guinean?', NZL: 'Māori?', HAW: 'Native Hawaiian?' };
+  var IDENTITY = { FJI: 'Indigeneity?', TON: 'Indigenous Tongan?', SLB: 'Indigenous Solomon Islander?', WSM: 'Indigenous Samoan?', VUT: 'ni-Vanuatu?', COK: 'Indigenous Cook Islander?', FSM: 'Indigenous to FSM?', ASM: 'Indigenous American Samoan?', PNG: 'Indigenous Papua New Guinean?', NZL: 'Māori?', HAW: 'Native Hawaiian?' };
   // Fiji answers from the scholar's parents; the other countries still use Yes, No, Unsure.
-  var ANSWERS = COUNTRY === 'FJI' ? ['iTaukei', 'Part iTaukei', 'Not iTaukei', 'Unsure'] : ['Yes', 'No', 'Unsure'];
+  var ANSWERS = COUNTRY === 'FJI' ? ['iTaukei', 'Part iTaukei', 'Rotuman', 'Not iTaukei', 'Unsure'] : ['Yes', 'No', 'Unsure'];
   // Shown above the question. Each reason follows that page's own introduction.
   var WHY = (function () {
     if (COUNTRY === 'FJI') return '<div class="pp-why"><p>This database focuses on iTaukei, the Indigenous people of Fiji. In Fiji, village and clan (mataqali) membership normally follow the father, so please answer from the scholar’s parents:</p><ul>' +
@@ -204,7 +204,7 @@
       FSM: ['scholars from the Federated States of Micronesia (Yap, Chuuk, Pohnpei and Kosrae)', ''], NZL: ['Māori scholars', ''], HAW: ['Native Hawaiian scholars', ''] }[COUNTRY];
     return '<strong>Why the first question is required:</strong> ' + 'this database is for ' + who[0] + ', so your answer helps us check who should be included.' + who[1] + ' If you do not know, choose Unsure.';
   })();
-  function identity() { return select('indigenous', IDENTITY[COUNTRY] + ' (required)', ANSWERS).replace('<select', '<select required'); }
+  function identity() { return select('indigenous', IDENTITY[COUNTRY] + (COUNTRY === 'FJI' ? ' (Required)' : ' (required)'), ANSWERS).replace('<select', '<select required'); }
   function gender() { return select('gender', 'Gender', ['Male', 'Female', 'Other']); }
   function origins(want) {
     return ['p', 'm'].map(function (s) {
