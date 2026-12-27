@@ -80,13 +80,11 @@
 
 #pp-form { margin-top: var(--space-5); }
 .pp-form-title { margin: 0 0 4px; font: 700 1.35rem Arial, Helvetica, sans-serif; color: #0b4f5a; }
-.pp-group { background: rgba(255,255,255,.88); border: 1px solid rgba(14,116,144,.3) !important; border-left: 5px solid #005f6b !important; border-radius: 10px; padding: 14px 18px 4px !important; }
-.pp-group legend { float: left; width: 100%; margin-bottom: 4px; }
+.pp-group { --h: #0b6b7a; background: #fff; border: 1px solid var(--h) !important; border-radius: 16px; padding: 0 18px 4px !important; overflow: hidden; }
 .pp-group legend + * { clear: both; }
 .pp-group > p { margin: 0 0 10px; color: #111; font-size: .92rem; max-width: none; }
 .pp-group .pp-row { margin-top: 8px; }
 .pp-wide { grid-column: 1 / -1; }
-.pp-group.is-you { border-left-color: #c9552a !important; }
 .pp-trap { position: absolute; left: -9999px; }
 
 .db-narrative { margin-top: var(--space-5); padding: var(--space-4) var(--space-5); background: rgba(64,145,158,.10); border: 1px solid rgba(14,116,144,.20); border-radius: var(--radius-lg); }
@@ -177,3 +175,22 @@
 .pp-why p { margin: 0 0 8px; color: #111; font-size: .92rem; max-width: none; }
 .pp-why ul { margin: 0 0 8px; padding-left: 22px; list-style: disc; }
 .pp-why li { margin: 0 0 4px; color: #111; font-size: .92rem; }
+/* Section headers on the form: Ron's design. The pattern and hibiscus are cut from his artwork (img/form-heads), one colour per section. */
+.pp .pp-head { float: left; position: relative; box-sizing: border-box; display: flex; align-items: center; width: calc(100% + 36px); min-height: 68px; margin: 0 -18px 4px; padding: 6px 84px 18px 26px; background: var(--art) right 12px top / auto 56px no-repeat, var(--h); color: #fff; font: 700 1.4rem/1.2 var(--font-body); }
+.pp .pp-head::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 13px; border-radius: 13px 13px 0 0; background: #fff; }
+.pp-head svg { flex: none; width: 38px; height: 38px; }
+.pp-head span { text-shadow: 0 1px 3px var(--h); margin-left: 13px; padding: 4px 0 4px 15px; border-left: 2px solid rgba(255,255,255,.8); }
+@media (max-width: 900px) { .pp .pp-head { padding-left: 16px; background: linear-gradient(90deg, var(--h) calc(100% - 150px), transparent calc(100% - 80px)), var(--art) right 12px top / auto 56px no-repeat, var(--h); font-size: 1.15rem; } .pp-head svg { width: 30px; height: 30px; } }
+.pp-group[data-look="m"] { --h: #016b7f; --art: url("../img/form-heads/m.webp"); }
+.pp-group[data-look="d"] { --h: #01479a; --art: url("../img/form-heads/d.webp"); }
+.pp-group[data-look="work"] { --h: #5b1a8c; --art: url("../img/form-heads/work.webp"); }
+.pp-group[data-look="scholar"] { --h: #7a1f3d; --art: url("../img/form-heads/scholar.webp"); }
+.pp-group[data-look="ip"] { --h: #3d2fa0; --art: url("../img/form-heads/ip.webp"); }
+.pp-group[data-look="p"] { --h: #1f6b3a; --art: url("../img/form-heads/p.webp"); }
+.pp-group[data-look="ma"] { --h: #a3284f; --art: url("../img/form-heads/ma.webp"); }
+.pp-group[data-look="pos"] { --h: #8a2780; --art: url("../img/form-heads/pos.webp"); }
+.pp-group[data-look="prof"] { --h: #4b6416; --art: url("../img/form-heads/prof.webp"); }
+.pp-group[data-look="other"] { --h: #475569; --art: url("../img/form-heads/other.webp"); }
+.pp-group[data-look="evidence"] { --h: #8a4b00; --art: url("../img/form-heads/evidence.webp"); }
+.pp-group[data-look="files"] { --h: #0f6650; --art: url("../img/form-heads/files.webp"); }
+.pp-group[data-look="you"] { --h: #b0431c; --art: url("../img/form-heads/you.webp"); }

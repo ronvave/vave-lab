@@ -186,7 +186,23 @@
     return '<div class="pp-land"><label>Country of study<select data-land data-f="' + k + '"><option value="">Choose a country</option>' + set('Where our scholars have studied', STUDIED) + set('All other countries', ELSEWHERE) +
       '<optgroup label="Not in this list"><option value="+">Add another country</option></optgroup></select></label><label hidden>Name of the country<input data-f="' + k + '" maxlength="120" autocomplete="off"></label></div>';
   }
-  function group(title, note, html, cls, sect) { return '<fieldset class="pp-group ' + (cls || '') + '"' + (sect ? ' data-sect="' + sect + '"' : '') + '><legend>' + title + '</legend>' + (note ? (note.indexOf('<div') ? '<p>' + note + '</p>' : note) : '') + '<div class="pp-row">' + html + '</div></fieldset>'; }
+  // Coloured section header: icon, title, then the pattern and hibiscus from css (one colour per section).
+  var ICONS = {
+    m: '<path d="M2 9.5 12 5l10 4.5L12 14z"/><path d="M6 11.5V16c0 1.4 2.7 2.7 6 2.7s6-1.3 6-2.7v-4.5M21 10v5.5"/>',
+    work: '<rect x="3" y="7.5" width="18" height="12.5" rx="2"/><path d="M8.5 7.5V5.5a1.5 1.5 0 0 1 1.5-1.5h4a1.5 1.5 0 0 1 1.5 1.5v2M3 12.5h7.5m3 0H21M10.5 11.5h3v2.5h-3z"/>',
+    scholar: '<circle cx="12" cy="8" r="4"/><path d="M4 20.5c.6-4 3.8-6 8-6s7.4 2 8 6"/>',
+    ip: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.2l3.5 2"/>',
+    p: '<path d="M12 21s7-6.3 7-11.5a7 7 0 0 0-14 0C5 14.7 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+    pos: '<path d="M3 9.5 12 4l9 5.5zM5.5 10v8M10 10v8M14 10v8M18.5 10v8M3 20h18"/>',
+    prof: '<path d="M10 14a4.2 4.2 0 0 0 6 0l3.3-3.3a4.2 4.2 0 0 0-6-6L12 6"/><path d="M14 10a4.2 4.2 0 0 0-6 0l-3.3 3.3a4.2 4.2 0 0 0 6 6L12 18"/>',
+    other: '<path d="M4 5h16v11.5H11L6.5 20v-3.5H4z"/><path d="M8 9.3h8M8 12.3h5"/>',
+    evidence: '<path d="M6 3.5h8.5L19 8v12.5H6z"/><path d="M14 3.5V8.5h5M9 12.5h7M9 16h7"/>',
+    files: '<path d="M12 15.5V4.5M7.5 8.5 12 4l4.5 4.5M4 15v4.5h16V15"/>',
+    you: '<rect x="3" y="5.5" width="18" height="13.5" rx="2"/><path d="m3.5 7 8.5 6.5L20.5 7"/>'
+  };
+  ICONS.d = ICONS.m; ICONS.ma = ICONS.p;
+  function head(title, look) { return '<legend class="pp-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[look] + '</svg><span>' + title + '</span></legend>'; }
+  function group(title, note, html, cls, sect, look) { look = look || sect; return '<fieldset class="pp-group ' + (cls || '') + '" data-look="' + look + '"' + (sect ? ' data-sect="' + sect + '"' : '') + '>' + head(title, look) + (note ? (note.indexOf('<div') ? '<p>' + note + '</p>' : note) : '') + '<div class="pp-row">' + html + '</div></fieldset>'; }
   // First question about the scholar, worded for each country. Shown in Admin as part of the submission.
   var IDENTITY = { FJI: 'Indigeneity?', TON: 'Indigenous Tongan?', SLB: 'Indigenous Solomon Islander?', WSM: 'Indigenous Samoan?', VUT: 'ni-Vanuatu?', COK: 'Indigenous Cook Islander?', FSM: 'Indigenous to FSM?', ASM: 'Indigenous American Samoan?', PNG: 'Indigenous Papua New Guinean?', NZL: 'Māori?', HAW: 'Native Hawaiian?' };
   // Fiji answers from the scholar's parents; the other countries still use Yes, No, Unsure.
@@ -210,7 +226,7 @@
   function origins(want) {
     return ['p', 'm'].map(function (s) {
       var f = ORIGINS.map(function (l, i) { return want && want.indexOf(s + i) < 0 ? '' : i ? input(s + i, l) : province(s + i, l); }).join('');
-      return f && group(side(s), 'Voluntary. Share only if you are comfortable doing so.', f + '<label>Or choose<select data-origin="' + s + '"><option value="">I can share this</option><option>Unknown</option><option>Prefer not to disclose</option></select></label>', '', 'origins');
+      return f && group(side(s), 'Voluntary. Share only if you are comfortable doing so.', f + '<label>Or choose<select data-origin="' + s + '"><option value="">I can share this</option><option>Unknown</option><option>Prefer not to disclose</option></select></label>', '', 'origins', s === 'p' ? 'p' : 'ma');
     }).join('');
   }
   // Typed when a country has no short list (iwi). Otherwise the provinces or island divisions, plus the two answers the "Or choose" list fills in.
@@ -223,7 +239,7 @@
     var h = (done ? '' : select(t + '_status', 'Status', STATES)) + input(t + '_degree', 'Degree name', { ph: t === 'm' ? 'e.g. Master of Arts' : 'e.g. PhD in Education' }) +
       input(t + '_uni', 'University') + land(t + '_country') + input(t + '_year', 'Year completed', { num: 1 }) + select(t + '_mode', 'Pathway (coursework or thesis)', MODES) +
       input(t + '_title', 'Thesis title', { wide: 1 }) + '<label class="pp-wide"><span data-lab>Thesis link or DOI</span><input data-f="' + t + '_link" type="url" maxlength="500" autocomplete="off" placeholder="https://"><small>' + LINK_HINT + '</small></label>';
-    return group(done ? 'Completed ' + n + ': add or correct' : n, done ? 'Fill in only what is missing or wrong. If this scholar has more than one ' + n + ', give the degree name so we know which one you mean.' : '', h, '', done ? t : '');
+    return group(done ? 'Completed ' + n + ': add or correct' : n, done ? 'Fill in only what is missing or wrong. If this scholar has more than one ' + n + ', give the degree name so we know which one you mean.' : '', h, '', done ? t : '', t);
   }
   // A degree the scholar is studying for now, kept apart from the degrees already recorded.
   function progress() {
@@ -245,7 +261,7 @@
       select(k + 'now', 'Past or present', ['Present', 'Past']) + input(k + 'from', 'Start year', { num: 1 }) + input(k + 'to', 'End year', { num: 1 }) + '</div></div>';
   }
   function positions() {
-    return '<fieldset class="pp-group" data-sect="pos"><legend>University positions, past and present</legend><p>Add each academic rank or university leadership position the scholar has held, one at a time. Once checked, these go in the Positions tab on the scholar’s profile and are counted in the positions summary.</p>' +
+    return '<fieldset class="pp-group" data-look="pos" data-sect="pos">' + head('University positions, past and present', 'pos') + '<p>Add each academic rank or university leadership position the scholar has held, one at a time. Once checked, these go in the Positions tab on the scholar’s profile and are counted in the positions summary.</p>' +
       '<div class="pp-pos-cv"><strong>A CV is ideal here.</strong> It shows past and present positions together, so there is no need to type them in. If you are the scholar, you can send your CV instead of filling in this part.<button type="button" class="pp-btn pp-btn--quiet" data-to-cv>Send my CV instead</button></div>' +
       position(1) + '<button type="button" class="pp-btn pp-btn--quiet pp-pos-add" data-pos-add>Add another position</button></fieldset>';
   }
@@ -265,20 +281,20 @@
     var f = $('#pp-form'), g = last.gaps, full = kind === 'new' || kind === 'possible', h = '';
     var intro = { 'new': ['Add this scholar', 'Fill in what you know and leave the rest blank. For someone still studying, choose In progress.'], possible: ['Send what you know', 'We will check whether this scholar is already recorded.'], progress: ['Add a Master’s or PhD in progress', 'Fill in what you know and leave the rest blank.'], files: ['Send your CV or photo', 'You can also tick anything below that you would like to type in yourself.'] }[kind] || ['Add or correct information', 'Tick what you would like to add or correct. Fill in what you know and leave the rest blank.'];
     h += '<h3 class="pp-form-title">' + intro[0] + '</h3><p class="pp-note" style="margin-top:0">' + intro[1] + '</p>';
-    if (full) h += group('The scholar', WHY, identity() + '<label>First and middle names<input id="f-given" maxlength="120" value="' + esc(last.given) + '"></label><label>Surname<input id="f-surname" maxlength="120" value="' + esc(last.surname) + '"></label>' + gender() + (PROVINCES ? select('p0', FIRST, PROVINCES, 'Not known') : input('p0', FIRST))) + degree('m') + degree('d') + work() + positions();
+    if (full) h += group('The scholar', WHY, identity() + '<label>First and middle names<input id="f-given" maxlength="120" value="' + esc(last.given) + '"></label><label>Surname<input id="f-surname" maxlength="120" value="' + esc(last.surname) + '"></label>' + gender() + (PROVINCES ? select('p0', FIRST, PROVINCES, 'Not known') : input('p0', FIRST)), '', '', 'scholar') + degree('m') + degree('d') + work() + positions();
     else {
       var gap = function (re) { return g.some(function (x) { return re.test(x); }); }, og = gap(/^[pm]\d$/);
       var on = kind === 'progress' ? { ip: 1 } : kind === 'files' ? {} : { m: gap(/^m_|^degree$/), d: gap(/^d_|^degree$/), origins: og, work: gap(/^(work|profile)$/), pos: 1, prof: gap(/^profile$/), other: !g.length };
       h += '<fieldset class="pp-topics"><legend>What would you like to add or correct?</legend>' + TOPICS.map(function (t) { return '<label class="pp-chip"><input type="checkbox" data-topic="' + t[0] + '"' + (on[t[0]] ? ' checked' : '') + '>' + t[1] + '</label>'; }).join('') + '</fieldset>';
-      h += group('The scholar', WHY, identity() + gender()) + degree('m', 1) + degree('d', 1) + progress() + origins(og ? g : null) +
+      h += group('The scholar', WHY, identity() + gender(), '', '', 'scholar') + degree('m', 1) + degree('d', 1) + progress() + origins(og ? g : null) +
         work() + positions() +
         group('ORCID and Google Scholar', '', input('orcid', 'ORCID') + input('scholar', 'Google Scholar link', { ph: 'https://' }), '', 'prof') +
         group('Something else', '', '<label class="pp-wide">Details<textarea data-f="correction" maxlength="3000"></textarea></label>', '', 'other');
     }
-    h += group('Supporting evidence', 'For example a graduation announcement, university repository page or news story.', '<label class="pp-wide">Links or a short description<textarea data-f="evidence" maxlength="3000"></textarea></label>');
+    h += group('Supporting evidence', 'For example a graduation announcement, university repository page or news story.', '<label class="pp-wide">Links or a short description<textarea data-f="evidence" maxlength="3000"></textarea></label>', '', '', 'evidence');
     h += group('CV and photo (optional)', 'If you are the scholar, sending your CV saves you filling in this form. The ' + SITE.name + ' team takes the details for your profile from it, then deletes it. It is not shared with anyone. Please send one only if you are comfortable, and please do not send another person’s CV without their permission.',
       upload('cv', 'CV', 'PDF or Word, up to 100 MB', '.pdf,.doc,.docx') + upload('photo', 'Preferred profile photo (headshot only)', 'JPG, PNG or WebP, up to 100 MB. This photo may be shown on the profile card.', '.jpg,.jpeg,.png,.webp'), '', 'files');
-    h += group('About you', 'All three are required. Your name and email are used only to follow up and are never published.', '<label>Your relationship to this postgraduate<select id="f-rel" required><option value="">Choose</option><option>' + RELATION.join('</option><option>') + '</option></select></label><label>Your name<input id="f-name" maxlength="160" autocomplete="name" required></label><label>Your email<input id="f-email" type="email" maxlength="200" autocomplete="email" required></label>', 'is-you');
+    h += group('About you', 'All three are required. Your name and email are used only to follow up and are never published.', '<label>Your relationship to this postgraduate<select id="f-rel" required><option value="">Choose</option><option>' + RELATION.join('</option><option>') + '</option></select></label><label>Your name<input id="f-name" maxlength="160" autocomplete="name" required></label><label>Your email<input id="f-email" type="email" maxlength="200" autocomplete="email" required></label>', 'is-you', '', 'you');
     h += '<div class="pp-trap" aria-hidden="true"><label>Website<input id="f-web" tabindex="-1" autocomplete="off"></label></div><div class="pp-actions" style="margin-top:18px"><button type="submit" class="pp-btn">Send for review</button></div><p class="pp-err" id="f-err" role="alert" hidden></p>';
     f.innerHTML = h; f.dataset.kind = kind; f.hidden = false;
     topics(); degrees();
