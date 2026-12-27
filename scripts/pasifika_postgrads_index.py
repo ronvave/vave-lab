@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Private name index for pasifika-postgraduates.html (Help us find Our Pasifika Postgraduates).
+"""Private name index for fijian-postgraduates.html (Help us find Our Pasifika Postgraduates).
 
 Reads the Master dumps written by build_regional_scholars.py and sends the
 Supabase function `pasifika-postgrads-sync` one compact row per scholar: name
