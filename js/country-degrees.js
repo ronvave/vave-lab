@@ -207,10 +207,10 @@
       var md = mode(g), flag = '', ip = inProgress(g);
       var need = t ? 'Need weblink to thesis' : 'Thesis title and link needed';
       if (ip) {
-        if (!t && (st === 'phd' || (st === 'ms' && md !== 'cw' && md !== 'cwr'))) flag = '<button type="button" class="cdeg-flag is-blink" data-cdeg-flag="ip" title="Add the thesis title through Update info">Thesis title needed' + (st === 'ms' ? ', or confirm if by coursework' : '') + '</button>';
+        if (!t && (st === 'phd' || (st === 'ms' && md !== 'cw' && md !== 'cwr'))) flag = '<button type="button" class="cdeg-flag" data-cdeg-flag="ip" title="Add the thesis title through Update info">Thesis title needed' + (st === 'ms' ? ', or confirm if by coursework' : '') + '</button>';
       }
       else if (!tl && st === 'phd') flag = '<button type="button" class="cdeg-flag" data-cdeg-flag title="Add the thesis details through Update info">' + need + '</button>';
-      else if (!tl && st === 'ms' && md !== 'cw' && md !== 'cwr') flag = '<button type="button" class="cdeg-flag is-blink" data-cdeg-flag title="Add the thesis details, or confirm the degree was by coursework, through Update info">' + need + (t ? '' : ', or confirm if by coursework') + '</button>';
+      else if (!tl && st === 'ms' && md !== 'cw' && md !== 'cwr') flag = '<button type="button" class="cdeg-flag" data-cdeg-flag title="Add the thesis details, or confirm the degree was by coursework, through Update info">' + need + (t ? '' : ', or confirm if by coursework') + '</button>';
       return '<li class="cdeg-item is-' + (st === 'ms' ? 'ms' : 'phd') + '"><div class="cdeg-item__stage">' + CAP + '<span>' + lab + '</span></div>' +
         '<div class="cdeg-item__body">' + (head ? '<div class="cdeg-item__head">' + head + '</div>' : '') +
         flag +
