@@ -17,9 +17,20 @@ from zoneinfo import ZoneInfo
 
 RESULT = {"found": "Found", "possible": "Possible match", "partial": "Only one name typed", "none": "Not in database"}
 QUERY = """
-select l.id, l.at, l.given_names, l.surname, l.refined, l.result, l.scholar_ids,
+select l.id, l.at, l.given_names, l.surname, l.refined, l.result, l.scholar_ids, l.from_country,
        array(select s.scholar_name from fiji.scholar s where s.scholar_id = any(l.scholar_ids) order by s.scholar_id)
 from community.search_log l where l.id > %s and l.at < now() - interval '30 seconds' order by l.id limit 5000"""
+
+
+COUNTRY = {"US": "United States", "GB": "United Kingdom", "FM": "Federated States of Micronesia", "KR": "South Korea", "TW": "Taiwan",
+           "VN": "Vietnam", "RU": "Russia", "NR": "Naoero", "HK": "Hong Kong", "TR": "Türkiye"}
+
+
+def country(code):
+    """Country of the internet connection, by name."""
+    import pycountry
+    found = pycountry.countries.get(alpha_2=code) if code else None
+    return COUNTRY.get(code) or (found.name if found else code or "Unknown")
 
 
 def key(name):
@@ -65,8 +76,8 @@ def main():
     with psycopg.connect() as db:
         found = db.execute(QUERY, (last,)).fetchall()
     rows = [[i, serial(at), given, surname, RESULT.get(result, result), "; ".join(shown), "; ".join(sids),
-             "Yes" if refined else "No", label(given, surname, seen)]
-            for i, at, given, surname, refined, result, sids, shown in found]
+             "Yes" if refined else "No", label(given, surname, seen), country(code)]
+            for i, at, given, surname, refined, result, sids, code, shown in found]
     marker = [[rows[-1][0] if rows else last], [serial(datetime.now(timezone.utc))]]
     # one request, so the rows and the marker are saved together or not at all
     requests = [{"updateCells": {"start": {"sheetId": ids["_sync"], "rowIndex": 0, "columnIndex": 1},
