@@ -196,7 +196,8 @@
     if (COUNTRY === 'FJI') return '<div class="pp-why"><p>This database focuses on iTaukei, the Indigenous people of Fiji. In Fiji, village and clan (mataqali) membership normally follow the father, so please answer from the scholar’s parents:</p><ul>' +
       '<li><strong>iTaukei:</strong> the father is iTaukei, whether or not the mother is.</li>' +
       '<li><strong>Part iTaukei:</strong> the mother is iTaukei, but the father is not, or is not known.</li>' +
-      '<li><strong>Not iTaukei:</strong> neither parent is iTaukei.</li>' +
+      '<li><strong>Rotuman:</strong> the father is Rotuman, whether or not the mother is.</li>' +
+      '<li><strong>Not iTaukei:</strong> neither parent is iTaukei, and the scholar is not Rotuman.</li>' +
       '<li><strong>Unsure:</strong> you do not know, or you know about only one parent and that parent is not iTaukei.</li></ul>' +
       '<p>Your answer helps us organise the database. It does not decide anyone’s identity, land rights or place in their vanua.</p></div>';
     var both = function (n) { return [n + ' and part-' + n + ' scholars', ' If the scholar is part-' + n + ', choose Yes.']; };
