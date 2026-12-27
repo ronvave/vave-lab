@@ -58,6 +58,7 @@
   document.addEventListener('visibilitychange', function () { if (Date.now() - counted > 20000) count(); });
 
   async function load() {
+    if (window.CreateProfile && !await window.CreateProfile.before()) return;
     root.innerHTML = '<p>Loading submissions.</p>';
     try {
       var r = await window.adminWriteback.pasifika({ action: 'list' });
@@ -79,14 +80,17 @@
           '<dt>Sent by</dt><dd>' + esc([r.contributor_name || 'Name not given', r.relationship, r.contributor_email].filter(Boolean).join(' · ')) + '</dd></dl>' + files + '<div class="ppq-bar" style="margin:0" data-decide><label>Status <select data-to>' + ['New', 'Checking', 'Added', 'Declined'].map(function (s) { return '<option' + (s === r.status ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></label><input class="ppq-note" data-note maxlength="2000" aria-label="Review note" placeholder="Review note (optional)" value="' + esc(r.review_note) + '"><button type="button" data-save>Save</button><span role="status"></span></div></article>';
       }).join('') : '<p>No submissions here.</p>');
     root.querySelector('[data-show]').value = show;
+    // Fiji: create a profile from a submission (create-profile.js).
+    if (window.CreateProfile) root.querySelectorAll('.ppq').forEach(function (a) { window.CreateProfile.dress(a, rows.find(function (x) { return x.id === a.dataset.id; }), load); });
   }
-  root.addEventListener('change', function (e) {
-    if (e.target.matches('[data-show]')) { show = e.target.value; draw(); }
+  root.addEventListener('change', async function (e) {
+    if (e.target.matches('[data-show]')) { if (window.CreateProfile && !await window.CreateProfile.before()) { e.target.value = show; return; } show = e.target.value; draw(); }
   });
   /* Private files: short-lived links from the review service. A large file is stored in parts and joined here. */
   async function file(b) {
     var a = b.closest('.ppq'), row = rows.find(function (x) { return x.id === a.dataset.id; }), k = b.dataset.get || b.dataset.drop, say = b.parentNode.querySelector('[role=status]');
     if (b.dataset.drop && !window.confirm('Delete this file permanently?')) return;
+    if (b.dataset.drop && window.CreateProfile && !await window.CreateProfile.before()) return;
     b.disabled = true; say.textContent = b.dataset.get ? 'Downloading' : 'Deleting';
     try {
       var r = await window.adminWriteback.pasifika({ action: b.dataset.get ? 'file' : 'drop', id: row.id, file: k });
@@ -104,12 +108,14 @@
     if (e.target.matches('[data-reload]')) return load();
     if (e.target.matches('[data-get], [data-drop]')) return file(e.target);
     if (!e.target.matches('[data-save]')) return;
-    var a = e.target.closest('.ppq'), say = a.querySelector('[data-decide] [role=status]'), to = a.querySelector('[data-to]').value, note = a.querySelector('[data-note]').value.trim();
+    var a = e.target.closest('.ppq'), say = a.querySelector('[data-decide] [role=status]'), to = a.querySelector('[data-to]').value, note = a.querySelector('[data-note]').value.trim(), mail = a.querySelector('[data-thanks]');
+    if (window.CreateProfile && !await window.CreateProfile.before()) return;
     e.target.disabled = true; say.textContent = 'Saving';
     try {
-      var r = await window.adminWriteback.pasifika({ action: 'decide', id: a.dataset.id, to: to, note: note });
+      var r = await window.adminWriteback.pasifika({ action: 'decide', id: a.dataset.id, to: to, note: note, email: !!mail && mail.checked });
       if (r.status !== 'ok') throw new Error(r.reason || 'Not saved.');
-      var row = rows.find(function (x) { return x.id === a.dataset.id; }); row.status = to; row.review_note = note; mark(rows); a.dataset.s = to; if (r.files) row.files = r.files; say.textContent = 'Saved';
+      var row = rows.find(function (x) { return x.id === a.dataset.id; }); row.status = to; row.review_note = note; mark(rows); a.dataset.s = to; if (r.files) row.files = r.files; say.textContent = 'Saved' + (r.thanks === 'queued' ? '. The thank-you email will be sent once the scholar card is up to date on the form.' : '');
+      if (mail && mail.checked && to === 'Added' && r.thanks === 'no_scholar') window.FT.alert('Saved as Added. No thank-you email will be sent, because no single scholar in the Fiji database has exactly this name. Add the scholar first, then set the status to New, save, and set it to Added again.');
       if (r.files && a.querySelector('[data-get="cv"]') && r.files.indexOf('cv') < 0) { draw(); }
     } catch (x) { say.textContent = x.message; }
     e.target.disabled = false;
