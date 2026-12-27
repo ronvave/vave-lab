@@ -1,13 +1,18 @@
 name: Refresh Pasifika postgraduates search
 
 # Updates the private name index behind each country's Find postgraduate page
-# from the 16 country records (Supabase, or the Sheet where a country has not moved), four times a day and on demand. Read-only on the Masters.
+# from the 16 country records (Supabase, or the Sheet where a country has not moved), after every successful
+# Regional rebuild, four times a day as a backup, and on demand. Read-only on the Masters.
 # Runs apart from the Regional rebuild, so a problem here cannot affect it.
 # Sends to Supabase with GitHub's signed identity token (no extra password).
 # Nothing is committed; logs show counts only.
 on:
   schedule:
     - cron: "10 3,9,15,21 * * *"   # UTC; odd hours, clear of the country and Regional refreshes
+  workflow_run:
+    workflows: ["Rebuild regional dashboard"]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -20,6 +25,7 @@ concurrency:
 
 jobs:
   refresh:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
