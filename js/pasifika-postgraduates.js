@@ -190,15 +190,15 @@
   // First question about the scholar, worded for each country. Shown in Admin as part of the submission.
   var IDENTITY = { FJI: 'Is this scholar Indigenous Fijian (iTaukei)?', TON: 'Indigenous Tongan?', SLB: 'Indigenous Solomon Islander?', WSM: 'Indigenous Samoan?', VUT: 'ni-Vanuatu?', COK: 'Indigenous Cook Islander?', FSM: 'Indigenous to FSM?', ASM: 'Indigenous American Samoan?', PNG: 'Indigenous Papua New Guinean?', NZL: 'Māori?', HAW: 'Native Hawaiian?' };
   // Fiji answers from the scholar's parents; the other countries still use Yes, No, Unsure.
-  var ANSWERS = COUNTRY === 'FJI' ? ['Indigenous', 'Part Indigenous', 'Not Indigenous', 'Unsure'] : ['Yes', 'No', 'Unsure'];
+  var ANSWERS = COUNTRY === 'FJI' ? ['iTaukei', 'Part iTaukei', 'Not iTaukei', 'Unsure'] : ['Yes', 'No', 'Unsure'];
   // Shown above the question. Each reason follows that page's own introduction.
   var WHY = (function () {
     if (COUNTRY === 'FJI') return '<div class="pp-why"><p>This database focuses on iTaukei, the Indigenous people of Fiji. In Fiji, village and clan (mataqali) membership normally follow the father, so please answer from the scholar’s parents:</p><ul>' +
-      '<li><strong>Indigenous:</strong> the father is iTaukei, whether or not the mother is.</li>' +
-      '<li><strong>Part Indigenous:</strong> the mother is iTaukei, but the father is not.</li>' +
-      '<li><strong>Not Indigenous:</strong> neither parent is iTaukei.</li>' +
+      '<li><strong>iTaukei:</strong> the father is iTaukei, whether or not the mother is.</li>' +
+      '<li><strong>Part iTaukei:</strong> the mother is iTaukei, but the father is not.</li>' +
+      '<li><strong>Not iTaukei:</strong> neither parent is iTaukei.</li>' +
       '<li><strong>Unsure:</strong> you do not know, or you know about only one parent and that parent is not iTaukei.</li></ul>' +
-      '<p>If the mother is iTaukei and the father is not known, choose <strong>Indigenous</strong>.</p>' +
+      '<p>If the mother is iTaukei and the father is not, choose <strong>Part iTaukei</strong>.</p>' +
       '<p>Your answer helps us organise the database. It does not decide anyone’s identity, land rights or place in their vanua.</p></div>';
     var both = function (n) { return [n + ' and part-' + n + ' scholars', ' If the scholar is part-' + n + ', choose Yes.']; };
     var who = { TON: both('Tongan'), SLB: both('Solomon Islander'), WSM: both('Samoan'), VUT: both('ni-Vanuatu'), COK: both('Cook Islander'), ASM: both('American Samoan'), PNG: both('Papua New Guinean'),
@@ -337,8 +337,8 @@
     if (!fields.indigenous) { fail(err, 'Answer the first question: ' + IDENTITY[COUNTRY] + ' Choose Unsure if you do not know.'); $('[data-f="indigenous"]', f).focus(); return; }
     var bare = [].find.call(f.querySelectorAll('.pp-pos'), function (p) { var k = 'pos' + p.dataset.pos + '_'; return !p.closest('[hidden]') && Object.keys(fields).some(function (x) { return x.indexOf(k) === 0; }) && !fields[k + 'rank'] && !fields[k + 'lead'] && !fields[k + 'title']; });
     if (bare) { fail(err, 'Choose an academic rank or a leadership position for Position ' + bare.dataset.pos + ', or type the title.'); $('select', bare).focus(); return; }
-    // On a scholar already recorded, Yes, Indigenous or Unsure alone tells us nothing new; the other answers do.
-    if (!full && ['Yes', 'Indigenous', 'Unsure'].indexOf(fields.indigenous) > -1 && Object.keys(fields).length < 2 && !files.length) { fail(err, 'Fill in at least one detail, or attach a CV or photo, before sending.'); return; }
+    // On a scholar already recorded, Yes, iTaukei or Unsure alone tells us nothing new; the other answers do.
+    if (!full && ['Yes', 'iTaukei', 'Unsure'].indexOf(fields.indigenous) > -1 && Object.keys(fields).length < 2 && !files.length) { fail(err, 'Fill in at least one detail, or attach a CV or photo, before sending.'); return; }
     var typed = [].find.call(f.querySelectorAll('[data-land]'), function (x) { return x.value === '+' && !x.closest('[hidden]') && !fields[x.dataset.f]; });
     if (typed) { fail(err, 'Type the name of the country, or choose one from the list.'); $('input', typed.closest('.pp-land')).focus(); return; }
     var LINK = /^(https?:\/\/\S+\.\S+|(doi\.org\/|doi:\s*)?10\.\d{4,}\/\S+)$/i;
