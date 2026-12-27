@@ -189,7 +189,7 @@
   function group(title, note, html, cls, sect) { return '<fieldset class="pp-group ' + (cls || '') + '"' + (sect ? ' data-sect="' + sect + '"' : '') + '><legend>' + title + '</legend>' + (note ? '<p>' + note + '</p>' : '') + '<div class="pp-row">' + html + '</div></fieldset>'; }
   // First question about the scholar, worded for each country. Shown in Admin as part of the submission.
   var IDENTITY = { FJI: 'Indigenous Fijian (iTaukei)?', TON: 'Indigenous Tongan?', SLB: 'Indigenous Solomon Islander?', WSM: 'Indigenous Samoan?', VUT: 'ni-Vanuatu?', COK: 'Indigenous Cook Islander?', FSM: 'Indigenous to FSM?', ASM: 'Indigenous American Samoan?', PNG: 'Indigenous Papua New Guinean?', NZL: 'Māori?', HAW: 'Native Hawaiian?' };
-  function identity() { return select('indigenous', IDENTITY[COUNTRY], ['Yes', 'No', 'Unsure']); }
+  function identity() { return select('indigenous', IDENTITY[COUNTRY] + ' (required)', ['Yes', 'No', 'Unsure']).replace('<select', '<select required'); }
   function gender() { return select('gender', 'Gender', ['Male', 'Female', 'Other']); }
   function origins(want) {
     return ['p', 'm'].map(function (s) {
@@ -318,9 +318,11 @@
     var body = { action: 'submit', kind: /^(progress|files)$/.test(f.dataset.kind) ? 'correction' : f.dataset.kind, files: files.map(function (x) { return { kind: x.kind, name: x.name, size: x.size }; }), ref: full ? null : last.ref, country: COUNTRY, given: full ? $('#f-given').value.trim() : last.given, surname: full ? $('#f-surname').value.trim() : last.surname, fields: fields, relationship: $('#f-rel').value, name: $('#f-name').value.trim(), email: $('#f-email').value.trim(), website: $('#f-web').value };
     fail(err, '');
     if (full && (!body.given || !body.surname)) { fail(err, 'Enter the scholar’s first name and surname.'); $(body.given ? '#f-surname' : '#f-given').focus(); return; }
+    if (!fields.indigenous) { fail(err, 'Answer the first question: ' + IDENTITY[COUNTRY] + ' Choose Unsure if you do not know.'); $('[data-f="indigenous"]', f).focus(); return; }
     var bare = [].find.call(f.querySelectorAll('.pp-pos'), function (p) { var k = 'pos' + p.dataset.pos + '_'; return !p.closest('[hidden]') && Object.keys(fields).some(function (x) { return x.indexOf(k) === 0; }) && !fields[k + 'rank'] && !fields[k + 'lead'] && !fields[k + 'title']; });
     if (bare) { fail(err, 'Choose an academic rank or a leadership position for Position ' + bare.dataset.pos + ', or type the title.'); $('select', bare).focus(); return; }
-    if (!Object.keys(fields).length && !files.length) { fail(err, 'Fill in at least one detail, or attach a CV or photo, before sending.'); return; }
+    // On a scholar already recorded, Yes or Unsure alone tells us nothing new; No does.
+    if (!full && fields.indigenous !== 'No' && Object.keys(fields).length < 2 && !files.length) { fail(err, 'Fill in at least one detail, or attach a CV or photo, before sending.'); return; }
     var typed = [].find.call(f.querySelectorAll('[data-land]'), function (x) { return x.value === '+' && !x.closest('[hidden]') && !fields[x.dataset.f]; });
     if (typed) { fail(err, 'Type the name of the country, or choose one from the list.'); $('input', typed.closest('.pp-land')).focus(); return; }
     var LINK = /^(https?:\/\/\S+\.\S+|(doi\.org\/|doi:\s*)?10\.\d{4,}\/\S+)$/i;
