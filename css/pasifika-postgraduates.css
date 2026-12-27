@@ -170,6 +170,18 @@
 .pp .pp-five { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
 @media (max-width: 1100px) { .pp .pp-five { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .pp .pp-five { grid-template-columns: 1fr; } }
+/* Fiji: the same tallies for iTaukei, then for Rotumans */
+.pp-split { --g: #0b4f5a; margin-top: 22px; }
+.pp-split--r { --g: #4a1f8f; margin-top: 16px; }
+.pp-split h3 { display: flex; align-items: center; gap: 12px; margin: 0 0 8px; font: 700 1.02rem Arial, Helvetica, sans-serif; color: var(--g); }
+.pp-split h3::after { content: ""; flex: 1; height: 2px; background: var(--g); opacity: .35; }
+.pp-split-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.pp-split-row > div { --c: #0b7479; padding: 10px 12px 11px 14px; border: 1px solid color-mix(in srgb, var(--c) 45%, #fff); border-left: 6px solid var(--c); border-radius: 10px; background: #fff; box-shadow: 0 2px 5px rgba(10,30,60,.12); font-family: Arial, Helvetica, sans-serif; }
+.pp-split-row > :nth-child(2) { --c: #a84300; } .pp-split-row > :nth-child(3) { --c: #0f4a9e; } .pp-split-row > :nth-child(4) { --c: #a01f24; } .pp-split-row > :nth-child(5) { --c: #44611f; }
+.pp-split-row b { display: block; font-size: 1.5rem; font-weight: 800; line-height: 1.1; color: var(--c); }
+.pp-split-row span { display: block; margin-top: 2px; font-size: .92rem; line-height: 1.25; color: #24333f; }
+@media (max-width: 1100px) { .pp-split-row { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .pp-split-row { grid-template-columns: 1fr; } }
 /* Fiji: how to answer the Indigenous question */
 .pp-why { margin-bottom: 14px; }
 .pp-why p { margin: 0 0 8px; color: #111; font-size: .92rem; max-width: none; }

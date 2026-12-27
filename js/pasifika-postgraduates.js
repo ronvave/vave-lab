@@ -52,6 +52,15 @@
   function showStats(rows) {
     var r = rows.find(function (x) { return x[0] === COUNTRY; });
     ['scholars', 'masters', 'phd', 'works', 'led'].forEach(function (k, i) { $('[data-k="' + k + '"]').textContent = r && r[i + 1] != null ? r[i + 1].toLocaleString() : '–'; });
+    // Fiji: the same five figures for iTaukei, then for Rotumans
+    var s = r && r[6], rows2 = document.querySelectorAll('[data-split]');
+    if (!s || !s[0] || !rows2.length) return;
+    ['i', 'r'].forEach(function (g, n) {
+      s[0].slice(n * 3, n * 3 + 3).concat(s[1] ? s[1].slice(n * 2, n * 2 + 2) : [null, null]).forEach(function (v, i) {
+        $('[data-k="' + g + '-' + ['scholars', 'masters', 'phd', 'works', 'led'][i] + '"]').textContent = v == null ? '–' : v.toLocaleString();
+      });
+    });
+    rows2.forEach(function (x) { x.hidden = false; });
   }
   function live(ok) { var p = $('#pp-live'); p.classList.toggle('is-stale', !ok); p.lastElementChild.textContent = ok ? 'Search is open' : 'Search is unavailable'; }
   call({ action: 'stats' }).then(function (r) {

@@ -181,7 +181,29 @@ def index_country(code, name, dump):
         rows.append(dict(id=sid, n=names, u=sorted(unis - {''}), y=sorted(years),
                          g=list(dict.fromkeys(gaps)), r=sid in counted))
     c = b.build_country(code, name, dump)
-    return dict(code=code, stat=[c['scholars'], c['masters'], c['phd']], people=rows)
+    out = dict(code=code, stat=[c['scholars'], c['masters'], c['phd']], people=rows)
+    if code == 'FJI':
+        out['split'] = fiji_split(roster, dump, out['stat'])
+    return out
+
+
+def fiji_split(roster, dump, stat):
+    """[[scholars, master's, PhDs] for iTaukei, the same for Rotuman]. Rotuman: father's province is Rotuma."""
+    group = {norm(r['Scholar ID']): int(norm(r.get('Province Paternal')) == 'Rotuma') for r in roster}
+    n, seen = [[0, 0, 0], [0, 0, 0]], set()
+    for g in group.values():
+        n[g][0] += 1
+    for d in b.table(dump, 'Graduate Degrees', 'Degree ID'):  # same rules as build_country
+        did, sid = norm(d.get('Degree ID')), norm(d.get('Scholar ID'))
+        if did in seen:
+            continue
+        seen.add(did)
+        col = {'M': 1, 'P': 2}.get(b.level(d))
+        if col and sid in group and b.completed(d) and fold(d.get('Verification Status')) != 'excluded':
+            n[group[sid]][col] += 1
+    if [x + y for x, y in zip(*n)] != stat:
+        raise SystemExit(f'FJI: iTaukei and Rotuman counts {n} do not add up to {stat}')
+    return n
 
 
 def b_deceased(r):
@@ -240,7 +262,7 @@ def main():
         out.append(c)
         gaps = Counter(x for p in c['people'] for x in p['g'])
         print(code, 'counted/masters/phd', c['stat'], 'searchable', len(c['people']),
-              'no gaps', sum(not p['g'] for p in c['people']), dict(gaps) if a.check else '')
+              'no gaps', sum(not p['g'] for p in c['people']), *(['iTaukei/Rotuman', c['split'], 'publications', c.get('pubs')] if 'split' in c else []), dict(gaps) if a.check else '')
     if a.send:
         send(dict(countries=out))
 

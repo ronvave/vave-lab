@@ -85,6 +85,21 @@ TRIM = r"""([prefix, lines]) => {
   return out;
 }"""
 
+SPLIT = r"""() => {
+  const st = window.__vavelabDbState;
+  if (!st || !st.master || !st.master.scholars || !st.snapshot) return null;
+  const rot = new Set(st.master.scholars.filter(s => (s['Province Paternal'] || '').trim() === 'Rotuma').map(s => s['Scholar ID']));
+  const n = [0, 0, 0, 0]; // iTaukei works, iTaukei led, Rotuman works, Rotuman led
+  for (const it of st.snapshot.items) {
+    if (it._masterAuthorship !== 'lead' && it._masterAuthorship !== 'coauth') continue;
+    const lead = it._itaukeiLeadScholarId, ids = [lead, ...(it._itaukeiCoauthorScholarIds || [])].filter(Boolean);
+    if (ids.some(i => rot.has(i))) n[2]++;
+    if (!ids.length || ids.some(i => !rot.has(i))) n[0]++;
+    if (it._masterAuthorship === 'lead') n[rot.has(lead) ? 3 : 1]++;
+  }
+  return n;
+}"""
+
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a):
@@ -120,11 +135,20 @@ def main():
         cards = page.evaluate(TRIM, [prefix, lines])
         # the dashboard's own publication totals, so both pages always show the same numbers
         tally = page.evaluate("['it-works','it-led'].map(k => parseInt((document.querySelector('[data-kpi=\"' + k + '\"]') || {textContent: ''}).textContent.replace(/\\D/g, ''), 10) || 0)")
+        # Fiji only: the same totals split into iTaukei and Rotuman (father's province is Rotuma).
+        # A work with authors from both groups counts in both rows and once in the total.
+        split = page.evaluate(SPLIT) if code == 'FJI' else None
         b.close()
     srv.shutdown()
     if len(cards) < few or sum('cdeg-panel' in c for c in cards.values()) < few_deg:
         raise SystemExit('Too few cards drawn; nothing saved')
     if tally[0] >= tally[1] > 0:
+        if split:
+            wi, li, wr, lr = split
+            if max(wi, wr) <= tally[0] <= wi + wr and li + lr == tally[1]:
+                tally += split
+            else:
+                print(code, 'iTaukei and Rotuman publications do not match the totals; left out', split)
         cards['_tally'] = tally
     print(code, 'publications, led', tally)
     out.write_text(json.dumps(cards, ensure_ascii=False))
