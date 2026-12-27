@@ -155,9 +155,10 @@ def geography(code, r):
     loc, parts = '', []
     if code == 'FJI':
         conf = FJI_CONF.get(fold(r.get('Paternal Confederacy')), '')
-        loc = conf
         v, p = tidy_place(r.get('Village Paternal')), ok(r.get('Province Paternal'))
-        parts = [v, f'{p} Province' if p else '']
+        loc = 'Rotuma' if p == 'Rotuma' else conf  # Rotuma is neither a province nor in a confederacy
+        d = ok(r.get('District Paternal')) if p == 'Rotuma' else ''
+        parts = [v, f'{d} District' if d else '', 'Rotuma' if p == 'Rotuma' else f'{p} Province' if p else '']
     elif code == 'TON':
         loc = TON_DIV.get(fold(r.get('Paternal Island Division')), '')
         parts = [tidy_place(r.get('Village/Town Paternal (Kolo)'))]

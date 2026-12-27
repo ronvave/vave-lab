@@ -194,3 +194,11 @@
 .pp-group[data-look="evidence"] { --h: #8a4b00; --art: url("../img/form-heads/evidence.webp"); }
 .pp-group[data-look="files"] { --h: #0f6650; --art: url("../img/form-heads/files.webp"); }
 .pp-group[data-look="you"] { --h: #b0431c; --art: url("../img/form-heads/you.webp"); }
+/* Fiji: father's and mother's rows, and a second Master's or PhD */
+@media (min-width: 1000px) { .pp-vanua .pp-row { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); } }
+.pp-deg { border-color: var(--h); }
+.pp-deg .pp-pos-top { background: var(--h); }
+.pp-group > .pp-pos-add[data-deg-add] { border-color: var(--h); background: var(--h); }
+.pp-group > .pp-pos-add[data-deg-add]:hover { background: color-mix(in srgb, var(--h) 80%, #000); }
+
+.pp-req { font-size: .8em; font-weight: 500; white-space: nowrap; }

@@ -61,7 +61,7 @@
   const DARK = ['#c93e50', '#0891b2', '#f7b500', '#2f9e5c', '#7c4dbd', '#c9701f', '#1f8fbf', '#8e3fae', '#15703c'];
   const g = i => [PAL[i], DARK[i]];
   const LOCAL = {
-    FJI: { src: 'iTaukei dashboard', field: 'Paternal Province → confederacy', fmt: v => `${v} Confederacy`, ink: '#111', map: { Burebasaga: ['#FF5A6E', '#c93e50'], Kubuna: ['#4ECDE6', '#0891b2'], Tovata: ['#FFD84A', '#f7b500'] } },
+    FJI: { src: 'iTaukei dashboard', field: 'Paternal Province → confederacy', fmt: v => v === 'Rotuma' ? 'Rotuman Scholar' : `${v} Confederacy`, ink: '#111', map: { Rotuma: ['#7E57C2', '#4a1f8f', '#fff'], Burebasaga: ['#FF5A6E', '#c93e50'], Kubuna: ['#4ECDE6', '#0891b2'], Tovata: ['#FFD84A', '#f7b500'] } },
     TON: { src: 'Tonga dashboard', field: 'Paternal island division', fmt: v => v, ink: '#111', map: { Tongatapu: ['#FF5A6E', '#c93e50'], "Vava'u": ['#4ECDE6', '#0891b2'], "Ha'apai": ['#FFD84A', '#f7b500'], "'Eua": ['#6FCF97', '#2f9e5c'], 'Ongo Niua': ['#B48CE6', '#7c4dbd'] } },
     SLB: { src: 'Solomon Islands dashboard', field: 'Paternal Province', fmt: v => `${v} Province`, ink: '#111', map: { Central: g(0), Choiseul: g(1), Guadalcanal: g(2), Isabel: g(3), 'Makira-Ulawa': g(4), Malaita: g(5), 'Rennell-Bellona': g(6), Temotu: g(7), Western: g(8) } },
     VUT: { src: 'Vanuatu dashboard', field: 'Paternal Province', fmt: v => v, ink: '#fff', map: { Torba: ['#496a9c', '#496a9c'], Sanma: ['#007d83', '#007d83'], Penama: ['#80703a', '#80703a'], Malampa: ['#a0543c', '#a0543c'], Shefa: ['#87639d', '#87639d'], Tafea: ['#486c49', '#486c49'] } }
@@ -99,7 +99,7 @@
   function localChip(s) {
     const L = LOCAL[s.c]; if (!L || !s.loc) return '';
     const col = L.map[s.loc]; if (!col) return '';
-    return `<span class="lchip" style="background:linear-gradient(135deg,${col[0]},${col[1]});color:${L.ink}" title="Same label as the ${esc(L.src)} (from ${esc(L.field)})">${esc(L.fmt(s.loc))}</span>`;
+    return `<span class="lchip" style="background:linear-gradient(135deg,${col[0]},${col[1]});color:${col[2] || L.ink}" title="Same label as the ${esc(L.src)} (from ${esc(L.field)})">${esc(L.fmt(s.loc))}</span>`;
   }
   const degLabel = s => (s.d || []).includes('P') ? ((s.d || []).includes('M') ? "Master's and PhD" : 'PhD') : ((s.d || []).includes('M') ? "Master's" : '');
   function hay(s) {
@@ -549,7 +549,7 @@
       sh.classList.add('is-copied'); sh.innerHTML = `${SHARE}<span>Copied</span>`; sh.setAttribute('aria-label', 'Link copied to clipboard');
       sh._copyT = setTimeout(() => { sh.classList.remove('is-copied'); sh.innerHTML = `${SHARE}<span>Share</span>`; sh.setAttribute('aria-label', "Copy a link to this scholar's card on the regional dashboard"); }, 1600);
     });
-    q('lkey').innerHTML = Object.entries(LOCAL).map(([c, L]) => `<div class="lk"><div class="lk-h"><img src="img/regional/flags/${c.toLowerCase()}.png" alt="">${esc(C[c] ? C[c].name : c)}<span>Same as the ${esc(L.src)}</span></div><div class="lk-f">Field: ${esc(L.field)}</div><div class="lk-c">${Object.entries(L.map).map(([k, [f, t]]) => `<span class="lchip" style="background:linear-gradient(135deg,${f},${t});color:${L.ink}">${esc(L.fmt(k))}</span>`).join('')}</div></div>`).join('');
+    q('lkey').innerHTML = Object.entries(LOCAL).map(([c, L]) => `<div class="lk"><div class="lk-h"><img src="img/regional/flags/${c.toLowerCase()}.png" alt="">${esc(C[c] ? C[c].name : c)}<span>Same as the ${esc(L.src)}</span></div><div class="lk-f">Field: ${esc(L.field)}</div><div class="lk-c">${Object.entries(L.map).map(([k, [f, t, i]]) => `<span class="lchip" style="background:linear-gradient(135deg,${f},${t});color:${i || L.ink}">${esc(L.fmt(k))}</span>`).join('')}</div></div>`).join('');
     q('lkey-none').textContent = `No local label shown: ${countries.filter(c => !LOCAL[c]).map(c => C[c].name).join(', ')}.`;
     addEventListener('hashchange', () => { const id = readHash(); if (id) { F.only = id; render(); focusTarget(); } });
   }

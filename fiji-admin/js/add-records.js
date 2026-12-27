@@ -228,7 +228,7 @@
     try {
       var r = await FT.call({ action: 'addOptions' }); if (r.status !== 'ok') throw new Error(r.reason || r.status); if (opts) return; opts = r;
       ['universities', 'countries', 'fields', 'journals'].forEach(function (k) { var d = el('datalist'); d.id = 'ar-dl-' + k; (r[k] || []).forEach(function (x) { d.appendChild(new Option('', typeof x === 'string' ? x : x.n)); }); $('ar-root').appendChild(d); });
-      document.querySelectorAll('[data-provinces]').forEach(function (s) { r.provinces.forEach(function (p) { s.add(new Option(p, p)); }); });
+      document.querySelectorAll('[data-provinces]').forEach(function (s) { (r.vanua || r.provinces).forEach(function (p) { s.add(new Option(p, p)); }); });
       var g = $('ar-provs'); function tick(t, p) { var l = el('label'), c = el('input'); c.type = 'checkbox'; c.value = t; if (p) c.dataset.p = '1'; else c.id = 'ar-national'; l.append(c, ' ' + t); g.appendChild(l); return c; }
       r.provinces.forEach(function (p) { tick(p, true); }); var nat = tick('Fiji — general/national study');
       nat.addEventListener('change', function () { g.querySelectorAll('[data-p]').forEach(function (c) { c.disabled = nat.checked; if (nat.checked) c.checked = false; }); });

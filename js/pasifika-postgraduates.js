@@ -206,14 +206,13 @@
   // First question about the scholar, worded for each country. Shown in Admin as part of the submission.
   var IDENTITY = { FJI: 'Indigeneity?', TON: 'Indigenous Tongan?', SLB: 'Indigenous Solomon Islander?', WSM: 'Indigenous Samoan?', VUT: 'ni-Vanuatu?', COK: 'Indigenous Cook Islander?', FSM: 'Indigenous to FSM?', ASM: 'Indigenous American Samoan?', PNG: 'Indigenous Papua New Guinean?', NZL: 'Māori?', HAW: 'Native Hawaiian?' };
   // Fiji answers from the scholar's parents; the other countries still use Yes, No, Unsure.
-  var ANSWERS = COUNTRY === 'FJI' ? ['iTaukei', 'Part iTaukei', 'Rotuman', 'Not iTaukei', 'Unsure'] : ['Yes', 'No', 'Unsure'];
+  var ANSWERS = COUNTRY === 'FJI' ? ['iTaukei', 'Part iTaukei', 'Rotuman', 'Unsure'] : ['Yes', 'No', 'Unsure'];
   // Shown above the question. Each reason follows that page's own introduction.
   var WHY = (function () {
-    if (COUNTRY === 'FJI') return '<div class="pp-why"><p>This database focuses on iTaukei, the Indigenous people of Fiji. In Fiji, village and clan (mataqali) membership normally follow the father, so please answer from the scholar’s parents:</p><ul>' +
+    if (COUNTRY === 'FJI') return '<div class="pp-why"><p>This database is for iTaukei, the Indigenous people of Fiji, and for Rotumans. In Fiji, village and clan (mataqali) membership normally follow the father, so please answer from the scholar’s parents:</p><ul>' +
       '<li><strong>iTaukei:</strong> the father is iTaukei, whether or not the mother is.</li>' +
       '<li><strong>Part iTaukei:</strong> the mother is iTaukei, but the father is not, or is not known.</li>' +
       '<li><strong>Rotuman:</strong> the father is Rotuman, whether or not the mother is.</li>' +
-      '<li><strong>Not iTaukei:</strong> neither parent is iTaukei, and the scholar is not Rotuman.</li>' +
       '<li><strong>Unsure:</strong> you do not know, or you know about only one parent and that parent is not iTaukei.</li></ul>' +
       '<p>Your answer helps us organise the database. It does not decide anyone’s identity, land rights or place in their vanua.</p></div>';
     var both = function (n) { return [n + ' and part-' + n + ' scholars', ' If the scholar is part-' + n + ', choose Yes.']; };
@@ -221,9 +220,29 @@
       FSM: ['scholars from the Federated States of Micronesia (Yap, Chuuk, Pohnpei and Kosrae)', ''], NZL: ['Māori scholars', ''], HAW: ['Native Hawaiian scholars', ''] }[COUNTRY];
     return '<strong>Why the first question is required:</strong> ' + 'this database is for ' + who[0] + ', so your answer helps us check who should be included.' + who[1] + ' If you do not know, choose Unsure.';
   })();
-  function identity() { return select('indigenous', IDENTITY[COUNTRY] + (COUNTRY === 'FJI' ? ' (Required)' : ' (required)'), ANSWERS).replace('<select', '<select required'); }
+  function identity() { return select('indigenous', IDENTITY[COUNTRY] + (COUNTRY === 'FJI' ? ' <span class="pp-req">(Required)</span>' : ' (required)'), ANSWERS).replace('<select', '<select required'); }
   function gender() { return select('gender', 'Gender', ['Male', 'Female', 'Other']); }
+  /* Fiji: the rows follow the Indigeneity answer. p0-p3 and m0-m3 are province, district, village and island;
+     a Rotuman side is kept as province Rotuma with its district. mother says which people a mother is from. */
+  var ROTUMA = ['Ituʻtiʻu', 'Ituʻmuta', 'Juju', 'Malhaʻa', 'Noaʻtau', 'Oinafa', 'Pepjei'];
+  function people(name) { return '<label>Indigeneity<input value="' + name + '" disabled></label>'; }
+  function places(s, who) {
+    if (who === 'Rotuman') return '<input type="hidden" data-f="' + s + '0" value="Rotuma">' + select(s + '1', 'District', ROTUMA, 'Choose a district') + input(s + '2', 'Village');
+    return who === 'iTaukei' ? input(s + '2', 'Village (koro)') + input(s + '1', 'District (tikina)') + input(s + '3', 'Island') + select(s + '0', 'Province', PROVINCES, 'Choose a province') : '';
+  }
+  function vanua() {
+    var box = $('[data-vanua]'), ask = $('[data-f="indigenous"]', $('#pp-form')).value, keep = {}, full = !!$('#f-given'), h = '';
+    if (!box) return;
+    box.querySelectorAll('[data-f]:not([type=hidden])').forEach(function (i) { keep[i.dataset.f] = i.value; });
+    // someone already in the database: Unsure still lets a visitor add the villages they know
+    var dad = ask === 'Part iTaukei' ? '' : !full && ask === 'Unsure' ? 'iTaukei' : ask === 'Unsure' ? '' : ask, mum = ask === 'Part iTaukei' ? 'iTaukei' : keep.mother || (dad === 'iTaukei' ? 'iTaukei' : '');
+    if (dad) h += group('Paternal info (father’s side)', 'Fill in what you know. Share only if you are comfortable doing so.', (dad === 'Rotuman' ? people('Rotuman') : '') + places('p', dad), 'pp-vanua', '', 'p');
+    if (dad || ask === 'Part iTaukei') h += group('Maternal info (mother’s side): optional', 'You can leave this row blank.', (ask === 'Part iTaukei' ? people('iTaukei') + '<input type="hidden" data-f="mother" value="iTaukei">' : select('mother', 'Indigeneity', ['iTaukei', 'Rotuman'])) + places('m', mum), 'pp-vanua', '', 'ma');
+    box.innerHTML = h || (full ? '' : group(SITE.topic, '', '<p class="pp-wide">Answer the Indigeneity question first. The boxes to fill in will then show here.</p>', '', '', 'p'));
+    Object.keys(keep).forEach(function (k) { var i = $('[data-f="' + k + '"]:not([type=hidden])', box); if (i && keep[k]) { i.value = keep[k]; if (i.selectedIndex === -1) i.value = ''; } });
+  }
   function origins(want) {
+    if (FJI) return '<div data-vanua data-sect="origins"></div>';
     return ['p', 'm'].map(function (s) {
       var f = ORIGINS.map(function (l, i) { return want && want.indexOf(s + i) < 0 ? '' : i ? input(s + i, l) : province(s + i, l); }).join('');
       return f && group(side(s), 'Voluntary. Share only if you are comfortable doing so.', f + '<label>Or choose<select data-origin="' + s + '"><option value="">I can share this</option><option>Unknown</option><option>Prefer not to disclose</option></select></label>', '', 'origins', s === 'p' ? 'p' : 'ma');
@@ -233,17 +252,29 @@
   function province(k, label) { return !PROVINCES ? input(k, label) : select(k, label, PROVINCES, 'Choose ' + (/^[aeiou]/.test(SITE.area) ? 'an ' : 'a ') + SITE.area).replace('</select>', '<option hidden>Unknown</option><option hidden>Prefer not to disclose</option></select>'); }
   var MODES = ['Coursework', 'Research (thesis)', 'Mixed coursework and research', 'Unknown'], STATES = ['Completed', 'In progress', 'Not completed', 'Unknown'];
   var LINK_HINT = 'A library or repository page for the thesis is fine. Please do not use a staff or student profile page.';
+  // Fiji: field of study, coursework evidence, and more than one Master's or PhD (kept as m_, m2_, m3_, m4_ and d_, d2_ ...).
+  var FJI = COUNTRY === 'FJI', MORE = 4, SETS = ['m', 'd'].reduce(function (a, t) { for (var n = 1; n <= (FJI ? MORE : 1); n++) a.push(t + (n > 1 ? n : '')); return a; }, []);
+  var GRADS = '<small>Example: <a href="https://www.usp.ac.fj/wp-content/uploads/sites/165/2023/09/USP-Graduation-Booklet-31-Aug-to-1-Sept-2023.pdf" target="_blank" rel="noopener noreferrer">USP Graduation list 2023</a></small>';
+  function study(k) { return FJI ? input(k + '_field', 'Major or field of study', { ph: 'e.g. International Affairs' }) : ''; }
   // done: a completed degree, added to or corrected on an existing record. Otherwise the scholar form, with a status.
   function degree(t, done) {
     var n = t === 'm' ? 'Master’s' : 'PhD or doctorate';
-    var h = (done ? '' : select(t + '_status', 'Status', STATES)) + input(t + '_degree', 'Degree name', { ph: t === 'm' ? 'e.g. Master of Arts' : 'e.g. PhD in Education' }) +
+    var h = group(done ? 'Completed ' + n + ': add or correct' : n, done ? 'Fill in only what is missing or wrong. If this scholar has more than one ' + n + ', give the degree name so we know which one you mean.' : '', degreeFields(t, done), '', done ? t : '', t);
+    return FJI ? h.replace(/<\/fieldset>$/, '<button type="button" class="pp-btn pp-btn--quiet pp-pos-add" data-deg-add="' + t + '">Add another ' + (t === 'm' ? 'Master’s' : 'PhD') + '</button></fieldset>') : h;
+  }
+  function degreeFields(t, done) {
+    var m = t[0] === 'm';
+    return (done ? '' : select(t + '_status', 'Status', STATES)) + input(t + '_degree', 'Degree name', { ph: m ? 'e.g. Master of Arts' : 'e.g. PhD in Education' }) + study(t) +
       input(t + '_uni', 'University') + land(t + '_country') + input(t + '_year', 'Year completed', { num: 1 }) + select(t + '_mode', 'Pathway (coursework or thesis)', MODES) +
+      (FJI && m ? '<label class="pp-wide" hidden>Institutional evidence<input data-f="' + t + '_proof" type="url" maxlength="500" autocomplete="off" placeholder="weblink to university list of graduates">' + GRADS + '</label>' : '') +
       input(t + '_title', 'Thesis title', { wide: 1 }) + '<label class="pp-wide"><span data-lab>Thesis link or DOI</span><input data-f="' + t + '_link" type="url" maxlength="500" autocomplete="off" placeholder="https://"><small>' + LINK_HINT + '</small></label>';
-    return group(done ? 'Completed ' + n + ': add or correct' : n, done ? 'Fill in only what is missing or wrong. If this scholar has more than one ' + n + ', give the degree name so we know which one you mean.' : '', h, '', done ? t : '', t);
+  }
+  function moreDegree(t, n, done) {
+    return '<div class="pp-pos pp-deg" data-deg="' + t + n + '"><div class="pp-pos-top"><span>' + (t === 'm' ? 'Master’s ' : 'PhD or doctorate ') + n + '</span><button type="button" data-deg-remove>Remove</button></div><div class="pp-row">' + degreeFields(t + n, done) + '</div></div>';
   }
   // A degree the scholar is studying for now, kept apart from the degrees already recorded.
   function progress() {
-    return group('Master’s or PhD in progress', 'For a scholar who is still studying. Leave this blank if it does not apply.', select('ip_level', 'Degree in progress', ['Master’s', 'PhD or doctorate']) + input('ip_degree', 'Degree name', { ph: 'e.g. PhD in Education' }) + input('ip_uni', 'University') + land('ip_country') + input('ip_year', 'Expected year of completion', { num: 1 }) + input('ip_title', 'Thesis title or research topic, if known', { wide: 1 }), '', 'ip');
+    return group('Master’s or PhD in progress', 'For a scholar who is still studying. Leave this blank if it does not apply.', select('ip_level', 'Degree in progress', ['Master’s', 'PhD or doctorate']) + input('ip_degree', 'Degree name', { ph: 'e.g. PhD in Education' }) + study('ip') + input('ip_uni', 'University') + land('ip_country') + input('ip_year', 'Expected year of completion', { num: 1 }) + input('ip_title', 'Thesis title or research topic, if known', { wide: 1 }), '', 'ip');
   }
   function work() {
     return group('Current work', '', input('work_place', 'Current institution or employer') + input('work_role', 'Position') +
@@ -268,6 +299,12 @@
   function posYears(p) { var now = $('[data-f$="_now"]', p), to = $('[data-f$="_to"]', p); to.parentNode.hidden = now.value === 'Present'; }
   $('#pp-form').addEventListener('click', function (e) {
     if (e.target.matches('[data-to-cv]')) { var c = $('[data-sect="files"]', this); c.scrollIntoView({ block: 'center', behavior: 'smooth' }); $('[data-file="cv"]', c).focus({ preventScroll: true }); }
+    if (e.target.matches('[data-deg-remove]')) { var set = e.target.closest('.pp-group'); e.target.closest('.pp-deg').remove(); $('[data-deg-add]', set).hidden = false; $('[data-deg-add]', set).focus(); }
+    if (e.target.matches('[data-deg-add]')) {
+      var t = e.target.dataset.degAdd, box = e.target.parentNode, i = 2; while ($('[data-deg="' + t + i + '"]', box)) i++;
+      e.target.insertAdjacentHTML('beforebegin', moreDegree(t, i, !$('#f-given'))); degrees(); $('input, select', $('[data-deg="' + t + i + '"]', box)).focus();
+      e.target.hidden = box.querySelectorAll('.pp-deg').length >= MORE - 1;
+    }
     if (e.target.matches('[data-pos-remove]')) { e.target.closest('.pp-pos').remove(); $('[data-pos-add]', this).hidden = false; }
     if (e.target.matches('[data-pos-add]')) {
       var all = this.querySelectorAll('.pp-pos'), n = 1; while ($('[data-pos="' + n + '"]', this)) n++;
@@ -281,7 +318,7 @@
     var f = $('#pp-form'), g = last.gaps, full = kind === 'new' || kind === 'possible', h = '';
     var intro = { 'new': ['Add this scholar', 'Fill in what you know and leave the rest blank. For someone still studying, choose In progress.'], possible: ['Send what you know', 'We will check whether this scholar is already recorded.'], progress: ['Add a Master’s or PhD in progress', 'Fill in what you know and leave the rest blank.'], files: ['Send your CV or photo', 'You can also tick anything below that you would like to type in yourself.'] }[kind] || ['Add or correct information', 'Tick what you would like to add or correct. Fill in what you know and leave the rest blank.'];
     h += '<h3 class="pp-form-title">' + intro[0] + '</h3><p class="pp-note" style="margin-top:0">' + intro[1] + '</p>';
-    if (full) h += group('The scholar', WHY, identity() + '<label>First and middle names<input id="f-given" maxlength="120" value="' + esc(last.given) + '"></label><label>Surname<input id="f-surname" maxlength="120" value="' + esc(last.surname) + '"></label>' + gender() + (PROVINCES ? select('p0', FIRST, PROVINCES, 'Not known') : input('p0', FIRST)), '', '', 'scholar') + degree('m') + degree('d') + work() + positions();
+    if (full) h += group('The scholar', WHY, identity() + '<label>' + (FJI ? 'First (and middle names if known) <span class="pp-req">(Required)</span>' : 'First and middle names') + '<input id="f-given"' + (FJI ? ' required' : '') + ' maxlength="120" value="' + esc(last.given) + '"></label><label>Surname' + (FJI ? ' <span class="pp-req">(Required)</span>' : '') + '<input id="f-surname"' + (FJI ? ' required' : '') + ' maxlength="120" value="' + esc(last.surname) + '"></label>' + (FJI ? gender().replace('Gender<select', 'Gender <span class="pp-req">(Required)</span><select required') : gender()) + (FJI ? '' : PROVINCES ? select('p0', FIRST, PROVINCES, 'Not known') : input('p0', FIRST)), '', '', 'scholar') + (FJI ? '<div data-vanua></div>' : '') + degree('m') + degree('d') + work() + positions();
     else {
       var gap = function (re) { return g.some(function (x) { return re.test(x); }); }, og = gap(/^[pm]\d$/);
       var on = kind === 'progress' ? { ip: 1 } : kind === 'files' ? {} : { m: gap(/^m_|^degree$/), d: gap(/^d_|^degree$/), origins: og, work: gap(/^(work|profile)$/), pos: 1, prof: gap(/^profile$/), other: !g.length };
@@ -297,6 +334,7 @@
     h += group('About you', 'All three are required. Your name and email are used only to follow up and are never published.', '<label>Your relationship to this postgraduate<select id="f-rel" required><option value="">Choose</option><option>' + RELATION.join('</option><option>') + '</option></select></label><label>Your name<input id="f-name" maxlength="160" autocomplete="name" required></label><label>Your email<input id="f-email" type="email" maxlength="200" autocomplete="email" required></label>', 'is-you', '', 'you');
     h += '<div class="pp-trap" aria-hidden="true"><label>Website<input id="f-web" tabindex="-1" autocomplete="off"></label></div><div class="pp-actions" style="margin-top:18px"><button type="submit" class="pp-btn">Send for review</button></div><p class="pp-err" id="f-err" role="alert" hidden></p>';
     f.innerHTML = h; f.dataset.kind = kind; f.hidden = false;
+    if (FJI) vanua();
     topics(); degrees();
   }
   function upload(k, label, note, accept) { return '<label class="pp-file">' + label + '<input type="file" data-file="' + k + '" accept="' + accept + '"><small>' + note + '</small></label>'; }
@@ -307,11 +345,12 @@
     var f = $('#pp-form'), q = function (k) { return $('[data-f="' + t + '_' + k + '"]', f); }, st = q('status'), l = q('link');
     if (!l) return null;
     var going = !!st && st.value === 'In progress', cw = q('mode').value === 'Coursework', need = q('mode').value === 'Research (thesis)' && (!st || st.value === 'Completed');
-    return { year: q('year'), title: q('title'), link: l, going: going, cw: cw, need: need };
+    return { year: q('year'), title: q('title'), link: l, proof: q('proof'), going: going, cw: cw, need: need };
   }
   function degrees() {
-    ['m', 'd'].forEach(function (t) {
+    SETS.forEach(function (t) {
       var x = thesis(t); if (!x) return;
+      if (x.proof) x.proof.parentNode.hidden = !x.cw || x.going;
       x.year.parentNode.firstChild.data = x.going ? 'Expected year of completion' : 'Year completed';
       x.title.parentNode.firstChild.data = x.going ? 'Thesis title or research topic, if known' : 'Thesis title';
       x.title.parentNode.hidden = x.cw; x.link.parentNode.hidden = x.going || x.cw; x.link.required = x.need;
@@ -329,9 +368,10 @@
   $('#pp-form').addEventListener('change', function (e) {
     fail($('#f-err'), '');
     if (e.target.dataset.topic) topics();
+    if (FJI && /^(indigenous|mother)$/.test(e.target.dataset.f)) { var at = e.target.dataset.f; vanua(); if (at === 'mother') $('[data-f="mother"]', this).focus(); }
     if (e.target.matches('[data-land]')) { var own = e.target.parentNode.nextElementSibling; own.hidden = e.target.value !== '+'; if (!own.hidden) $('input', own).focus(); }
     if (/^pos\d_now$/.test(e.target.dataset.f)) posYears(e.target.closest('.pp-pos'));
-    if (/^[md]_(mode|status)$/.test(e.target.dataset.f)) degrees();
+    if (/^[md]\d?_(mode|status)$/.test(e.target.dataset.f)) degrees();
     if (e.target.dataset.file) {
       var bad = fileFault(e.target), old = $('.pp-file-err', e.target.parentNode); if (old) old.remove();
       if (bad) { e.target.value = ''; e.target.insertAdjacentHTML('afterend', '<span class="pp-file-err" role="alert">' + bad + '</span>'); }
@@ -343,7 +383,7 @@
     e.preventDefault();
     var f = this, full = !!$('#f-given'), err = $('#f-err'), btn = $('button[type=submit]', f), fields = {};
     f.querySelectorAll('[data-f]').forEach(function (i) { if (i.value.trim() && i.value !== '+' && !i.closest('[hidden]')) fields[i.dataset.f] = i.value.trim(); });
-    if (!full) ['m', 'd'].forEach(function (t) { if (Object.keys(fields).some(function (k) { return k.indexOf(t + '_') === 0; })) fields[t + '_status'] = 'Completed'; });
+    if (!full) SETS.forEach(function (t) { if (Object.keys(fields).some(function (k) { return k.indexOf(t + '_') === 0; })) fields[t + '_status'] = 'Completed'; });
     var files = [].map.call(f.querySelectorAll('[data-file]'), function (i) { return i.files[0] && { kind: i.dataset.file, name: i.files[0].name, size: i.files[0].size, blob: i.files[0] }; }).filter(Boolean);
     if (last.extra.other && full) fields.alt_names = last.extra.other;
     if (last.extra.university && full) fields.evidence = [fields.evidence, 'University given in the search: ' + last.extra.university + (last.extra.year ? ', ' + last.extra.year : '')].filter(Boolean).join('\n');
@@ -351,6 +391,7 @@
     fail(err, '');
     if (full && (!body.given || !body.surname)) { fail(err, 'Enter the scholar’s first name and surname.'); $(body.given ? '#f-surname' : '#f-given').focus(); return; }
     if (!fields.indigenous) { fail(err, 'Answer the first question: ' + IDENTITY[COUNTRY] + ' Choose Unsure if you do not know.'); $('[data-f="indigenous"]', f).focus(); return; }
+    if (FJI && full && !fields.gender) { fail(err, 'Choose the scholar’s gender.'); $('[data-f="gender"]', f).focus(); return; }
     var bare = [].find.call(f.querySelectorAll('.pp-pos'), function (p) { var k = 'pos' + p.dataset.pos + '_'; return !p.closest('[hidden]') && Object.keys(fields).some(function (x) { return x.indexOf(k) === 0; }) && !fields[k + 'rank'] && !fields[k + 'lead'] && !fields[k + 'title']; });
     if (bare) { fail(err, 'Choose an academic rank or a leadership position for Position ' + bare.dataset.pos + ', or type the title.'); $('select', bare).focus(); return; }
     // On a scholar already recorded, Yes, iTaukei or Unsure alone tells us nothing new; the other answers do.
@@ -358,10 +399,11 @@
     var typed = [].find.call(f.querySelectorAll('[data-land]'), function (x) { return x.value === '+' && !x.closest('[hidden]') && !fields[x.dataset.f]; });
     if (typed) { fail(err, 'Type the name of the country, or choose one from the list.'); $('input', typed.closest('.pp-land')).focus(); return; }
     var LINK = /^(https?:\/\/\S+\.\S+|(doi\.org\/|doi:\s*)?10\.\d{4,}\/\S+)$/i;
-    for (var t of ['m', 'd']) {
+    for (var t of SETS) {
       var x = thesis(t), v = fields[t + '_link'];
+      if (x && x.proof && fields[t + '_proof'] && !LINK.test(fields[t + '_proof'])) { fail(err, 'The institutional evidence should be a web link that starts with https://'); x.proof.focus(); return; }
       if (!x || x.link.closest('[hidden]')) continue;
-      if (x.need && !v) { fail(err, 'Add the ' + (t === 'm' ? 'Master’s' : 'PhD') + ' thesis link. It is needed when the pathway is thesis research.'); x.link.focus(); return; }
+      if (x.need && !v) { fail(err, 'Add the ' + (t[0] === 'm' ? 'Master’s' : 'PhD') + ' thesis link. It is needed when the pathway is thesis research.'); x.link.focus(); return; }
       if (v && !LINK.test(v)) { fail(err, 'The thesis link should start with https:// or be a DOI.'); x.link.focus(); return; }
     }
     if (!body.relationship) { fail(err, 'Choose your relationship to this postgraduate.'); $('#f-rel').focus(); return; }

@@ -167,7 +167,7 @@
     var islandStem = i ? _normalizeIslandStem(i) : '';
     var vlgPart = v ? (v + ' vlg') : '';
     var islPart = islandStem ? (islandStem + ' Is') : '';
-    var provPart = p ? (p + ' Province') : '';
+    var provPart = p ? (p === 'Rotuma' ? p : p + ' Province') : '';   // Rotuma is not a province
 
     // 1. Village + Province (with or without a shown island).
     if (vlgPart && provPart) {
@@ -3565,7 +3565,7 @@
   state.worldMode          = state.worldMode          || 'study';
 
   // Province → confederacy lookup (14 Fijian provinces + Rotuma). Ra is in
-  // Kubuna; Rotuma is Tovata-adjacent but historically listed under Tovata
+  // Kubuna; Rotuma belongs to no confederacy and stands as its own group
   // in the dashboard's confederacy tallies.
   const PROVINCE_TO_CONFEDERACY = {
     'Kadavu':         'Burebasaga',
@@ -3582,7 +3582,7 @@
     'Cakaudrove':     'Tovata',
     'Lau':            'Tovata',
     'Macuata':        'Tovata',
-    'Rotuma':         'Tovata'
+    'Rotuma':         'Rotuma'
   };
 
   // Alias-aware scholar-name → profile lookup. worldPoints store scholar
@@ -4618,7 +4618,7 @@
   // row in the confederacy panel. Recomputed on wire so future data
   // updates flow through without rebuilding the dashboard.
   function computeConfederacyScholarCounts() {
-    const perConf = { Burebasaga: new Set(), Kubuna: new Set(), Tovata: new Set(), Unclassified: new Set() };
+    const perConf = { Burebasaga: new Set(), Kubuna: new Set(), Tovata: new Set(), Rotuma: new Set(), Unclassified: new Set() };
     const perProv = new Map(); // province -> Set of scholar names
     const grad = state.graduateStudies || { worldPoints: [] };
     (grad.worldPoints || []).forEach(p => {
@@ -4746,6 +4746,7 @@
       ['Burebasaga', 'Kubuna', 'Tovata'].forEach(cf => {
         rows.push({ key: cf, label: cf, count: confCounts[cf] || 0, hasChildren: true });
       });
+      if (confCounts.Rotuma) rows.push({ key: 'Rotuma', label: 'Rotuma', count: confCounts.Rotuma, hasChildren: false });
       const unc = confCounts['Unclassified'] || 0;
       if (unc > 0) rows.push({ key: 'Unclassified', label: 'Unclassified', count: unc, hasChildren: false });
       confList.innerHTML = rows.map(r => `
@@ -4779,8 +4780,8 @@
 
     function renderProvList(confKey) {
       if (!provList || !provTitle) return;
-      if (!confKey || confKey === 'Unclassified') {
-        provTitle.textContent = confKey === 'Unclassified' ? 'Unclassified' : 'Provinces';
+      if (!confKey || confKey === 'Unclassified' || confKey === 'Rotuma') {
+        provTitle.textContent = confKey || 'Provinces';
         provList.innerHTML = '';
         return;
       }
@@ -6101,7 +6102,7 @@
       if (info.village)  topParts.push(`${info.village} vlg`);
       if (info.district) topParts.push(`${info.district} District`);
       const botParts = [];
-      if (info.province) botParts.push(`${info.province} Province`);
+      if (info.province) botParts.push(info.province === 'Rotuma' ? 'Rotuma' : `${info.province} Province`);
       if (info.confederacy) botParts.push(`(${info.confederacy})`);
       // Trailing comma on topLine when bottomLine follows (mockup shows
       // "Matokana vlg, Ono-i-Lau District," then wraps to line 5).
@@ -7179,7 +7180,7 @@
     const names = new Set();
     (state.scholarProfilesByName || new Map()).forEach((profile, name) => {
       const p = effectivePaternalProvince(profile);
-      const c = p ? (provConf.get(p) || '') : '';
+      const c = p === 'Rotuma' ? 'Rotuma' : p ? (provConf.get(p) || '') : '';
 
       // Confederacy check
       if (conf === '__untagged__') {
@@ -7353,7 +7354,7 @@
         }
 
         enriched._prov = effectivePaternalProvince(enrichment);
-        enriched._conf = enriched._prov ? (provConf.get(enriched._prov) || '') : '';
+        enriched._conf = enriched._prov === 'Rotuma' ? 'Rotuma' : enriched._prov ? (provConf.get(enriched._prov) || '') : '';
         return enriched;
       })
       // Scholar-card leaderboard sort order (see docs/NAMES-DO-NOT-MERGE.md
@@ -7549,7 +7550,7 @@
   function renderScholarSummary(rows, unfilteredTotal) {
     const bar = document.querySelector('[data-scholar-summary]');
     if (!bar) return;
-    const counts = { Kubuna: 0, Tovata: 0, Burebasaga: 0, Unclassified: 0 };
+    const counts = { Kubuna: 0, Tovata: 0, Burebasaga: 0, Rotuma: 0, Unclassified: 0 };
     (rows || []).forEach(r => {
       const c = r._conf;
       if (c && counts[c] != null) counts[c] += 1;
@@ -7590,6 +7591,12 @@
         if (chip) chipsHost.appendChild(chip); // moves to end — keeps ranked order
       });
       const unclass = chipsHost.querySelector('[data-conf-chip="Unclassified"]');
+      const rotuman = chipsHost.querySelector('[data-conf-chip="Rotuma"]');
+      if (rotuman) {
+        rotuman.hidden = !counts.Rotuma;
+        rotuman.querySelector('[data-count-rotuma]').textContent = String(counts.Rotuma);
+        chipsHost.appendChild(rotuman); // after the ranked confederacies
+      }
       if (unclass) chipsHost.appendChild(unclass); // always last
     }
 
@@ -8016,6 +8023,7 @@
     // 'Unclassified' is anchored at the bottom — clicking it filters for
     // iTaukei scholars whose paternal province info isn't yet known.
     // It has no child provinces (no sub-tree).
+    tree.set('Rotuma', []);   // Rotuman scholars: their own group, not a confederacy
     tree.set('Unclassified', []);
     return tree;
   }
@@ -8740,6 +8748,7 @@
     Tovata:     { from: '#FFD84A', to: '#f7b500' }
   };
   const NEUTRAL_GRADIENT = { from: '#0e7490', to: '#062f35' };
+  const ROTUMAN_GRADIENT = { from: '#7E57C2', to: '#4a1f8f' };   // Rotuman scholars (father from Rotuma)
 
   // Type styling matches the Panel B/C stacked-histogram palette.
   const TYPE_STYLES = {
@@ -8959,8 +8968,9 @@
     const village = paternalGeography.village;
     const paternal = paternalGeography.province;
     const confederacy = provinceToConfederacy(paternal);
-    const gradient = (confederacy && CONF_GRADIENT[confederacy]) || NEUTRAL_GRADIENT;
-    const bannerLabel = confederacy ? `${confederacy} Confederacy` : 'iTaukei Scholar';
+    const rotuman = paternal === 'Rotuma';
+    const gradient = rotuman ? ROTUMAN_GRADIENT : (confederacy && CONF_GRADIENT[confederacy]) || NEUTRAL_GRADIENT;
+    const bannerLabel = rotuman ? 'Rotuman Scholar' : confederacy ? `${confederacy} Confederacy` : 'iTaukei Scholar';
     const institution = r.institution || '';
     const title = r.title || '';
     const lastUpdate = formatLastUpdate(r.lastUpdate);
@@ -8981,7 +8991,10 @@
     // the string in a placeholder chip when it's empty. See the formatter
     // definition near the top of this file.
     const island = paternalGeography.island;
-    const geoLine = formatScholarGeography(village, island, paternal);
+    const rotDistrict = rotuman && !/^(unclassified|unknown|n\/a)$/i.test((r.paternalDistrict || '').trim()) ? (r.paternalDistrict || '').trim() : '';
+    const geoLine = rotDistrict
+      ? [formatScholarGeography(village, '', ''), rotDistrict + ' District', 'Rotuma'].filter(Boolean).join(', ') + '.'
+      : formatScholarGeography(village, rotuman ? '' : island, paternal);
     const metaHtml = geoLine
       ? escapeHtml(geoLine)
       : '<span class="db-scholar-card__meta--empty">Village not yet added</span>';

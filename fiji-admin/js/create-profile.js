@@ -34,7 +34,7 @@
     var day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Pacific/Honolulu' }).format(new Date(r.created_at));
     var put = function (o, pre, k, v, how) { v = String(v == null ? '' : v).trim(); if (v) { o[k] = v; tags[pre + k] = how || 'form'; } };
     put(S, 's:', 'Given Names', r.given_names); put(S, 's:', 'Family Name', r.surname);
-    [['gender', 'Gender'], ['alt_names', 'Name Variants / Aliases'], ['p0', 'Province Paternal'], ['p1', 'District Paternal'], ['p2', 'Village Paternal'], ['m0', 'Province Maternal'], ['m1', 'District Maternal'], ['m2', 'Village Maternal'], ['work_place', 'Current Institution'], ['work_role', 'Current Title / Role'], ['profile', 'Current Profile URL'], ['orcid', 'ORCID / Researcher ID'], ['scholar', 'Google Scholar URL']].forEach(function (x) { put(S, 's:', x[1], x[0] === 'profile' || x[0] === 'scholar' ? direct(f[x[0]] || '') : f[x[0]]); });
+    [['gender', 'Gender'], ['alt_names', 'Name Variants / Aliases'], ['p0', 'Province Paternal'], ['p1', 'District Paternal'], ['p2', 'Village Paternal'], ['p3', 'Island Paternal'], ['m0', 'Province Maternal'], ['m1', 'District Maternal'], ['m2', 'Village Maternal'], ['m3', 'Island Maternal'], ['work_place', 'Current Institution'], ['work_role', 'Current Title / Role'], ['profile', 'Current Profile URL'], ['orcid', 'ORCID / Researcher ID'], ['scholar', 'Google Scholar URL']].forEach(function (x) { put(S, 's:', x[1], x[0] === 'profile' || x[0] === 'scholar' ? direct(f[x[0]] || '') : f[x[0]]); });
     if (S.Gender && ['Female', 'Male'].indexOf(S.Gender) < 0) { notes.push('Gender was given as “' + S.Gender + '”. Please choose it yourself if you know it.'); delete S.Gender; }
     put(S, 's:', 'Medical Doctor', 'FALSE', 'calc');
     put(S, 's:', 'Identity Evidence', (self ? 'Stated by the scholar' : 'Stated by the person who sent the details' + (r.relationship ? ' (' + r.relationship.toLowerCase() + ')' : '')) + ' on the Find postgraduates form, ' + day, 'calc');
@@ -42,7 +42,7 @@
     var ev = (String(f.evidence || '').match(/https?:\/\/[^\s,;]+/g) || []), clean = ev.map(direct); if (clean.join() !== ev.join()) notes.push('OK:The Google link was changed to the direct link.');
     if (f.evidence && !ev.length) notes.push('The evidence was sent as text, not a link: “' + f.evidence + '”.');
     var me = fold(r.given_names + ' ' + r.surname).split(' ');
-    [['m', "Master's"], ['d', 'PhD/Doctorate'], ['ip', /phd|doctor/i.test(f.ip_level || '') ? 'PhD/Doctorate' : "Master's"]].forEach(function (x) {
+    [['m', "Master's"], ['m2', "Master's"], ['m3', "Master's"], ['m4', "Master's"], ['d', 'PhD/Doctorate'], ['d2', 'PhD/Doctorate'], ['d3', 'PhD/Doctorate'], ['d4', 'PhD/Doctorate'], ['ip', /phd|doctor/i.test(f.ip_level || '') ? 'PhD/Doctorate' : "Master's"]].forEach(function (x) {
       var p = x[0], g = function (k) { return String(f[p + '_' + k] || '').trim(); }, word = x[1] === "Master's" ? 'Master’s' : 'PhD', name = g('degree'), w = fold(name).split(' ').filter(Boolean);
       if (!Object.keys(f).some(function (k) { return k.indexOf(p + '_') === 0; })) return;
       if (w.length > 1 && w.every(function (y) { return me.indexOf(y) >= 0; })) { notes.push('The ' + word + ' degree box contains the scholar’s own name' + (g('uni') || g('year') ? ', so the degree name was left out.' : ', so no ' + word + ' was added.')); name = ''; }
@@ -50,15 +50,18 @@
       if (!name && !g('uni') && !g('year') && !g('title') && !g('level')) return;
       if (g('status') === 'Not completed') { notes.push('The form says the ' + word + ' was not completed, so it was not added.'); return; }
       var i = degrees.length, D = { 'Degree Stage': x[1] }, pre = i + ':', yr = (g('year').match(/^(19|20)\d\d$/) || [''])[0], going = p === 'ip' || g('status') === 'In progress';
-      put(D, pre, 'Degree / Qualification', name); put(D, pre, 'O_Uni name', g('uni')); put(D, pre, 'Country', g('country'));
+      put(D, pre, 'Degree / Qualification', name); put(D, pre, 'Field / Discipline', g('field')); put(D, pre, 'Evidence URL 1', direct(g('proof'))); put(D, pre, 'O_Uni name', g('uni')); put(D, pre, 'Country', g('country'));
       if (going) { put(D, pre, 'Completion Status', 'In progress'); if (g('year')) notes.push('Expected year for the ' + word + ': ' + g('year') + '. The database keeps no year until the degree is completed.'); }
       else { put(D, pre, 'Year / Status', yr); if (g('status') !== 'Unknown') put(D, pre, 'Completion Status', yr ? 'Completed' : 'Completed / year unresolved', yr ? 'form' : 'calc'); }
       if (/^Coursework$/i.test(g('mode'))) put(D, pre, 'Study Mode', 'Coursework'); else if (/^Research/i.test(g('mode'))) put(D, pre, 'Study Mode', 'By thesis'); else if (g('mode')) notes.push('Pathway for the ' + word + ' was given as “' + g('mode') + '”.');
       put(D, pre, 'Thesis / Research Title', g('title')); put(D, pre, 'Thesis / Repository URL', direct(g('link'))); put(D, pre, 'Verification', 'Not yet verified', 'calc');
       degrees.push(D);
     });
-    if (degrees.length) clean.slice(0, 2).forEach(function (u, i) { degrees[0]['Evidence URL ' + (i + 1)] = u; tags['0:Evidence URL ' + (i + 1)] = u === ev[i] ? 'form' : 'calc'; });
-    if (clean.length > (degrees.length ? 2 : 0)) notes.push('More evidence links were sent: ' + clean.slice(degrees.length ? 2 : 0).join(' '));
+    // the general evidence links fill the first degree's free evidence boxes; a list of graduates sent with that degree stays first
+    var spare = []; clean.forEach(function (u, i) { var D = degrees[0], k = D && [1, 2].map(function (n) { return 'Evidence URL ' + n; }).find(function (n) { return !D[n] || D[n] === u; }); if (k) { D[k] = u; tags['0:' + k] = u === ev[i] ? 'form' : 'calc'; } else spare.push(u); });
+    if (spare.length) notes.push('More evidence links were sent: ' + spare.join(' '));
+    var main = degrees.length && degrees[degrees.length - 1]['Field / Discipline']; if (main) put(S, 's:', 'Primary Discipline / Field', main, 'calc');
+    if (f.indigenous === 'Part iTaukei') notes.push('Marked Part iTaukei: leave the father’s province blank. The card will say iTaukei Scholar, with no confederacy.');
     if (Object.keys(f).some(function (k) { return /^pos\d_/.test(k); })) notes.push('Positions were sent. They are not added here. Add them in the full profile after you approve.');
     if (f.correction) notes.push('Note from the sender: “' + f.correction + '”');
     if (f.file_photo) notes.push('A photo was sent. Download it from the full submission and add it in the full profile after you approve.');
@@ -69,17 +72,18 @@
   function get(k) { var c = k.indexOf(':'), p = k.slice(0, c), n = k.slice(c + 1); return p === 's' ? cur.d.fields[n] || '' : (cur.d.degrees[+p] || {})[n] || ''; }
   function put(k, v) { var c = k.indexOf(':'), p = k.slice(0, c), n = k.slice(c + 1), o = p === 's' ? cur.d.fields : cur.d.degrees[+p]; if (v) o[n] = v; else delete o[n]; }
   function box(pre, x) {
-    var k = pre + x[0], v = get(k), id = 'cp-' + k.replace(/[^A-Za-z0-9]+/g, '-'), t = x[2], h, list = t === 'province' ? (opts.provinces || []) : t === 'select' ? x[3] : null;
+    var k = pre + x[0], v = get(k), id = 'cp-' + k.replace(/[^A-Za-z0-9]+/g, '-'), t = x[2], h, list = t === 'province' ? (opts.vanua || opts.provinces || []) : t === 'select' ? x[3] : null;
     if (list) h = '<select id="' + id + '" data-k="' + esc(k) + '"><option value="">Choose</option>' + list.map(function (o) { var a = Array.isArray(o) ? o : [o, o]; return '<option value="' + esc(a[0]) + '"' + (a[0] === v ? ' selected' : '') + '>' + esc(a[1]) + '</option>'; }).join('') + '</select>';
     else h = '<input id="' + id + '" data-k="' + esc(k) + '" value="' + esc(v) + '" autocomplete="off"' + (t ? ' list="cp-dl-' + t + '"' : '') + '>';
     return '<div class="cp-f' + (x[4] ? ' cp-w' : '') + '" data-box="' + esc(k) + '"' + (x[5] ? ' data-need' : '') + '><label for="' + id + '">' + esc(x[1]) + '<i></i></label>' + h + '<p></p></div>';
   }
   var sec = function (t, c, pre, list, extra) { return '<section class="cp-sec" style="--h:' + c + '"><h4>' + t + (extra || '') + '</h4><div class="cp-g">' + list.map(function (x) { return box(pre, x); }).join('') + '</div></section>'; };
+  var kin = function (r) { var a = r.fields.indigenous; return a === 'Rotuman' ? 'Rotuman' : a === 'Part iTaukei' ? 'part iTaukei' : 'iTaukei'; };
   function draw() {
     var r = cur.r, d = cur.d;
-    ['Province Paternal', 'Province Maternal'].forEach(function (k) { var v = d.fields[k]; if (!v) return; var hit = (opts.provinces || []).find(function (p) { return fold(p) === fold(v); }); if (hit) d.fields[k] = hit; else { d.notes.push(k.replace(' ', ' (').toLowerCase().replace(/^p/, 'P') + '): “' + v + '” is not in the province list. Please choose it.'); delete d.fields[k]; } });
+    ['Province Paternal', 'Province Maternal'].forEach(function (k) { var v = d.fields[k]; if (!v) return; var hit = (opts.vanua || opts.provinces || []).find(function (p) { return fold(p) === fold(v); }); if (hit) d.fields[k] = hit; else { d.notes.push(k.replace(' ', ' (').toLowerCase().replace(/^p/, 'P') + '): “' + v + '” is not in the province list. Please choose it.'); delete d.fields[k]; } });
     cur.el.innerHTML = '<div class="cp-hd">Draft profile: ' + esc(r.given_names + ' ' + r.surname) + '<span>Draft only. Nothing is in the database yet.</span></div><div class="cp-two"><div>' +
-      WHO.map(function (s) { return sec(s[0], s[1], 's:', s[2]); }).join('') +
+      WHO.map(function (s) { return sec(s[0], s[1], 's:', s[2].map(function (x) { return x[0] === 'Identity Verification Status' ? [x[0], 'How do you know they are ' + kin(r) + '?'].concat(x.slice(2)) : x; })); }).join('') +
       d.degrees.map(function (g, i) { var m = g['Degree Stage'] === "Master's"; return sec(m ? 'Master’s degree' : 'PhD or doctorate', m ? '#016b7f' : '#6a1b9a', i + ':', DEG, '<button type="button" data-cp="cut" data-i="' + i + '">Remove</button>'); }).join('') +
       '<div class="cp-bar"><button type="button" class="cp-quiet" data-cp="add" data-stage="Master\'s">Add a Master’s</button><button type="button" class="cp-quiet" data-cp="add" data-stage="PhD/Doctorate">Add a PhD</button></div>' +
       sec(WORK[0], WORK[1], 's:', WORK[2]) + '</div><div class="cp-side"><div class="cp-card"><h4>How the card will look</h4><div data-face></div></div><div><h4>Checks</h4><ul data-checks aria-live="polite"></ul></div></div></div>' +
@@ -98,10 +102,10 @@
       b.classList.toggle('is-bad', miss || !!e); t.className = miss ? 'need' : d.tags[k] || ''; t.textContent = miss ? 'Needs you' : v ? { form: 'From the form', calc: 'Filled in for you', mine: 'Your edit' }[d.tags[k]] || '' : '';
       b.querySelector('p').textContent = e && v ? e : '';
     });
-    var S = d.fields, nm = [S['Given Names'], S['Family Name']].filter(Boolean).join(' '), ini = [S['Given Names'], S['Family Name']].map(function (w) { return (w || '')[0] || ''; }).join('').toUpperCase();
-    cur.el.querySelector('[data-face]').innerHTML = '<div class="cp-face"><div class="cp-av">' + esc(ini) + '</div><div><div class="cp-nm">' + esc(nm || 'No name yet') + '</div>' + [S['Current Title / Role'], S['Current Institution']].filter(Boolean).map(function (t) { return '<div>' + esc(t) + '</div>'; }).join('') +
+    var look, S = d.fields, nm = [S['Given Names'], S['Family Name']].filter(Boolean).join(' '), ini = [S['Given Names'], S['Family Name']].map(function (w) { return (w || '')[0] || ''; }).join('').toUpperCase();
+    cur.el.querySelector('[data-face]').innerHTML = '<div style="' + (look = S['Province Paternal'] === 'Rotuma' ? 'background:#5b2a9d' : !opts.confed || !opts.confed[S['Province Paternal']] ? 'background:#0e7490' : 'background:#f1ece2;color:#111') + ';' + (look.indexOf('color:#111') < 0 ? 'color:#fff;' : '') + 'padding:6px 12px;border-radius:8px;margin:0 0 12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;font-size:.9rem">' + (S['Province Paternal'] === 'Rotuma' ? 'Rotuman Scholar' : opts.confed && opts.confed[S['Province Paternal']] ? opts.confed[S['Province Paternal']] + ' Confederacy' : 'iTaukei Scholar') + '</div><div class="cp-face"><div class="cp-av">' + esc(ini) + '</div><div><div class="cp-nm">' + esc(nm || 'No name yet') + '</div>' + [S['Current Title / Role'], S['Current Institution']].filter(Boolean).map(function (t) { return '<div>' + esc(t) + '</div>'; }).join('') +
       d.degrees.map(function (g) { var m = g['Degree Stage'] === "Master's", y = g['Completion Status'] === 'In progress' ? 'in progress' : g['Completion Status'] === 'Completed' ? g['Year / Status'] || '' : ''; return '<div><span class="cp-pill' + (m ? ' is-m' : '') + '">' + (m ? 'Master’s ' : 'PhD ') + esc(y) + '</span></div><div>' + esc([g['O_Uni name'], g.Country].filter(Boolean).join(', ')) + '</div>'; }).join('') +
-      '<div>' + esc([S['Village Paternal'], S['Province Paternal']].filter(Boolean).join(', ')) + '</div></div></div>';
+      '<div>' + esc([S['Village Paternal'], S['Province Paternal'] === 'Rotuma' && S['District Paternal'], S['Province Paternal']].filter(Boolean).join(', ')) + '</div></div></div>';
     var li = [], add = function (c, h) { li.push('<li class="' + c + '">' + h + '</li>'); }, dups = (x && x.duplicates) || [];
     if (!x) add('', 'Checking'); else if (x.fail) add('stop', esc(x.fail));
     else {
@@ -202,9 +206,9 @@
       if (!waiting) return;
       if (r.contributor_email) { var l = document.createElement('label'); l.className = 'cp-tick'; l.style.margin = '0 0 10px'; l.innerHTML = '<input type="checkbox" data-thanks checked>Send a thank-you email when I save this as Added'; decide.before(l); l.dataset.cpMail = '1'; }
       if (r.scholar_id || !/^(new|possible)$/.test(r.kind)) return;
-      var bar = document.createElement('div'), ok = f.indigenous === 'iTaukei' || f.indigenous === 'Yes'; bar.className = 'cp-bar';
-      if (!ok) { bar.innerHTML = '<span><strong>Create profile is not available:</strong> this person is marked “' + esc(f.indigenous || 'not answered') + '”. Only iTaukei scholars are added to the Fiji database.</span>'; first.before(bar); return; }
-      var deg = [['m', 'Master’s'], ['d', 'PhD'], ['ip', 'In progress']].map(function (x) { var n = f[x[0] + '_degree']; return [fold(n) === fold(r.given_names + ' ' + r.surname) ? '' : n, f[x[0] + '_uni'], f[x[0] + '_year']].filter(Boolean).join(', '); }).filter(Boolean).join(' · ');
+      var bar = document.createElement('div'), ok = ['iTaukei', 'Yes', 'Part iTaukei', 'Rotuman'].indexOf(f.indigenous) >= 0; bar.className = 'cp-bar';
+      if (!ok) { bar.innerHTML = '<span><strong>Create profile is not available:</strong> this person is marked “' + esc(f.indigenous || 'not answered') + '”. Only iTaukei, part iTaukei and Rotuman scholars are added to the Fiji database.</span>'; first.before(bar); return; }
+      var deg = [['m'], ['m2'], ['m3'], ['m4'], ['d'], ['d2'], ['d3'], ['d4'], ['ip']].map(function (x) { var n = f[x[0] + '_degree']; return [fold(n) === fold(r.given_names + ' ' + r.surname) ? '' : n, f[x[0] + '_uni'], f[x[0] + '_year']].filter(Boolean).join(', '); }).filter(Boolean).join(' · ');
       var sum = document.createElement('p'); sum.className = 'meta'; sum.textContent = [f.indigenous === 'Yes' ? 'iTaukei' : f.indigenous, deg].filter(Boolean).join(' · ') + (r.draft_at ? ' · Draft saved ' + AdminTime.format(r.draft_at) : '');
       bar.innerHTML = '<button type="button" data-cp="open">' + (r.draft_at ? 'Continue draft' : 'Create profile') + '</button><button type="button" class="cp-quiet" data-cp="full" aria-expanded="false">Show full submission</button><button type="button" class="cp-no" data-cp="decline">Decline</button>';
       for (var n = first; n; n = n.nextElementSibling) { n.setAttribute('data-cp-more', ''); n.classList.add('cp-hide'); }
