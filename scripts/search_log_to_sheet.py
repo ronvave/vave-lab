@@ -29,9 +29,8 @@ def key(name):
 
 
 def label(given, surname, seen):
-    name = " ".join(f"{given} {surname}".split())
-    if name in (name.lower(), name.upper()):
-        name = re.sub(r"(^|[\s-])(\w)", lambda m: m[1] + m[2].upper(), name.lower())
+    tidy = lambda t: re.sub(r"(^|[\s-])(\w)", lambda m: m[1] + m[2].upper(), t.lower()) if t in (t.lower(), t.upper()) else t
+    name = " ".join(f"{tidy(given)} {tidy(surname)}".split())
     return seen.setdefault(key(name), name)
 
 
