@@ -67,7 +67,12 @@
     if (r.status !== 'ok' || !r.countries.length) return live(false);
     live(true); showStats(r.countries);
     var u = $('#pp-updated'); u.hidden = false;
-    u.textContent = 'Last updated ' + new Date(r.updated).toLocaleString(undefined, { day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+    var when = { day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit' };
+    if (COUNTRY !== 'FJI') { u.textContent = 'Last updated ' + new Date(r.updated).toLocaleString(undefined, when); return; }
+    // Fiji: the same moment in Hawaiʻi and in Fiji, whatever zone the visitor is in
+    u.innerHTML = [['Last updated ', 'Pacific/Honolulu', 'HST', 'haw', 'Hawaiʻi'], ['', 'Pacific/Fiji', 'FJT', 'fji', 'Fiji']].map(function (z) {
+      return '<span class="pp-when">' + z[0] + esc(new Date(r.updated).toLocaleString('en-US', Object.assign({ timeZone: z[1] }, when))) + ' ' + z[2] + ' <img src="img/regional/flags-rect/' + z[3] + '.webp" alt="' + z[4] + '" width="26" height="17"></span>';
+    }).join('');
   }).catch(function () { live(false); });
 
   function clear() { $('#pp-result').innerHTML = ''; closeForm(); fail($('#pp-search-err'), ''); }

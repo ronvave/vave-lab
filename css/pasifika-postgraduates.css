@@ -9,6 +9,9 @@
 .db-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: rgba(14,116,144,.08); border: 1px solid rgba(14,116,144,.22); color: var(--color-text); font-size: .82rem; white-space: nowrap; }
 .db-pill b { color: var(--color-primary); }
 .db-pill--muted { background: transparent; border-color: var(--color-border); color: var(--color-text-muted); }
+#pp-updated { flex-wrap: wrap; gap: 4px 18px; }
+.pp-when { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+@media (max-width: 480px) { .pp-when { font-size: .72rem; } #pp-updated { border-radius: 18px; } }
 .db-pill--status { background: rgba(22,163,74,.10); border-color: rgba(22,163,74,.35); color: var(--color-primary); font-weight: 600; }
 .db-pill__dot { width: 8px; height: 8px; border-radius: 50%; background: #16a34a; box-shadow: 0 0 0 3px rgba(22,163,74,.18); }
 .is-stale .db-pill__dot { background: #d97706; box-shadow: 0 0 0 3px rgba(217,119,6,.18); }
