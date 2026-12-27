@@ -8013,11 +8013,7 @@
     ['Burebasaga', 'Kubuna', 'Tovata'].sort().forEach(c => {
       tree.set(c, (CONFEDERACY_PROVINCES[c] || []).slice().sort((a, b) => a.localeCompare(b)));
     });
-    // 'Unclassified' is anchored at the bottom — clicking it filters for
-    // iTaukei scholars whose paternal province info isn't yet known.
-    // It has no child provinces (no sub-tree).
-    tree.set('Rotuma', []);   // Rotuman scholars: their own group, not a confederacy
-    tree.set('Unclassified', []);
+    tree.set('Rotuma', []);   // Rotuman scholars: their own group, not a confederacy (shown as **Rotuma)
     return tree;
   }
 
@@ -8127,7 +8123,7 @@
 
   function initTwoColumnCombo({
     root, input, panel, colParent, colChild, colChildHeader,
-    tree, parentLabelSingular, buildLabel, onSelect, isActive
+    tree, parentLabelSingular, buildLabel, onSelect, isActive, parentLabel
   }) {
     let hoveredParent = null;
     let filtered = null; // { parents: [], childrenByParent: Map }
@@ -8172,7 +8168,7 @@
         el.className = 'dsf-combo-item';
         el.dataset.value = name;
         const kids = (filtered ? (filtered.childrenByParent.get(name) || tree.get(name)) : tree.get(name)) || [];
-        el.innerHTML = `<span class="dsf-combo-item__label">${escapeHtml(name)}</span>
+        el.innerHTML = `<span class="dsf-combo-item__label">${escapeHtml(parentLabel ? parentLabel(name) : name)}</span>
                         <span class="dsf-combo-item__count">${kids.length ? `(${kids.length})` : ''}</span>
                         <span class="dsf-combo-caret">\u25B8</span>`;
         el.addEventListener('mouseenter', () => setHoveredParent(name));
@@ -8302,10 +8298,11 @@
         colParent: colP, colChild: colC, colChildHeader: colCH,
         tree, parentLabelSingular: 'Provinces',
         buildLabel: () => 'All confederacies',
+        parentLabel: c => c === 'Rotuma' ? '**Rotuma' : c,
         isActive: () => {
           const c = state.scholarConfFilter, p = state.scholarProvFilter;
           // Map the internal '__untagged__' sentinel back to the friendly label.
-          const cDisplay = c === '__untagged__' ? 'Unclassified' : c;
+          const cDisplay = c === '__untagged__' ? 'Unclassified' : c === 'Rotuma' ? '**Rotuma' : c;
           if (cDisplay && p) return { active: true, value: `${cDisplay} › ${p}` };
           if (cDisplay) return { active: true, value: cDisplay };
           if (p) return { active: true, value: p };
