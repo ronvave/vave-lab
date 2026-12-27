@@ -277,7 +277,7 @@
     return (done ? '' : select(t + '_status', 'Status', STATES)) + input(t + '_degree', 'Degree name', { ph: m ? 'e.g. Master of Arts' : 'e.g. PhD in Education' }) + study(t) +
       input(t + '_uni', 'University') + land(t + '_country') + input(t + '_year', 'Year completed', { num: 1 }) + select(t + '_mode', 'Pathway (coursework or thesis)', MODES) +
       (FJI && m ? '<label class="pp-wide" hidden>Institutional evidence<input data-f="' + t + '_proof" type="url" maxlength="500" autocomplete="off" placeholder="weblink to university list of graduates">' + GRADS + '</label>' : '') +
-      input(t + '_title', 'Thesis title', { wide: 1 }) + '<label class="pp-wide"><span data-lab>Thesis link or DOI</span><input data-f="' + t + '_link" type="url" maxlength="500" autocomplete="off" placeholder="https://"><small>' + LINK_HINT + '</small></label>';
+      input(t + '_title', 'Thesis title', { wide: 1 }) + '<label class="pp-wide"><span data-lab>Thesis link or DOI</span><input data-f="' + t + '_link" type="url" maxlength="500" autocomplete="off" placeholder="https://"><small>' + LINK_HINT + '</small></label><label class="pp-wide">Notes/Comments<textarea data-f="' + t + '_note" maxlength="3000"></textarea></label>';
   }
   function moreDegree(t, n, done) {
     return '<div class="pp-pos pp-deg" data-deg="' + t + n + '"><div class="pp-pos-top"><span>' + (t === 'm' ? 'Master’s ' : 'PhD or doctorate ') + n + '</span><button type="button" data-deg-remove>Remove</button></div><div class="pp-row">' + degreeFields(t + n, done) + '</div></div>';
@@ -338,7 +338,7 @@
         group('ORCID and Google Scholar', '', input('orcid', 'ORCID') + input('scholar', 'Google Scholar link', { ph: 'https://' }), '', 'prof') +
         group('Something else', '', '<label class="pp-wide">Details<textarea data-f="correction" maxlength="3000"></textarea></label>', '', 'other');
     }
-    h += group('Supporting evidence', 'For example a graduation announcement, university repository page or news story.', '<label class="pp-wide">Links or a short description<textarea data-f="evidence" maxlength="3000"></textarea></label>', '', '', 'evidence');
+    h += group('Notes/Comments/Feedback', 'For example a graduation announcement, university repository page or news story.', '<label class="pp-wide">Links or a short description<textarea data-f="evidence" maxlength="3000"></textarea></label>', '', '', 'evidence');
     h += group('CV and photo (optional)', 'If you are the scholar, sending your CV saves you filling in this form. The ' + SITE.name + ' team takes the details for your profile from it, then deletes it. It is not shared with anyone. Please send one only if you are comfortable, and please do not send another person’s CV without their permission.',
       upload('cv', 'CV', 'PDF or Word, up to 100 MB', '.pdf,.doc,.docx') + upload('photo', 'Preferred profile photo (headshot only)', 'JPG, PNG or WebP, up to 100 MB. This photo may be shown on the profile card.', '.jpg,.jpeg,.png,.webp'), '', 'files');
     h += group('About you', 'All three are required. Your name and email are used only to follow up and are never published.', '<label>Your relationship to this postgraduate<select id="f-rel" required><option value="">Choose</option><option>' + RELATION.join('</option><option>') + '</option></select></label><label>Your name<input id="f-name" maxlength="160" autocomplete="name" required></label><label>Your email<input id="f-email" type="email" maxlength="200" autocomplete="email" required></label>', 'is-you', '', 'you');

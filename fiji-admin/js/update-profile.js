@@ -68,6 +68,7 @@
     ['m', 'm2', 'm3', 'm4', 'd', 'd2', 'd3', 'd4', 'ip'].forEach(function (p) {
       var h = function (k) { return g(p + '_' + k); }, phd = p === 'ip' ? /phd|doctor/i.test(h('level')) : p[0] === 'd', stage = phd ? 'PhD/Doctorate' : "Master's", word = phd ? 'PhD' : 'Master’s', name = h('degree');
       if (!Object.keys(f).some(function (k) { return k.indexOf(p + '_') === 0; })) return;
+      if (h('note')) warn.push('a note was sent with the ' + word + (name ? ' (' + name + ')' : '') + ': “' + h('note') + '”. It is not saved to the record.');
       var nw = fold(name).split(' ').filter(Boolean); if (nw.length > 1 && nw.every(function (y) { return me.indexOf(y) >= 0; })) name = '';
       if (/\b(mbbs|mb\s?chb|bachelor of medicine)\b/i.test(name)) { if (S['Medical Doctor'] === 'TRUE') same.push('Medical doctor'); else line('who', { key: 'md', label: 'Medical doctor', now: 'No', sent: 'Yes (' + [name, h('uni'), h('year')].filter(Boolean).join(', ') + ')', changes: [set('Scholars', '', 'Medical Doctor', S['Medical Doctor'] || 'FALSE', 'TRUE')] }); return; }
       if (h('status') === 'Not completed') { warn.push('the form says the ' + word + ' was not completed. Check the record yourself.'); return; }
@@ -119,7 +120,7 @@
     plain('work', 'profile', 'Profile page', pu, 'Current Profile URL', { eq: sameUrl, why: home ? 'This is a home page, not the scholar’s own profile, so this is not ticked.' : '' });
     plain('work', 'orcid', 'ORCID', g('orcid'), 'ORCID / Researcher ID', { eq: function (a, b) { return a.replace(/[^\dx]/gi, '').slice(-16) === b.replace(/[^\dx]/gi, '').slice(-16); } }); plain('work', 'gs', 'Google Scholar page', direct(g('scholar')), 'Google Scholar URL', { eq: sameUrl });
     if (g('correction')) warn.push(who.toLowerCase() + ' wrote: “' + g('correction') + '”. This cannot be ticked. Make the change in the full profile if you agree.');
-    if (g('evidence') && !/^https?:\/\/\S+$/.test(g('evidence'))) warn.push('evidence was sent: “' + g('evidence') + '”');
+    if (g('evidence') && !/^https?:\/\/\S+$/.test(g('evidence'))) warn.push('notes, comments or feedback were sent: “' + g('evidence') + '”');
     var order = ['who', 'vanua']; secs.sort(function (a, b) { var i = function (s) { var n = order.indexOf(s.t); return n >= 0 ? n : s.t === 'work' ? 9 : /^Master/.test(s.t) ? 3 : 4; }; return i(a) - i(b); });
     return { secs: secs, same: same.filter(function (x, i, a) { return a.indexOf(x) === i; }), warn: warn };
   }
