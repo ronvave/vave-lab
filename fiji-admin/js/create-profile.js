@@ -9,7 +9,7 @@
   // [name in the database, label, type, choices, wide, needed]
   var vanua = function (s) { return [['Province ' + s, 'Province', 'province'], ['District ' + s, 'District (tikina)'], ['Village ' + s, 'Village'], ['Island ' + s, 'Island']]; };
   var WHO = [
-    ['The scholar', '#7a1f3d', [['Given Names', 'Given names', '', 0, 0, 1], ['Family Name', 'Family name', '', 0, 0, 1], ['Gender', 'Gender', 'select', ['Female', 'Male', 'Unknown / verify']], ['Name Variants / Aliases', 'Other names used'],
+    ['The scholar', '#7a1f3d', [['Title / Salutation', 'Title', 'select', ['Dr', 'Prof', 'Rev', 'Rev Dr', 'Mr', 'Mrs', 'Ms']], ['Given Names', 'Given names', '', 0, 0, 1], ['Family Name', 'Family name', '', 0, 0, 1], ['Gender', 'Gender', 'select', ['Female', 'Male', 'Unknown / verify']], ['Name Variants / Aliases', 'Other names used'],
       ['Identity Verification Status', 'How do you know they are iTaukei?', 'select', [['Owner-confirmed', 'I confirm it myself'], ['Stated in a source', 'A source says so']], 0, 1], ['Medical Doctor', 'Medical doctor?', 'select', YES],
       ['Identity Evidence', 'Evidence for identity', '', 0, 1], ['Source Basis', 'Where this record came from', '', 0, 1, 1]]],
     ['Father’s vanua', '#7a1f3d', vanua('Paternal')], ['Mother’s vanua', '#7a1f3d', vanua('Maternal')]];
@@ -35,8 +35,9 @@
     var day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Pacific/Honolulu' }).format(new Date(r.created_at));
     var put = function (o, pre, k, v, how) { v = String(v == null ? '' : v).trim(); if (v) { o[k] = v; tags[pre + k] = how || 'form'; } };
     put(S, 's:', 'Given Names', r.given_names); put(S, 's:', 'Family Name', r.surname);
-    [['gender', 'Gender'], ['alt_names', 'Name Variants / Aliases'], ['p0', 'Province Paternal'], ['p1', 'District Paternal'], ['p2', 'Village Paternal'], ['p3', 'Island Paternal'], ['m0', 'Province Maternal'], ['m1', 'District Maternal'], ['m2', 'Village Maternal'], ['m3', 'Island Maternal'], ['work_place', 'Current Institution'], ['work_role', 'Current Title / Role'], ['profile', 'Current Profile URL'], ['orcid', 'ORCID / Researcher ID'], ['scholar', 'Google Scholar URL']].forEach(function (x) { put(S, 's:', x[1], x[0] === 'profile' || x[0] === 'scholar' ? direct(f[x[0]] || '') : f[x[0]]); });
-    if (S.Gender && ['Female', 'Male'].indexOf(S.Gender) < 0) { notes.push('Gender was given as “' + S.Gender + '”. Please choose it yourself if you know it.'); delete S.Gender; }
+    [['salutation', 'Title / Salutation'], ['gender', 'Gender'], ['alt_names', 'Name Variants / Aliases'], ['p0', 'Province Paternal'], ['p1', 'District Paternal'], ['p2', 'Village Paternal'], ['p3', 'Island Paternal'], ['m0', 'Province Maternal'], ['m1', 'District Maternal'], ['m2', 'Village Maternal'], ['m3', 'Island Maternal'], ['work_place', 'Current Institution'], ['work_role', 'Current Title / Role'], ['profile', 'Current Profile URL'], ['orcid', 'ORCID / Researcher ID'], ['scholar', 'Google Scholar URL']].forEach(function (x) { put(S, 's:', x[1], x[0] === 'profile' || x[0] === 'scholar' ? direct(f[x[0]] || '') : f[x[0]]); });
+    if (S.Gender === 'Prefer not to say') { notes.push('Gender: they chose “Prefer not to say”, so it is saved as Unknown.'); S.Gender = 'Unknown / verify'; }
+    else if (S.Gender && ['Female', 'Male'].indexOf(S.Gender) < 0) { notes.push('Gender was given as “' + S.Gender + '”. Please choose it yourself if you know it.'); delete S.Gender; }
     put(S, 's:', 'Medical Doctor', 'FALSE', 'calc');
     put(S, 's:', 'Identity Evidence', (self ? 'Stated by the scholar' : 'Stated by the person who sent the details' + (r.relationship ? ' (' + r.relationship.toLowerCase() + ')' : '')) + ' on the Find postgraduates form, ' + day, 'calc');
     put(S, 's:', 'Source Basis', 'Find postgraduates form, ' + day, 'calc');

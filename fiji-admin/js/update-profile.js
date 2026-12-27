@@ -47,7 +47,8 @@
         if (said === 'Part iTaukei') k.warn += ' Approving this keeps the scholar on the dashboard, counted under no province.';
       }
     } else if (said) warn.push('the form’s answer to indigeneity was “' + said + '”. Nothing here changes the identity on the record.');
-    if (['Female', 'Male'].indexOf(g('gender')) >= 0) plain('who', 'gender', 'Gender', g('gender'), 'Gender'); else if (g('gender')) warn.push('gender was given as “' + g('gender') + '”. Please set it yourself in the full profile if you know it.');
+    plain('who', 'salutation', 'Title', g('salutation'), 'Title / Salutation');
+    if (['Female', 'Male'].indexOf(g('gender')) >= 0) plain('who', 'gender', 'Gender', g('gender'), 'Gender'); else if (g('gender') === 'Prefer not to say') warn.push('gender was answered “Prefer not to say”, so nothing changes there.'); else if (g('gender')) warn.push('gender was given as “' + g('gender') + '”. Please set it yourself in the full profile if you know it.');
     var alt = g('alt_names'), had = S['Name Variants / Aliases'] || '';
     if (alt) { if (had && had.split(/[;|]/).some(function (a) { return fold(a) === fold(alt); })) same.push('Other names'); else line('who', { key: 'alt', label: 'Other names', now: had || BLANK, sent: had ? 'Add ' + alt : alt, changes: [set('Scholars', '', 'Name Variants / Aliases', had, had ? had + '; ' + alt : alt)] }); }
     if (r.files && r.files.indexOf('photo') >= 0) line('who', { key: 'photo', label: 'Photo', now: D.hasPhoto ? 'Has a photo' : 'None', sent: 'Use the photo sent', photo: true, on: !D.hasPhoto, why: D.hasPhoto ? 'Your record already has a photo, so this is not ticked.' : '' });
