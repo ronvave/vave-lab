@@ -8013,7 +8013,11 @@
     ['Burebasaga', 'Kubuna', 'Tovata'].sort().forEach(c => {
       tree.set(c, (CONFEDERACY_PROVINCES[c] || []).slice().sort((a, b) => a.localeCompare(b)));
     });
+    // 'Unclassified' is anchored at the bottom — clicking it filters for
+    // iTaukei scholars whose paternal province info isn't yet known.
+    // It has no child provinces (no sub-tree).
     tree.set('Rotuma', []);   // Rotuman scholars: their own group, not a confederacy (shown as **Rotuma)
+    tree.set('Unclassified', []);
     return tree;
   }
 
