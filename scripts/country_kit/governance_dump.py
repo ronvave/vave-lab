@@ -21,6 +21,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from kitlib import KIT, load_country, norm, TONGA_DIVISIONS, TONGA_DISTRICT_TO_DIV  # noqa: E402
 from generate_country import rename  # noqa: E402
+sys.path.insert(1, str(Path(__file__).resolve().parents[1]))
+from university_locations import locate  # noqa: E402
 
 # Tonga header -> candidate governance headers (first match wins).
 ALIASES = {
@@ -485,7 +487,7 @@ def write_lookups_and_mobility(cfg, gov, dump, report):
                                            "city": d.get("City", ""), "region": d.get("Region", ""), "lat": None, "lon": None}
     for rec in list(by_name.values()) + list(by_id.values()):
         if rec["lat"] is None and rec.get("name"):
-            hit = pool.get(nk(rec["name"]))
+            hit = pool.get(nk(rec["name"])) or locate(rec["name"], rec.get("country"))
             if hit:
                 rec["lat"], rec["lon"] = hit
     missing = sorted({r["name"] for r in by_name.values() if r["lat"] is None and r.get("name")})

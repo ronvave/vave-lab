@@ -1,0 +1,1115 @@
+{
+ "about": "Map locations for universities that a country's own location list does not have. Public place data only, from Wikidata (CC0) and the existing country lists, 28 December 2026. Read by scripts/university_locations.py. A country's own list always wins. One point per university; multi-campus universities use the main campus or city.",
+ "locations": {
+  "Alliant International University": {
+   "country": "United States",
+   "lat": 32.8981,
+   "lng": -117.102,
+   "source": "Wikidata Q1066989"
+  },
+  "American Public University": {
+   "country": "United States",
+   "lat": 39.28778,
+   "lng": -77.86008,
+   "source": "Wikidata Q21980971"
+  },
+  "American University": {
+   "country": "United States",
+   "lat": 38.93706,
+   "lng": -77.08692,
+   "source": "Wikidata Q168000"
+  },
+  "Argosy University": {
+   "country": "United States",
+   "lat": 32.92914,
+   "lng": -96.82324,
+   "source": "Wikidata Q30293684"
+  },
+  "Auckland University of Technology": {
+   "country": "New Zealand",
+   "lat": -36.8485,
+   "lng": 174.7633,
+   "source": "Existing country list"
+  },
+  "Australian National University": {
+   "country": "Australia",
+   "lat": -35.2777,
+   "lng": 149.1185,
+   "source": "Existing country list"
+  },
+  "Benedictine College": {
+   "country": "United States",
+   "lat": 39.5739,
+   "lng": -95.1146,
+   "source": "Wikidata Q4887341"
+  },
+  "Boston College": {
+   "country": "United States",
+   "lat": 42.33508,
+   "lng": -71.17036,
+   "source": "Wikidata Q49118"
+  },
+  "Brandeis University": {
+   "country": "United States",
+   "lat": 42.36566,
+   "lng": -71.25974,
+   "source": "Wikidata Q49119"
+  },
+  "Brigham Young University": {
+   "country": "United States",
+   "lat": 40.2518,
+   "lng": -111.6493,
+   "source": "Existing country list"
+  },
+  "Brown University": {
+   "country": "United States",
+   "lat": 41.82611,
+   "lng": -71.40306,
+   "source": "Wikidata Q49114"
+  },
+  "California Graduate School of Theology": {
+   "country": "United States",
+   "lat": 33.9277,
+   "lng": -117.9599,
+   "source": "Wikidata Q5020518"
+  },
+  "California State University, Dominguez Hills": {
+   "country": "United States",
+   "lat": 33.86472,
+   "lng": -118.25611,
+   "source": "Wikidata Q1026909"
+  },
+  "California State University, Long Beach": {
+   "country": "United States",
+   "lat": 33.78219,
+   "lng": -118.122,
+   "source": "Wikidata Q1026926"
+  },
+  "California State University, Los Angeles": {
+   "country": "United States",
+   "lat": 34.06667,
+   "lng": -118.16778,
+   "source": "Wikidata Q1026932"
+  },
+  "Capella University": {
+   "country": "United States",
+   "lat": 44.97628,
+   "lng": -93.26858,
+   "source": "Wikidata Q572430"
+  },
+  "Capital University of Economics and Business": {
+   "country": "China",
+   "lat": 39.84126,
+   "lng": 116.31059,
+   "source": "Wikidata Q1589630"
+  },
+  "Carnegie Mellon University": {
+   "country": "United States",
+   "lat": 40.4425,
+   "lng": -79.94333,
+   "source": "Wikidata Q190080"
+  },
+  "Case Western Reserve University": {
+   "country": "United States",
+   "lat": 41.504,
+   "lng": -81.608,
+   "source": "Wikidata Q1047060"
+  },
+  "China University of Geosciences (Wuhan)": {
+   "country": "China",
+   "lat": 30.52337,
+   "lng": 114.39451,
+   "source": "Wikidata Q48880933"
+  },
+  "Claremont Lincoln University": {
+   "country": "United States",
+   "lat": 34.0944,
+   "lng": -117.7158,
+   "source": "Wikidata Q5126317"
+  },
+  "Colorado Technical University": {
+   "country": "United States",
+   "lat": 38.89386,
+   "lng": -104.83408,
+   "source": "Wikidata Q5148968"
+  },
+  "Columbia University": {
+   "country": "United States",
+   "lat": 40.8075,
+   "lng": -73.96194,
+   "source": "Wikidata Q49088"
+  },
+  "Concordia University Irvine": {
+   "country": "United States",
+   "lat": 33.6536,
+   "lng": -117.811,
+   "source": "Wikidata Q5158998"
+  },
+  "Covenant Theological Seminary": {
+   "country": "United States",
+   "lat": 38.6437,
+   "lng": -90.4521,
+   "source": "Wikidata Q4118781"
+  },
+  "Divine Word University": {
+   "country": "Papua New Guinea",
+   "lat": -5.2137,
+   "lng": 145.7896,
+   "source": "Checked by hand: Madang campus"
+  },
+  "Eastern Oregon University": {
+   "country": "United States",
+   "lat": 45.32,
+   "lng": -118.092,
+   "source": "Wikidata Q1278219"
+  },
+  "Ewha Womans University": {
+   "country": "South Korea",
+   "lat": 37.5625,
+   "lng": 126.945,
+   "source": "Wikidata Q41114"
+  },
+  "Feng Chia University": {
+   "country": "Taiwan",
+   "lat": 24.17944,
+   "lng": 120.65,
+   "source": "Wikidata Q696672"
+  },
+  "Framingham State University": {
+   "country": "United States",
+   "lat": 42.2977,
+   "lng": -71.4366,
+   "source": "Wikidata Q4982077"
+  },
+  "Fuller Theological Seminary": {
+   "country": "United States",
+   "lat": 34.14861,
+   "lng": -118.14,
+   "source": "Wikidata Q262617"
+  },
+  "George Peabody College": {
+   "country": "United States",
+   "lat": 36.14167,
+   "lng": -86.79861,
+   "source": "Wikidata Q7157226"
+  },
+  "George Washington University": {
+   "country": "United States",
+   "lat": 38.90083,
+   "lng": -77.05083,
+   "source": "Wikidata Q432637"
+  },
+  "Georgetown University": {
+   "country": "United States",
+   "lat": 38.90722,
+   "lng": -77.07278,
+   "source": "Wikidata Q333886"
+  },
+  "Goddard College": {
+   "country": "United States",
+   "lat": 44.2789,
+   "lng": -72.4394,
+   "source": "Wikidata Q5576249"
+  },
+  "Grantham University": {
+   "country": "United States",
+   "lat": 38.9536,
+   "lng": -94.7336,
+   "source": "Checked by hand: Lenexa, Kansas (city)"
+  },
+  "Griffith University": {
+   "country": "Australia",
+   "lat": -27.956,
+   "lng": 153.056,
+   "source": "Existing country list"
+  },
+  "Harvard University": {
+   "country": "United States",
+   "lat": 42.377,
+   "lng": -71.1167,
+   "source": "Existing country list"
+  },
+  "Hawaiʻi Pacific University": {
+   "country": "United States",
+   "lat": 21.311,
+   "lng": -157.859,
+   "source": "Wikidata Q1591615"
+  },
+  "Holy Names University": {
+   "country": "United States",
+   "lat": 37.802,
+   "lng": -122.187,
+   "source": "Wikidata Q5885852"
+  },
+  "Huazhong Agricultural University": {
+   "country": "China",
+   "lat": 30.476,
+   "lng": 114.353,
+   "source": "Wikidata Q3429270"
+  },
+  "Imperial College London": {
+   "country": "United Kingdom",
+   "lat": 51.49831,
+   "lng": -0.17688,
+   "source": "Wikidata Q189022"
+  },
+  "Indiana University Bloomington": {
+   "country": "United States",
+   "lat": 39.16722,
+   "lng": -86.52139,
+   "source": "Wikidata Q1079140"
+  },
+  "Iowa State University": {
+   "country": "United States",
+   "lat": 42.02619,
+   "lng": -93.64844,
+   "source": "Wikidata Q1136919"
+  },
+  "James Cook University": {
+   "country": "Australia",
+   "lat": -19.3289618,
+   "lng": 146.756645,
+   "source": "Existing country list"
+  },
+  "Jilin University": {
+   "country": "China",
+   "lat": 43.88,
+   "lng": 125.30111,
+   "source": "Wikidata Q1432030"
+  },
+  "Johns Hopkins University": {
+   "country": "United States",
+   "lat": 39.32889,
+   "lng": -76.62056,
+   "source": "Wikidata Q193727"
+  },
+  "Johnson & Wales University": {
+   "country": "United States",
+   "lat": 41.81995,
+   "lng": -71.41281,
+   "source": "Wikidata Q1798494"
+  },
+  "King’s College London": {
+   "country": "United Kingdom",
+   "lat": 51.51194,
+   "lng": -0.11611,
+   "source": "Wikidata Q245247"
+  },
+  "Kobe University": {
+   "country": "Japan",
+   "lat": 34.6901,
+   "lng": 135.1955,
+   "source": "Existing country list"
+  },
+  "Korea University": {
+   "country": "South Korea",
+   "lat": 37.58917,
+   "lng": 127.0325,
+   "source": "Wikidata Q39997"
+  },
+  "LUIS University (as reported)": {
+   "country": "Italy",
+   "lat": 41.9247,
+   "lng": 12.4933,
+   "source": "Checked by hand: LUISS, Viale Romania, Rome"
+  },
+  "La Trobe University": {
+   "country": "Australia",
+   "lat": -37.7213563,
+   "lng": 145.0488577,
+   "source": "Existing country list"
+  },
+  "Lancaster University": {
+   "country": "United Kingdom",
+   "lat": 54.0106611,
+   "lng": -2.7882389,
+   "source": "Existing country list"
+  },
+  "Lincoln University": {
+   "country": "New Zealand",
+   "lat": -43.644314,
+   "lng": 172.4653325,
+   "source": "Existing country list"
+  },
+  "Loma Linda University": {
+   "country": "United States",
+   "lat": 34.053,
+   "lng": -117.261,
+   "source": "Wikidata Q1057447"
+  },
+  "Loyola University Chicago": {
+   "country": "United States",
+   "lat": 41.89722,
+   "lng": -87.62389,
+   "source": "Wikidata Q1537759"
+  },
+  "Macquarie University": {
+   "country": "Australia",
+   "lat": -33.774197,
+   "lng": 151.1127138,
+   "source": "Existing country list"
+  },
+  "Massey University": {
+   "country": "New Zealand",
+   "lat": -40.3855,
+   "lng": 175.618,
+   "source": "Existing country list"
+  },
+  "Michigan State University": {
+   "country": "United States",
+   "lat": 42.70186,
+   "lng": -84.48216,
+   "source": "Wikidata Q270222"
+  },
+  "Ming Chuan University": {
+   "country": "Taiwan",
+   "lat": 25.0882,
+   "lng": 121.528,
+   "source": "Wikidata Q6864633"
+  },
+  "Monash University": {
+   "country": "Australia",
+   "lat": -37.7839745,
+   "lng": 144.9586743,
+   "source": "Existing country list"
+  },
+  "Mount Angel Seminary": {
+   "country": "United States",
+   "lat": 45.057,
+   "lng": -122.774,
+   "source": "Wikidata Q2820640"
+  },
+  "Multnomah Seminary": {
+   "country": "United States",
+   "lat": 45.5265,
+   "lng": -122.577,
+   "source": "Wikidata Q6935185"
+  },
+  "Murdoch University": {
+   "country": "Australia",
+   "lat": -32.0672,
+   "lng": 115.8367,
+   "source": "Existing country list"
+  },
+  "Nagoya University": {
+   "country": "Japan",
+   "lat": 35.1525,
+   "lng": 136.96861,
+   "source": "Wikidata Q1191132"
+  },
+  "Nanchang University": {
+   "country": "China",
+   "lat": 28.665,
+   "lng": 115.8,
+   "source": "Wikidata Q3497259"
+  },
+  "Nanyang Technological University": {
+   "country": "Singapore",
+   "lat": 1.34472,
+   "lng": 103.68139,
+   "source": "Wikidata Q721064"
+  },
+  "Nara Institute of Science and Technology": {
+   "country": "Japan",
+   "lat": 34.73222,
+   "lng": 135.7325,
+   "source": "Wikidata Q843253"
+  },
+  "National Chengchi University": {
+   "country": "Taiwan",
+   "lat": 24.98699,
+   "lng": 121.57522,
+   "source": "Wikidata Q712849"
+  },
+  "National Graduate Institute for Policy Studies": {
+   "country": "Japan",
+   "lat": 35.66389,
+   "lng": 139.72722,
+   "source": "Wikidata Q2983850"
+  },
+  "National Sun Yat-sen University": {
+   "country": "Taiwan",
+   "lat": 22.61667,
+   "lng": 120.26667,
+   "source": "Wikidata Q32751"
+  },
+  "National Taiwan University": {
+   "country": "Taiwan",
+   "lat": 25.01682,
+   "lng": 121.53846,
+   "source": "Wikidata Q32746"
+  },
+  "National University of Singapore": {
+   "country": "Singapore",
+   "lat": 1.29556,
+   "lng": 103.77667,
+   "source": "Wikidata Q738236"
+  },
+  "New York University": {
+   "country": "United States",
+   "lat": 40.73,
+   "lng": -73.995,
+   "source": "Wikidata Q49210"
+  },
+  "Northeast Normal University": {
+   "country": "China",
+   "lat": 43.86203,
+   "lng": 125.32693,
+   "source": "Wikidata Q4393424"
+  },
+  "OHSU-PSU School of Public Health": {
+   "country": "United States",
+   "lat": 45.5111,
+   "lng": -122.6834,
+   "source": "Checked by hand: Portland, Oregon"
+  },
+  "Ohio University": {
+   "country": "United States",
+   "lat": 39.3275,
+   "lng": -82.1,
+   "source": "Wikidata Q1075339"
+  },
+  "PNG University of Technology": {
+   "country": "Papua New Guinea",
+   "lat": -6.66704,
+   "lng": 146.99698,
+   "source": "Wikidata Q890684"
+  },
+  "Pacific Adventist University": {
+   "country": "Papua New Guinea",
+   "lat": -9.40575,
+   "lng": 147.27561,
+   "source": "Wikidata Q7122279"
+  },
+  "Pacific School of Religion": {
+   "country": "United States",
+   "lat": 37.8766,
+   "lng": -122.263,
+   "source": "Wikidata Q4458746"
+  },
+  "Papua New Guinea University of Technology": {
+   "country": "Papua New Guinea",
+   "lat": -6.6698434,
+   "lng": 146.9967775,
+   "source": "Existing country list"
+  },
+  "Pasifika Communities University": {
+   "country": "Fiji",
+   "lat": -18.1416,
+   "lng": 178.4419,
+   "source": "Existing country list"
+  },
+  "People's Public Security University of China": {
+   "country": "China",
+   "lat": 39.9036,
+   "lng": 116.263,
+   "source": "Checked by hand: Muxidi area, Beijing"
+  },
+  "Pepperdine University": {
+   "country": "United States",
+   "lat": 34.0385744,
+   "lng": -118.7070564,
+   "source": "Existing country list"
+  },
+  "Pittsburg State University": {
+   "country": "United States",
+   "lat": 37.3913,
+   "lng": -94.7036,
+   "source": "Wikidata Q2097334"
+  },
+  "Queensland University of Technology": {
+   "country": "Australia",
+   "lat": -27.477,
+   "lng": 153.0281,
+   "source": "Existing country list"
+  },
+  "RMIT University": {
+   "country": "Australia",
+   "lat": -37.8083,
+   "lng": 144.9633,
+   "source": "Existing country list"
+  },
+  "Rutgers University": {
+   "country": "United States",
+   "lat": 40.50167,
+   "lng": -74.44806,
+   "source": "Wikidata Q499451"
+  },
+  "San José State University": {
+   "country": "United States",
+   "lat": 37.33556,
+   "lng": -121.88111,
+   "source": "Wikidata Q498526"
+  },
+  "Sciences Po": {
+   "country": "France",
+   "lat": 48.85417,
+   "lng": 2.32861,
+   "source": "Wikidata Q859363"
+  },
+  "Seattle University": {
+   "country": "United States",
+   "lat": 47.61007,
+   "lng": -122.319,
+   "source": "Wikidata Q615873"
+  },
+  "Shandong University": {
+   "country": "China",
+   "lat": 36.67184,
+   "lng": 117.05398,
+   "source": "Wikidata Q604470"
+  },
+  "Sophia University": {
+   "country": "Japan",
+   "lat": 35.68395,
+   "lng": 139.7321744,
+   "source": "Existing country list"
+  },
+  "Southeast Missouri State University": {
+   "country": "United States",
+   "lat": 37.31513,
+   "lng": -89.52939,
+   "source": "Wikidata Q635118"
+  },
+  "Southern Illinois University": {
+   "country": "United States",
+   "lat": 37.70798,
+   "lng": -89.223,
+   "source": "Wikidata Q1472474"
+  },
+  "Southern Oregon University": {
+   "country": "United States",
+   "lat": 42.1857,
+   "lng": -122.694,
+   "source": "Wikidata Q1888661"
+  },
+  "St. Patrick’s Seminary & University": {
+   "country": "United States",
+   "lat": 37.4622,
+   "lng": -122.169,
+   "source": "Checked by hand: Menlo Park, California"
+  },
+  "Tarleton State University": {
+   "country": "United States",
+   "lat": 32.2139,
+   "lng": -98.2154,
+   "source": "Wikidata Q3551554"
+  },
+  "Te Herenga Waka—Victoria University of Wellington": {
+   "country": "New Zealand",
+   "lat": -41.28889,
+   "lng": 174.76833,
+   "source": "Wikidata Q1150437"
+  },
+  "Te Whare Wānanga o Awanuiārangi": {
+   "country": "New Zealand",
+   "lat": -37.9578302,
+   "lng": 176.9893855,
+   "source": "Existing country list"
+  },
+  "Texas A&M University": {
+   "country": "United States",
+   "lat": 30.61037,
+   "lng": -96.34406,
+   "source": "Wikidata Q49212"
+  },
+  "Truman State University": {
+   "country": "United States",
+   "lat": 40.1892,
+   "lng": -92.5824,
+   "source": "Wikidata Q7847734"
+  },
+  "U.S. Naval War College": {
+   "country": "United States",
+   "lat": 41.50667,
+   "lng": -71.32889,
+   "source": "Wikidata Q575662"
+  },
+  "UNSW Sydney": {
+   "country": "Australia",
+   "lat": -33.9173,
+   "lng": 151.2313,
+   "source": "Existing country list"
+  },
+  "Union Theological Seminary": {
+   "country": "United States",
+   "lat": 40.81139,
+   "lng": -73.96417,
+   "source": "Wikidata Q1196251"
+  },
+  "Unitec Institute of Technology": {
+   "country": "New Zealand",
+   "lat": -36.8778,
+   "lng": 174.7078,
+   "source": "Existing country list"
+  },
+  "United States International University": {
+   "country": "United States",
+   "lat": 32.8981,
+   "lng": -117.102,
+   "source": "Checked by hand: now Alliant, San Diego"
+  },
+  "Universitas Gadjah Mada": {
+   "country": "Indonesia",
+   "lat": -7.76949,
+   "lng": 110.37898,
+   "source": "Wikidata Q1145992"
+  },
+  "University of Arizona": {
+   "country": "United States",
+   "lat": 32.23194,
+   "lng": -110.9525,
+   "source": "Wikidata Q503419"
+  },
+  "University of Auckland": {
+   "country": "New Zealand",
+   "lat": -36.8523,
+   "lng": 174.7691,
+   "source": "Existing country list"
+  },
+  "University of Barcelona": {
+   "country": "Spain",
+   "lat": 41.38667,
+   "lng": 2.16389,
+   "source": "Wikidata Q219615"
+  },
+  "University of Basel": {
+   "country": "Switzerland",
+   "lat": 47.55852,
+   "lng": 7.58346,
+   "source": "Wikidata Q372608"
+  },
+  "University of Birmingham": {
+   "country": "United Kingdom",
+   "lat": 52.4862,
+   "lng": -1.8904,
+   "source": "Existing country list"
+  },
+  "University of Bristol": {
+   "country": "United Kingdom",
+   "lat": 51.45639,
+   "lng": -2.60444,
+   "source": "Wikidata Q459506"
+  },
+  "University of British Columbia": {
+   "country": "Canada",
+   "lat": 49.26114,
+   "lng": -123.24686,
+   "source": "Existing country list"
+  },
+  "University of California, Irvine": {
+   "country": "United States",
+   "lat": 33.64535,
+   "lng": -117.84264,
+   "source": "Wikidata Q868421"
+  },
+  "University of California, Los Angeles": {
+   "country": "United States",
+   "lat": 34.07222,
+   "lng": -118.44278,
+   "source": "Wikidata Q174710"
+  },
+  "University of Cambridge": {
+   "country": "United Kingdom",
+   "lat": 52.1955028,
+   "lng": 0.1302392,
+   "source": "Existing country list"
+  },
+  "University of Canberra": {
+   "country": "Australia",
+   "lat": -35.2809,
+   "lng": 149.13,
+   "source": "Existing country list"
+  },
+  "University of Canterbury": {
+   "country": "New Zealand",
+   "lat": -43.522,
+   "lng": 172.58,
+   "source": "Existing country list"
+  },
+  "University of Delaware": {
+   "country": "United States",
+   "lat": 39.67911,
+   "lng": -75.75217,
+   "source": "Wikidata Q1068072"
+  },
+  "University of Glasgow": {
+   "country": "United Kingdom",
+   "lat": 55.8716587,
+   "lng": -4.2883961,
+   "source": "Existing country list"
+  },
+  "University of Goroka": {
+   "country": "Papua New Guinea",
+   "lat": -6.05861,
+   "lng": 145.39141,
+   "source": "Wikidata Q890541"
+  },
+  "University of Hawai'i at Manoa - William S. Richardson School of Law": {
+   "country": "United States",
+   "lat": 21.297,
+   "lng": -157.817,
+   "source": "Wikidata Q2000129"
+  },
+  "University of Hawaiʻi": {
+   "country": "United States",
+   "lat": 21.297,
+   "lng": -157.817,
+   "source": "Wikidata Q217439"
+  },
+  "University of Hawaiʻi at Mānoa": {
+   "country": "United States",
+   "lat": 21.2969,
+   "lng": -157.8171,
+   "source": "Existing country list"
+  },
+  "University of Hawai‘i at Mānoa": {
+   "country": "United States",
+   "lat": 21.2969,
+   "lng": -157.8171,
+   "source": "Existing country list"
+  },
+  "University of Illinois Chicago": {
+   "country": "United States",
+   "lat": 41.87189,
+   "lng": -87.64925,
+   "source": "Wikidata Q955764"
+  },
+  "University of Iowa": {
+   "country": "United States",
+   "lat": 41.66167,
+   "lng": -91.53639,
+   "source": "Wikidata Q182973"
+  },
+  "University of La Verne": {
+   "country": "United States",
+   "lat": 34.10129,
+   "lng": -117.77095,
+   "source": "Wikidata Q8214783"
+  },
+  "University of London": {
+   "country": "United Kingdom",
+   "lat": 51.5074,
+   "lng": -0.1278,
+   "source": "Existing country list"
+  },
+  "University of Malta": {
+   "country": "Malta",
+   "lat": 35.902,
+   "lng": 14.483,
+   "source": "Existing country list"
+  },
+  "University of Maryland, College Park": {
+   "country": "United States",
+   "lat": 38.98806,
+   "lng": -76.9425,
+   "source": "Wikidata Q503415"
+  },
+  "University of Melbourne": {
+   "country": "Australia",
+   "lat": -37.8136,
+   "lng": 144.9631,
+   "source": "Existing country list"
+  },
+  "University of Minnesota": {
+   "country": "United States",
+   "lat": 44.9778,
+   "lng": -93.265,
+   "source": "Existing country list"
+  },
+  "University of Mississippi": {
+   "country": "United States",
+   "lat": 34.36528,
+   "lng": -89.535,
+   "source": "Wikidata Q1138384"
+  },
+  "University of Missouri–Columbia": {
+   "country": "United States",
+   "lat": 38.9453,
+   "lng": -92.3288,
+   "source": "Wikidata Q579968"
+  },
+  "University of Missouri–St. Louis": {
+   "country": "United States",
+   "lat": 38.7102,
+   "lng": -90.31105,
+   "source": "Wikidata Q625103"
+  },
+  "University of Nebraska Medical Center": {
+   "country": "United States",
+   "lat": 41.256,
+   "lng": -95.9758,
+   "source": "Wikidata Q7895888"
+  },
+  "University of New England": {
+   "country": "Australia",
+   "lat": -30.48908424,
+   "lng": 151.6424255,
+   "source": "Existing country list"
+  },
+  "University of New South Wales": {
+   "country": "Australia",
+   "lat": -33.9173,
+   "lng": 151.2313,
+   "source": "Existing country list"
+  },
+  "University of Newcastle": {
+   "country": "Australia",
+   "lat": -32.892,
+   "lng": 151.705,
+   "source": "Existing country list"
+  },
+  "University of Nottingham": {
+   "country": "United Kingdom",
+   "lat": 52.9391,
+   "lng": -1.1953,
+   "source": "Existing country list"
+  },
+  "University of Oklahoma": {
+   "country": "United States",
+   "lat": 35.20861,
+   "lng": -97.44583,
+   "source": "Wikidata Q640652"
+  },
+  "University of Otago": {
+   "country": "New Zealand",
+   "lat": -45.8788,
+   "lng": 170.5028,
+   "source": "Existing country list"
+  },
+  "University of Phoenix": {
+   "country": "United States",
+   "lat": 33.41225,
+   "lng": -111.97996,
+   "source": "Wikidata Q1889100"
+  },
+  "University of Pittsburgh": {
+   "country": "United States",
+   "lat": 40.44456,
+   "lng": -79.95327,
+   "source": "Wikidata Q235034"
+  },
+  "University of Portland": {
+   "country": "United States",
+   "lat": 45.5725,
+   "lng": -122.72722,
+   "source": "Wikidata Q513658"
+  },
+  "University of Portsmouth": {
+   "country": "United Kingdom",
+   "lat": 50.7953,
+   "lng": -1.0936,
+   "source": "Wikidata Q2744209"
+  },
+  "University of Queensland": {
+   "country": "Australia",
+   "lat": -27.4975,
+   "lng": 153.0137,
+   "source": "Existing country list"
+  },
+  "University of Science and Technology Beijing": {
+   "country": "China",
+   "lat": 39.99025,
+   "lng": 116.3571,
+   "source": "Wikidata Q1510516"
+  },
+  "University of Science and Technology of China": {
+   "country": "China",
+   "lat": 31.84167,
+   "lng": 117.25889,
+   "source": "Wikidata Q1074103"
+  },
+  "University of Sheffield": {
+   "country": "United Kingdom",
+   "lat": 53.38072,
+   "lng": -1.48881,
+   "source": "Wikidata Q823917"
+  },
+  "University of South Bohemia": {
+   "country": "Czech Republic",
+   "lat": 48.97868,
+   "lng": 14.44851,
+   "source": "Wikidata Q1428711"
+  },
+  "University of St Andrews": {
+   "country": "United Kingdom",
+   "lat": 56.34121,
+   "lng": -2.79301,
+   "source": "Wikidata Q216273"
+  },
+  "University of Stirling": {
+   "country": "United Kingdom",
+   "lat": 56.1455,
+   "lng": -3.9195,
+   "source": "Wikidata Q963530"
+  },
+  "University of Sussex": {
+   "country": "United Kingdom",
+   "lat": 50.867,
+   "lng": -0.087,
+   "source": "Existing country list"
+  },
+  "University of Sydney": {
+   "country": "Australia",
+   "lat": -33.8886,
+   "lng": 151.187,
+   "source": "Existing country list"
+  },
+  "University of Tennessee, Knoxville": {
+   "country": "United States",
+   "lat": 35.9517,
+   "lng": -83.93,
+   "source": "Wikidata Q1150105"
+  },
+  "University of Texas at El Paso": {
+   "country": "United States",
+   "lat": 31.77,
+   "lng": -106.505,
+   "source": "Wikidata Q2093110"
+  },
+  "University of Tokyo": {
+   "country": "Japan",
+   "lat": 35.71339,
+   "lng": 139.76232,
+   "source": "Wikidata Q7842"
+  },
+  "University of Tsukuba": {
+   "country": "Japan",
+   "lat": 36.1070526,
+   "lng": 140.1006602,
+   "source": "Existing country list"
+  },
+  "University of Utah": {
+   "country": "United States",
+   "lat": 40.765003,
+   "lng": -111.849981,
+   "source": "Existing country list"
+  },
+  "University of Vermont": {
+   "country": "United States",
+   "lat": 44.47778,
+   "lng": -73.19639,
+   "source": "Wikidata Q1048898"
+  },
+  "University of Victoria": {
+   "country": "Canada",
+   "lat": 48.46333,
+   "lng": -123.31167,
+   "source": "Wikidata Q1458113"
+  },
+  "University of Virginia": {
+   "country": "United States",
+   "lat": 38.03556,
+   "lng": -78.50333,
+   "source": "Wikidata Q213439"
+  },
+  "University of Waikato": {
+   "country": "New Zealand",
+   "lat": -37.788,
+   "lng": 175.317,
+   "source": "Existing country list"
+  },
+  "University of Washington": {
+   "country": "United States",
+   "lat": 47.6062,
+   "lng": -122.3321,
+   "source": "Existing country list"
+  },
+  "University of Western Australia": {
+   "country": "Australia",
+   "lat": -31.9505,
+   "lng": 115.8605,
+   "source": "Existing country list"
+  },
+  "University of Wollongong": {
+   "country": "Australia",
+   "lat": -34.4050554,
+   "lng": 150.8783465,
+   "source": "Existing country list"
+  },
+  "University of York": {
+   "country": "United Kingdom",
+   "lat": 53.94659,
+   "lng": -1.0525,
+   "source": "Wikidata Q967165"
+  },
+  "University of the District of Columbia": {
+   "country": "United States",
+   "lat": 38.94394,
+   "lng": -77.06533,
+   "source": "Wikidata Q3551751"
+  },
+  "University of the Pacific": {
+   "country": "United States",
+   "lat": 37.97722,
+   "lng": -121.31444,
+   "source": "Wikidata Q630226"
+  },
+  "University of the Ryukyus": {
+   "country": "Japan",
+   "lat": 26.2124,
+   "lng": 127.7699,
+   "source": "Existing country list"
+  },
+  "University of the South Pacific": {
+   "country": "Fiji",
+   "lat": -18.149,
+   "lng": 178.447,
+   "source": "Existing country list"
+  },
+  "Victoria University of Wellington": {
+   "country": "New Zealand",
+   "lat": -41.29,
+   "lng": 174.7681,
+   "source": "Existing country list"
+  },
+  "Virginia Polytechnic Institute and State University": {
+   "country": "United States",
+   "lat": 37.225,
+   "lng": -80.425,
+   "source": "Wikidata Q65379"
+  },
+  "Waseda University": {
+   "country": "Japan",
+   "lat": 35.7092,
+   "lng": 139.71933,
+   "source": "Wikidata Q274486"
+  },
+  "Wesley Theological Seminary": {
+   "country": "United States",
+   "lat": 38.9398,
+   "lng": -77.0901,
+   "source": "Wikidata Q7984013"
+  },
+  "Western Illinois University": {
+   "country": "United States",
+   "lat": 40.4704,
+   "lng": -90.6877,
+   "source": "Wikidata Q1474005"
+  },
+  "Williams College": {
+   "country": "United States",
+   "lat": 42.7125,
+   "lng": -73.205,
+   "source": "Wikidata Q49166"
+  },
+  "Yale University": {
+   "country": "United States",
+   "lat": 41.31111,
+   "lng": -72.92667,
+   "source": "Wikidata Q49112"
+  },
+  "Yamaguchi University": {
+   "country": "Japan",
+   "lat": 34.14726,
+   "lng": 131.4685,
+   "source": "Wikidata Q1073666"
+  },
+  "Zhejiang University": {
+   "country": "China",
+   "lat": 30.26361,
+   "lng": 120.12083,
+   "source": "Wikidata Q197543"
+  }
+ }
+}

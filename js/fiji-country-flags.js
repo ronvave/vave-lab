@@ -4,6 +4,7 @@
 (function () {
   'use strict';
   var ISO = {
+    'Cuba': 'cu', 'Czech Republic': 'cz', 'Czechia': 'cz', 'Türkiye': 'tr', 'United States Virgin Islands': 'vi',
     'Tonga': 'to', 'Fiji': 'fj', 'Samoa': 'ws', 'Western Samoa': 'ws', 'American Samoa': 'as',
     'New Zealand': 'nz', 'Aotearoa': 'nz', 'Australia': 'au',
     'United States': 'us', 'United States of America': 'us', 'USA': 'us', 'Hawaii': 'us', 'Hawai\u02bbi': 'us',

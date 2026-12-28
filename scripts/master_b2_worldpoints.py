@@ -78,6 +78,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from university_locations import locate
+
 
 # ---------------------------------------------------------------------------
 # Validation helpers — verbatim contract from the docx.
@@ -571,6 +573,9 @@ def build_worldpoints(
     for (country, cuni), bucket in buckets.items():
         iso, region = COUNTRY_META.get(country, ("", ""))
         coord = lookup_uni_coords(cuni, coords_map, country=country)
+        if not coord:
+            place = locate(cuni, country)
+            coord = {"lat": place[0], "lng": place[1]} if place else None
         point = {
             "country": country,
             "iso": iso,

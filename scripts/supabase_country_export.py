@@ -22,6 +22,8 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+from university_locations import locate
+
 HERE = Path(__file__).resolve().parent
 COUNTRIES = {"tonga": "Tonga", "solomon": "Solomon Islands", "vanuatu": "Vanuatu", "samoa": "Samoa", "hawaii": "Hawaiʻi",
              "fsm": "Federated States of Micronesia", "asm": "American Samoa", "png": "Papua New Guinea", "nz": "New Zealand"}
@@ -80,7 +82,7 @@ def tonga_lists(data, out):
                "last": person.get("Family Name", ""), "first": person.get("Given Names", "")}
         for k, side in (("m", "masters"), ("p", "phd")):
             d, uni = degrees.get(m[side + "_degree_id"], {}), m[side + "_university"] or ""
-            place = places.get(uni, ["", "", "", ""])
+            place = places.get(uni) or ["", "", *reversed(locate(uni, m[side + "_country"]) or ("", ""))]
             year = re.search(r"(?:19|20)\d\d", d.get("Year / Status", "") or d.get("Finish / Completion Year", ""))
             row |= {f"{k}_uni": uni, f"{k}_in": m[side + "_field"] or "", f"{k}_country": m[side + "_country"] or "", f"{k}_city": d.get("City", ""),
                     f"{k}_lon": place[2], f"{k}_lat": place[3], f"{k}_year": year[0] if year else ""}
