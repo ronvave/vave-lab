@@ -1,5 +1,6 @@
 /* Fiji Admin, Find postgraduate tab: a submission about a scholar who is already in the database.
-   Shows the record beside what was sent, one tick box per change. Nothing is saved until Approve is clicked. */
+   Shows the record beside what was sent, one tick box per line. Nothing is saved until Approve is clicked.
+   A line whose answer the record already has is ticked but keeps the record's own answer (mine), unless "Use what was sent instead" is clicked (use). */
 (function () {
   'use strict';
   var root = document.getElementById('pp-queue'); if (!root || (root.dataset.country || 'FJI') !== 'FJI') return;
@@ -13,8 +14,8 @@
   var T = { who: ['The scholar', '#7a1f3d'], vanua: ['Father’s and mother’s vanua', '#7a1f3d'], work: ['Current work and positions', '#5b1a8c'] };
 
   var css = document.createElement('style');
-  css.textContent = '.up-warn{border:2px solid #b45309;background:#fff7e6;border-radius:10px;padding:11px 15px;margin:0 0 16px}.up-warn p{margin:0}.up-warn p+p{margin-top:8px}.up-body{padding:18px 20px}.up-body table{width:100%;border-collapse:separate;border-spacing:0;margin:0 0 18px;border:1px solid var(--h);border-radius:0 0 10px 10px;table-layout:fixed}.up-body caption{background:var(--h);color:#fff;text-align:left;font-weight:700;font-size:1.02rem;padding:8px 14px;border-radius:10px 10px 0 0}.up-body th{text-align:left;font-size:.92rem;background:#eef4f5;color:#111;padding:7px 12px;text-transform:none;letter-spacing:0;border:0}.up-body td{padding:9px 12px;border:0;border-top:1px solid #d5e0e2;vertical-align:top;overflow-wrap:anywhere;color:#111;background:#fff}.up-body th:first-child,.up-body td:first-child{width:46px;text-align:center}.up-body th:nth-child(2){width:210px}.up-body td:nth-child(2){font-weight:600}.up-body th:nth-child(3){width:31%}#pp-queue .up-body input{width:20px;height:20px;padding:0;margin:1px 0 0;accent-color:#005f6b}.up-body tr.on .up-new{font-weight:700;color:#14532d}.up-why{display:block;color:#7a3e00;font-size:.92rem}.up-bad{display:block;color:#991b1b;font-weight:600;font-size:.92rem}.up-body img{display:block;width:96px;height:96px;border-radius:50%;margin-top:6px;object-fit:cover}.up-same{margin:0}#pp-queue .up-files td{width:auto;text-align:left}#pp-queue .up-files td:first-child{width:210px;font-weight:600}#pp-queue .up-files td+td{font-weight:400}.up-files .cp-bar{margin:0}.up-files tr:first-child td{border-top:0}.up-body tbody tr:last-child td:first-child{border-bottom-left-radius:9px}.up-body tbody tr:last-child td:last-child{border-bottom-right-radius:9px}' +
-    '@media(max-width:640px){.up-body thead{display:none}.up-body tr{display:grid;grid-template-columns:36px 1fr;border-top:1px solid #d5e0e2;padding:8px 0}.up-body td{border:0;padding:2px 10px}.up-body td:first-child{width:auto;grid-row:1/4}#pp-queue .up-files tr{display:block}#pp-queue .up-files td{display:block;width:auto}.up-body td:nth-child(3):before{content:"Now: ";font-weight:600}.up-body td:nth-child(4):before{content:"Sent: ";font-weight:600}}';
+  css.textContent = '.up-warn{border:2px solid #b45309;background:#fff7e6;border-radius:10px;padding:11px 15px;margin:0 0 16px}.up-warn p{margin:0}.up-warn p+p{margin-top:8px}.up-body{padding:18px 20px}.up-body table{width:100%;border-collapse:separate;border-spacing:0;margin:0 0 18px;border:1px solid var(--h);border-radius:0 0 10px 10px;table-layout:fixed}.up-body caption{background:var(--h);color:#fff;text-align:left;font-weight:700;font-size:1.02rem;padding:8px 14px;border-radius:10px 10px 0 0}.up-body th{text-align:left;font-size:.92rem;background:#eef4f5;color:#111;padding:7px 12px;text-transform:none;letter-spacing:0;border:0}.up-body td{padding:9px 12px;border:0;border-top:1px solid #d5e0e2;vertical-align:top;overflow-wrap:anywhere;color:#111;background:#fff}.up-body th:first-child,.up-body td:first-child{width:46px;text-align:center}.up-body th:nth-child(2){width:15%}.up-body td:nth-child(2){font-weight:600}.up-body th:nth-child(3){width:25%}.up-body th:nth-child(5){width:24%}.up-pill{display:inline-block;border-radius:99px;padding:3px 12px;font-weight:700;font-size:.92rem;color:#fff}.up-pill.is-keep{background:#17365d}.up-pill.is-add{background:#1d6b3a}.up-pill.is-swap{background:#9a3b00}.up-pill.is-off{background:#555}#pp-queue .up-link{display:block;margin:5px 0 0;padding:2px 0;border:0;border-radius:3px;background:none;color:#005f6b;text-decoration:underline;font-size:.92rem;font-weight:600;text-align:left;cursor:pointer}.up-own{display:block;width:max-content;max-width:100%;margin-top:7px;padding:8px 14px;border:1px solid #005f6b;border-radius:8px;color:#005f6b;background:#fff;font-weight:600;cursor:pointer}#pp-queue .up-body .up-own input{position:absolute;width:1px;height:1px;opacity:0}.up-own:focus-within{outline:3px solid #17365d;outline-offset:2px}#pp-queue .up-body input{width:20px;height:20px;padding:0;margin:1px 0 0;accent-color:#005f6b}.up-body tr.on .up-new{font-weight:700;color:#14532d}.up-why{display:block;color:#7a3e00;font-size:.92rem}.up-bad{display:block;color:#991b1b;font-weight:600;font-size:.92rem}.up-body img{display:block;width:96px;height:96px;border-radius:50%;margin-top:6px;object-fit:cover}.up-same{margin:0}#pp-queue .up-files td{width:auto;text-align:left}#pp-queue .up-files td:first-child{width:210px;font-weight:600}#pp-queue .up-files td+td{font-weight:400}.up-files .cp-bar{margin:0}.up-files tr:first-child td{border-top:0}.up-body tbody tr:last-child td:first-child{border-bottom-left-radius:9px}.up-body tbody tr:last-child td:last-child{border-bottom-right-radius:9px}' +
+    '@media(max-width:640px){.up-body thead{display:none}.up-body tr{display:grid;grid-template-columns:36px 1fr;border-top:1px solid #d5e0e2;padding:8px 0}.up-body td{border:0;padding:2px 10px}.up-body td:first-child{width:auto;grid-row:1/5}#pp-queue .up-files tr{display:block}#pp-queue .up-files td{display:block;width:auto}.up-body td:nth-child(3):before{content:"Now: ";font-weight:600}.up-body td:nth-child(4):before{content:"Sent: ";font-weight:600}.up-body td:nth-child(5):before{content:"On approval: ";font-weight:600}.up-body td:last-child{padding-bottom:6px}}';
   document.head.appendChild(css);
 
   // ---- compare the record with the form's answers ----
@@ -24,14 +25,14 @@
     var g = function (k) { return String(f[k] || '').trim(); };
     var sec = function (t) { var s = secs.find(function (x) { return x.t === t; }); if (!s) secs.push(s = { t: t, rows: [] }); return s.rows; };
     // one line: x = { key, label, now, sent, changes, on, why }
-    var line = function (t, x) { x.on = x.on !== false; sec(t).push(x); return x; };
+    var line = function (t, x) { x.on = x.mine || x.on !== false; x.use = false; sec(t).push(x); return x; };
     var set = function (ws, id, field, old, v) { return { worksheet: ws, recordId: id, field: field, oldValue: old || '', newValue: v }; };
     function plain(t, key, label, v, field, o) {
       o = o || {}; if (!v) return; var rec = o.rec || S, ws = o.ws || 'Scholars', old = rec[field] || '', eq = o.eq || function (a, b) { return bare(a) === bare(b); };
       if (!blank(old) && eq(old, v)) { same.push(label); return; }
       var x = { key: key, label: label, now: blank(old) ? (old && old !== 'Unknown / verify' ? old : old ? 'Unknown' : BLANK) : old, sent: o.show || v, changes: [set(ws, o.id, field, old, v)].concat(o.more || []) };
-      if (o.why) { x.on = false; x.why = o.why; }
-      else if (!blank(old)) { x.on = false; x.why = within(v, old) ? 'Your record is more exact, so this is not ticked.' : 'Your record already has an answer, so this is not ticked. Tick it to use what was sent.'; }
+      if (o.why) { x.on = false; x.why = o.why; x.fixed = o.fixed; }
+      if (!blank(old)) x.mine = true;
       return line(t, x);
     }
     // who they are
@@ -67,16 +68,16 @@
     }
     var alt = g('alt_names'), had = S['Name Variants / Aliases'] || '';
     if (alt) { if (had && had.split(/[;|]/).some(function (a) { return fold(a) === fold(alt); })) same.push('Other names'); else line('who', { key: 'alt', label: 'Other names', now: had || BLANK, sent: had ? 'Add ' + alt : alt, changes: [set('Scholars', '', 'Name Variants / Aliases', had, had ? had + '; ' + alt : alt)] }); }
-    if (r.files && r.files.indexOf('photo') >= 0) line('who', { key: 'photo', label: 'Photo', now: D.hasPhoto ? 'Has a photo' : 'None', sent: 'Use the photo sent (shown at the top)', photo: true, on: !D.hasPhoto, why: D.hasPhoto ? 'Your record already has a photo, so this is not ticked.' : '' });
+    if (r.files && r.files.indexOf('photo') >= 0) line('who', { key: 'photo', label: 'Photo', now: D.hasPhoto ? 'Has a photo' : 'None', sent: 'Photo sent', photo: true, mine: D.hasPhoto });
     // vanua
     [['p', 'Father’s ', 'Paternal'], ['m', 'Mother’s ', 'Maternal']].forEach(function (s) {
       ['Province', 'District', 'Village', 'Island'].forEach(function (n, i) {
-        var v = s[0] === 'p' && !i ? father : g(s[0] + i), key = s[0] + i, label = s[1] + n.toLowerCase(), why = ''; if (!v) return;
-        if (!i) { var hit = D.provinces.find(function (p) { return fold(p) === fold(v); }); if (hit) v = hit; else why = 'This is not in the province list. Choose it in the full profile.'; }
+        var v = s[0] === 'p' && !i ? father : g(s[0] + i), key = s[0] + i, label = s[1] + n.toLowerCase(), why = '', bad = ''; if (!v) return;
+        if (!i) { var hit = D.provinces.find(function (p) { return fold(p) === fold(v); }); if (hit) v = hit; else why = bad = 'This is not in the province list. Choose it in the full profile.'; }
         if (said === 'Part iTaukei' && key === 'p0') why = 'A part iTaukei scholar has no father’s province.';
-        var x = plain('vanua', key, label, v, n + ' ' + s[2], { why: why });
+        var x = plain('vanua', key, label, v, n + ' ' + s[2], { why: why, fixed: !!bad });
         var kin = secs.length && secs[0].rows.find(function (y) { return y.key === 'kin'; });
-        if (x && s[0] === 'p' && kin && said !== 'Part iTaukei' && (x.on || (!i && !why))) { x.withKin = true; if (!kin.on) { x.on = false; x.why = 'This goes with Identity, so tick both or neither.'; } else x.on = true; }
+        if (x && s[0] === 'p' && kin && said !== 'Part iTaukei' && ((x.on && !x.mine) || (!i && !why))) { x.withKin = true; if (kin.on) { x.on = true; x.use = !!x.mine; } else if (!x.mine) { x.on = false; x.why = 'This goes with Identity, so tick both or neither.'; } }
       });
     });
     // degrees
@@ -99,7 +100,7 @@
         taken[d['Degree ID']] = 1; var o = { rec: d, ws: 'Graduate Degrees', id: d['Degree ID'] }, w = function (x) { return Object.assign({}, o, x); }, was = same.length;
         plain(t, p + 'n', 'Degree', name, 'Degree / Qualification', o); plain(t, p + 'u', 'University', h('uni'), 'O_Uni name', w({ eq: function (a, b) { return bare(a) === bare(b) || bare(d['C_Uni name']) === bare(b); } }));
         plain(t, p + 'c', 'Country', h('country'), 'Country', w({ eq: function (a, b) { return bare(a) === bare(b) || bare(a).indexOf('new zealand') >= 0 && bare(b).indexOf('new zealand') >= 0; } }));
-        if (yr && !going) { var y0 = d['Year / Status']; if (y0 === yr) same.push('Year'); else { var open = !/^\d{4}$/.test(y0); line(t, { key: p + 'y', label: 'Year completed', now: y0 || BLANK, sent: yr, on: open, why: open ? '' : 'Your record already has a year, so this is not ticked. Tick it to use what was sent.', changes: [set(o.ws, o.id, 'Year / Status', y0, yr)].concat(d['Completion Status'] === 'Completed' ? [] : [set(o.ws, o.id, 'Completion Status', d['Completion Status'], 'Completed')]) }); } }
+        if (yr && !going) { var y0 = d['Year / Status']; if (y0 === yr) same.push('Year'); else { var busy = /^(current|in progress|ongoing)/i.test(y0) || d['Completion Status'] === 'In progress'; line(t, { key: p + 'y', label: 'Year completed', now: y0 || BLANK, sent: yr, mine: /^\d{4}$/.test(y0) || busy, why: busy ? 'Your record says this degree is still in progress. Check whether it is now finished.' : '', changes: [set(o.ws, o.id, 'Year / Status', y0, yr)].concat(d['Completion Status'] === 'Completed' ? [] : [set(o.ws, o.id, 'Completion Status', d['Completion Status'], 'Completed')]) }); } }
         plain(t, p + 'm', 'Pathway', mode, 'Study Mode', o); plain(t, p + 'f', 'Field', h('field'), 'Field / Discipline', o);
         plain(t, p + 't', 'Thesis title', h('title'), 'Thesis / Research Title', w({ eq: function (a, b) { return fold(a) === fold(b); } })); plain(t, p + 'l', 'Link to the thesis', direct(h('link')), 'Thesis / Repository URL', w({ eq: function (a, b) { return urlKey(a) === urlKey(b); } }));
         var e = direct(h('proof')), slot = [1, 2].map(function (n) { return 'Evidence URL ' + n; }).find(function (k) { return !d[k]; });
@@ -109,7 +110,7 @@
         var F = { 'Degree Stage': stage, Verification: 'Not yet verified', 'Completion Status': going ? 'In progress' : yr ? 'Completed' : 'Completed / year unresolved' };
         [['Degree / Qualification', name], ['Field / Discipline', h('field')], ['O_Uni name', h('uni')], ['Country', h('country')], ['Year / Status', going ? '' : yr], ['Study Mode', mode], ['Thesis / Research Title', h('title')], ['Thesis / Repository URL', direct(h('link'))], ['Evidence URL 1', direct(h('proof'))]].forEach(function (x) { if (x[1]) F[x[0]] = x[1]; });
         var others = D.degrees.filter(function (x) { return x['Degree Stage'] === stage; });
-        line(t, { key: p + '+', label: 'Add this ' + word, now: others.length ? 'Has ' + others.map(function (x) { return [x['Degree / Qualification'], x['C_Uni name'], x['Year / Status']].filter(Boolean).join(', '); }).join('; ') : 'None listed', sent: [name, h('field'), h('uni'), h('country'), going ? 'in progress' : yr || 'year not known', h('title')].filter(Boolean).join(', '), degree: F, on: !others.length, why: others.length ? 'Your record already has a ' + word + '. Tick this only if it is a different degree.' : '' });
+        line(t, { key: p + '+', label: 'Add this ' + word, now: others.length ? 'Has ' + others.map(function (x) { return [x['Degree / Qualification'], x['C_Uni name'], x['Year / Status']].filter(Boolean).join(', '); }).join('; ') : 'None listed', sent: [name, h('field'), h('uni'), h('country'), going ? 'in progress' : yr || 'year not known', h('title')].filter(Boolean).join(', '), degree: F, mine: !!others.length, swap: 'Add this as another ' + word, adds: true, why: others.length ? 'Your record already has a ' + word + '. Add this only if it is a different degree.' : '' });
       }
     });
     // work
@@ -129,7 +130,7 @@
       }
       var like = at.find(function (x) { var a = bare(p.title).split(' ').map(function (w) { return w.slice(0, 6); }), b = bare(x[TT]).split(' ').map(function (w) { return w.slice(0, 6); }); return a.filter(function (w) { return w.length > 3 && b.indexOf(w) >= 0; }).length > 0; });
       var F = { 'Role Status': p.now ? 'Current' : 'Historical' }; F[TT] = p.title; [['Institution', p.uni], ['Department / Unit', p.unit], ['Country', /new zealand/i.test(p.country) ? 'New Zealand' : p.country], ['Start Year', p.from], ['End Year', p.now ? '' : p.to], ['Standardized Academic Rank', p.rank], ['Leadership Title (verbatim)', p.lead]].forEach(function (x) { if (x[1]) F[x[0]] = x[1]; });
-      line('work', { key: key, label: 'Add to positions list', now: like ? 'Has ' + [like[TT], like['Start Year']].filter(Boolean).join(', ') : D.positions.length ? 'Not listed' : 'None listed', sent: text, on: !like, why: like ? 'Your record already has a similar position there, so this is not ticked.' : '', changes: [{ op: 'appendRow', worksheet: 'Positions', newValue: text, fields: F }] });
+      line('work', { key: key, label: 'Add to positions list', now: like ? 'Has ' + [like[TT], like['Start Year']].filter(Boolean).join(', ') : D.positions.length ? 'Not listed' : 'None listed', sent: text, mine: !!like, swap: 'Add this position too', adds: true, why: like ? 'Your record already has a similar position there.' : '', changes: [{ op: 'appendRow', worksheet: 'Positions', newValue: text, fields: F }] });
     });
     var pu = direct(g('profile')), home = false; try { home = !!pu && /^\/?$/.test(new URL(pu).pathname) && !new URL(pu).search; } catch (_) { /* the service checks it */ }
     var sameUrl = function (a, b) { return urlKey(a) === urlKey(b); };
@@ -143,17 +144,34 @@
 
   // ---- the panel ----
   var rows = function () { return cur.c.secs.reduce(function (a, s) { return a.concat(s.rows); }, []); };
-  var picked = function () { return rows().filter(function (x) { return x.on; }); };
+  var keeps = function (x) { return x.on && x.mine && !x.use && !(x.photo && cur.own); };
+  var ticked = function () { return rows().filter(function (x) { return x.on; }); };
+  var picked = function () { return rows().filter(function (x) { return x.on && !keeps(x); }); }; // only these change the record
+  var ready = function () { return ticked().length || !rows().length; }; // with no lines at all, everything sent is already in the record
+  function tally() {
+    var p = picked(), k = ticked().length - p.length, r = p.filter(function (x) { return x.kin || x.mine && !x.adds; }).length, a = p.length - r;
+    return { keep: k, add: a, swap: r, text: ['keeps ' + k + ' of yours', 'adds ' + a, 'replaces ' + r].filter(function (_, i) { return [k, a, r][i]; }).join(', ') };
+  }
+  // the last column: what Approve does with this line
+  function does(x) {
+    var pill = function (c, t) { return '<span class="up-pill ' + c + '">' + t + '</span>'; }, link = function (a, t) { return '<button type="button" class="up-link" data-swap="' + a + '" data-key="' + x.key + '">' + t + '</button>'; };
+    if (!x.on) return pill('is-off', 'Left as it is');
+    if (x.photo && cur.own) return pill('is-add', 'Uses your photo') + '<img src="' + cur.own + '" alt="Your cropped photo">' + link('sent', 'Use the photo sent instead');
+    if (x.photo && !x.mine) return pill('is-swap', 'Uses the photo sent') + '<label class="up-own">Add my cropped photo<input type="file" accept="image/jpeg,image/png,image/webp" data-own></label>' + (cur.ownFail ? '<span class="up-bad">' + esc(cur.ownFail) + '</span>' : '');
+    if (keeps(x)) return pill('is-keep', 'Keeps yours') + (x.fixed ? '' : link('use', x.swap || 'Use what was sent instead'));
+    if (x.kin) return pill('is-swap', 'Changes the identity');
+    return x.mine ? pill(x.adds ? 'is-add' : 'is-swap', x.adds ? 'Adds this' : 'Uses what was sent') + link('keep', 'Keep mine instead') : pill('is-add', 'Adds this');
+  }
   function draw() {
     var r = cur.r, D = cur.D, c = cur.c;
     cur.el.innerHTML = '<div class="cp-hd">Update: ' + esc(r.given_names + ' ' + r.surname) + '<span>Draft only. Nothing has changed yet.</span></div><div class="up-body"><div class="up-warn" data-warn></div>' + sentFiles(r) +
-      c.secs.map(function (s) { return '<table style="--h:' + T[s.t][1] + '"><caption>' + esc(T[s.t][0]) + '</caption><thead><tr><th>Use</th><th>Detail</th><th>In the database now</th><th>Sent on the form</th></tr></thead><tbody>' + s.rows.map(function (x) {
-        return '<tr data-row="' + x.key + '"><td><input type="checkbox" data-use="' + x.key + '" aria-label="Use ' + esc(x.label) + '"' + (x.on ? ' checked' : '') + '></td><td>' + esc(x.label) + '</td><td>' + esc(x.now) + '</td><td><span class="up-new">' + esc(x.sent) + '</span>' + (x.why ? '<span class="up-why">' + esc(x.why) + '</span>' : '') + '<span class="up-bad" data-bad></span></td></tr>'; }).join('') + '</tbody></table>'; }).join('') +
-      (c.secs.length ? '' : '<p><strong>There is nothing to tick.</strong> Everything sent is already in the record, or needs you to change it in the full profile. When you have finished, set the status to Added in the full submission.</p>') +
+      c.secs.map(function (s) { return '<table style="--h:' + T[s.t][1] + '"><caption>' + esc(T[s.t][0]) + '</caption><thead><tr><th>Use</th><th>Detail</th><th>In the database now</th><th>Sent on the form</th><th>When you approve</th></tr></thead><tbody>' + s.rows.map(function (x) {
+        return '<tr data-row="' + x.key + '"><td><input type="checkbox" data-use="' + x.key + '" aria-label="Use ' + esc(x.label) + '"' + (x.on ? ' checked' : '') + '></td><td>' + esc(x.label) + '</td><td>' + (x.photo && D.photo ? '<img src="' + esc(/^(data:|https?:)/i.test(D.photo) ? D.photo : '../' + D.photo) + '" alt="Photo in the database now">' : esc(x.now)) + '</td><td>' + (x.photo ? '<span data-photo>Loading the photo</span>' : '<span class="up-new">' + esc(x.sent) + '</span>') + (x.why ? '<span class="up-why">' + esc(x.why) + '</span>' : '') + '<span class="up-bad" data-bad></span></td><td data-does></td></tr>'; }).join('') + '</tbody></table>'; }).join('') +
+      (c.secs.length ? '' : '<p><strong>There is nothing to tick.</strong> Everything sent is already in the record, or needs you to change it in the full profile. Approve marks the submission Added and changes nothing in the record.</p>') +
       (c.same.length ? '<p class="up-same"><strong>Already the same:</strong> ' + esc(c.same.join('; ')) + '.</p>' : '') + '</div><div class="cp-ft">' +
       (r.files && r.files.indexOf('cv') >= 0 ? '<p><strong>The CV is deleted when you approve or decline.</strong> Download it first, at the top of this panel, if you still need it.</p>' : '') +
       (D.hidden ? '<p>No thank-you email will be sent, because this scholar is hidden and has no card to look at.</p>' : r.contributor_email ? '<p><label class="cp-tick"><input type="checkbox" data-up-mail' + (cur.mail ? ' checked' : '') + '>Send a thank-you email to ' + esc((r.contributor_name ? r.contributor_name + ', ' : '') + r.contributor_email) + ' once the updated card can be found on the form</label></p>' : '<p>No email address was given, so no thank-you email can be sent.</p>') +
-      '<div class="cp-bar"><button type="button" class="cp-go" data-up="approve" disabled>Approve ticked changes</button><button type="button" class="cp-quiet" data-up="save">Save draft for later</button><button type="button" class="cp-quiet" data-up="close">Close</button><span role="status" data-up-say></span></div></div>';
+      '<div class="cp-bar"><button type="button" class="cp-go" data-up="approve" disabled>Approve ticked rows</button><button type="button" class="cp-quiet" data-up="save">Save draft for later</button><button type="button" class="cp-quiet" data-up="close">Close</button><span role="status" data-up-say></span></div></div>';
     face(); paint();
   }
   // The CV and photo always have a place at the top of the panel, sent or not. The Download buttons are run by pasifika-submissions.js.
@@ -162,19 +180,20 @@
       var name = r.fields['file_' + k[0]], kept = (r.files || []).indexOf(k[0]) >= 0;
       return '<tr><td>' + k[1] + '</td><td>' + (kept ? '<div class="cp-bar"><span>' + esc(name || 'File sent') + '</span><button type="button" data-get="' + k[0] + '">Download ' + (k[0] === 'cv' ? 'CV' : 'photo') + '</button><span role="status"></span></div>' + (k[0] === 'photo' ? '<span data-photo>Loading the photo</span>' : '') : name ? esc(name) + ': no file stored (deleted, or the upload did not finish)' : 'None sent') + '</td></tr>'; }).join('') + '</tbody></table>';
   }
-  function face() { var s = cur.el.querySelector('[data-photo]'); if (s) s.innerHTML = cur.photo ? '<img src="' + cur.photo + '" alt="Photo sent on the form">' : esc(cur.photoFail || 'Loading the photo'); }
+  function face() { cur.el.querySelectorAll('[data-photo]').forEach(function (s) { s.innerHTML = cur.photo ? '<img src="' + cur.photo + '" alt="Photo sent on the form">' : esc(cur.photoFail || 'Loading the photo'); }); }
   function paint(text) {
-    var n = picked().length, k = rows().find(function (x) { return x.key === 'kin'; }), w = (k ? [k.warn] : []).concat(cur.c.warn), box = cur.el.querySelector('[data-warn]'), errs = cur.errs || {}, any = Object.keys(errs).length;
+    var n = ticked().length, sum = tally(), k = rows().find(function (x) { return x.key === 'kin'; }), w = (k ? [k.warn] : []).concat(cur.c.warn), box = cur.el.querySelector('[data-warn]'), errs = cur.errs || {}, any = Object.keys(errs).length;
     box.style.display = w.length ? '' : 'none'; box.innerHTML = w.map(function (t, i) { return '<p>' + (i ? '' : '<strong>Please check:</strong> ') + esc(i ? t[0].toUpperCase() + t.slice(1) : t) + '</p>'; }).join('');
-    rows().forEach(function (x) { var tr = cur.el.querySelector('[data-row="' + x.key + '"]'); tr.classList.toggle('on', x.on); tr.querySelector('input').checked = x.on; tr.querySelector('[data-bad]').textContent = x.on && errs[x.key] || ''; });
-    cur.el.querySelector('[data-up=approve]').disabled = cur.busy || cur.dirty || !n || !!any || !!cur.fail;
-    say(text || (cur.fail ? cur.fail : any ? 'Look at the message in red, or untick that row.' : n ? n + (n === 1 ? ' change' : ' changes') + ' ticked. Unticked rows stay as they are.' : 'Nothing is ticked. If you do not want to use any of these, set the status to Added in the full submission.'));
+    rows().forEach(function (x) { var tr = cur.el.querySelector('[data-row="' + x.key + '"]'); tr.classList.toggle('on', x.on && !keeps(x)); tr.querySelector('[data-does]').innerHTML = does(x); tr.querySelector('input').checked = x.on; tr.querySelector('[data-bad]').textContent = x.on && !keeps(x) && errs[x.key] || ''; });
+    cur.el.querySelector('[data-up=approve]').disabled = cur.busy || cur.dirty || !ready() || !!any || !!cur.fail;
+    say(text || (cur.fail ? cur.fail : any ? 'Look at the message in red, or untick that row.' : n ? n + ' ticked: ' + sum.text + '.' + (sum.keep && !sum.swap ? ' Nothing of yours is replaced.' : '') : rows().length ? 'Nothing is ticked. If you do not want to use any of these, set the status to Added in the full submission.' : 'Nothing in the record will change.'));
   }
   function say(t) { var s = cur && cur.el.querySelector('[data-up-say]'); if (s) s.textContent = t; }
   function request(dry) {
     var on = picked(), ch = []; on.forEach(function (x) { (x.changes || []).forEach(function (c) { ch.push(Object.assign({ key: x.key }, c)); }); });
-    var kin = on.find(function (x) { return x.kin; }), pic = on.some(function (x) { return x.photo; }), o = { action: 'applyUpdate', submissionId: cur.r.id, changes: ch, degrees: on.filter(function (x) { return x.degree; }).map(function (x) { return { key: x.key, fields: x.degree }; }), kin: kin ? kin.kin : '', photoTicked: pic, email: cur.mail, dryRun: dry };
-    if (pic && !dry) o.photo = cur.photo; return o;
+    var kin = on.find(function (x) { return x.kin; }), pic = on.some(function (x) { return x.photo; }), o = { action: 'applyUpdate', submissionId: cur.r.id, changes: ch, degrees: on.filter(function (x) { return x.degree; }).map(function (x) { return { key: x.key, fields: x.degree }; }), kin: kin ? kin.kin : '', photoTicked: pic, photoReplace: pic && !!cur.D.hasPhoto, nothingToChange: !on.length, email: cur.mail, dryRun: dry,
+      seen: { degrees: cur.D.degrees.map(function (d) { return d['Degree ID']; }), positions: cur.D.positions.map(function (p) { return p['Position ID']; }) } };
+    if (pic && !dry) o.photo = cur.own || cur.photo; return o;
   }
   var timer = 0, turn = 0;
   function check() { cur.dirty = true; cur.errs = {}; cur.fail = ''; paint(); clearTimeout(timer); timer = setTimeout(run, 400); }
@@ -185,7 +204,7 @@
   }
   function take(x) {
     cur.errs = x.errors || {}; cur.fail = x.status === 'ok' || x.status === 'empty' || Object.keys(cur.errs).length ? '' : x.reason || (x.status === 'unauthorized' ? 'Please log in again.' : 'The changes could not be checked.');
-    var p = picked().find(function (r) { return r.photo; }); if (p && !cur.photo) cur.errs = Object.assign({}, cur.errs, { photo: cur.photoFail || 'The photo is still loading.' });
+    var p = picked().find(function (r) { return r.photo; }); if (p && !cur.own && !cur.photo) cur.errs = Object.assign({}, cur.errs, { photo: cur.photoFail || 'The photo is still loading.' });
   }
   async function photo(me) {
     try {
@@ -193,8 +212,17 @@
       for (var u of r.urls) { var got = await fetch(u); if (!got.ok) throw 0; bits.push(await got.blob()); }
       var url = await new Promise(function (ok, no) { var f = new FileReader(); f.onload = function () { ok(f.result); }; f.onerror = no; f.readAsDataURL(new Blob(bits, { type: bits[0].type })); });
       me.photo = await FT.square(url);
-    } catch (_) { me.photoFail = 'The photo could not be opened here. Untick it, download it from the full submission and add it in the full profile.'; }
+    } catch (_) { me.photoFail = 'The photo could not be opened here. Download it at the top of this panel, crop it, then add your own.'; }
     if (cur === me && cur.el.querySelector('[data-photo]')) { face(); check(); }
+  }
+  async function own(file) {
+    var me = cur; me.ownFail = '';
+    try {
+      if (!/^image\/(jpeg|png|webp)$/.test(file.type)) throw 0;
+      var url = await new Promise(function (ok, no) { var f = new FileReader(); f.onload = function () { ok(f.result); }; f.onerror = no; f.readAsDataURL(file); });
+      me.own = await FT.square(url);
+    } catch (_) { me.ownFail = 'That file could not be opened. Choose a JPG, PNG or WebP photo.'; }
+    if (cur === me) check();
   }
   async function open(r, art) {
     if (!await window.CreateProfile.before()) return;
@@ -205,38 +233,48 @@
       got.forEach(function (x) { if (x.status !== 'ok') throw new Error(x.reason || x.status); }); if (cur !== me) return;
       if (!got[0].open) throw new Error('This submission has already been decided. Refresh the list.');
       cur.D = got[0]; cur.c = compare(r, cur.D); var d = got[1].draft;
-      if (d && d.ticks) { rows().forEach(function (x) { if (x.key in d.ticks) x.on = !!d.ticks[x.key]; }); if (d.mail === false) cur.mail = false; }
+      if (d && d.ticks) { rows().forEach(function (x) { if (x.key in d.ticks) { x.on = !!d.ticks[x.key]; x.use = !!(x.mine && d.use && d.use[x.key]); } }); if (d.mail === false) cur.mail = false; }
       draw(); el.scrollIntoView({ block: 'start', behavior: 'smooth' }); if (rows().some(function (x) { return x.photo; })) photo(me); check();
     } catch (e) { if (cur === me) { shut(); FT.alert('The comparison could not be opened: ' + e.message); } }
   }
   function shut() { if (cur) { cur.el.remove(); cur = null; turn++; clearTimeout(timer); } }
   async function approve() {
-    var r = cur.r, name = r.given_names + ' ' + r.surname, n = picked().length, me = cur, x;
-    if (!await FT.confirm('Save ' + (n === 1 ? 'one change' : n + ' changes') + ' to ' + name + ' (' + cur.D.id + ')? The submission will be marked Added.') || cur !== me) return;
+    var r = cur.r, name = r.given_names + ' ' + r.surname, n = picked().length, me = cur, x, sum = tally(), keep = sum.keep ? ' ' + (sum.keep === 1 ? 'One detail' : sum.keep + ' details') + ' you already have will be kept.' : '';
+    if (!await FT.confirm((n ? 'Save ' + (n === 1 ? 'one change' : n + ' changes') + ' to ' + name + ' (' + cur.D.id + ')?' + (sum.swap ? ' This replaces ' + (sum.swap === 1 ? 'one detail' : sum.swap + ' details') + ' already in the record.' : '') : 'Approve the submission for ' + name + ' (' + cur.D.id + ')? Nothing in the record will change.') + keep + ' The submission will be marked Added.') || cur !== me) return;
     cur.busy = true; paint('Saving');
     try { x = await FT.call(request(false)); } catch (e) { x = { status: 'error', reason: e.message + ' Refresh the list to see whether it was saved before trying again.' }; }
     if (cur !== me) return; cur.busy = false;
     if (!x.saved) { take(x); paint(); return; }
-    var t = '<p><strong>' + esc(name) + ' (' + esc(x.id) + ') is updated.</strong> ' + (n === 1 ? 'One change was' : n + ' changes were') + ' saved, and the submission is marked Added.</p>', cv = '';
+    var t = n ? '<p><strong>' + esc(name) + ' (' + esc(x.id) + ') is updated.</strong> ' + (n === 1 ? 'One change was' : n + ' changes were') + ' saved, and the submission is marked Added.' + esc(keep.replace('will be', sum.keep === 1 ? 'was' : 'were')) + '</p>' : '<p><strong>The submission for ' + esc(name) + ' (' + esc(x.id) + ') is approved.</strong> It is marked Added, and nothing in the record changed.</p>', cv = '';
     try { var c = await window.adminWriteback.pasifika({ action: 'decide', id: r.id, to: 'Added', note: r.review_note || '' }); if (c.status !== 'ok') cv = c.reason || 'The CV could not be deleted.'; } catch (_) { cv = 'The CV could not be deleted. Use the Delete button.'; }
     t += '<p>' + (x.thanks === 'queued' ? 'The thank-you email will go out by itself once the updated card can be found on the form. This can take a few hours.' : 'No thank-you email will be sent.') + '</p>' + (cv && r.files && r.files.indexOf('cv') >= 0 ? '<p>' + esc(cv) + '</p>' : '');
     shut(); try { await window.VaveLabAdminReload(); } catch (_) { t += '<p>Refresh the Admin to see the change in the list.</p>'; }
     await reload(); window.CreateProfile.done(t, x.id);
   }
   async function save() {
-    var me = cur, ticks = {}; rows().forEach(function (x) { ticks[x.key] = x.on; }); say('Saving the draft');
-    try { var x = await FT.call({ action: 'saveProfileDraft', submissionId: cur.r.id, draft: { update: true, ticks: ticks, mail: cur.mail } }); if (x.status !== 'ok') throw new Error(x.reason || x.status); if (cur !== me) return; shut(); await reload(); window.CreateProfile.done('<p><strong>The draft is saved.</strong> The submission is marked Checking. Click Continue update to carry on.</p>'); }
+    var me = cur, ticks = {}, use = {}; rows().forEach(function (x) { ticks[x.key] = x.on; if (x.use) use[x.key] = true; });
+    if (cur.own && !await FT.confirm('A draft cannot hold your cropped photo, so you will need to add it again when you continue. Save the draft?') || cur !== me) return; say('Saving the draft');
+    try { var x = await FT.call({ action: 'saveProfileDraft', submissionId: cur.r.id, draft: { update: true, ticks: ticks, use: use, mail: cur.mail } }); if (x.status !== 'ok') throw new Error(x.reason || x.status); if (cur !== me) return; shut(); await reload(); window.CreateProfile.done('<p><strong>The draft is saved.</strong> The submission is marked Checking. Click Continue update to carry on.</p>'); }
     catch (e) { if (cur === me) say('Not saved. ' + e.message); }
+  }
+  // identity and the father's line go together, because the father's line decides both
+  function pair(x) {
+    if (x.key !== 'kin' && !(x.key === 'p0' && x.withKin)) return; var go = x.on && !keeps(x);
+    rows().forEach(function (y) { if (y === x || !(y.key === 'kin' ? x.withKin : y.withKin)) return; if (y.mine) { y.use = go; if (go) y.on = true; } else y.on = go; });
   }
   root.addEventListener('change', function (e) {
     if (!cur || !cur.el.contains(e.target)) return; var t = e.target; cur.touched = true;
     if (t.matches('[data-up-mail]')) cur.mail = t.checked;
-    if (!t.dataset.use) return; var x = rows().find(function (y) { return y.key === t.dataset.use; }); x.on = t.checked;
-    // identity and the father's line go together, because the father's line decides both
-    if (x.key === 'kin' || (x.key === 'p0' && x.withKin)) rows().forEach(function (y) { if (y.key === 'kin' ? x.withKin : y.withKin) y.on = x.on; });
-    check();
+    if (t.matches('[data-own]')) { if (t.files[0]) own(t.files[0]); return; }
+    if (!t.dataset.use) return; var x = rows().find(function (y) { return y.key === t.dataset.use; }); x.on = t.checked; if (!x.on) x.use = false;
+    pair(x); check();
   });
   root.addEventListener('click', async function (e) {
+    var l = e.target.closest('[data-swap]'); if (l && cur && !cur.busy && cur.el.contains(l)) {
+      var x = rows().find(function (y) { return y.key === l.dataset.key; }), key = l.dataset.key; cur.touched = true;
+      if (l.dataset.swap === 'sent') cur.own = ''; else { x.use = l.dataset.swap === 'use'; pair(x); } check();
+      var f = cur.el.querySelector('[data-row="' + key + '"] [data-does] button, [data-row="' + key + '"] [data-does] input'); if (f) f.focus(); return;
+    }
     var b = e.target.closest('[data-up]'); if (!b) return; var art = b.closest('.ppq'), r = art.cpRow, a = b.dataset.up;
     if (a === 'open') return open(r, art);
     if (a === 'record') return window.VaveLabAdminOpen(r.scholar_id);
