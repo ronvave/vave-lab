@@ -457,6 +457,12 @@
    "lng": 125.32693,
    "source": "Wikidata Q4393424"
   },
+  "Northwestern University": {
+   "country": "United States",
+   "lat": 42.05646,
+   "lng": -87.67527,
+   "source": "Wikidata Q309350"
+  },
   "OHSU-PSU School of Public Health": {
    "country": "United States",
    "lat": 45.5111,
@@ -588,6 +594,12 @@
    "lat": 37.4622,
    "lng": -122.169,
    "source": "Checked by hand: Menlo Park, California"
+  },
+  "Sydney College of Divinity": {
+   "country": "Australia",
+   "lat": -33.86785,
+   "lng": 151.20732,
+   "source": "Wikidata Q3224 (Sydney, city; the college record Q7659877 has no coordinates)"
   },
   "Tarleton State University": {
    "country": "United States",
