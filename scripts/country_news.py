@@ -255,6 +255,9 @@ def build(rows: list[dict], scholars: list[dict], *, source: str, generator: str
         if not head or not (url or ev) or not date:
             skipped.append(nid or head[:40])
             continue
+        gone = [x for x in all_sids if x not in roster]
+        if gone:  # the story shows, but these people have no card to carry it
+            print(f"::warning::News {nid}: {', '.join(gone)} not on the dashboard, so the story is not on their card")
         items.append({
             "id": nid,
             "sid": sid if on_roster else "",

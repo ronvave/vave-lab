@@ -28,6 +28,9 @@ jobs:
           node tests/itaukei-publication-types.test.cjs
           node tests/tongan-publication-types.test.cjs
 
+      - name: Check news stories reach every named scholar's card
+        run: node tests/news-on-every-scholar-card.test.cjs
+
       - name: Check iTaukei Admin card data and mobility joins
         env:
           VAVELAB_PASSCODE: ${{ secrets.VAVELAB_PASSCODE }}

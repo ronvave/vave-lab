@@ -242,7 +242,15 @@
       if (typeof window.__VL_EVENT_SAMPLES === 'function') doc.items = window.__VL_EVENT_SAMPLES(doc.items, 'country').concat(doc.items);
       doc.items = chronoSort(doc.items);
       N = doc; bySid = {};
-      doc.items.forEach(function (it) { if (it.sid && !it.auto) (bySid[it.sid] = bySid[it.sid] || []).push(it); });
+      // Every scholar named in a story gets it on their card, not only the first
+      // (locked by tests/news-on-every-scholar-card.test.cjs).
+      doc.items.forEach(function (it) {
+        if (it.auto) return;
+        var ids = Array.isArray(it.sids) && it.sids.length ? it.sids : (it.sid ? [it.sid] : []);
+        ids.map(function (id) { return String(id).toUpperCase(); })
+          .filter(function (id, i, all) { return all.indexOf(id) === i; })
+          .forEach(function (id) { (bySid[id] = bySid[id] || []).push(it); });
+      });
       return addPhotos(gate, doc).then(function () { return N; });
     }).catch(function (e) { loading = null; throw e; });
     return loading;

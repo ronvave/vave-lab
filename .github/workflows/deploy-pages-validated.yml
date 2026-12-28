@@ -56,6 +56,7 @@ jobs:
 
       - name: Check Pacific publication counting rules
         run: |
+          node tests/news-on-every-scholar-card.test.cjs
           node tests/itaukei-publication-types.test.cjs
           node tests/tongan-publication-types.test.cjs
 
