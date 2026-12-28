@@ -7,6 +7,9 @@
 [data-theme="dark"] .db-lede { color: #f3f4f6; }
 .pp-callout { display: block; margin-top: 14px; padding: 14px 18px; border-radius: 8px; background: #7a1230; color: #fff; }
 [data-theme="dark"] .pp-callout { background: #8a1a3a; }
+.pp-callout--navy { background: #12306b; }
+.db-lede > .pp-callout--navy:only-child { margin-top: 4px; }
+[data-theme="dark"] .pp-callout--navy { background: #1b428f; }
 .db-status-row { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; margin-top: var(--space-3); }
 .db-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: rgba(14,116,144,.08); border: 1px solid rgba(14,116,144,.22); color: var(--color-text); font-size: .82rem; white-space: nowrap; }
 .db-pill b { color: var(--color-primary); }
