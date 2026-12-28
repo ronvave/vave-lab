@@ -344,7 +344,7 @@
       : CAREERS
       ? '<b class="cph-uni">' + esc(uniNow(r.inst)) + '</b>' + (uniNow(r.inst) !== (r.inst || '') && !UNI_SHORT[uniNow(r.inst)] && !/^the\s/i.test(r.inst || '') ? ' <span class="cph-was">(formerly ' + esc(r.inst) + ')</span>' : '') + (unit ? ', <span class="cph-unit">' + esc(unit) + '</span>' : '')
       : (unit ? '<span class="cph-unit">' + esc(unit) + '</span>, ' : '') + esc(r.inst || '');
-    var provHtml = pr.prov ? (CAREERS ? (GEO ? '<div class="cph-provp"><span>' + esc(pr.prov + GEO.suf) + '</span></div>' : '') : '<div class="cph-prov">' + esc(pr.prov) + ' Province</div>') : '';
+    var provHtml = pr.prov ? (CAREERS ? (GEO ? '<div class="cph-provp"><span>' + esc(geoName(pr.prov)) + '</span></div>' : '') : '<div class="cph-prov">' + esc(pr.prov === 'Rotuma' ? pr.prov : pr.prov + ' Province') + '</div>') : '';
     // Detailed roles (everything below Vice-Chancellor) stack the photo above
     // the flag so the text can use the full width of the card.
     var stack = CAREERS && k && ['chancellor', 'pvc', 'vc'].indexOf(k) < 0;
@@ -485,6 +485,9 @@
     'Lomaiviti': 'Kubuna', 'Macuata': 'Tovata', 'Nadroga/Navosa': 'Burebasaga', 'Naitasiri': 'Kubuna',
     'Namosi': 'Burebasaga', 'Ra': 'Kubuna', 'Rewa': 'Burebasaga', 'Serua': 'Burebasaga', 'Tailevu': 'Kubuna'
   };
+  // Rotuma is not a province or a confederacy: shown without the word
+  // "Province", but still counted beside the provinces.
+  function geoName(p) { return p === 'Rotuma' ? p : p + GEO.suf; }
   function provOk(sid) {
     if (!CAREERS || C.pv === 'all') return true;
     var pr = ((H.prof || {})[sid] || {}).prov || '';
@@ -494,7 +497,7 @@
   function pvLabel() {
     if (C.pv === 'all') return GEO.all;
     if (GEO_KEY === 'fiji' && C.pv.indexOf('c:') === 0) return C.pv.slice(2) + ' (all provinces)';
-    return C.pv + GEO.suf;
+    return geoName(C.pv);
   }
   function provDropdown() {
     if (!GEO) return '';
@@ -516,7 +519,7 @@
       (C.dd === 'pv' ? '<div class="cuc-ddm" role="listbox" aria-label="Confederacy and province">' + item('all', 'All provinces', 'is-all') +
         ['Burebasaga', 'Kubuna', 'Tovata'].map(function (c) {
           return item('c:' + c, c + ' confederacy (all)', 'is-cf') + by[c].sort().map(function (p) { return item(p, p, 'is-pv'); }).join('');
-        }).join('') + '</div>' : '') + '</div>';
+        }).join('') + item('Rotuma', '**Rotuma', 'is-cf') + '</div>' : '') + '</div>';
   }
   // Region > Country > University. Country is the institution's country.
   var REGION = {
