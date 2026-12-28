@@ -5,8 +5,8 @@
 .pp [hidden] { display: none !important; }
 .db-lede { max-width: none; margin: 0; color: #111; font-size: 1.05rem; line-height: 1.6; }
 [data-theme="dark"] .db-lede { color: #f3f4f6; }
-.pp-brown { color: #7b3f00; }
-[data-theme="dark"] .pp-brown { color: #e0b080; }
+.pp-callout { display: block; margin-top: 14px; padding: 14px 18px; border-radius: 8px; background: #7a1230; color: #fff; }
+[data-theme="dark"] .pp-callout { background: #8a1a3a; }
 .db-status-row { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; margin-top: var(--space-3); }
 .db-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: rgba(14,116,144,.08); border: 1px solid rgba(14,116,144,.22); color: var(--color-text); font-size: .82rem; white-space: nowrap; }
 .db-pill b { color: var(--color-primary); }
