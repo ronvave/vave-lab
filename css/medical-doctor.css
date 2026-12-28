@@ -14,3 +14,18 @@
   white-space: nowrap; box-shadow: 0 4px 12px rgba(0,0,0,.25); opacity: 0; visibility: hidden; pointer-events: none;
   transition: opacity .12s ease; }
 .db-scholar-card__md:hover::after, .db-scholar-card__md:focus-visible::after { opacity: 1; visibility: visible; }
+
+/* ORCID and Google Scholar icons without a link are hidden, and the remaining
+   icons slide right so the banner title has room (all countries and Regional).
+   :is(#ps-dir, html) only raises specificity above each page's own card CSS. */
+.db-scholar-card { --slot-gs: 44px; --slot-orcid: 44px; --slot-md: 0px; }
+.db-scholar-card:has(.db-scholar-card__gs.is-missing) { --slot-gs: 0px; }
+.db-scholar-card:has(.db-scholar-card__orcid.is-missing) { --slot-orcid: 0px; }
+.db-scholar-card:has(.db-scholar-card__md) { --slot-md: 44px; }
+:is(#ps-dir, html) .db-scholar-card .db-scholar-card__orcid.is-missing,
+:is(#ps-dir, html) .db-scholar-card .db-scholar-card__gs.is-missing { display: none; }
+:is(#ps-dir, html) .db-scholar-card .db-scholar-card__orcid { right: calc(18px + var(--slot-gs)); }
+:is(#ps-dir, html) .db-scholar-card .db-scholar-card__flag { right: calc(18px + var(--slot-gs) + var(--slot-orcid)); }
+#ps-dir .db-scholar-card .db-scholar-card__conf-label { right: calc(72px + var(--slot-gs) + var(--slot-orcid) + var(--slot-md)); }
+/* Doctor cards showing all four icons: slightly smaller title so it clears the flag. */
+.db-scholar-card:has(.db-scholar-card__md):has(a.db-scholar-card__gs):has(a.db-scholar-card__orcid) .db-scholar-card__conf-label { font-size: 16.5px; letter-spacing: 0.06em; }
