@@ -10,7 +10,7 @@
   var vanua = function (s) { return [['Province ' + s, 'Province', 'province'], ['District ' + s, 'District (tikina)'], ['Village ' + s, 'Village'], ['Island ' + s, 'Island']]; };
   var WHO = [
     ['The scholar', '#7a1f3d', [['Title / Salutation', 'Title', 'select', ['Dr', 'Prof', 'Rev', 'Rev Dr', 'Mr', 'Mrs', 'Ms']], ['Given Names', 'Given names', '', 0, 0, 1], ['Family Name', 'Family name', '', 0, 0, 1], ['Gender', 'Gender', 'select', ['Female', 'Male', 'Unknown / verify']], ['Name Variants / Aliases', 'Other names used'],
-      ['Identity Verification Status', 'How do you know they are iTaukei?', 'select', [['Owner-confirmed', 'I confirm it myself'], ['Stated in a source', 'A source says so']], 0, 1], ['Medical Doctor', 'Medical doctor?', 'select', YES],
+      ['Identity Verification Status', 'How do you know they are iTaukei?', 'select', [['Owner-confirmed', 'I confirm it myself'], ['Stated by the scholar', 'The scholar told us'], ['Stated by someone who knows them', 'Someone who knows them told us'], ['Stated in a source', 'A source says so']], 0, 1], ['Medical Doctor', 'Medical doctor?', 'select', YES],
       ['Retired', 'Retired?', 'select', YES], ['Alive / Deceased', 'Alive or deceased?', 'select', ['Alive', 'Deceased', 'Unknown']], ['Year of Death', 'Year of death, if known'],
       ['Identity Evidence', 'Evidence for identity', '', 0, 1], ['Source Basis', 'Where this record came from', '', 0, 1, 1]]],
     ['Father’s vanua', '#7a1f3d', vanua('Paternal')], ['Mother’s vanua', '#7a1f3d', vanua('Maternal')]];
@@ -45,6 +45,7 @@
     if (f.deceased === 'Yes') put(S, 's:', 'Year of Death', f.deceased_year);
     if (f.deceased === 'Yes' && self) notes.push('The sender says they are the scholar, but also answered Yes to Deceased. Please check before you approve.');
     if (f.retired === 'Yes' && f.retired_year) { put(S, 's:', 'Record Notes', 'Retired in ' + f.retired_year + '.'); notes.push('OK:The year retired (' + f.retired_year + ') is in Record notes.'); }
+    if (r.relationship && r.relationship !== 'Other') put(S, 's:', 'Identity Verification Status', self ? 'Stated by the scholar' : 'Stated by someone who knows them', 'calc');
     put(S, 's:', 'Identity Evidence', (self ? 'Stated by the scholar' : 'Stated by the person who sent the details' + (r.relationship ? ' (' + r.relationship.toLowerCase() + ')' : '')) + ' on the Find postgraduates form, ' + day, 'calc');
     put(S, 's:', 'Source Basis', 'Find postgraduates form, ' + day, 'calc');
     var ev = (String(f.evidence || '').match(/https?:\/\/[^\s,;]+/g) || []), clean = ev.map(direct); if (clean.join() !== ev.join()) notes.push('OK:The Google link was changed to the direct link.');
