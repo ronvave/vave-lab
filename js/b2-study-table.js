@@ -14,7 +14,7 @@
 (function () {
   'use strict';
 
-  var ISO = {
+  var ISO = { 'Czech Republic': 'cz', 'Czechia': 'cz', 'United States Virgin Islands': 'vi',
     'Tonga': 'to', 'Fiji': 'fj', 'Samoa': 'ws', 'American Samoa': 'as', 'New Zealand': 'nz',
     'Australia': 'au', 'United States': 'us', 'United States of America': 'us', 'USA': 'us',
     'United Kingdom': 'gb', 'UK': 'gb', 'Canada': 'ca', 'Japan': 'jp', 'China': 'cn', 'Malta': 'mt',
