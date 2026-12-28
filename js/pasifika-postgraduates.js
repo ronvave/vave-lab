@@ -240,7 +240,7 @@
   function identity() { return select('indigenous', IDENTITY[COUNTRY] + (COUNTRY === 'FJI' ? ' <span class="pp-req">(Required)</span>' : ' (required)'), ANSWERS).replace('<select', '<select required'); }
   function title() { return select('salutation', 'Title/Salutation', ['Dr', 'Prof', 'Rev', 'Rev Dr', 'Mr', 'Mrs', 'Ms'], '(no title)').replace('<label', '<label class="pp-start"'); } // starts the name row
   /* Retired and Deceased, each with an optional year. Typing a year answers Yes; No puts the year box away. */
-  var LIFE = { retired: 'Year retired', deceased: 'Year of death' };
+  var LIFE = { retired: 'Year retired', deceased: 'Year of passing' };
   function life(sect) {
     return group('Retired or deceased (optional)', 'Leave this blank if it does not apply. The year can be left blank too.', Object.keys(LIFE).map(function (k) { return select(k, k === 'retired' ? 'Retired?' : 'Deceased?', ['Yes', 'No']) + input(k + '_year', LIFE[k] + ', if known', { num: 1, ph: 'e.g. 2020' }).replace('maxlength="500"', 'maxlength="4"'); }).join(''), 'pp-life', sect, 'scholar');
   }
