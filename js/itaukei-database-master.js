@@ -820,6 +820,14 @@
     return (item.creators || []).some(creatorIsItaukei);
   }
 
+  // Publication-card label only (counts and filters still use isItaukei).
+  // The adapter flags works linked to a scholar whose father is from Rotuma.
+  // Such a work keeps the "iTaukei author" label only when another linked
+  // scholar is not Rotuman.
+  function showsItaukeiAuthorBadge(item) {
+    return item._hasRotumanAuthor ? !!item._hasNonRotumanAuthor : isItaukei(item);
+  }
+
   // ============ URL SYNC ============
   function loadFilterFromUrl() {
     const params = new URLSearchParams(window.location.search);
@@ -9933,7 +9941,8 @@
       <span class="db-item__badge db-item__badge--type-${it.itemType}">${type}</span>
       ${doiUrl ? `<span class="db-item__badge db-item__badge--doi" title="Has DOI">DOI</span>` : ''}
       ${isOpenAccess(it) ? `<span class="db-item__badge db-item__badge--oa" title="Open-access or freely available online">OA</span>` : ''}
-      ${isItaukei(it) ? `<span class="db-item__badge db-item__badge--itaukei">iTaukei author</span>` : ''}
+      ${showsItaukeiAuthorBadge(it) ? `<span class="db-item__badge db-item__badge--itaukei">iTaukei author</span>` : ''}
+      ${it._hasRotumanAuthor ? `<span class="db-item__badge db-item__badge--rotuman">Rotuman author</span>` : ''}
     `;
     li.appendChild(topline);
 

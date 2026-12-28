@@ -729,12 +729,18 @@
       // Paternal province: for every linked iTaukei scholar, add their
       // paternal province collection (never the maternal one) so Panel B
       // "paternal province" filter works.
+      // The same lookup flags works by scholars tagged Rotuman (father from
+      // Rotuma) for the "Rotuman author" publication-card label.
+      var hasRotumanAuthor = false;
+      var hasNonRotumanAuthor = false;
       authRows.forEach(function (a) {
         var sid = a['Scholar ID'];
         if (!sid) return;
         var scholar = master.scholars.find(function (s) { return s['Scholar ID'] === sid; });
         if (!scholar) return;
         var prov = (scholar['Province Paternal'] || '').trim();
+        if (prov === 'Rotuma') hasRotumanAuthor = true;
+        else hasNonRotumanAuthor = true;
         if (prov && provPaternalKeyByName[prov]) collections.push(provPaternalKeyByName[prov]);
       });
 
@@ -811,6 +817,8 @@
         _masterFiji:        Number(p['Tagged Fiji?'] || 0) > 0,
         _masterITaukei:     p._is_itaukei_associated === true,
         _masterAuthorship:  masterAuthorship,
+        _hasRotumanAuthor:  hasRotumanAuthor,
+        _hasNonRotumanAuthor: hasNonRotumanAuthor,
         _masterPublicationId: pid,
         // Bibliographic authorship (from BibTeX/Zotero, not the Authorship
         // worksheet). B4 citation uses these to render Last (Year) /

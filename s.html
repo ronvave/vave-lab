@@ -466,7 +466,7 @@
         if(actionAnchor){
           var actionText=String(actionAnchor.textContent||'').trim();
           var authorBadge=Array.prototype.slice.call(node.querySelectorAll('span,div,strong,b,a')).find(function(el){
-            return String(el.textContent||'').replace(/\s+/g,' ').trim().toLowerCase()==='itaukei author' && el.children.length===0;
+            return /^(itaukei|rotuman) author$/.test(String(el.textContent||'').replace(/\s+/g,' ').trim().toLowerCase()) && el.children.length===0;
           });
           var badgeParent=authorBadge&&authorBadge.parentElement;
           var formerParent=actionAnchor.parentElement;
