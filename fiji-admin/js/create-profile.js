@@ -11,6 +11,7 @@
   var WHO = [
     ['The scholar', '#7a1f3d', [['Title / Salutation', 'Title', 'select', ['Dr', 'Prof', 'Rev', 'Rev Dr', 'Mr', 'Mrs', 'Ms']], ['Given Names', 'Given names', '', 0, 0, 1], ['Family Name', 'Family name', '', 0, 0, 1], ['Gender', 'Gender', 'select', ['Female', 'Male', 'Unknown / verify']], ['Name Variants / Aliases', 'Other names used'],
       ['Identity Verification Status', 'How do you know they are iTaukei?', 'select', [['Owner-confirmed', 'I confirm it myself'], ['Stated in a source', 'A source says so']], 0, 1], ['Medical Doctor', 'Medical doctor?', 'select', YES],
+      ['Retired', 'Retired?', 'select', YES], ['Alive / Deceased', 'Alive or deceased?', 'select', ['Alive', 'Deceased', 'Unknown']], ['Year of Death', 'Year of death, if known'],
       ['Identity Evidence', 'Evidence for identity', '', 0, 1], ['Source Basis', 'Where this record came from', '', 0, 1, 1]]],
     ['Father’s vanua', '#7a1f3d', vanua('Paternal')], ['Mother’s vanua', '#7a1f3d', vanua('Maternal')]];
   var WORK = ['Current work and links', '#5b1a8c', [['Current Institution', 'Institution or employer'], ['Current Title / Role', 'Position'], ['Current Department / Unit', 'Department or unit'], ['Institution Country', 'Country', 'countries'], ['Primary Discipline / Field', 'Main field', 'fields'], ['ORCID / Researcher ID', 'ORCID'], ['Current Profile URL', 'Profile page'], ['Google Scholar URL', 'Google Scholar page'], ['Record Notes', 'Record notes', '', 0, 1]]];
@@ -39,6 +40,11 @@
     if (S.Gender === 'Prefer not to say') { notes.push('Gender: they chose “Prefer not to say”, so it is saved as Unknown.'); S.Gender = 'Unknown / verify'; }
     else if (S.Gender && ['Female', 'Male'].indexOf(S.Gender) < 0) { notes.push('Gender was given as “' + S.Gender + '”. Please choose it yourself if you know it.'); delete S.Gender; }
     put(S, 's:', 'Medical Doctor', 'FALSE', 'calc');
+    put(S, 's:', 'Retired', f.retired === 'Yes' ? 'TRUE' : 'FALSE', f.retired ? 'form' : 'calc');
+    put(S, 's:', 'Alive / Deceased', f.deceased === 'Yes' ? 'Deceased' : 'Alive', f.deceased ? 'form' : 'calc');
+    if (f.deceased === 'Yes') put(S, 's:', 'Year of Death', f.deceased_year);
+    if (f.deceased === 'Yes' && self) notes.push('The sender says they are the scholar, but also answered Yes to Deceased. Please check before you approve.');
+    if (f.retired === 'Yes' && f.retired_year) { put(S, 's:', 'Record Notes', 'Retired in ' + f.retired_year + '.'); notes.push('OK:The year retired (' + f.retired_year + ') is in Record notes.'); }
     put(S, 's:', 'Identity Evidence', (self ? 'Stated by the scholar' : 'Stated by the person who sent the details' + (r.relationship ? ' (' + r.relationship.toLowerCase() + ')' : '')) + ' on the Find postgraduates form, ' + day, 'calc');
     put(S, 's:', 'Source Basis', 'Find postgraduates form, ' + day, 'calc');
     var ev = (String(f.evidence || '').match(/https?:\/\/[^\s,;]+/g) || []), clean = ev.map(direct); if (clean.join() !== ev.join()) notes.push('OK:The Google link was changed to the direct link.');
@@ -49,7 +55,7 @@
       if (!Object.keys(f).some(function (k) { return k.indexOf(p + '_') === 0; })) return;
       if (g('note')) notes.push('Note sent with the ' + word + (name ? ' (' + name + ')' : '') + ': “' + g('note') + '”. It is not saved to the record.');
       if (w.length > 1 && w.every(function (y) { return me.indexOf(y) >= 0; })) { notes.push('The ' + word + ' degree box contains the scholar’s own name' + (g('uni') || g('year') ? ', so the degree name was left out.' : ', so no ' + word + ' was added.')); name = ''; }
-      if (/\b(mbbs|mb\s?chb|bachelor of medicine)\b/i.test(name)) { S['Medical Doctor'] = 'TRUE'; S['Record Notes'] = [name, g('uni'), g('year')].filter(Boolean).join(', '); tags['s:Record Notes'] = 'form'; notes.push('“' + name + '” is a bachelor’s medical degree. The scholar is marked as a medical doctor and the degree is in Record notes.'); return; }
+      if (/\b(mbbs|mb\s?chb|bachelor of medicine)\b/i.test(name)) { S['Medical Doctor'] = 'TRUE'; S['Record Notes'] = [S['Record Notes'], [name, g('uni'), g('year')].filter(Boolean).join(', ')].filter(Boolean).join(' '); tags['s:Record Notes'] = 'form'; notes.push('“' + name + '” is a bachelor’s medical degree. The scholar is marked as a medical doctor and the degree is in Record notes.'); return; }
       if (!name && !g('uni') && !g('year') && !g('title') && !g('level')) return;
       if (g('status') === 'Not completed') { notes.push('The form says the ' + word + ' was not completed, so it was not added.'); return; }
       var i = degrees.length, D = { 'Degree Stage': x[1] }, pre = i + ':', yr = (g('year').match(/^(19|20)\d\d$/) || [''])[0], going = p === 'ip' || g('status') === 'In progress';
@@ -103,7 +109,7 @@
       ['fields', 'universities', 'countries'].map(function (k) { return '<datalist id="cp-dl-' + k + '">' + (opts[k] || []).map(function (o) { return '<option value="' + esc(o.n || o) + '">'; }).join('') + '</datalist>'; }).join('');
     paint(); check();
   }
-  function hidden(k) { var i = k.split(':')[0], n = k.slice(i.length + 1); return i !== 's' && ((/^Thesis/.test(n) && get(i + ':Study Mode') === 'Coursework') || (n === 'Year / Status' && /^In progress|unresolved/.test(get(i + ':Completion Status')))); }
+  function hidden(k) { var i = k.split(':')[0], n = k.slice(i.length + 1); if (k === 's:Year of Death') return get('s:Alive / Deceased') !== 'Deceased'; return i !== 's' && ((/^Thesis/.test(n) && get(i + ':Study Mode') === 'Coursework') || (n === 'Year / Status' && /^In progress|unresolved/.test(get(i + ':Completion Status')))); }
   function paint() {
     var d = cur.d, x = cur.last, errs = (x && x.errors) || {}, need = 0;
     cur.el.querySelectorAll('[data-box]').forEach(function (b) {
@@ -137,7 +143,8 @@
   }
   function request(dry) {
     var deg = cur.d.degrees.map(function (g, i) { var o = {}; Object.keys(g).forEach(function (k) { if (!hidden(i + ':' + k)) o[k] = g[k]; }); return o; });
-    return { action: 'createProfile', submissionId: cur.r.id, fields: cur.d.fields, degrees: deg, different: cur.d.different, display: part() ? cur.d.display || '' : '', email: cur.mail && !off(), dryRun: dry };
+    var who = Object.assign({}, cur.d.fields); if (hidden('s:Year of Death')) delete who['Year of Death'];
+    return { action: 'createProfile', submissionId: cur.r.id, fields: who, degrees: deg, different: cur.d.different, display: part() ? cur.d.display || '' : '', email: cur.mail && !off(), dryRun: dry };
   }
   var timer = 0, turn = 0;
   function check() { if (!cur) return; cur.dirty = true; clearTimeout(timer); timer = setTimeout(run, 500); paint(); }

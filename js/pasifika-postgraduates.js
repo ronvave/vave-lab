@@ -239,6 +239,11 @@
   })();
   function identity() { return select('indigenous', IDENTITY[COUNTRY] + (COUNTRY === 'FJI' ? ' <span class="pp-req">(Required)</span>' : ' (required)'), ANSWERS).replace('<select', '<select required'); }
   function title() { return select('salutation', 'Title/Salutation', ['Dr', 'Prof', 'Rev', 'Rev Dr', 'Mr', 'Mrs', 'Ms'], '(no title)').replace('<label', '<label class="pp-start"'); } // starts the name row
+  /* Retired and Deceased, each with an optional year. Typing a year answers Yes; No puts the year box away. */
+  var LIFE = { retired: 'Year retired', deceased: 'Year of death' };
+  function life(sect) {
+    return group('Retired or deceased (optional)', 'Leave this blank if it does not apply. The year can be left blank too.', Object.keys(LIFE).map(function (k) { return select(k, k === 'retired' ? 'Retired?' : 'Deceased?', ['Yes', 'No']) + input(k + '_year', LIFE[k] + ', if known', { num: 1, ph: 'e.g. 2020' }).replace('maxlength="500"', 'maxlength="4"'); }).join(''), 'pp-life', sect, 'scholar');
+  }
   function gender() { return select('gender', 'Gender', ['Male', 'Female', 'Other', 'Prefer not to say']); }
   /* Fiji: the rows follow the Indigeneity answer. p0-p3 and m0-m3 are province, district, village and island;
      a Rotuman side is kept as province Rotuma with its district. mother says which people a mother is from. */
@@ -331,17 +336,17 @@
     }
   });
   // What a visitor can add to, or correct on, a scholar already recorded. Gaps are ticked first.
-  var TOPICS = [['m', 'Completed Master’s'], ['d', 'Completed PhD'], ['ip', 'Master’s or PhD in progress'], ['origins', SITE.topic], ['work', 'Current work and profile link'], ['pos', 'University positions, past and present'], ['prof', 'ORCID and Google Scholar'], ['other', 'Something else']];
+  var TOPICS = [['m', 'Completed Master’s'], ['d', 'Completed PhD'], ['ip', 'Master’s or PhD in progress'], ['origins', SITE.topic], ['life', 'Retired or deceased'], ['work', 'Current work and profile link'], ['pos', 'University positions, past and present'], ['prof', 'ORCID and Google Scholar'], ['other', 'Something else']];
   function form(kind) {
     var f = $('#pp-form'), g = last.gaps, full = kind === 'new' || kind === 'possible', h = '';
     var intro = { 'new': ['Add this scholar', 'Fill in what you know and leave the rest blank. For someone still studying, choose In progress.'], possible: ['Send what you know', 'We will check whether this scholar is already recorded.'], progress: ['Add a Master’s or PhD in progress', 'Fill in what you know and leave the rest blank.'], files: ['Send your CV or photo', 'You can also tick anything below that you would like to type in yourself.'] }[kind] || ['Add or correct information', 'Tick what you would like to add or correct. Fill in what you know and leave the rest blank.'];
     h += '<h3 class="pp-form-title">' + intro[0] + '</h3><p class="pp-note" style="margin-top:0">' + intro[1] + '</p>';
-    if (full) h += group('The scholar', WHY, identity() + (FJI ? gender().replace('Gender<select', 'Gender <span class="pp-req">(Required)</span><select required') : gender()) + (FJI ? '' : PROVINCES ? select('p0', FIRST, PROVINCES, 'Not known') : input('p0', FIRST)) + title() + '<label>' + (FJI ? 'First (and middle names if known) <span class="pp-req">(Required)</span>' : 'First and middle names') + '<input id="f-given"' + (FJI ? ' required' : '') + ' maxlength="120" value="' + esc(last.given) + '"></label><label>Surname' + (FJI ? ' <span class="pp-req">(Required)</span>' : '') + '<input id="f-surname"' + (FJI ? ' required' : '') + ' maxlength="120" value="' + esc(last.surname) + '"></label>', '', '', 'scholar') + (FJI ? '<div data-vanua></div>' : '') + degree('m') + degree('d') + work() + positions();
+    if (full) h += group('The scholar', WHY, identity() + (FJI ? gender().replace('Gender<select', 'Gender <span class="pp-req">(Required)</span><select required') : gender()) + (FJI ? '' : PROVINCES ? select('p0', FIRST, PROVINCES, 'Not known') : input('p0', FIRST)) + title() + '<label>' + (FJI ? 'First (and middle names if known) <span class="pp-req">(Required)</span>' : 'First and middle names') + '<input id="f-given"' + (FJI ? ' required' : '') + ' maxlength="120" value="' + esc(last.given) + '"></label><label>Surname' + (FJI ? ' <span class="pp-req">(Required)</span>' : '') + '<input id="f-surname"' + (FJI ? ' required' : '') + ' maxlength="120" value="' + esc(last.surname) + '"></label>', '', '', 'scholar') + (FJI ? '<div data-vanua></div>' : '') + degree('m') + degree('d') + life('') + work() + positions();
     else {
       var gap = function (re) { return g.some(function (x) { return re.test(x); }); }, og = gap(/^[pm]\d$/);
       var on = kind === 'progress' ? { ip: 1 } : kind === 'files' ? {} : { m: gap(/^m_|^degree$/), d: gap(/^d_|^degree$/), origins: og, work: gap(/^(work|profile)$/), pos: 1, prof: gap(/^profile$/), other: !g.length };
       h += '<fieldset class="pp-topics"><legend>What would you like to add or correct?</legend>' + TOPICS.map(function (t) { return '<label class="pp-chip"><input type="checkbox" data-topic="' + t[0] + '"' + (on[t[0]] ? ' checked' : '') + '>' + t[1] + '</label>'; }).join('') + '</fieldset>';
-      h += group('The scholar', WHY, identity() + gender(), '', '', 'scholar') + degree('m', 1) + degree('d', 1) + progress() + origins(og ? g : null) +
+      h += group('The scholar', WHY, identity() + gender(), '', '', 'scholar') + degree('m', 1) + degree('d', 1) + progress() + origins(og ? g : null) + life('life') +
         work() + positions() +
         group('ORCID and Google Scholar', '', input('orcid', 'ORCID') + input('scholar', 'Google Scholar link', { ph: 'https://' }), '', 'prof') +
         group('Something else', '', '<label class="pp-wide">Details<textarea data-f="correction" maxlength="3000"></textarea></label>', '', 'other');
@@ -388,6 +393,8 @@
     if (e.target.dataset.topic) topics();
     if (FJI && /^(indigenous|mother)$/.test(e.target.dataset.f)) { var at = e.target.dataset.f; vanua(); if (at === 'mother') $('[data-f="mother"]', this).focus(); }
     if (e.target.matches('[data-land]')) { var own = e.target.parentNode.nextElementSibling; own.hidden = e.target.value !== '+'; if (!own.hidden) $('input', own).focus(); }
+    var lf = /^(retired|deceased)(_year)?$/.exec(e.target.dataset.f || '');
+    if (lf) { var ans = $('[data-f="' + lf[1] + '"]', this), yr = $('[data-f="' + lf[1] + '_year"]', this); if (lf[2] && yr.value.trim() && !ans.value) ans.value = 'Yes'; yr.parentNode.hidden = ans.value === 'No'; }
     if (/^pos\d_now$/.test(e.target.dataset.f)) posYears(e.target.closest('.pp-pos'));
     if (/^[md]\d?_(mode|status)$/.test(e.target.dataset.f)) degrees();
     if (e.target.dataset.file) {
@@ -410,6 +417,11 @@
     if (full && (!body.given || !body.surname)) { fail(err, 'Enter the scholar’s first name and surname.'); $(body.given ? '#f-surname' : '#f-given').focus(); return; }
     if (!fields.indigenous) { fail(err, 'Answer the first question: ' + IDENTITY[COUNTRY] + ' Choose Unsure if you do not know.'); $('[data-f="indigenous"]', f).focus(); return; }
     if (FJI && full && !fields.gender) { fail(err, 'Choose the scholar’s gender.'); $('[data-f="gender"]', f).focus(); return; }
+    for (var lk in LIFE) {
+      var ly = fields[lk + '_year'];
+      if (ly && (!/^(19|20)\d\d$/.test(ly) || +ly > new Date().getFullYear())) { fail(err, LIFE[lk] + ' should be a four-digit year, no later than this year.'); $('[data-f="' + lk + '_year"]', f).focus(); return; }
+      if (ly && !fields[lk]) fields[lk] = 'Yes';
+    }
     var bare = [].find.call(f.querySelectorAll('.pp-pos'), function (p) { var k = 'pos' + p.dataset.pos + '_'; return !p.closest('[hidden]') && Object.keys(fields).some(function (x) { return x.indexOf(k) === 0; }) && !fields[k + 'rank'] && !fields[k + 'lead'] && !fields[k + 'title']; });
     if (bare) { fail(err, 'Choose an academic rank or a leadership position for Position ' + bare.dataset.pos + ', or type the title.'); $('select', bare).focus(); return; }
     // On a scholar already recorded, Yes, iTaukei or Unsure alone tells us nothing new; the other answers do.

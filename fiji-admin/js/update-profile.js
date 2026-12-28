@@ -49,6 +49,22 @@
     } else if (said) warn.push('the form’s answer to indigeneity was “' + said + '”. Nothing here changes the identity on the record.');
     plain('who', 'salutation', 'Title', g('salutation'), 'Title / Salutation');
     if (['Female', 'Male'].indexOf(g('gender')) >= 0) plain('who', 'gender', 'Gender', g('gender'), 'Gender'); else if (g('gender') === 'Prefer not to say') warn.push('gender was answered “Prefer not to say”, so nothing changes there.'); else if (g('gender')) warn.push('gender was given as “' + g('gender') + '”. Please set it yourself in the full profile if you know it.');
+    // retired and deceased. The record has no box for the year retired, so it goes at the end of Record Notes.
+    var ry = g('retired') === 'Yes' ? g('retired_year') : '', rn = S['Record Notes'] || '', said1 = 'Retired in ' + ry + '.', isRet = S.Retired === 'TRUE';
+    var noteIt = ry && rn.indexOf('Retired in ' + ry) < 0 ? [set('Scholars', '', 'Record Notes', rn, rn ? rn + ' ' + said1 : said1)] : [];
+    if (g('retired') === 'Yes') {
+      if (!isRet) line('who', { key: 'retired', label: 'Retired', now: 'No', sent: 'Yes' + (ry ? ', in ' + ry + ' (the year goes in Record notes)' : ''), changes: [set('Scholars', '', 'Retired', S.Retired || 'FALSE', 'TRUE')].concat(noteIt) });
+      else if (noteIt.length) line('who', { key: 'retired', label: 'Year retired', now: 'Retired, no matching year in Record notes', sent: ry + ' (goes in Record notes)', changes: noteIt });
+      else same.push('Retired');
+    } else if (g('retired') === 'No') { if (isRet) warn.push('the form says this scholar is not retired, but your record says Retired. Change it in the full profile if you agree.'); else same.push('Not retired'); }
+    var dy = g('deceased_year'), life = S['Alive / Deceased'] || '', yod = S['Year of Death'] || '';
+    if (g('deceased') === 'Yes') {
+      if (life !== 'Deceased') line('who', { key: 'deceased', label: 'Deceased', now: life || BLANK, sent: 'Yes' + (dy ? ', in ' + dy : ''), on: false, why: 'Please confirm this before you tick it.' + (self ? ' The sender also says they are the scholar.' : ''), changes: [set('Scholars', '', 'Alive / Deceased', life, 'Deceased')].concat(dy && dy !== yod ? [set('Scholars', '', 'Year of Death', yod, dy)] : []) });
+      else if (dy) plain('who', 'deceased', 'Year of death', dy, 'Year of Death'); else same.push('Deceased');
+    } else if (g('deceased') === 'No') {
+      if (life === 'Deceased') warn.push('the form says this scholar is not deceased, but your record says Deceased. Change it in the full profile if you agree.');
+      else if (life === 'Alive') same.push('Alive'); else line('who', { key: 'deceased', label: 'Alive or deceased', now: life || BLANK, sent: 'Alive', changes: [set('Scholars', '', 'Alive / Deceased', life, 'Alive')] });
+    }
     var alt = g('alt_names'), had = S['Name Variants / Aliases'] || '';
     if (alt) { if (had && had.split(/[;|]/).some(function (a) { return fold(a) === fold(alt); })) same.push('Other names'); else line('who', { key: 'alt', label: 'Other names', now: had || BLANK, sent: had ? 'Add ' + alt : alt, changes: [set('Scholars', '', 'Name Variants / Aliases', had, had ? had + '; ' + alt : alt)] }); }
     if (r.files && r.files.indexOf('photo') >= 0) line('who', { key: 'photo', label: 'Photo', now: D.hasPhoto ? 'Has a photo' : 'None', sent: 'Use the photo sent', photo: true, on: !D.hasPhoto, why: D.hasPhoto ? 'Your record already has a photo, so this is not ticked.' : '' });
