@@ -182,6 +182,7 @@ SCHOLAR_PUBLIC_FIELDS = [
     "Current Profile URL",
     "ORCID / Researcher ID",
     "Google Scholar URL",
+    "Photo URL",
     "Roster Tier",
 ]
 
