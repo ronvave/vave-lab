@@ -214,5 +214,9 @@
   }
   build();
   window.addEventListener('vavelab:master-hydrated', function (e) { fill(e.detail && e.detail.master); });
+  // Single-scholar shared pages stop before the full dashboard hydrates; they
+  // send this once the copied Panel A2 is on the page.
+  window.addEventListener('vavelab:profile-ready', function (e) { fill(e.detail && e.detail.master); });
+  if (window.__vavelabProfileMaster) fill(window.__vavelabProfileMaster);
   if (window.__masterHydrated && window.__vavelabDbState) fill(window.__vavelabDbState.master);
 })();

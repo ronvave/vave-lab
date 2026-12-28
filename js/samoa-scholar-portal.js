@@ -228,6 +228,7 @@ async function renderShared(state,renderCard,renderItem){
  });
  if(items.length){updateCount=buildGeographySubmit(main,row,token,dirty,editors,list);updateCount();}
  document.body.replaceChildren(...[sprites,header,banner,main].filter(Boolean));
+ window.__vavelabProfileMaster=state.master;window.dispatchEvent(new CustomEvent('vavelab:profile-ready',{detail:{master:state.master}}));
 }
 window.SamoaScholarPortal={wireShare,openUpdate,renderShared};
 })();

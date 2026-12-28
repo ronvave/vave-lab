@@ -176,6 +176,7 @@ async function renderShared(state,renderCard,renderItem){
  });
  if(items.length)updateCount=buildGeographySubmit(main,row,token,dirty,editors,list);
  document.body.replaceChildren(...[sprites,header,banner,main].filter(Boolean));
+ window.__vavelabProfileMaster=state.master;window.dispatchEvent(new CustomEvent('vavelab:profile-ready',{detail:{master:state.master}}));
 }
 window.SolomonScholarPortal={wireShare,openUpdate,renderShared};
 })();
