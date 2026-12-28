@@ -84,6 +84,9 @@ def main():
                                  "rows": [cells(m) for m in marker], "fields": "userEnteredValue"}}]
     if rows:
         requests.insert(0, {"appendCells": {"sheetId": ids["Searches"], "rows": [cells(r) for r in rows], "fields": "userEnteredValue"}})
+    # newest first; the Summary tab's "Latest result" formulas rely on this order
+    requests.append({"sortRange": {"range": {"sheetId": ids["Searches"], "startRowIndex": 1},
+                                   "sortSpecs": [{"dimensionIndex": 1, "sortOrder": "DESCENDING"}, {"dimensionIndex": 0, "sortOrder": "DESCENDING"}]}})
     api.batchUpdate(spreadsheetId=sheet, body={"requests": requests}).execute()
     print(f"{len(rows)} new rows copied")
 
