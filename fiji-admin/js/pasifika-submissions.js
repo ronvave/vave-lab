@@ -110,9 +110,11 @@
     if (!e.target.matches('[data-save]')) return;
     var a = e.target.closest('.ppq'), say = a.querySelector('[data-decide] [role=status]'), to = a.querySelector('[data-to]').value, note = a.querySelector('[data-note]').value.trim(), mail = a.querySelector('[data-thanks]');
     if (window.CreateProfile && !await window.CreateProfile.before()) return;
+    // Fiji: the Decline window asks for the reason and whether to email it.
+    if (to === 'Declined' && window.CreateProfile && a.dataset.s !== 'Declined') return window.CreateProfile.decline(rows.find(function (x) { return x.id === a.dataset.id; }));
     e.target.disabled = true; say.textContent = 'Saving';
     try {
-      var r = await window.adminWriteback.pasifika({ action: 'decide', id: a.dataset.id, to: to, note: note, email: !!mail && mail.checked });
+      var r = await window.adminWriteback.pasifika({ action: 'decide', id: a.dataset.id, to: to, note: note, email: to === 'Added' && !!mail && mail.checked });
       if (r.status !== 'ok') throw new Error(r.reason || 'Not saved.');
       var row = rows.find(function (x) { return x.id === a.dataset.id; }); row.status = to; row.review_note = note; mark(rows); a.dataset.s = to; if (r.files) row.files = r.files; say.textContent = 'Saved' + (r.thanks === 'queued' ? '. The thank-you email will be sent once the scholar card is up to date on the form.' : '');
       if (mail && mail.checked && to === 'Added' && r.thanks === 'no_scholar') window.FT.alert('Saved as Added. No thank-you email will be sent, because no single scholar in the Fiji database has exactly this name. Add the scholar first, then set the status to New, save, and set it to Added again.');
