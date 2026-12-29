@@ -729,7 +729,7 @@ function draw(data){
     const countries = new Set(data.uni_list.map(u => COUNTRY_ALIAS[u.country] || u.country).filter(Boolean)).size;
     const regions = new Set(data.uni_list.map(u => u.region).filter(r => r && r !== 'Other')).size;
     document.getElementById('mobility-summary').textContent =
-      `This chart shows where ${count} Palau ${count === 1 ? "scholar" : "scholars"} undertook their Master’s and PhD studies,\nacross ${data.uni_list.length} ${data.uni_list.length === 1 ? "university" : "universities"} in ${countries} ${countries === 1 ? "country" : "countries"} and ${regions} ${regions === 1 ? "region" : "regions"}. PhD study includes completed and ongoing degrees.`;
+      `This chart shows where ${count} Palauan ${count === 1 ? "scholar" : "scholars"} undertook their Master’s and PhD studies,\nacross ${data.uni_list.length} ${data.uni_list.length === 1 ? "university" : "universities"} in ${countries} ${countries === 1 ? "country" : "countries"} and ${regions} ${regions === 1 ? "region" : "regions"}. PhD study includes completed and ongoing degrees.`;
     const explanation = document.querySelector('.chord-subtitle');
     explanation.textContent = 'Ribbons = Master’s → PhD pathways · Inner ring = university · Middle ring = country · Outer ring = region.' +
       (data.excludedPathways ? ` ${data.excludedPathways} further pathways across the full dataset await verified institution details and are not plotted.` : '');
@@ -1299,7 +1299,7 @@ document.getElementById("btn-template").addEventListener("click", (e)=>{
       canvas.toBlob((blob)=>{
         const url=URL.createObjectURL(blob);
         const a=document.createElement("a");
-        a.href=url; a.download="itaukei-chord_"+o.pxW+"x"+o.pxH+"_"+o.dpi+"dpi.png";
+        a.href=url; a.download="plw-chord_"+o.pxW+"x"+o.pxH+"_"+o.dpi+"dpi.png";
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(()=>URL.revokeObjectURL(url),1500);
         btn.textContent=label; btn.disabled=false;

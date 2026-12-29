@@ -10,12 +10,14 @@ from collections import defaultdict
 c, cm, heads, types, out = sys.argv[1], *(json.load(open(f)) for f in sys.argv[2:5]), sys.argv[5]
 A = f'{c}_app'
 TYPE = {(t, a): ty for t, a, ty in types}
-PREFIX = dict(tonga='TNG-(?:S|PT)', solomon='SOL-(?:S|P|PT)', vanuatu='VAN-(?:S|PT?)', samoa='WSM-(?:S|PT?)', hawaii='HAW-S', fsm='FSM-(?:S|PT?)', asm='ASM-(?:S|PT?)', png='PNG-(?:S|PT?)', nz='NZ-(?:S|PT?)-?')[c]
+PREFIX = dict(tonga='TNG-(?:S|PT)', solomon='SOL-(?:S|P|PT)', vanuatu='VAN-(?:S|PT?)', samoa='WSM-(?:S|PT?)', hawaii='HAW-S', fsm='FSM-(?:S|PT?)', asm='ASM-(?:S|PT?)', png='PNG-(?:S|PT?)', nz='NZ-(?:S|PT?)-?', naoero='NRO-(?:S|PT?)', tuvalu='TUV-(?:S|PT?)', kiribati='KIR-(?:S|PT?)', marshall='MHL-(?:S|PT?)', palau='PLW-(?:S|PT?)')[c]
+KEY = dict(naoero='nro', tuvalu='tuv', kiribati='kir', marshall='mhl', palau='plw').get(c, c)  # the key used in file names and settings
 SUMMARY = {'total publications': 'linked_publication_count', 'linked publications': 'linked_publication_count', 'total first-author publications': 'first_author_publication_count',
            'first-author publications': 'first_author_publication_count', 'total awards': 'awards_count', 'home-country degree episodes': 'home_country_degree_episodes', 'gold medals / prizes count': 'gold_medals_prizes_count'}
 EXTRA = {'Scholars': [('Preferred Given Names', 'preferred_given_names', 'text'), ('Preferred Family Name', 'preferred_family_name', 'text'), ('Retired', 'retired', 'boolean'), ('Medical Doctor', 'medical_doctor', 'boolean')],
          'Graduate Degrees': [('Study Mode', 'study_mode', 'text')],
          'News': [('Event Details', 'event_details', 'text'), ('Event Status', 'event_status', 'text'), ('Recording URL', 'recording_url', 'text'), ('Flyer URL', 'flyer_url', 'text')]}
+if c == 'naoero': EXTRA['Scholars'] += [('Paternal Constituency', 'paternal_constituency', 'text'), ('Maternal Constituency', 'maternal_constituency', 'text')]
 snake = lambda h: '_'.join(''.join(x if x.isascii() and x.isalnum() else ' ' for x in h.lower()).split())
 q = lambda s: "'" + str(s).replace("'", "''") + "'"
 qi = lambda s: '"' + s.replace('"', '""') + '"'
@@ -65,9 +67,9 @@ secret = f"substr(replace(gen_random_uuid()::text||gen_random_uuid()::text,'-','
 keep = ''
 def has(tb, *a): return all((f'{c}.{tb}', x) in TYPE for x in a)
 F = {x['column_name'] for x in cm if x['column_name'] and 'formula' in (x['handling'] or '')}
-if c in ('tonga', 'hawaii', 'png', 'nz'):
-    home, homecol, phd = dict(tonga=('Tonga', 'tonga_degree_episodes', 'PhD'), hawaii=(None, 'hawaii_degree_episodes', 'PhD/Doctorate'), png=('Papua New Guinea', 'png_degree_episodes', 'PhD/Doctorate'), nz=('New Zealand', 'new_zealand_degree_episodes', 'PhD/Doctorate'))[c]
-    ab = dict(tonga='international_from_tonga', png='international_from_png', nz='international_from_new_zealand', hawaii='international_study')[c]
+if c in ('tonga', 'hawaii', 'png', 'nz', 'naoero'):
+    home, homecol, phd = dict(tonga=('Tonga', 'tonga_degree_episodes', 'PhD'), hawaii=(None, 'hawaii_degree_episodes', 'PhD/Doctorate'), png=('Papua New Guinea', 'png_degree_episodes', 'PhD/Doctorate'), nz=('New Zealand', 'new_zealand_degree_episodes', 'PhD/Doctorate'), naoero=('Naoero', 'naoero_degree_episodes', 'PhD/Doctorate'))[c]
+    ab = dict(tonga='international_from_tonga', png='international_from_png', nz='international_from_new_zealand', hawaii='international_study', naoero='international_from_naoero')[c]
     lines = [f"  IF NEW.start_year IS NOT NULL AND NEW.finish_completion_year>=NEW.start_year THEN NEW.duration_years:=NEW.finish_completion_year-NEW.start_year; END IF;"] if has('degree', 'duration_years', 'start_year') else []
     if has('degree', 'year_status') and c != 'hawaii': lines.insert(0, "  IF NEW.finish_completion_year IS NULL AND NEW.completion_status LIKE 'Completed%' AND NEW.year_status ~ '^\\d{4}' THEN NEW.finish_completion_year:=substr(NEW.year_status,1,4)::int; END IF;")
     if has('degree', ab): lines.append(f"  NEW.{ab}:=" + (f"NEW.country<>{q(home or 'United States')};" if TYPE[f'{c}.degree', ab] == 'boolean' else f"CASE WHEN NEW.country IS NULL THEN NULL WHEN NEW.country={q(home or 'United States')} THEN 'No' ELSE 'Yes' END;"))
@@ -117,7 +119,7 @@ CREATE TABLE {A}.admin_key (only_one boolean PRIMARY KEY DEFAULT true CHECK (onl
 COMMENT ON TABLE {A}.admin_key IS 'Salted hash of the Admin secret. The secret itself is never stored.';
 CREATE TABLE {A}.reviewer (email text PRIMARY KEY CHECK (email=lower(email)), google_sub text NOT NULL UNIQUE, role text NOT NULL CHECK (role IN ('owner','admin')), active boolean NOT NULL DEFAULT true, added_at timestamptz NOT NULL DEFAULT now());
 CREATE TABLE {A}.file (file_id text PRIMARY KEY, name text NOT NULL, mime text NOT NULL, size integer NOT NULL, content bytea NOT NULL, public boolean NOT NULL DEFAULT false, created_at timestamptz NOT NULL DEFAULT now());
-INSERT INTO {A}.setting(key,value) VALUES ('SIGNING_KEY', md5(gen_random_uuid()::text)||md5(gen_random_uuid()::text)),('WRITE_ENABLED','true'),('{c.upper()}_PUBLIC_SUBMISSIONS_ENABLED','true');
+INSERT INTO {A}.setting(key,value) VALUES ('SIGNING_KEY', md5(gen_random_uuid()::text)||md5(gen_random_uuid()::text)),('WRITE_ENABLED','true'),('{KEY.upper()}_PUBLIC_SUBMISSIONS_ENABLED','true');
 {chr(10).join(add)}
 {'INSERT INTO ' + c + '_archive.column_map(tab,column_position,header,table_name,column_name,handling) VALUES' + chr(10) + (','+chr(10)).join(new_map) + ';' if new_map else ''}
 CREATE TABLE {A}.sheet_tab (tab text PRIMARY KEY, header_row int NOT NULL, table_name text NOT NULL, roster text NOT NULL, title jsonb NOT NULL);

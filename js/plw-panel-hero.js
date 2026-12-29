@@ -18,7 +18,9 @@
     var art = hero.querySelector(':scope > .tph-art'); if (!art) return;
     // The whale's head starts about 1.4 header-heights from the right edge,
     // so text stops just before it.
-    var pr = Math.round(hero.offsetHeight * 1.55) + 30;
+    var pr = Math.round(hero.offsetHeight * 2.3) + 24;
+    var cap = Math.round((hero.offsetWidth || 1000) * 0.4);
+    if (!(pr <= cap)) pr = cap;
     hero.style.setProperty('padding-right', pr + 'px', hero.tagName === 'SUMMARY' ? 'important' : '');
   }
   function addArt(hero) {

@@ -29,20 +29,20 @@ ALIASES = {
     "Title / Salutation": ["Salutation"],
     "Alive / Deceased": ["Living Status"],
     "ORCID / Researcher ID": ["ORCID"],
-    "Paternal Island Division": ["Paternal State", "Paternal Iwi Region", "Paternal Region", "Paternal District", "Statistical Region (Paternal)", "Paternal Island Group", "Community Affiliation 1 — State", "Island Paternal"],
-    "District Paternal": ["Paternal Hamlet", "Iwi Paternal", "Province Paternal", "Paternal County", "Political/Census District (Paternal)", "Paternal Island", "Community Affiliation 1 — Municipality", "Moku Paternal"],
+    "Paternal Island Division": ["Paternal State", "Paternal Iwi Region", "Paternal Region", "Paternal District", "Statistical Region (Paternal)", "Paternal Island Group", "Community Affiliation 1 — State", "Island Paternal", "Paternal Island / Atoll", "Paternal Falekaupule"],
+    "District Paternal": ["Paternal Hamlet", "Iwi Paternal", "Province Paternal", "Paternal County", "Political/Census District (Paternal)", "Paternal Island", "Community Affiliation 1 — Municipality", "Moku Paternal", "Paternal Village / Community"],
     "Specific Island Paternal": ["Specific Island (Paternal)", "Paternal Island", "Community Affiliation 1 — Island / Atoll", "Island Paternal"],
     "Clan Paternal": ["Family / ʻĀiga (Paternal)", "Paternal Island Council / Puna"],
     "Village/Town Paternal (Kolo)": ["Marae Paternal", "Village Paternal", "Paternal Village", "Village (Paternal)", "Paternal Village / Tapere", "Community Affiliation 1 — Village", "Ahupuaʻa Paternal", "Paternal Village / Community"],
-    "Maternal Island Division": ["Maternal State", "Maternal District", "Statistical Region (Maternal)", "Maternal Island Group", "Community Affiliation 2 — State", "Island Maternal"],
-    "District Maternal": ["Maternal Hamlet", "Iwi Maternal", "Province Maternal", "Maternal County", "Political/Census District (Maternal)", "Maternal Island", "Community Affiliation 2 — Municipality", "Moku Maternal"],
+    "Maternal Island Division": ["Maternal State", "Maternal District", "Statistical Region (Maternal)", "Maternal Island Group", "Community Affiliation 2 — State", "Island Maternal", "Maternal Island / Atoll", "Maternal Falekaupule"],
+    "District Maternal": ["Maternal Hamlet", "Iwi Maternal", "Province Maternal", "Maternal County", "Political/Census District (Maternal)", "Maternal Island", "Community Affiliation 2 — Municipality", "Moku Maternal", "Maternal Village / Community"],
     "Specific Island Maternal": ["Specific Island (Maternal)", "Maternal Island", "Community Affiliation 2 — Island / Atoll", "Island Maternal"],
     "Clan Maternal": ["Family / ʻĀiga (Maternal)", "Maternal Island Council / Puna"],
     "Village/Town Maternal (Kolo)": ["Marae Maternal", "Village Maternal", "Maternal Village", "Village (Maternal)", "Maternal Village / Tapere", "Community Affiliation 2 — Village", "Ahupuaʻa Maternal", "Maternal Village / Community"],
-    "Tonga Degree Episodes": ["New Zealand Degree Episodes", "PNG Degree Episodes", "Home-Country Degree Episodes", "Hawaiʻi Degree Episodes"],
+    "Tonga Degree Episodes": ["New Zealand Degree Episodes", "PNG Degree Episodes", "Home-Country Degree Episodes", "Hawaiʻi Degree Episodes", "Naoero Degree Episodes"],
     "International Degree Episodes": ["Outside Hawaiʻi Degree Episodes"],
     "Lineage / Provenance Notes": ["Iwi / Provenance Notes", "Home Area / Provenance Notes", "Provenance / Evidence Notes"],
-    "Linked Tongan Scholar Count": ["Linked Māori Scholar Count", "Linked Papua New Guinean Scholar Count", "Linked Native Hawaiian Scholar Count"],
+    "Linked Tongan Scholar Count": ["Linked Māori Scholar Count", "Linked Papua New Guinean Scholar Count", "Linked Native Hawaiian Scholar Count", "Linked Naoero Scholar Count"],
     "Identity Source ID": ["Identity Source ID", "Identity Source URL"],
     # Graduate Degrees
     "Degree Stage": ["Stage", "Degree Level"],
@@ -51,7 +51,7 @@ ALIASES = {
     "C_Uni name": ["Current Institution Name", "Canonical University Name (C_Uni)"],
     "O_Uni name": ["Original Institution Name", "Original University Name (O_Uni)"],
     "Country": ["University Country", "Country", "Institution Country"],
-    "International from Tonga?": ["International from New Zealand?", "International from PNG?", "International?", "Outside Hawaiʻi?"],
+    "International from Tonga?": ["International from New Zealand?", "International from PNG?", "International?", "Outside Hawaiʻi?", "International from Naoero?"],
     # Samoa keeps degree years in "End Year" (filled for every dated degree);
     # its later "Completion Year" column is only a fallback.
     "Finish / Completion Year": ["End Year", "Completion Year"],
@@ -253,6 +253,44 @@ def _hawaii_public_gate(cfg, gov, report, cache=None):
         gov[sheet] = rows[:4] + body
     report["_hawaiiPublicGate"] = counts
 
+NRO_TYPES = {"journal article": "Journal Article", "book chapter": "Book Chapter", "book": "Book",
+             "master's thesis": "Master's Thesis", "phd thesis": "PhD Thesis"}
+
+
+def _naoero_prepare(gov, report):
+    """Naoero only: same people rule as the Regional dashboard.
+
+    Keeps scholars whose identity is Verified or National affiliation verified
+    and whose Review Status is Verified, and the rows tied to them. The Master
+    has two "Tagged Naoero?" headers: the first is about the country, the
+    second about its people. Nothing is written to the Master.
+    """
+    kept, counts = set(), {}
+    sc = gov.get("Scholars") or []
+    for r in sc[4:]:
+        d = dict(zip(sc[3], r))
+        st = str(d.get("Identity Verification Status", "")).strip().lower()
+        if st in ("verified", "national affiliation verified") and str(d.get("Review Status", "")).strip().lower() == "verified":
+            kept.add(str(d.get("Scholar ID", "")).strip().upper())
+    for sheet, rows in list(gov.items()):
+        if len(rows) < 5:
+            continue
+        h = list(rows[3])
+        if h.count("Tagged Naoero?") == 2:
+            h[h.index("Tagged Naoero?")] = "Tagged Tonga?"
+            h[h.index("Tagged Naoero?")] = "Tagged Tongan?"
+        body = []
+        for r in rows[4:]:
+            sid = str(dict(zip(h, r)).get("Scholar ID", "")).strip().upper()
+            if (sheet == "Scholars" or sid) and sid not in kept:
+                continue
+            body.append(r)
+        counts[sheet] = {"before": sum(1 for r in rows[4:] if r and str(r[0]).strip()),
+                         "after": sum(1 for r in body if r and str(r[0]).strip())}
+        gov[sheet] = rows[:3] + [h] + body
+    report["_naoeroPeopleRule"] = counts
+
+
 def build(key: str, dump: Path, cache=None):
     cfg = load_country(key)
     th = json.loads((KIT / "tonga_headers.json").read_text())
@@ -268,6 +306,8 @@ def build(key: str, dump: Path, cache=None):
         gov[sheet] = rows or []
     if key == "hawaii":
         _hawaii_public_gate(cfg, gov, report, cache)
+    if key == "nro":
+        _naoero_prepare(gov, report)
     # Research geography per publication (for one-hot district columns)
     geo_by_pub = {}
     g = gov["Research Geography"]
@@ -280,9 +320,9 @@ def build(key: str, dump: Path, cache=None):
                 continue
             if key == "hawaii" and d.get("Moku") and d.get("Hawaiʻi Island"):
                 d = dict(d, Island=f"{d['Moku']} ({d['Hawaiʻi Island']})" if f"{d['Moku']} ({d['Hawaiʻi Island']})" in cfg["districtList"] else d["Moku"])
-            div, dist = canon_place((d.get("Province") if key == "png" else None) or d.get("Hamlet") or d.get("Island") or d.get("Municipality") or d.get("Island / Atoll")
+            div, dist = canon_place((d.get("Atoll / Island") if key == "mhl" else None) or (d.get("Province") if key == "png" else d.get("District") if key == "nro" else None) or d.get("Hamlet") or d.get("Island") or d.get("Municipality") or d.get("Island / Atoll")
                                     or d.get("Political/Census District"), cfg)
-            div2, _ = canon_place(d.get("Island Group") or d.get("State") or d.get("Statistical Region") or d.get("Hawaiʻi Island"), cfg)
+            div2, _ = canon_place(d.get("Island Group") or (d.get("Island Chain") if key == "mhl" else None) or d.get("State") or d.get("Statistical Region") or d.get("Hawaiʻi Island"), cfg)
             geo_by_pub.setdefault(pid, set()).update(x for x in (div or div2, dist) if x)
 
     # Institution ID -> canonical name (Samoa-style ID-keyed Masters)
@@ -328,7 +368,7 @@ def build(key: str, dump: Path, cache=None):
                 n_in += 1
                 row = []
                 for h in header_t:
-                    cands = [c for c in [h] + ALIASES.get(h, []) if c not in cfg.get("aliasExclude", {}).get(h, [])]
+                    cands = [c for c in [h] + cfg.get("aliasFirst", {}).get(h, []) + ALIASES.get(h, []) if c not in cfg.get("aliasExclude", {}).get(h, [])]
                     v = ""
                     for c in cands:
                         if c in d and str(d[c]).strip():
@@ -352,10 +392,19 @@ def build(key: str, dump: Path, cache=None):
                     rec["District"] = dist
                     dv, _ = canon_place(rec.get("Island Division (auto from District)"), cfg)
                     rec["Island Division (auto from District)"] = dv or div
+                if tsheet == "Graduate Degrees" and key in ("nro", "tuv", "kir", "mhl", "plw"):
+                    # Medicine, law and similar practice degrees are not PhDs
+                    # (same rule as the Regional dashboard).
+                    from build_regional_scholars import practice_degree
+                    if "professional doctorate" in str(rec.get("Degree Stage", "")).lower() and practice_degree(str(rec.get("Degree / Qualification", ""))):
+                        rec["Degree Stage"] = "Professional degree"
                 if tsheet == "Publications":
                     tags = set(geo_by_pub.get(rec.get("Publication ID / BibTeX Key", ""), set()))
-                    if key == "png":
-                        # PNG Master keeps one Yes column per province (title keyword match).
+                    if key == "nro":
+                        pt = " ".join(str(rec.get("Publication Type", "")).lower().replace("\u2019", "'").split())
+                        rec["Publication Type"] = NRO_TYPES.get(pt, rec.get("Publication Type", ""))
+                    if key in ("png", "nro"):
+                        # One Yes column per province (PNG) or district (Naoero).
                         tags |= {lab for lab in cfg["districtList"] if str(d.get(lab, "")).strip().lower() in ("yes", "true")}
                         tags |= {cfg["districtToDiv"][t] for t in list(tags) if t in cfg["districtToDiv"]}
                     if key == "hawaii":

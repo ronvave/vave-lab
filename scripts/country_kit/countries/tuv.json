@@ -1,0 +1,150 @@
+{
+  "key": "tuv",
+  "KEY": "TUV",
+  "prefix": "TUV",
+  "iso3": "tuv",
+  "iso2": "tv",
+  "masterId": "1jvRz1HHK90_6Uk3junJHPS03NqUuGfHO1JUQSpjz2wA",
+  "masterTitle": "Tuvalu Scholarly Database — Master File",
+  "country": "Tuvalu",
+  "countryValue": "Tuvalu",
+  "countryInSentence": "Tuvalu",
+  "countryPossessive": "Tuvalu's",
+  "adjective": "Tuvaluan",
+  "adjectiveUpper": "TUVALUAN",
+  "dashboardTitle": "Tuvaluan Scholar Dashboard",
+  "partTab": "Part-Tuvaluan",
+  "levels": {
+    "division": {
+      "singular": "Island",
+      "plural": "Islands"
+    },
+    "district": {
+      "singular": "Village",
+      "plural": "Villages"
+    },
+    "clan": {
+      "singular": "Lineage",
+      "plural": "Lineages"
+    },
+    "village": {
+      "singular": "Community",
+      "plural": "Communities"
+    }
+  },
+  "lineage": {
+    "paternal": "Paternal",
+    "maternal": "Maternal"
+  },
+  "divisions": {
+    "Nanumea": [
+      "Hauma",
+      "Lolua",
+      "Haumaefa",
+      "Vao",
+      "Matagi (Nanumea)",
+      "Mataluafata",
+      "Lakena"
+    ],
+    "Nanumaga": [
+      "Tonga (Nanumaga)",
+      "Tokelau (Nanumaga)"
+    ],
+    "Niutao": [
+      "Kulia",
+      "Teava"
+    ],
+    "Nui": [
+      "Manutalake",
+      "Alamoni"
+    ],
+    "Vaitupu": [
+      "Asau",
+      "Tumaseu",
+      "Potufale",
+      "Temotu",
+      "Saniuta",
+      "Matagi (Vaitupu)",
+      "Motufoua"
+    ],
+    "Nukufetau": [
+      "Aulotu",
+      "Maneapa"
+    ],
+    "Funafuti": [
+      "Lofeagai",
+      "Teone",
+      "Fakaifou",
+      "Senala",
+      "Alapi",
+      "Vaiaku",
+      "Tekavatoetoe",
+      "Amatuku",
+      "Funafala"
+    ],
+    "Nukulaelae": [
+      "Pepesala",
+      "Nukualofa"
+    ],
+    "Niulakita": [
+      "Niulakita"
+    ]
+  },
+  "divisionNote": "The nine islands of Tuvalu, with the villages in the Pacific Data Hub boundaries.",
+  "map": {
+    "bounds": [
+      [
+        -10.9,
+        175.9
+      ],
+      [
+        -5.5,
+        180.0
+      ]
+    ],
+    "center": [
+      -8.2,
+      177.9
+    ],
+    "zoom": 7
+  },
+  "geojson": {
+    "source": "geoboundaries",
+    "file": "/dev/shm/kit2/TUV2n.json",
+    "nameProp": "shapeName",
+    "aliases": {
+      "Nanumanga": "Nanumaga"
+    },
+    "attribution": "geoBoundaries gbOpen TUV ADM2 (Pacific Data Hub), CC BY 4.0."
+  },
+  "art": {
+    "header": "img/regional/tuv.webp",
+    "headerCredit": "",
+    "flag": "img/regional/flags/tuv.png"
+  },
+  "people": "Tuvaluan",
+  "citation": "Vave, R. (2026). Tuvaluan Scholar Dashboard. Vave Lab, University of Hawaiʻi at Mānoa.",
+  "intro": "The Tuvaluan Scholars Database & Dashboard is a sister project to the Tongan and Fijian Scholars Databases & Dashboards, curated by <a href=\"index.html\">Assistant Professor Ron Vave</a> at the University of Hawaiʻi at Mānoa. It highlights the scholarly research and contributions of Tuvaluan postgraduates and researchers, in Tuvalu and around the world.",
+  "timezone": "Pacific/Funafuti",
+  "aliasExclude": {},
+  "aliasFirst": {
+    "Paternal Island Division": [
+      "Paternal Island / Atoll"
+    ],
+    "District Paternal": [
+      "Paternal Village / Community"
+    ],
+    "Island Division (auto from District)": [
+      "Island / Atoll"
+    ],
+    "District": [
+      "Village / Site"
+    ],
+    "Maternal Island Division": [
+      "Maternal Island / Atoll"
+    ],
+    "District Maternal": [
+      "Maternal Village / Community"
+    ]
+  }
+}

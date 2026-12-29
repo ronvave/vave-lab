@@ -574,7 +574,7 @@ def use_supabase_cook(dump_dir: Path, folder: Path):
 
 # Countries scripts/supabase_country_export.py can read, by the word it uses.
 SUPABASE = {'tonga': 'TON', 'solomon': 'SLB', 'vanuatu': 'VUT', 'samoa': 'WSM', 'hawaii': 'HAW', 'fsm': 'FSM',
-            'asm': 'ASM', 'png': 'PNG', 'nz': 'NZL'}
+            'asm': 'ASM', 'png': 'PNG', 'nz': 'NZL', 'nro': 'NRO', 'tuv': 'TUV', 'kir': 'KIR', 'mhl': 'MHL', 'plw': 'PLW'}
 
 
 def use_supabase_country(dump_dir: Path, key, folder: Path):

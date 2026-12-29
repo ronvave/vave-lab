@@ -1,0 +1,130 @@
+{
+  "key": "mhl",
+  "KEY": "MHL",
+  "prefix": "MHL",
+  "iso3": "mhl",
+  "iso2": "mh",
+  "masterId": "1Ys80AYWishhDSDZFG5B49MfDJopgCmLR3dbSCJqtB5w",
+  "masterTitle": "Marshall Islands Scholarly Database — Master File",
+  "country": "Marshall Islands",
+  "countryValue": "Marshall Islands",
+  "countryInSentence": "Marshall Islands",
+  "countryPossessive": "Marshall Islands's",
+  "adjective": "Marshallese",
+  "adjectiveUpper": "MARSHALLESE",
+  "dashboardTitle": "Marshallese Scholar Dashboard",
+  "partTab": "Part-Marshallese",
+  "levels": {
+    "division": {
+      "singular": "Island Chain",
+      "plural": "Island Chains"
+    },
+    "district": {
+      "singular": "Atoll",
+      "plural": "Atolls"
+    },
+    "clan": {
+      "singular": "Lineage",
+      "plural": "Lineages"
+    },
+    "village": {
+      "singular": "Village",
+      "plural": "Villages"
+    }
+  },
+  "lineage": {
+    "paternal": "Paternal",
+    "maternal": "Maternal"
+  },
+  "divisions": {
+    "Ratak Chain": [
+      "Ailuk",
+      "Arno",
+      "Aur",
+      "Likiep",
+      "Majuro",
+      "Maloelap",
+      "Mejit",
+      "Mili",
+      "Utirik",
+      "Wotje"
+    ],
+    "Ralik Chain": [
+      "Ailinglaplap",
+      "Ebon",
+      "Enewetak",
+      "Jabat",
+      "Jaluit",
+      "Kili",
+      "Kwajalein",
+      "Lae",
+      "Lib",
+      "Namdrik",
+      "Namu",
+      "Rongelap",
+      "Ujae",
+      "Wotho"
+    ]
+  },
+  "divisionNote": "The two island chains of the Marshall Islands, with their 24 atolls and islands in the OpenStreetMap boundaries.",
+  "map": {
+    "bounds": [
+      [
+        4.4,
+        160.5
+      ],
+      [
+        12.6,
+        172.4
+      ]
+    ],
+    "center": [
+      8.6,
+      167.6
+    ],
+    "zoom": 6
+  },
+  "geojson": {
+    "source": "geoboundaries",
+    "file": "/dev/shm/kit2/MHL1.json",
+    "nameProp": "shapeName",
+    "aliases": {
+      "Ratak": "Ratak Chain",
+      "Ralik": "Ralik Chain",
+      "Utrik": "Utirik",
+      "Kili Island": "Kili",
+      "Aelonlaplap": "Ailinglaplap"
+    },
+    "attribution": "geoBoundaries gbOpen MHL ADM1 (OpenStreetMap, Wambacher), Open Database License 1.0."
+  },
+  "art": {
+    "header": "img/regional/mhl.webp",
+    "headerCredit": "",
+    "flag": "img/regional/flags/mhl.png"
+  },
+  "people": "Marshallese",
+  "citation": "Vave, R. (2026). Marshallese Scholar Dashboard. Vave Lab, University of Hawaiʻi at Mānoa.",
+  "intro": "The Marshallese Scholars Database & Dashboard is a sister project to the Tongan and Fijian Scholars Databases & Dashboards, curated by <a href=\"index.html\">Assistant Professor Ron Vave</a> at the University of Hawaiʻi at Mānoa. It highlights the scholarly research and contributions of Marshallese postgraduates and researchers, in the Marshall Islands and around the world.",
+  "timezone": "Pacific/Majuro",
+  "aliasExclude": {},
+  "aliasFirst": {
+    "Paternal Island Division": [
+      "Paternal Island Chain"
+    ],
+    "District Paternal": [
+      "Paternal Atoll / Island"
+    ],
+    "Island Division (auto from District)": [
+      "Island Chain"
+    ],
+    "District": [
+      "Atoll / Island"
+    ],
+    "Maternal Island Division": [
+      "Maternal Island Chain"
+    ],
+    "District Maternal": [
+      "Maternal Atoll / Island"
+    ]
+  }
+}

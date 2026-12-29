@@ -47,7 +47,8 @@ COUNTRIES = {
     },
 }
 for _key, _name in (("tonga", "Tonga"), ("solomon", "Solomon Islands"), ("vanuatu", "Vanuatu"), ("samoa", "Samoa"), ("hawaii", "Hawaiʻi"),
-                    ("fsm", "Federated States of Micronesia"), ("asm", "American Samoa"), ("png", "Papua New Guinea"), ("nz", "New Zealand")):
+                    ("fsm", "Federated States of Micronesia"), ("asm", "American Samoa"), ("png", "Papua New Guinea"), ("nz", "New Zealand"),
+                    ("naoero", "Naoero"), ("tuvalu", "Tuvalu"), ("kiribati", "Kiribati"), ("marshall", "Marshall Islands"), ("palau", "Palau")):
     COUNTRIES[_key] = {
         "name": _name,
         "schemas": (_key, f"{_key}_app", f"{_key}_intake", f"{_key}_archive", f"{_key}_audit"),
@@ -99,9 +100,10 @@ ALTER TABLE cook_app.admin_key ENABLE ROW LEVEL SECURITY;
 CREATE POLICY cook_service_all ON cook_app.setting TO cook_service USING (true) WITH CHECK (true);
 CREATE POLICY cook_service_all ON cook_app.admin_key TO cook_service USING (true) WITH CHECK (true);
 """}
+SETTING = {"naoero": "NRO", "tuvalu": "TUV", "kiribati": "KIR", "marshall": "MHL", "palau": "PLW"}  # the Admin's own short name
 for _key in COUNTRIES:
     if _key not in ("fiji", "cook"):
-        AFTER[_key] = AFTER["cook"].replace("cook_", f"{_key}_").replace("COOK_", f"{_key.upper()}_")
+        AFTER[_key] = AFTER["cook"].replace("cook_", f"{_key}_").replace("COOK_", f"{SETTING.get(_key, _key.upper())}_")
 
 
 def stop(message):

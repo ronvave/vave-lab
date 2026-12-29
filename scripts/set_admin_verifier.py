@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 GROUPS = {
     'country': ('ADMIN_PASSWORD', ['admin', 'admin-master'] + [f'admin-{c}-master' for c in
-                'tongan hawaii cook fsm plw png nz asm solomon'.split()]),
+                'tongan hawaii cook fsm plw png nz asm solomon nro tuv kir mhl'.split()]),
     'samoa': ('SAMOA_ADMIN_PASSWORD', ['admin-samoa-master']),
 }
 ITERATIONS = 600_000

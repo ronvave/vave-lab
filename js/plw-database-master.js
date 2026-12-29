@@ -1207,7 +1207,7 @@
         ? `Palauan scholars completed ${fmt(itTheses)} theses (${pct(itTheses, x.itWorks)}% of Palau-involved works) \u2014 ${fmt(x.itPhd)} PhD and ${fmt(x.itMasters)} Master\u2019s \u2014 across ${fmt(x.gradUnis)} universities in ${fmt(x.gradCountries)} countries.`
         : `Palauan scholars completed ${fmt(x.itPhd)} PhD and ${fmt(x.itMasters)} Master\u2019s theses across ${fmt(x.gradUnis)} universities in ${fmt(x.gradCountries)} countries.`);
     setText('[data-insight="geo"]',
-      `Palau scholarship extends across ${fmt(x.gradCountries)} countries.`);
+      `Palauan scholarship extends across ${fmt(x.gradCountries)} countries.`);
   }
 
   // ============ MAP ============
@@ -3570,7 +3570,7 @@
   // opening the fullscreen "All institutions of work" dropdown.
   state.worldMode          = state.worldMode          || 'study';
 
-  // District → Island Division lookup (23 Palau districts, 2021 Census /
+  // District → Island Division lookup (23 Palau districts, OpenStreetMap boundaries /
   // Palau Statistics Department). Palau's official hierarchy has 5 Island
   // Divisions; "Confederacy" is a Fijian-specific concept and is never
   // used here.
@@ -5451,7 +5451,7 @@
       if (typeFilter) typeFilter.style.display = 'none';
       if (authorshipLegend) authorshipLegend.style.display = '';
       if (authorsSelect) authorsSelect.disabled = true;
-      if (groupedLabel) groupedLabel.textContent = (b1Division ? 'State' : 'Study hamlet') + ' · Palau authorship role';
+      if (groupedLabel) groupedLabel.textContent = (b1Division ? 'State' : 'Study hamlet') + ' · Palauan authorship role';
       host.innerHTML = '';
       let rows = b1Division
         ? buildC2DivisionRows_(true, 'all')
@@ -5554,7 +5554,7 @@
       host.appendChild(num);
     });
 
-    // ============ Non-district/Palau bottom bar ============
+    // ============ Non-hamlet/Palau bottom bar ============
     // Aggregates publications with an explicit verified Research Geography
     // row for "Palau - no hamlet specified". These are Palau-wide topics
     // (e.g. national legislation or policy) not tied to one district.
@@ -5587,8 +5587,8 @@
       const tipText = 'Publications about Palau broadly or national-level topics '
                     + '\u2014 such as legislation, policy, or nationwide studies '
                     + '\u2014 that are not tied to a specific hamlet.';
-      npLabel.innerHTML = `<span>Non-district/Palau</span>`
-        + `<span class="db-bars__info" tabindex="0" role="button" aria-label="About Non-district/Palau" title="${escapeAttr(tipText)}">i</span>`;
+      npLabel.innerHTML = `<span>Non-hamlet/Palau</span>`
+        + `<span class="db-bars__info" tabindex="0" role="button" aria-label="About Non-hamlet/Palau" title="${escapeAttr(tipText)}">i</span>`;
       host.appendChild(npLabel);
 
       // Column 2 — bar at 100% width, percentage-normalised segments.
@@ -5598,7 +5598,7 @@
       row.style.width = '100%';
       row.style.background = 'transparent';
       row.style.boxShadow = `inset 0 0 0 1.5px rgba(0,0,0,0.06)`;
-      row.title = `Non-district/Palau \u00b7 ${nonProv.total} items`;
+      row.title = `Non-hamlet/Palau \u00b7 ${nonProv.total} items`;
       const segsPendingSizing = [];
       TYPE_ORDER.forEach(t => {
         const n = nonProv.types[t] || 0;
@@ -6177,7 +6177,10 @@
         .map(({ row, year }) => {
           const scholarId = String(row['Scholar ID'] || '').trim();
           const cUni = String(row['C_Uni name'] || '').trim();
-          const oUni = String(row['O_Uni name'] || '').trim();
+          // Only the ʻokina or apostrophe style differs: same name, no footnote.
+          const plainName = s => s.replace(/[\u02BB\u02BC\u2018\u2019`]/g, "'").toLowerCase();
+          const oRaw = String(row['O_Uni name'] || '').trim();
+          const oUni = plainName(oRaw) === plainName(cUni) ? cUni : oRaw;
           // Panel D milestones display the CANONICAL (C_Uni) name because
           // that is how the awarding institution is known today (e.g.
           // 'University of Auckland' rather than the 1956 historical
@@ -6652,6 +6655,16 @@
     // is pushed down (never up) just enough to clear every already-placed,
     // horizontally-close label above it. Processing in this order means a
     // single pass is enough even when 3+ milestones chain together.
+    // A label that grows left into an earlier label turns to grow right along
+    // the top of the plot instead, when there is room before the right axis.
+    visibleMilestones.forEach(entry => {
+      const x = xOf(entry);
+      if (entry.anchor !== 'end' || x + LABEL_W_EST > PAD_LEFT + plotW) return;
+      const meets = visibleMilestones.some(o => o !== entry && o.anchor === 'start' &&
+        xOf(o) < x && xOf(o) + LABEL_W_EST > x - LABEL_W_EST &&
+        Math.abs(o.labelBaseY - entry.labelBaseY) < MIN_VERTICAL_GAP);
+      if (meets) { entry.anchor = 'start'; entry.labelBaseY = tierTop; }
+    });
     const byY = visibleMilestones.slice().sort((a, b) => a.labelBaseY - b.labelBaseY);
     for (let i = 1; i < byY.length; i++) {
       const cur = byY[i];
@@ -6659,7 +6672,11 @@
       let requiredBaseY = cur.labelBaseY;
       for (let j = 0; j < i; j++) {
         const other = byY[j];
-        if (Math.abs(xCur - xOf(other)) >= LABEL_W_EST) continue; // horizontally far apart, no risk
+        // Labels grow right from a "start" dot and left from an "end" dot, so
+        // compare the space each block really takes, not just the dots.
+        const curL = cur.anchor === 'end' ? xCur - LABEL_W_EST : xCur;
+        const othL = other.anchor === 'end' ? xOf(other) - LABEL_W_EST : xOf(other);
+        if (Math.abs(curL - othL) >= LABEL_W_EST) continue; // no shared width, no risk
         requiredBaseY = Math.max(requiredBaseY, other.labelBaseY + MIN_VERTICAL_GAP);
       }
       // Keep the label above the x-axis baseline; if the required position
@@ -9661,7 +9678,7 @@
     if (state.filter.university) add('University:', state.filter.university, () => clearFilter('university'));
     if (state.filter.scholar)    add('Scholar:',    state.filter.scholar, () => clearFilter('scholar'));
     if (state.filter.b2Authorship) {
-      const auth = { itaukeiFirst: 'Palauan first author', includesItaukei: 'Palau co-author, not first author', noItaukei: 'No Palauan author identified' }[state.filter.b2Authorship] || state.filter.b2Authorship;
+      const auth = { itaukeiFirst: 'Palauan first author', includesItaukei: 'Palauan co-author, not first author', noItaukei: 'No Palauan author identified' }[state.filter.b2Authorship] || state.filter.b2Authorship;
       add('Authorship:', auth, () => clearFilter('b2Authorship'));
     }
   }
@@ -9889,14 +9906,14 @@
   const B2_META = {
     'plw-focused': {
       meta: [
-        ['Grouped by',  'First-author paternal district'],
+        ['Grouped by',  'First-author paternal hamlet'],
         ['Scope',       'Palau-focused'],
         ['Authors',     'Palauan first authors']
       ]
     },
     'all-locations': {
       meta: [
-        ['Grouped by',  'First-author paternal district'],
+        ['Grouped by',  'First-author paternal hamlet'],
         ['Scope',       'Palau + International'],
         ['Authors',     'Palauan first authors']
       ]
@@ -9911,7 +9928,7 @@
   };
   const AUTHORSHIP_LABELS = {
     itaukeiFirst:    'Palauan first author',
-    includesItaukei: 'Palau co-author, not first author',
+    includesItaukei: 'Palauan co-author, not first author',
     noItaukei:       'No Palauan author identified'
   };
   const AUTHORSHIP_KEYS = ['itaukeiFirst', 'includesItaukei', 'noItaukei'];
@@ -10073,7 +10090,7 @@
       isConfirmed: true
     }]));
     const nonDistrict = {
-      name: 'Non-district/Palau', conf: null, total: 0, types: {},
+      name: 'Non-hamlet/Palau', conf: null, total: 0, types: {},
       cats: { itaukeiFirst: 0, includesItaukei: 0, noItaukei: 0 },
       isConfirmed: false
     };
@@ -10390,7 +10407,7 @@
         total: 0
       });
     });
-    const fijiWide = { name: 'Non-district/Palau', conf: null, cats: { itaukeiFirst: 0, includesItaukei: 0, noItaukei: 0 }, total: 0 };
+    const fijiWide = { name: 'Non-hamlet/Palau', conf: null, cats: { itaukeiFirst: 0, includesItaukei: 0, noItaukei: 0 }, total: 0 };
 
     state.snapshot.items.forEach(it => {
       const vt = visualType(it);
@@ -10754,7 +10771,7 @@
       const sorted = confirmed.slice().sort((a, b) => b.total - a.total);
       const [p1, p2, p3] = sorted;
       if (!p1) { el.innerHTML = ''; return; }
-      html = `${prov(p1.name)} tops Palau co-authored publications ${scopeWord} at ${fmt(p1.total)}`;
+      html = `${prov(p1.name)} tops Palauan co-authored publications ${scopeWord} at ${fmt(p1.total)}`;
       if (p2) html += `, followed by ${prov(p2.name)} (${fmt(p2.total)})`;
       if (p3) html += ` and ${prov(p3.name)} (${fmt(p3.total)})`;
       html += ` — <em>provinces whose scholars appear more often as collaborators than as lead authors on these works.</em>`;
@@ -10886,7 +10903,7 @@
 
     // Sort rows. Fiji-wide / national always pinned to the end. Zero-total
     // rows keep their alphabetical fallback so the layout stays readable.
-    const isNonDistrict = r => r.name === 'Fiji-wide / national' || r.name === 'Non-district/Palau';
+    const isNonDistrict = r => r.name === 'Fiji-wide / national' || r.name === 'Non-hamlet/Palau';
     const sortable = rows.filter(r => !isNonDistrict(r));
     const trailing = rows.filter(isNonDistrict);
     const shareOf = (r, key) => (r.total > 0 ? (r.cats[key] || 0) / r.total : 0);
@@ -12536,7 +12553,7 @@
           // Scholar ID is the authoritative identity key. Name matching is
           // retained only for researcher rows and older snapshots that do not
           // yet carry an ID. This prevents a bibliographic spelling variant
-          // from dropping Palau scholar's canonical name and portrait.
+          // from dropping Palauan scholar's canonical name and portrait.
           const profile = b3LookupProfile(rawName, person && person.id);
           const keyName = String((profile && (profile.scholarId || profile.name)) ||
             (person && person.id) || rawName).trim().toLowerCase();

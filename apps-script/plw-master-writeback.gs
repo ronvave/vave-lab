@@ -1,5 +1,5 @@
 /**
- * plw-master-writeback.gs — Palau Scholar Database admin server.
+ * plw-master-writeback.gs — Palauan Scholar Database admin server.
  *
  * Session 2026-08-31 systematic-repair port from Samoa:
  *   • Same Google-auth-native architecture as samoa-master-writeback.gs.
@@ -20,9 +20,9 @@
  * apiUpdateRow call will actually mutate the sheet.
  *
  * MAPPING covers the three worksheets that were writable under the
- * legacy Palau HMAC admin: Scholars (34 editable fields), Positions
+ * legacy Palauan HMAC admin: Scholars (34 editable fields), Positions
  * (13 editable fields), Graduate Degrees (22 editable fields). All
- * other tabs in Palau Master Sheet stay read-only until explicitly
+ * other tabs in the Palauan Master Sheet stay read-only until explicitly
  * added here.
  */
 
@@ -30,14 +30,14 @@
 // CONFIG
 // ─────────────────────────────────────────────────────────────────────────
 
-var SPREADSHEET_ID_HINT = '1UYhthbTDVosC6_6zcwXH_k2WNjTo1ijs2oYQe8FOzqI';  // Palau Master
+var SPREADSHEET_ID_HINT = '1aBvlPZfivXMRcG2UfWCojIC_BBBloZHf2khA5qnlHzE';  // Palauan Master
 var SOURCE_TAG          = 'admin-plw-master-webapp v2 (google-auth)';
 var LOCK_WAIT_MS        = 30 * 1000;
 var TIMEZONE            = 'Pacific/Honolulu';
 
 // High-consequence fields that ALWAYS get a confirmation prompt on write,
 // even when the intended value matches the current value. Keyed by
-// "<worksheet>.<field>" using the EXACT Palau Master Sheet row-4 headers.
+// "<worksheet>.<field>" using the EXACT Palauan Master Sheet row-4 headers.
 var ALWAYS_CONFIRM = {
   'Scholars.Alive / Deceased': true
 };
@@ -577,7 +577,7 @@ function doGet(e) {
   tmpl.writeEnabledLabel = writeEnabled_() ? 'WRITE ENABLED' : 'READ-ONLY (WRITE_ENABLED=false)';
   tmpl.spreadsheetId     = SPREADSHEET_ID_HINT;
   return tmpl.evaluate()
-    .setTitle('Palau Scholar Database — Admin')
+    .setTitle('Palauan Scholar Database — Admin')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
@@ -599,7 +599,7 @@ function doPost(e) {
 function _renderNotAuthorized_(actual, approved) {
   var body =
     '<!doctype html><html><head><meta charset="utf-8"/>' +
-    '<title>Not authorised — Palau Admin</title>' +
+    '<title>Not authorised — Palauan Admin</title>' +
     '<style>body{font-family:system-ui,sans-serif;padding:2rem;max-width:640px;margin:auto;color:#111;}' +
     'code{background:#f4f4f4;padding:2px 6px;border-radius:4px;}</style>' +
     '</head><body>' +
@@ -843,7 +843,7 @@ function apiListScholars() {
     if (!sid) continue;
     var pat = iPat >= 0 ? String(body[r][iPat] == null ? '' : body[r][iPat]).trim() : '';
     var mat = iMat >= 0 ? String(body[r][iMat] == null ? '' : body[r][iMat]).trim() : '';
-    // Prefer paternal (Palau convention); fall back to maternal so blank paternal is not misleading.
+    // Prefer paternal (Palauan convention); fall back to maternal so blank paternal is not misleading.
     var island = pat || mat;
     function _num(v) { var n = parseInt(v, 10); return isNaN(n) ? 0 : n; }
     out.push({

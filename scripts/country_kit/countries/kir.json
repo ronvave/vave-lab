@@ -1,0 +1,133 @@
+{
+  "key": "kir",
+  "KEY": "KIR",
+  "prefix": "KIR",
+  "iso3": "kir",
+  "iso2": "ki",
+  "masterId": "15gmd0Q7NostzeSAZg27fpIoGUDYCE64kGSbYoh-RjqE",
+  "masterTitle": "Kiribati Scholarly Database — Master File",
+  "country": "Kiribati",
+  "countryValue": "Kiribati",
+  "countryInSentence": "Kiribati",
+  "countryPossessive": "Kiribati's",
+  "adjective": "I-Kiribati",
+  "adjectiveUpper": "I-KIRIBATI",
+  "dashboardTitle": "I-Kiribati Scholar Dashboard",
+  "partTab": "Part-I-Kiribati",
+  "levels": {
+    "division": {
+      "singular": "Island Group",
+      "plural": "Island Groups"
+    },
+    "district": {
+      "singular": "Island",
+      "plural": "Islands"
+    },
+    "clan": {
+      "singular": "Lineage",
+      "plural": "Lineages"
+    },
+    "village": {
+      "singular": "Village",
+      "plural": "Villages"
+    }
+  },
+  "lineage": {
+    "paternal": "Paternal",
+    "maternal": "Maternal"
+  },
+  "divisions": {
+    "Gilbert Islands": [
+      "Abaiang",
+      "Abemama",
+      "Aranuka",
+      "Arorae",
+      "Banaba",
+      "Beru",
+      "Betio",
+      "Butaritari",
+      "Kuria",
+      "Maiana",
+      "Makin",
+      "Marakei",
+      "Nikunau",
+      "Nonouti",
+      "Onotoa",
+      "Tabiteuea North",
+      "Tabiteuea South",
+      "Tamana",
+      "North Tarawa",
+      "South Tarawa"
+    ],
+    "Phoenix Islands": [
+      "Kanton"
+    ],
+    "Line Islands": [
+      "Kiritimati",
+      "Tabuaeran",
+      "Teraina"
+    ]
+  },
+  "divisionNote": "The three island groups of Kiribati, with the island councils in the OpenStreetMap boundaries.",
+  "map": {
+    "bounds": [
+      [
+        -3.0,
+        169.2
+      ],
+      [
+        3.6,
+        177.2
+      ]
+    ],
+    "center": [
+      0.6,
+      173.5
+    ],
+    "zoom": 6
+  },
+  "geojson": {
+    "source": "geoboundaries",
+    "file": "/dev/shm/kit2/KIR2n.json",
+    "nameProp": "shapeName",
+    "aliases": {
+      "Tarawa Ieta": "North Tarawa",
+      "Tarawa Teinainano": "South Tarawa",
+      "Canton": "Kanton",
+      "Christmas Island": "Kiritimati",
+      "Fanning Island": "Tabuaeran",
+      "Washington Island": "Teraina"
+    },
+    "attribution": "geoBoundaries gbOpen KIR ADM2 (OpenStreetMap, Wambacher), Open Database License 1.0."
+  },
+  "art": {
+    "header": "img/regional/kir.webp",
+    "headerCredit": "",
+    "flag": "img/regional/flags/kir.png"
+  },
+  "people": "I-Kiribati",
+  "citation": "Vave, R. (2026). I-Kiribati Scholar Dashboard. Vave Lab, University of Hawaiʻi at Mānoa.",
+  "intro": "The I-Kiribati Scholars Database & Dashboard is a sister project to the Tongan and Fijian Scholars Databases & Dashboards, curated by <a href=\"index.html\">Assistant Professor Ron Vave</a> at the University of Hawaiʻi at Mānoa. It highlights the scholarly research and contributions of I-Kiribati postgraduates and researchers, in Kiribati and around the world.",
+  "timezone": "Pacific/Tarawa",
+  "aliasExclude": {},
+  "aliasFirst": {
+    "Paternal Island Division": [
+      "Paternal Island Group"
+    ],
+    "District Paternal": [
+      "Paternal Island / Atoll"
+    ],
+    "Island Division (auto from District)": [
+      "Island Group"
+    ],
+    "District": [
+      "Island / Atoll"
+    ],
+    "Maternal Island Division": [
+      "Maternal Island Group"
+    ],
+    "District Maternal": [
+      "Maternal Island / Atoll"
+    ]
+  }
+}

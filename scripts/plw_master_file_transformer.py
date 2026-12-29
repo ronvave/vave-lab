@@ -965,7 +965,7 @@ def run(
     # books wait until they are published. Panel G and the cards still list them.
     news_payload = country_news.build(
         _news_dicts, scholars, source="Palau Scholars Master File", generator="scripts/plw_master_file_transformer.py",
-        publications=[p for p in publications if not country_news.is_forthcoming(p)], authorship=authorship,
+        publications=[p for p in publications if not country_news.is_forthcoming(p) and str(p.get("Publication Type") or "").strip().lower() not in ("conference paper", "conference proceedings")], authorship=authorship,
     )
     log(f"  → {len(news_payload['items'])} published news stories")
 

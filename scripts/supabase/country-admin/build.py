@@ -18,7 +18,12 @@ COUNTRY = {  # name, number of the save lock, old Google address (asked once to 
  'fsm': ('FSM', 20261236, 'AKfycbzWuFGHXSowmL9ssHrAFG0HcOgPisRbd0Tx76RZauLu-pllVu2gEIcarHkWcQNgMxQ'),
  'asm': ('American Samoa', 20261237, 'AKfycbw9fCUOLoh-E6vVy-Ib8hxzbT7xgBbmqMN2skozZr85li__OjrYCqUEa6kFG9GRguc04g'),
  'png': ('Papua New Guinea', 20261238, 'AKfycbzCmtvIDxUt6EwgX_QQ-4xVkxg3T1nMSiHgCt7gJ3cvWY3RRYb7Wf-H3mD1GXAoelCfuQ'),
- 'nz': ('New Zealand', 20261239, 'AKfycbw_3d6l0G0eU2z3jqJjXCofHNLDFzy4xRMwbxHMpJ7vjP86fqlwohH3zgjyUaWcU558')}
+ 'nz': ('New Zealand', 20261239, 'AKfycbw_3d6l0G0eU2z3jqJjXCofHNLDFzy4xRMwbxHMpJ7vjP86fqlwohH3zgjyUaWcU558'),
+ # built on Supabase from the start: no Google service of their own, so the owner is confirmed once with PNG's
+ 'nro': ('Naoero', 20261240, None), 'tuv': ('Tuvalu', 20261241, None), 'kir': ('Kiribati', 20261242, None),
+ 'mhl': ('Marshall Islands', 20261243, None), 'plw': ('Palau', 20261244, None)}
+SCHEMA = {'nro': 'naoero', 'tuv': 'tuvalu', 'kir': 'kiribati', 'mhl': 'marshall', 'plw': 'palau'}  # database name where it differs from the file key
+FIRST = 'https://jifqtyorvvoyotqvlphh.supabase.co/functions/v1/png-admin'
 SERVICES = 'SpreadsheetApp, DriveApp, UrlFetchApp, CacheService, Logger, Drive, DocumentApp, ScriptApp, MailApp, PropertiesService, LockService, ContentService, Utilities, Sheets, Session, MimeType'
 
 def country_js(c):
@@ -71,12 +76,12 @@ var rowAsBefore_ = {c}V5AppendRow_;
   return rowAsBefore_(ss, sheetName, idField, prefix, v);
 }};
 '''
-        if c in ('samoa', 'fsm'):  # these two have only a finish year
+        if c in ('samoa', 'fsm', 'tuv', 'kir', 'mhl', 'plw'):  # these have only a finish year
             k = s.index(f'var {X}_V5_DEGREE_FIELDS'); s = s[:k] + s[k:].replace("'Year / Status'", "'Finish / Completion Year'")
-    if c == 'fsm': over += '''// "Add a position" did not know the FSM column names, so it was always refused.
+    if c in ('fsm', 'tuv', 'kir', 'mhl', 'plw'): over += '''// "Add a position" did not know the FSM column names, so it was always refused.
 vlPosCanon_ = fsmCanonHeaders_;
 vlPosWriteValue_ = function (field, v) { return fsmWriteValue_('Positions', field, v); };
-'''
+'''.replace('fsm', c).replace('FSM', X)
     return s + over + 'return { doGet: doGet, doPost: doPost, actor: function () { return ACTOR_LABEL; } };\n'
 
 VANUATU = r'''
@@ -116,16 +121,19 @@ LOAD = r'''    const there = new Set((await tx`select tab from cook_app.sheet_ta
 '''
 
 def build(c):
-    name, lock, old = COUNTRY[c]; O = H/'build'/c; O.mkdir(parents=True, exist_ok=True)
+    name, lock, old = COUNTRY[c]; d = SCHEMA.get(c, c); O = H/'build'/c; O.mkdir(parents=True, exist_ok=True)
     def named(t):
-        for a, b in (('const cook = ', 'const country = '), ('cook.do', 'country.do'), ('cook.actor', 'country.actor'), ('cook_app', f'{c}_app'), ('cook_archive', f'{c}_archive'), ('cook_service', f'{c}_service'), ('cook-admin', f'{c}-admin'), ('cookfile-', f'{c}file-'), ('cook.news', f'{c}.news'), ('cook.js', 'country.js'), ('makeCook', 'makeCountry'), ('runCook', 'runCountry'), ('20261223', str(lock)), ('Cook Islands', name)): t = t.replace(a, b)
-        return re.sub(r'https://script\.google\.com/macros/s/[\w-]+/exec', A % old, t)
+        for a, b in (('const cook = ', 'const country = '), ('cook.do', 'country.do'), ('cook.actor', 'country.actor'), ('cook_app', f'{d}_app'), ('cook_archive', f'{d}_archive'), ('cook_service', f'{d}_service'), ('cook-admin', f'{c}-admin'), ('cookfile-', f'{c}file-'), ('cook.news', f'{d}.news'), ('cook.js', 'country.js'), ('makeCook', 'makeCountry'), ('runCook', 'runCountry'), ('20261223', str(lock)), ('Cook Islands', name)): t = t.replace(a, b)
+        return re.sub(r'https://script\.google\.com/macros/s/[\w-]+/exec', A % old if old else FIRST, t)
     (O/'country.js').write_text(f'// Generated from apps-script/ by scripts/supabase/country-admin/build.py. Edit the originals, not this file.\n/* eslint-disable */\nexport function makeCountry({{ {SERVICES} }}, who) {{\nvar module;\n' + country_js(c) + '}\n')
     ca = 'const CA = `' + (R/'scripts/supabase-root-ca.crt').read_text().strip() + '\\n`;'
     (O/'index.ts').write_text(named((K/'index.head.ts').read_text()) + ca + '\n\n' + named((K/'index.tail.ts').read_text()))
     for f in ('google.js', 'store.js', 'auth.js'): (O/f).write_text(named((K/f).read_text()))
     p = O/'store.js'; s = p.read_text(); i = s.index('    const load = async'); s = s[:i] + named(LOAD) + s[s.index('    await load(QUEUES);'):]; p.write_text(s)
     if c == 'vanuatu': vanuatu_shape(O)
+    if not old:
+        p = O/'auth.js'; s = p.read_text(); o = '!["owner", "admin"].includes(j.role)'; assert s.count(o) == 1  # reviewers of PNG are not reviewers here
+        p.write_text(s.replace(o, 'j.role !== "owner"').replace('the old Google service\n// already accepted: each is checked there once', 'the PNG Admin\n// already accepts: each is checked there once'))
     left = [f for f in ('google.js', 'store.js', 'auth.js', 'index.ts') if re.search('cook', (O/f).read_text(), re.I)]
     assert not left, left
     print('Ready to deploy from', O)

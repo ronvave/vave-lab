@@ -42,12 +42,16 @@ COUNTRIES = {
     'cook': ('cook', 'COOK', 'cook'),
     'fsm': ('fsm', 'FSM', 'fsm'),
     'hawaii': ('hawaii', 'HAWAII', 'hawaii'),
+    'kir': ('kir', 'KIR', 'kir'),
+    'mhl': ('mhl', 'MHL', 'mhl'),
+    'nro': ('nro', 'NRO', 'nro'),
     'nz': ('nz', 'NZ', 'nz'),
     'plw': ('plw', 'PLW', 'plw'),
     'png': ('png', 'PNG', 'png'),
     'samoa': ('samoa', 'SAMOA', 'samoa'),
     'solomon': ('solomon', 'SOLOMON', 'solomon-islands'),
     'tongan': ('tongan', 'TONGAN', 'tongan'),
+    'tuv': ('tuv', 'TUV', 'tuv'),
 }
 
 
@@ -193,6 +197,9 @@ def remint_link(url: str, passcode: str) -> str:
     return url
 
 
+# New dashboards that may not have a passcode secret yet.
+AWAITING_PASSCODE = {'kir', 'mhl', 'nro', 'plw', 'tuv'}
+
 PAGE_TO_KEY = {v[2]: k for k, v in COUNTRIES.items()}
 
 
@@ -209,6 +216,8 @@ def upgrade_link(url: str) -> str:
     if not key or not gate_is_v2(key):
         return url
     pw = os.environ.get(f'VAVELAB_{COUNTRIES[key][1]}_PASSCODE', '')
+    if not pw and key in AWAITING_PASSCODE:
+        return url  # locked until Ron saves its first passcode
     if not pw:
         raise SystemExit(f'VAVELAB_{COUNTRIES[key][1]}_PASSCODE is needed to refresh its viewer link')
     return remint_link(url, pw)

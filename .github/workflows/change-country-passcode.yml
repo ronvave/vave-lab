@@ -17,7 +17,7 @@ on:
       country:
         description: 'Which country dashboard'
         type: choice
-        options: [fiji, tongan, samoa, solomon, hawaii, cook, fsm, asm, nz, png, plw]
+        options: [fiji, tongan, samoa, solomon, hawaii, cook, fsm, asm, nz, png, plw, nro, tuv, kir, mhl]
       practice:
         description: 'Fiji only: practice run with a throwaway passcode (changes nothing live)'
         type: boolean
@@ -85,6 +85,18 @@ jobs:
           VAVELAB_PLW_PASSCODE: ${{ secrets.VAVELAB_PLW_PASSCODE }}
           VAVELAB_PLW_COLLABORATOR_PASSCODE: ${{ secrets.VAVELAB_PLW_COLLABORATOR_PASSCODE }}
           VAVELAB_PLW_PASSCODE_OLD: ${{ secrets.VAVELAB_PLW_PASSCODE_OLD }}
+          VAVELAB_NRO_PASSCODE: ${{ secrets.VAVELAB_NRO_PASSCODE }}
+          VAVELAB_NRO_COLLABORATOR_PASSCODE: ${{ secrets.VAVELAB_NRO_COLLABORATOR_PASSCODE }}
+          VAVELAB_NRO_PASSCODE_OLD: ${{ secrets.VAVELAB_NRO_PASSCODE_OLD }}
+          VAVELAB_TUV_PASSCODE: ${{ secrets.VAVELAB_TUV_PASSCODE }}
+          VAVELAB_TUV_COLLABORATOR_PASSCODE: ${{ secrets.VAVELAB_TUV_COLLABORATOR_PASSCODE }}
+          VAVELAB_TUV_PASSCODE_OLD: ${{ secrets.VAVELAB_TUV_PASSCODE_OLD }}
+          VAVELAB_KIR_PASSCODE: ${{ secrets.VAVELAB_KIR_PASSCODE }}
+          VAVELAB_KIR_COLLABORATOR_PASSCODE: ${{ secrets.VAVELAB_KIR_COLLABORATOR_PASSCODE }}
+          VAVELAB_KIR_PASSCODE_OLD: ${{ secrets.VAVELAB_KIR_PASSCODE_OLD }}
+          VAVELAB_MHL_PASSCODE: ${{ secrets.VAVELAB_MHL_PASSCODE }}
+          VAVELAB_MHL_COLLABORATOR_PASSCODE: ${{ secrets.VAVELAB_MHL_COLLABORATOR_PASSCODE }}
+          VAVELAB_MHL_PASSCODE_OLD: ${{ secrets.VAVELAB_MHL_PASSCODE_OLD }}
           VAVELAB_PNG_PASSCODE: ${{ secrets.VAVELAB_PNG_PASSCODE }}
           VAVELAB_PNG_COLLABORATOR_PASSCODE: ${{ secrets.VAVELAB_PNG_COLLABORATOR_PASSCODE }}
           VAVELAB_PNG_PASSCODE_OLD: ${{ secrets.VAVELAB_PNG_PASSCODE_OLD }}
@@ -113,6 +125,10 @@ jobs:
           VAVELAB_FSM_PASSCODE: ${{ secrets.VAVELAB_FSM_PASSCODE }}
           VAVELAB_HAWAII_PASSCODE: ${{ secrets.VAVELAB_HAWAII_PASSCODE }}
           VAVELAB_NZ_PASSCODE: ${{ secrets.VAVELAB_NZ_PASSCODE }}
+          VAVELAB_MHL_PASSCODE: ${{ secrets.VAVELAB_MHL_PASSCODE }}
+          VAVELAB_KIR_PASSCODE: ${{ secrets.VAVELAB_KIR_PASSCODE }}
+          VAVELAB_TUV_PASSCODE: ${{ secrets.VAVELAB_TUV_PASSCODE }}
+          VAVELAB_NRO_PASSCODE: ${{ secrets.VAVELAB_NRO_PASSCODE }}
           VAVELAB_PLW_PASSCODE: ${{ secrets.VAVELAB_PLW_PASSCODE }}
           VAVELAB_PNG_PASSCODE: ${{ secrets.VAVELAB_PNG_PASSCODE }}
           VAVELAB_SAMOA_PASSCODE: ${{ secrets.VAVELAB_SAMOA_PASSCODE }}

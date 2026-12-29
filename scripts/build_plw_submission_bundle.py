@@ -1,15 +1,13 @@
-"""Build the complete Palau Apps Script source (one paste-over file).
+"""Build the complete PLW Apps Script source (one paste-over file).
 
 Same composition as scripts/build_samoa_submission_bundle.py (verifier +
 backend + shared event intake + attachment parser/analysis + review v5), plus
-a Palauan Master adapter:
+a PLW Master adapter:
 
-* Palau column headers (Paternal Island Group, Paternal Island,
-  Community Affiliation State / Island / Hamlet / Village, Living Status,
-  Completion Year, ...) are translated to the names the Tonga-derived code
+* Palau column headers are translated to the names the Tonga-derived code
   uses when a header row is read, so every write lands in the right column.
-  The map is generated from scripts/country_kit/governance_dump.py.
-* Change Log rows use Palau 12-column layout (PLW-CHG####, matching the existing rows):
+  The map comes from scripts/country_kit/governance_dump.py and the country file.
+* Change Log rows use the PLW 12-column layout (PLW-CHG-######):
   Change ID | Changed At (UTC) | Changed By | Entity Type | Entity ID |
   Field / Action | Old Value | New Value | Source / Reason |
   Approval / Notes | Deployment Version | Sheet
@@ -44,7 +42,7 @@ tonga_headers = json.loads((root / 'scripts/country_kit/tonga_headers.json').rea
 plw_headers = json.loads(Path(args.headers).read_text())
 
 SHEETS = ['Scholars', 'Positions', 'Graduate Degrees', 'Research Geography', 'Publications', 'Authorship']
-# Two Palau columns must not map to the same code name.
+# Two PLW columns must not map to the same code name.
 DROP = {'Publications': ['Verified Indigenous Scholar Linked?']}
 hmap = {}
 for sheet in SHEETS:
@@ -56,7 +54,7 @@ for sheet in SHEETS:
         tn = rename(t, cfg, 'js')
         if tn in S or t in S:
             continue
-        a = next((x for x in ALIASES.get(t, []) if x in S and x not in m), None)
+        a = next((x for x in cfg.get('aliasFirst', {}).get(t, []) + ALIASES.get(t, []) if x in S and x not in m), None)
         if a:
             m[a] = tn
     for k in DROP.get(sheet, []):
@@ -67,15 +65,11 @@ for sheet in SHEETS:
     assert not any(h in taken and h not in m for h in S), (sheet, [h for h in S if h in taken and h not in m])
     hmap[sheet] = m
 
-# Island / Atoll columns have no Tonga counterpart; map them to the code's island fields.
-for side, n in (('Paternal', '1'), ('Maternal', '2')):
-    hmap['Scholars'].setdefault('%s Island' % side, 'Specific Island %s' % side)
-
 adapter = '''
 // ===================== PALAU MASTER ADAPTER =====================
-// Palau Master uses its own column names. Header rows are
-// translated to the names this code uses (Palau header -> name in code) so
-// every read and write lands in the right Palau column. Generated from
+// The PLW Master uses its own column names. Header rows are
+// translated to the names this code uses (PLW header -> name in code) so
+// every read and write lands in the right PLW column. Generated from
 // the same mapping the dashboard refresh uses (scripts/country_kit/governance_dump.py).
 var PLW_HEADER_MAP_ = ''' + json.dumps(hmap, ensure_ascii=False, indent=1) + ''';
 function plwCanonHeaders_(sheetName, arr) {
@@ -87,7 +81,7 @@ function plwMasterHeader_(sheetName, field) {
   for (var k in m) if (m[k] === field) return k;
   return field;
 }
-// Empty queue tabs from Palau workbook template carry older headers.
+// Empty queue tabs from the PLW workbook template carry older headers.
 // Only when the tab has no data rows below row 4, replace its header row.
 function plwResetEmptyQueueHeaders_(sh, headers) {
   if (!sh || sh.getLastRow() > 4) return;
@@ -97,7 +91,7 @@ function plwResetEmptyQueueHeaders_(sh, headers) {
   sh.getRange(4, 1, 1, n).clearContent();
   sh.getRange(4, 1, 1, headers.length).setValues([headers]);
 }
-// Palau Master restricts some columns to its own wording (data
+// The PLW Master restricts some columns to its own wording (data
 // validation). Values are shown to the code in its usual wording and written
 // back in the Master's wording.
 var PLW_VALUE_MAP_ = {
@@ -137,7 +131,7 @@ var PLW_ENTITY_TYPES_ = {'Scholars':'Scholar','Graduate Degrees':'Graduate Degre
 
 change_log = r'''
 function handleReadChangeLog_(params) {
-  // Palau Change Log: Change ID | Changed At (UTC) | Changed By | Entity Type | Entity ID |
+  // PLW Change Log: Change ID | Changed At (UTC) | Changed By | Entity Type | Entity ID |
   // Field / Action | Old Value | New Value | Source / Reason | Approval / Notes | Deployment Version | Sheet
   var limit = Math.min(parseInt(params.limit, 10) || 50, 500);
   var ss = SpreadsheetApp.openById(SPREADSHEET_ID_HINT);
@@ -165,17 +159,17 @@ function handleReadChangeLog_(params) {
 '''
 
 append_log = r'''function appendChangeLog_(ss, worksheet, sid, field, oldValue, newValue) {
-  // Palau layout, written cell by cell to the next empty row (blank cells are left untouched).
+  // PLW layout, written cell by cell to the next empty row (blank cells are left untouched).
   var sheet = ss.getSheetByName('Change Log');
   if (!sheet) return; // If someone removed the tab, silently skip logging (do not fail the write).
   var last = sheet.getLastRow(), ids = last >= 5 ? sheet.getRange(5, 1, last - 4, 1).getDisplayValues() : [];
   var max = 0, used = 4;
-  ids.forEach(function (r, i) { var s = String(r[0] || '').trim(); if (!s) return; used = 5 + i; var m = /^PLW-CHG-?(\d+)$/.exec(s); if (m) max = Math.max(max, Number(m[1])); });
-  var n = String(max + 1); while (n.length < 4) n = '0' + n;
+  ids.forEach(function (r, i) { var s = String(r[0] || '').trim(); if (!s) return; used = 5 + i; var m = /^PLW-CHG-(\d+)$/.exec(s); if (m) max = Math.max(max, Number(m[1])); });
+  var n = String(max + 1); while (n.length < 6) n = '0' + n;
   var row = used + 1;
   if (row > sheet.getMaxRows()) sheet.insertRowsAfter(sheet.getMaxRows(), 1);
   var stamp = Utilities.formatDate(new Date(), 'UTC', 'yyyy-MM-dd HH:mm') + ' UTC';
-  var cells = ['PLW-CHG' + n, stamp, ACTOR_LABEL, PLW_ENTITY_TYPES_[worksheet] || worksheet, sid, plwMasterHeader_(worksheet, field),
+  var cells = ['PLW-CHG-' + n, stamp, ACTOR_LABEL, PLW_ENTITY_TYPES_[worksheet] || worksheet, sid, plwMasterHeader_(worksheet, field),
                truncate_(oldValue, 500), truncate_(newValue, 500), 'Admin edit', '', SOURCE_TAG, worksheet];
   cells.forEach(function (v, i) { if (v !== '' && v != null) sheet.getRange(row, i + 1).setValue(plwLiteral_(String(v))); });
 }
@@ -201,7 +195,7 @@ backend = sub_once(backend,
 backend = sub_once(backend,
     "var h=sh.getRange(4,1,1,n).getDisplayValues()[0];\n  var rows=sh.getLastRow()>4?",
     "var h=plwCanonHeaders_(name,sh.getRange(4,1,1,n).getDisplayValues()[0]);\n  var rows=sh.getLastRow()>4?")
-# Lineage / clan names are free text in Palau Master (no fixed list)
+# Lineage / clan names are free text in the PLW Master (no fixed list)
 for side in ('Paternal', 'Maternal'):
     backend = sub_once(backend,
         "        'Clan %s': { type: 'enum', enum: (typeof PLW_CLANS_ !== 'undefined' ? PLW_CLANS_ : []).concat(['']) },\n" % side,
@@ -226,10 +220,10 @@ backend = sub_once(backend,
     "        // Admin \"Masters by course work\" tick box (js/admin-coursework.js).\n"
     "        'Study Mode':                  { type: 'string', maxLen: 80 },\n"
     "        'Degree Stage':                { type: 'string', maxLen: 60 },\n")
-# Completion years live in Palau 'Completion Year'
+# Completion years live in PLW 'Completion Year'
 backend = sub_once(backend, "field:'Year / Status',stage:'master'}", "field:'Finish / Completion Year',stage:'master'}")
 backend = sub_once(backend, "field:'Year / Status',stage:'phd'}", "field:'Finish / Completion Year',stage:'phd'}")
-# Change Log (Palau layout)
+# Change Log (PLW layout)
 start = backend.index('function handleReadChangeLog_(params) {')
 end = backend.index('// Best-effort parser for the folded Scope/Impact column')
 backend = backend[:start] + change_log.strip() + '\n\n' + backend[end:]
@@ -250,7 +244,7 @@ backend = sub_once(backend,
 backend = sub_once(backend,
     "function plwAddGeo_(ss,o,selectedKeys){\n",
     "function plwAddGeo_(ss,o,selectedKeys){\n"
-    "  throw new Error('Publication location suggestions cannot be approved yet. Palau Research Geography tab has no rows yet. You can reject the suggestion or leave it in the queue.');\n")
+    "  throw new Error('Publication location suggestions cannot be approved yet. The Palau Research Geography tab has no rows yet. You can reject the suggestion or leave it in the queue.');\n")
 
 review = (root / 'apps-script/plw-review-v5.gs').read_text()
 review = sub_once(review, "kind==='degree'?'PLW-D':'PLW-POS'", "kind==='degree'?'PLW-D':'PLW-POS-'")

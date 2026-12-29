@@ -48,7 +48,7 @@
   'use strict';
 
   // -------------------------------------------------------------------
-  // Constants — Palau's 4 States → 23 Districts (2021 Census,
+  // Constants — Palau's 4 States → 23 Districts (OpenStreetMap boundaries,
   // Palau Statistics Department). Mirrors scripts/plw_master_file_config.py.
   // Internal variable names (CONFEDERACIES, PROVINCE_TO_CONFED, PROVINCES)
   // are kept identical to the iTaukei adapter on purpose — the cloned

@@ -26,9 +26,10 @@ from university_locations import locate
 
 HERE = Path(__file__).resolve().parent
 COUNTRIES = {"tonga": "Tonga", "solomon": "Solomon Islands", "vanuatu": "Vanuatu", "samoa": "Samoa", "hawaii": "Hawaiʻi",
-             "fsm": "Federated States of Micronesia", "asm": "American Samoa", "png": "Papua New Guinea", "nz": "New Zealand"}
+             "fsm": "Federated States of Micronesia", "asm": "American Samoa", "png": "Papua New Guinea", "nz": "New Zealand",
+             "nro": "Naoero", "tuv": "Tuvalu", "kir": "Kiribati", "mhl": "Marshall Islands", "plw": "Palau"}
 FILES = {"tonga": "tongan"}  # the word used in file names, where it differs
-KIT = ("samoa", "hawaii", "fsm", "asm", "png", "nz")  # read through country_kit/governance_dump.py
+KIT = ("samoa", "hawaii", "fsm", "asm", "png", "nz", "nro", "tuv", "kir", "mhl", "plw")  # read through country_kit/governance_dump.py
 MAY_BE_EMPTY = {"nz": ("Publications", "Authorship")}
 PREVIOUS = {"scholars": "scholars", "publications": "publications", "authorship": "authorship", "degrees": "grad-degrees"}
 

@@ -3,7 +3,7 @@
   'use strict';
   if (window.self !== window.top || new URLSearchParams(location.search).has('p') || new URLSearchParams(location.search).has('share')) return;
   const groups = {
-    A: [['A1','Database overview'],['A2','Palau scholarship'],['A3','Celebrating Palauan scholars']],
+    A: [['A1','Database overview'],['A2','Palauan scholarship'],['A3','Celebrating Palauan scholars']],
     B: [['B1','Where scholars studied'],['B2','Scholar mobility'],['B3','Graduate research disciplines'],['B4','University careers'],['B5','Research around the world']],
     C: [['C1','Publications by gender'],['C2','Research by study district'],['C3','Research by scholar’s home district']],
     D: [['D','Publications over time']], E: [['E','Rankings by islands']],

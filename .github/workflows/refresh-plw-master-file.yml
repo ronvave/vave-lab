@@ -1,32 +1,12 @@
-name: Refresh Palau Master File snapshot
+name: Refresh Palauan records snapshot
 
-# Sister workflow to refresh-master-file.yml (iTaukei). Runs every 2 hours
-# (offset 5 minutes after the iTaukei run to reduce commit-race odds on
-# main) and on manual dispatch — including Palau Admin Panel's
-# "Refresh from Sheet" / "Force refresh" buttons, which call the GitHub
-# Actions dispatch API for this workflow.
+# Every 2 hours, and from the Palau Admin's refresh button: reads Palau
+# from the Pacific Scholars Database (Supabase) with GitHub's own signed
+# identity, reshapes and sanitizes it, encrypts it with the passcode saved in
+# VAVELAB_PLW_PASSCODE, and commits only what changed.
 #
-# Reads Palau Scholars Master Sheet via a service account (read-only),
-# reshapes it with scripts/country_kit/governance_dump.py,
-# transforms + sanitizes, encrypts, and commits. NEVER touches
-# data/itaukei-* files, itaukei_* scripts, or refresh-master-file.yml.
-#
-# Requires GitHub Secrets:
-#   GOOGLE_SERVICE_ACCOUNT_JSON  — raw JSON of a Google Cloud service account
-#                                   key (shared with the iTaukei workflow);
-#                                   needs Viewer access on Palau
-#                                   Master Sheet separately (see docs)
-#   VAVELAB_PLW_PASSCODE      — passcode used to derive AES-GCM key for
-#                                   Palau data files (distinct from
-#                                   VAVELAB_PASSCODE)
-#
-# Deferred parity item: this workflow intentionally omits a
-# master_file_reconcile.py-equivalent QA step. The iTaukei reconcile
-# script is hard-coded to specific row/column positions on the iTaukei
-# Master-file Dashboard tab; Palau Dashboard tab's layout has not
-# been confirmed to match, so a strict reconcile step would be guessing.
-# This can be added later once Palau Dashboard sheet's QA layout is
-# confirmed.
+# Runs only while the repository variable PLW_SOURCE is "supabase". It is set
+# after the two Palau passcodes have been saved as GitHub secrets.
 
 on:
   push:
@@ -35,6 +15,7 @@ on:
       - ".github/workflows/refresh-plw-master-file.yml"
       - "scripts/country_kit/governance_dump.py"
       - "scripts/country_kit/countries/plw.json"
+      - "scripts/supabase_country_export.py"
       - "scripts/plw_master_file_config.py"
       - "scripts/plw_master_file_transformer.py"
       - "scripts/country_news.py"
@@ -45,7 +26,7 @@ on:
       - "js/plw-database-adapter.js"
       - "js/plw-database-master.js"
   schedule:
-    - cron: "5 */2 * * *"   # every 2 hours, 5 min after the hour (UTC)
+    - cron: "52 */2 * * *"   # every 2 hours (UTC)
   workflow_dispatch:
     inputs:
       force_commit:
@@ -63,11 +44,13 @@ concurrency:
 
 permissions:
   contents: write
+  id-token: write   # proves to Supabase that this is the repository's own refresh
 
 jobs:
   refresh:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    if: vars.PLW_SOURCE == 'supabase'
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -86,9 +69,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install \
-            google-api-python-client \
-            google-auth \
-            cryptography
+            cryptography pillow pymupdf "psycopg[binary]==3.3.*"
 
       - name: Decrypt current snapshot (bootstrap for diff)
         env:
@@ -99,7 +80,7 @@ jobs:
             python3 scripts/plw_decrypt_data.py --all || \
               echo "Bootstrap decrypt failed (first run?); continuing"
           else
-            echo "No prior Palau Master-file snapshot; first run"
+            echo "No prior Palauan Master-file snapshot; first run"
           fi
 
       - name: Stash previous plaintext for diff
@@ -124,24 +105,18 @@ jobs:
             [ -f "$f" ] && cp "$f" "/tmp/prev/$(basename "$f")" || true
           done
 
-      - name: Fetch, sanitize, and transform Palau Master file
+      - name: Fetch, sanitize, and transform Palauan Master file
         env:
-          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          VAVELAB_PLW_PASSCODE: ${{ secrets.VAVELAB_PLW_PASSCODE }}
+          DRY_RUN: ${{ github.event.inputs.dry_run }}
         run: |
           set -euo pipefail
-          python3 scripts/country_kit/governance_dump.py plw --dump-dir /tmp/plw-dump > /dev/null
+          LINKS=(--share-links); [ "$DRY_RUN" = "true" ] && LINKS=()
+          python3 scripts/supabase_country_export.py plw /tmp/plw-source --dump /tmp/plw-dump --previous /tmp/prev "${LINKS[@]}"
           python3 scripts/plw_master_file_transformer.py \
             --mode=local \
             --dump-dir=/tmp/plw-dump \
             --out-dir=data
-
-      - name: Synchronize stable Palauan scholar links
-        continue-on-error: true
-        if: github.event.inputs.dry_run != 'true'
-        env:
-          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
-          VAVELAB_PLW_PASSCODE: ${{ secrets.VAVELAB_PLW_PASSCODE }}
-        run: python3 scripts/plw_sync_share_tokens.py
 
       - name: Diff vs previous snapshot
         id: diff
@@ -236,9 +211,9 @@ jobs:
             echo "No changes to commit (unexpected — plaintext_changed said yes)"
             exit 0
           fi
-          MSG="chore: Palau Master-file heartbeat"
+          MSG="chore: Palauan Master-file heartbeat"
           if [ "${DELTA_PCT}" != "0" ] && [ "$(python3 -c "print(float('$DELTA_PCT') >= 2.0)")" = "True" ]; then
-            MSG="Auto-refresh: Palau Master-file snapshot (delta ${DELTA_PCT}%)"
+            MSG="Auto-refresh: Palauan Master-file snapshot (delta ${DELTA_PCT}%)"
           fi
           if [ "${FORCE_COMMIT}" = "true" ]; then
             MSG="${MSG} [manual]"
@@ -253,6 +228,3 @@ jobs:
           echo "Failed to push after 3 attempts"
           exit 1
 
-# Refresh after ResearchSpace publication import, 2026-10-12.
-
-# Refresh after complete seven-repository reconciliation and duplicate audit, 2026-10-12.

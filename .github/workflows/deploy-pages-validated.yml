@@ -21,6 +21,11 @@ on:
       - Refresh American Samoan Master File snapshot
       - Refresh Papua New Guinean Master File snapshot
       - Refresh Māori Master File snapshot
+      - Refresh dei-Naoero records snapshot
+      - Refresh Tuvaluan records snapshot
+      - Refresh I-Kiribati records snapshot
+      - Refresh Marshallese records snapshot
+      - Refresh Palauan records snapshot
     types: [completed]
     branches: [main]
 

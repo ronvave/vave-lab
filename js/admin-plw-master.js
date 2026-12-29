@@ -1,24 +1,24 @@
 /* ============================================================================
- * admin-plw-master.js  —  Vave Lab Palau Scholar Database Admin (V2)
+ * admin-plw-master.js  —  Vave Lab Palauan Scholar Database Admin (V2)
  *
  * Sister clone of js/admin-master.js. Every CRUD control/tab/filter/
- * validation is preserved exactly, except: Province/Confederacy relabeled
+ * validation is preserved exactly, except: Hamlet/Confederacy relabeled
  * to District/Island Division; Village/Town (Kolo) and Specific Island are
  * separate curated fields (never derived from District); Gender labels are
  * Female/Male (iTaukei silhouette icon set kept per user decision);
  * Fiji-specific vocabulary (province list, island division list) is replaced by
- * Palau District / Island-Division lookups; Scholar IDs are stable
+ * the Palau District / Island-Division lookups; Scholar IDs are stable
  * `TON-S####` (never iTaukei's `ITK-S####`). CRUD joins by stable Scholar ID
  * string, never by row number \u2014 same as the iTaukei admin.
  *
  * Purpose
  * -------
  * Manage the admin-owned supplementary data that overlays the Master Google
- * Sheet for Palau Scholar dashboard:
+ * Sheet for the Palauan Scholar dashboard:
  *
  *   - data/plw-scholar-enrichment.json.enc      (Scholar-ID keyed)
  *   - data/plw-scholar-insights-master.json.enc (Scholar-ID keyed)
- *   - img/scholars/<TON-Sxxxx>.jpg          (400×400 in-browser resize)
+ *   - img/scholars/<PLW-Sxxxx>.jpg          (400×400 in-browser resize)
  *
  * The Master Google Sheet remains the single source of truth for scholar
  * demographics, publication authorship, etc. This admin only writes fields
@@ -112,13 +112,13 @@
   // District → Island Division lookup (derived from the Master Sheet Lookups
   // tab / "Palau Hamlet-State Lookup" worksheet). Used to derive
   // Maternal Island Division read-only for display (mirrors the iTaukei
-  // Province → Confederacy pattern exactly) and, once write-back is
+  // Hamlet → Confederacy pattern exactly) and, once write-back is
   // enabled, to drive dependent dropdowns for Paternal District → Paternal
   // Island Division and Maternal District → Maternal Island Division.
   // Aimeliik / Airai / Angaur / Hatohobei / Kayangel / Koror / Melekeok / Ngaraard / Ngarchelong / Ngardmau / Ngatpang / Ngchesar / Ngeremlengui / Ngiwal / Peleliu / Sonsorol are the five canonical
-  // Island Divisions (2021 Census, Palau Statistics Department). Sourced
+  // Island Divisions (OpenStreetMap boundaries, Palau Statistics Department). Sourced
   // from the approved crosswalk (plw_scholar_database_crosswalk.md §5).
-  var DISTRICT_TO_DIVISION = {"Ngchemiangel": 'Aimeliik',"Medorm": 'Aimeliik','Elechui': 'Aimeliik','Ngerkeai': 'Aimeliik','Imul': 'Aimeliik','Ordome': 'Airai','Ngerusar': 'Airai','Ngeruluobel': "Airai",'Ngetkib': "Airai",'Oikull': "Airai","Ngchesechang": "Airai",'Rois': "Angaur",'Ngebeianged': "Angaur",'Ngermasech': "Angaur",'Ngerbelau': "Angaur",'Hatohobei': "Hatohobei","Dimes": "Kayangel","Dilong": "Kayangel","Ngerkesowaol": "Koror","Ngerbeched": "Koror","Iyebukel": "Koror",'Meketii': 'Koror',"Medalaii": 'Koror',"Idid": 'Koror',"Ikelau": 'Koror','Ngerchemai': 'Koror','Meyuns': 'Koror','Dngronger': 'Koror','Ngermid': 'Koror','Ngerkebesang': 'Koror','Rock Islands': "Koror",'Ngeburch': "Melekeok",'Ngeruliang': "Melekeok","Ngermelech": "Melekeok",'Ukaeb': "Melekeok",'Ngerang': "Melekeok",'Ngerubesang': "Melekeok",'Melekeok': "Melekeok",'Chelab': "Ngaraard","Choll": "Ngaraard","Ngebuked": "Ngaraard","Ngkeklau": "Ngaraard","Ulimang": "Ngaraard","Ngebei": "Ngaraard",'Iebukel': 'Ngarchelong',"Mengellang": 'Ngarchelong',"Ngebei (Ngarchelong)": 'Ngarchelong','Ngerbau': 'Ngarchelong','Ollei': 'Ngarchelong','Ngeiungel': 'Ngarchelong','Badrulchau': 'Ngarchelong','Ngerutoi': 'Ngardmau','Ngetbong': "Ngardmau",'Urdmau': "Ngardmau",'Ngatpang': "Ngatpang","Ibobang": "Ngatpang",'Ngchesar': "Ngchesar",'Ngeriungs': "Ngchesar",'Ngerngesang': "Ngchesar",'Ngerkesou': "Ngchesar",'Ngersuul': "Ngchesar","Ngeruikl": "Ngchesar","Imeong": "Ngeremlengui","Ngchemesed": "Ngeremlengui","Ngermetengel": "Ngeremlengui",'Ngereklengon': 'Ngeremlengui',"Ngerutchei": 'Ngeremlengui',"Ngellau": 'Ngiwal',"Ngercheluuk": 'Ngiwal','Ngermechau': 'Ngiwal','Ngersngai': 'Ngiwal','Ngerdelolk': 'Peleliu','Ngesias': 'Peleliu','Ngerchol': 'Peleliu',"Ngerkeiukl": 'Peleliu',"Teliu": 'Peleliu','Sonsorol': 'Sonsorol',"Ta": 'Aimeliik',"U": "Aimeliik",'Unclassified': 'Unclassified'};
+  var DISTRICT_TO_DIVISION = {"Ngchemiangel": 'Aimeliik',"Medorm": 'Aimeliik','Elechui': 'Aimeliik','Ngerkeai': 'Aimeliik','Imul': 'Aimeliik','Ordome': 'Airai','Ngerusar': 'Airai','Ngeruluobel': "Airai",'Ngetkib': "Airai",'Oikull': "Airai","Ngchesechang": "Airai",'Rois': "Angaur",'Ngebeianged': "Angaur",'Ngermasech': "Angaur",'Ngerbelau': "Angaur",'Hatohobei': "Hatohobei","Dimes": "Kayangel","Dilong": "Kayangel","Ngerkesowaol": "Koror","Ngerbeched": "Koror","Iyebukel": "Koror",'Meketii': 'Koror',"Medalaii": 'Koror',"Idid": 'Koror','Ikelau': 'Koror','Ngerchemai': 'Koror','Meyuns': 'Koror','Dngronger': 'Koror','Ngermid': 'Koror','Ngerkebesang': "Koror",'Rock Aimeliik': "Koror",'Ngeburch': "Melekeok","Ngeruliang": "Melekeok",'Ngermelech': "Melekeok",'Ukaeb': "Melekeok",'Ngerang': "Melekeok",'Ngerubesang': "Melekeok",'Melekeok': "Melekeok","Chelab": "Ngaraard","Choll": "Ngaraard","Ngebuked": "Ngaraard","Ngkeklau": "Ngaraard","Ulimang": "Ngaraard",'Ngebei': 'Ngaraard',"Iebukel": 'Ngarchelong',"Mengellang": 'Ngarchelong','Ngebei (Ngarchelong)': 'Ngarchelong','Ngerbau': 'Ngarchelong','Ollei': 'Ngarchelong','Ngeiungel': 'Ngarchelong','Badrulchau': 'Ngarchelong','Ngerutoi': "Ngardmau",'Ngetbong': "Ngardmau",'Urdmau': "Ngardmau","Ngatpang": "Ngatpang",'Ibobang': "Ngatpang",'Ngchesar': "Ngchesar",'Ngeriungs': "Ngchesar",'Ngerngesang': "Ngchesar",'Ngerkesou': "Ngchesar","Ngersuul": "Ngchesar","Ngeruikl": "Ngchesar","Imeong": "Ngeremlengui","Ngchemesed": "Ngeremlengui","Ngermetengel": "Ngeremlengui",'Ngereklengon': 'Ngeremlengui',"Ngerutchei": 'Ngeremlengui',"Ngellau": 'Ngiwal','Ngercheluuk': 'Ngiwal','Ngermechau': 'Ngiwal','Ngersngai': 'Ngiwal','Ngerdelolk': 'Peleliu','Ngesias': 'Peleliu','Ngerchol': "Peleliu",'Ngerkeiukl': "Peleliu",'Teliu': "Peleliu","Sonsorol": "Sonsorol",'Unclassified': 'Unclassified'};
 
   var ENRICHMENT_URL = 'data/plw-scholar-enrichment.json';
   var INSIGHTS_URL   = 'data/plw-scholar-insights-master.json';
@@ -175,7 +175,7 @@
   function log (msg, kind) {
     var box = $('#action-log');
     if (!box) { if (window.console) console[kind === 'error' ? 'warn' : 'info']('[Palau admin] ' + msg); return; }
-    var t = new Date().toLocaleTimeString('en-GB');
+    var t = AdminTime.format(new Date());
     var cls = kind === 'error' ? 'log-error' : (kind === 'ok' ? 'log-ok' : '');
     var line = document.createElement('div');
     line.className = 'log-line';
@@ -390,7 +390,7 @@
     }
     if (state.filterIslandDivision) {
       rows = rows.filter(function (s) {
-        return plwState(s) === state.filterIslandDivision;
+        return plwRegion(s) === state.filterIslandDivision;
       });
     }
     var chips = state.filterChips;
@@ -437,7 +437,7 @@
     switch (key) {
       case 'scholarId':    return sid || '';
       case 'name':         return (s['Scholar Name'] || (s['Family Name'] + ', ' + s['Given Names']) || '').toLowerCase();
-      case 'islandDivision':  return plwState(s);
+      case 'islandDivision':  return plwRegion(s);
       case 'discipline':   return String(s['Discipline'] || s['Primary Discipline / Field'] || '');
       case 'total':        return c.total;
       case 'firstAuthored':return c.firstAuthored;
@@ -446,16 +446,12 @@
   }
 
 
-  // Palau: derive the State from whichever Master geography field carries it.
-  var PLW_STATES = ['Aimeliik','Airai','Angaur','Hatohobei','Kayangel','Koror','Melekeok','Ngaraard','Ngarchelong','Ngardmau','Ngatpang','Ngchesar','Ngeremlengui','Ngiwal','Peleliu','Sonsorol'];
-  function plwState (s) {
-    var keys = ['Island Division', 'Paternal Island Division', 'State'];
-    Object.keys(s || {}).forEach(function (k) { if (/^Community Affiliation 1/.test(k)) keys.push(k); });
+  // Palau: the State comes from the Master's recorded State (never inferred).
+  function plwRegion (s) {
+    var keys = ['Island Division', 'Paternal Island Division'];
     for (var i = 0; i < keys.length; i++) {
-      var v = String((s || {})[keys[i]] || '');
-      for (var j = 0; j < PLW_STATES.length; j++) {
-        if ((' ' + v.toLowerCase().replace(/[^a-z]+/g, ' ') + ' ').indexOf(' ' + PLW_STATES[j].toLowerCase() + ' ') !== -1) return PLW_STATES[j];
-      }
+      var v = String((s || {})[keys[i]] || '').trim();
+      if (v) return v;
     }
     return '';
   }
@@ -466,8 +462,8 @@
     var ins = state.insightsDoc.scholars[sid] || {};
     var c = state.counts[sid] || { total: 0, firstAuthored: 0 };
     var link = classifyLinkage(sid);
-    var conf = plwState(s);
-    var confSlug = conf || 'none';
+    var conf = plwRegion(s);
+    var confSlug = conf ? conf.replace(/[^A-Za-z]+/g, '') : 'none';
     var confLabel = confSlug === 'none' ? '—' : conf;
     var name = s['Scholar Name'] || ((s['Family Name'] || '') + ', ' + (s['Given Names'] || ''));
     var discipline = s['Discipline'] || s['Primary Discipline / Field'] || '—';
@@ -548,7 +544,7 @@
     var flagLine = '';
     if (linkage === 'no-authorship-rows') {
       summaryClass += ' gap';
-      flagLine = '<span class="flag-note"><strong>Authorship linkage incomplete.</strong> Master `Authorship` has 0 rows for this scholar. Not treated as final; the number will refresh once the linkage is repaired in the sheet.</span>';
+      flagLine = '<span class="flag-note"><strong>Authorship linkage incomplete.</strong> Master `Authorship` has 0 rows for this scholar. Not treated as final; the number will refresh once the linkage is repaired in Supabase.</span>';
     } else if (linkage === 'sparse-authorship') {
       summaryClass += ' sparse';
       flagLine = '<span class="flag-note"><strong>Authorship linkage sparse.</strong> Master `Authorship` has only 1 row; likely incomplete.</span>';
@@ -752,7 +748,7 @@
 
   function renderPositionsRows (sid, rows, container) {
     if (!rows.length) {
-      container.innerHTML = '<div class="meta" style="color:var(--muted);">No Positions rows on the Master sheet for this scholar. Use \u201C+ Add a new role\u201D in the Current position section to add one.</div>';
+      container.innerHTML = '<div class="meta" style="color:var(--muted);">No Positions rows in the database for this scholar. Use \u201C+ Add a new role\u201D in the Current position section to add one.</div>';
       return;
     }
     var fields = [
@@ -811,7 +807,7 @@
 
   function renderGradDegreesRows (sid, rows, container) {
     if (!rows.length) {
-      container.innerHTML = '<div class="meta" style="color:var(--muted);">No Graduate Degrees rows on the Master sheet for this scholar.</div>';
+      container.innerHTML = '<div class="meta" style="color:var(--muted);">No Graduate Degrees rows in the database for this scholar.</div>';
       return;
     }
     var fields = [
@@ -823,7 +819,7 @@
       { name: 'Country',                     label: 'Country' },
       { name: 'International from Palau?',   label: 'International from Palau?' },
       { name: 'City',                        label: 'City' },
-      { name: 'Region',                      label: 'Region' },
+      { name: 'State',                      label: 'State' },
       { name: 'Year / Status',               label: 'Year / status' },
       { name: 'Completion Status',           label: 'Completion status' },
       { name: 'Thesis / Research Title',     label: 'Thesis / research title' },
@@ -1097,7 +1093,7 @@
     throw new Error('The write-back endpoint did not classify all ' + changes.length +
       ' changed field' + (changes.length === 1 ? '' : 's') +
       (detail ? ' (' + detail + ')' : '') +
-      '. No Master change was confirmed. Check that the Apps Script deployment supports the Clan fields, then try again.');
+      '. No Master change was confirmed. Check that the Apps Script deployment supports the Lineage fields, then try again.');
   }
 
   // After a successful (or partial) writeback, refresh the master snapshot
@@ -2180,7 +2176,7 @@
   // button threw "No ?v=mfNN cache-buster found in any file." (see
   // Ron's 2026-08-25 report).
   //
-  // Then step 2: dispatch refresh-plw-master-file.yml (Palau
+  // Then step 2: dispatch refresh-plw-master-file.yml (the Palauan
   // sister workflow to iTaukei's refresh-master-file.yml, once deployed)
   // so any Master Sheet edits in the same session are picked up in the
   // next snapshot.
@@ -2378,7 +2374,7 @@
   }
 
   // Base64 helpers that survive multi-byte UTF-8 characters (needed for any
-  // file that contains Palau diacritics such as the 'okina ('\u02bb) and
+  // file that contains Palauan diacritics such as the 'okina ('\u02bb) and
   // macrons, or the middle-dot separator). The GitHub Contents API
   // returns/expects base64 of the raw byte sequence.
   function b64ToUtf8_ (b64) {
@@ -2417,11 +2413,11 @@
     try {
       // refresh-plw-master-file.yml (deployed alongside iTaukei's
       // refresh-master-file.yml) runs scripts/plw_master_file_transformer.py
-      // against Palau Master Sheet and re-encrypts data/plw-master-*.json.
+      // against the Palauan Master Sheet and re-encrypts data/plw-master-*.json.
       // The dispatch call itself only needs a saved PAT with repo+workflow
       // scopes; the workflow RUN it triggers separately needs
       // GOOGLE_SERVICE_ACCOUNT_JSON's service account to have Viewer access
-      // on Palau Sheet, or that run will fail even though this
+      // on the Palauan Sheet, or that run will fail even though this
       // dispatch call succeeded. The catch/status branches below surface
       // any dispatch-call failure as a warning toast without blocking any
       // other admin function.
@@ -2845,7 +2841,6 @@
       var url = (wbEndpointInput.value || '').trim();
       var sec = (wbSecretInput.value   || '').trim();
       if (!url) { toast('Paste the endpoint URL first.', 'error'); return; }
-      if (!/^https:\/\/script\.google\.com\//.test(url)) { toast('Endpoint must be an https://script.google.com URL.', 'error'); return; }
       window.adminWriteback.setEndpoint(url);
       if (sec) { window.adminWriteback.setSecret(sec); wbSecretInput.value = ''; wbSecretInput.placeholder = '••• secret already saved in this browser — leave blank to keep'; }
       toast('Endpoint saved locally.', 'ok');

@@ -1,0 +1,117 @@
+{
+  "key": "nro",
+  "KEY": "NRO",
+  "prefix": "NRO",
+  "iso3": "nro",
+  "iso2": "nr",
+  "masterId": "1CBMYOdi5Dp_ld5Ylo9B5JebcSqb89U_Gh3iduG66oms",
+  "masterTitle": "Naoero_Master_file",
+  "country": "Naoero",
+  "countryValue": "Naoero",
+  "countryInSentence": "Naoero",
+  "countryPossessive": "Naoero's",
+  "adjective": "dei-Naoero",
+  "adjectiveUpper": "DEI-NAOERO",
+  "dashboardTitle": "dei-Naoero Scholar Dashboard",
+  "partTab": "Part-Naoero",
+  "levels": {
+    "division": {
+      "singular": "Constituency",
+      "plural": "Constituencies"
+    },
+    "district": {
+      "singular": "District",
+      "plural": "Districts"
+    },
+    "clan": {
+      "singular": "Lineage",
+      "plural": "Lineages"
+    },
+    "village": {
+      "singular": "Village",
+      "plural": "Villages"
+    }
+  },
+  "lineage": {
+    "paternal": "Paternal",
+    "maternal": "Maternal"
+  },
+  "divisions": {
+    "Aiwo": [
+      "Aiwo"
+    ],
+    "Anabar–Anibare–Ijuw": [
+      "Anabar",
+      "Anibare",
+      "Ijuw"
+    ],
+    "Anetan–Ewa": [
+      "Anetan",
+      "Ewa"
+    ],
+    "Boe": [
+      "Boe"
+    ],
+    "Buada": [
+      "Buada"
+    ],
+    "Meneng": [
+      "Meneng"
+    ],
+    "Ubenide": [
+      "Baitsi",
+      "Denigomodu",
+      "Nibok",
+      "Uaboe"
+    ],
+    "Yaren": [
+      "Yaren"
+    ]
+  },
+  "divisionNote": "The 14 districts of Naoero, grouped into the eight constituencies in the Second Schedule of the Constitution.",
+  "map": {
+    "bounds": [
+      [
+        -0.56,
+        166.9
+      ],
+      [
+        -0.5,
+        166.965
+      ]
+    ],
+    "center": [
+      -0.529,
+      166.932
+    ],
+    "zoom": 13
+  },
+  "geojson": {
+    "source": "geoboundaries",
+    "file": "/dev/shm/kit2/NRU1.json",
+    "nameProp": "shapeName",
+    "aliases": {
+      "Baiti": "Baitsi",
+      "Baetsi": "Baitsi"
+    },
+    "attribution": "geoBoundaries gbOpen NRU ADM1 (FreeMapViewer), public domain."
+  },
+  "art": {
+    "header": "img/regional/nro.webp",
+    "headerCredit": "Nauru reed warbler",
+    "flag": "img/regional/flags/nro.png"
+  },
+  "people": "dei-Naoero",
+  "citation": "Vave, R. (2026). dei-Naoero Scholar Dashboard. Vave Lab, University of Hawaiʻi at Mānoa.",
+  "intro": "The dei-Naoero Scholars Database & Dashboard is a sister project to the Tongan and Fijian Scholars Databases & Dashboards, curated by <a href=\"index.html\">Assistant Professor Ron Vave</a> at the University of Hawaiʻi at Mānoa. It highlights the scholarly research and contributions of dei-Naoero postgraduates and researchers, in Naoero and around the world.",
+  "timezone": "Pacific/Nauru",
+  "aliasExclude": {},
+  "aliasFirst": {
+    "Paternal Island Division": [
+      "Paternal Constituency"
+    ],
+    "Maternal Island Division": [
+      "Maternal Constituency"
+    ]
+  }
+}

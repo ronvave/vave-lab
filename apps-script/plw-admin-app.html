@@ -15,13 +15,13 @@
     • activeEmail       — authenticated Google email (lower-case)
     • writeEnabled      — boolean, true when Script Property WRITE_ENABLED === 'true'
     • writeEnabledLabel — human string version of writeEnabled
-    • spreadsheetId     — Palau Master Sheet ID (for the diagnostics panel)
+    • spreadsheetId     — Palauan Master Sheet ID (for the diagnostics panel)
 -->
 <html lang="en">
 <head>
   <base target="_top">
   <meta charset="utf-8">
-  <title>Palau Scholar Database — Admin</title>
+  <title>Palauan Scholar Database — Admin</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -240,7 +240,7 @@
 </head>
 <body>
   <header>
-    <h1>Palau Scholar Database — Admin</h1>
+    <h1>Palauan Scholar Database — Admin</h1>
     <div class="meta">
       <span>Signed in: <code><?!= activeEmail ?></code></span>
       &nbsp;·&nbsp;
@@ -263,7 +263,7 @@
             <tr>
               <th data-sort="scholarId">Scholar ID<span class="arrow"></span></th>
               <th data-sort="name">Name<span class="arrow"></span></th>
-              <th data-sort="islandDivision">State<span class="arrow"></span></th>
+              <th data-sort="islandDivision">Region<span class="arrow"></span></th>
               <th data-sort="discipline">Discipline<span class="arrow"></span></th>
               <th data-sort="pubs" class="num">Pubs<span class="arrow">↓</span></th>
               <th data-sort="firstAuth" class="num">1st-Auth<span class="arrow"></span></th>

@@ -58,6 +58,11 @@ jobs:
       ASM_SOURCE: ${{ inputs.other_source || vars.ASM_SOURCE || 'sheet' }}
       PNG_SOURCE: ${{ inputs.other_source || vars.PNG_SOURCE || 'sheet' }}
       NZ_SOURCE: ${{ inputs.other_source || vars.NZ_SOURCE || 'sheet' }}
+      NRO_SOURCE: ${{ inputs.other_source || 'supabase' }}
+      TUV_SOURCE: ${{ inputs.other_source || 'supabase' }}
+      KIR_SOURCE: ${{ inputs.other_source || 'supabase' }}
+      MHL_SOURCE: ${{ inputs.other_source || 'supabase' }}
+      PLW_SOURCE: ${{ inputs.other_source || 'supabase' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -95,7 +100,7 @@ jobs:
       - name: Read the other countries from Supabase
         run: |
           set -euo pipefail
-          for c in tonga solomon vanuatu samoa hawaii fsm asm png nz; do
+          for c in tonga solomon vanuatu samoa hawaii fsm asm png nz nro tuv kir mhl plw; do
             v="${c^^}_SOURCE"
             if [ "${!v}" = "supabase" ]; then python3 scripts/supabase_country_export.py "$c" "$RUNNER_TEMP/others/$c"; fi
           done

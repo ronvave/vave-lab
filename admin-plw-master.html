@@ -4,10 +4,10 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="robots" content="noindex, nofollow" />
-<title>Vave Lab · Palau Scholar Database Admin (V2)</title>
+<title>Vave Lab · Palauan Scholar Database Admin (V2)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=DM+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="css/plw-change-log.css?v=5154c1cc">
 <style>
   :root {
@@ -53,7 +53,11 @@
   /* dashboard shell */
   #dashboard { display: none; }
   #dashboard.is-visible { display: block; }
-  header.topbar { background: var(--teal-dark); color: #fff; padding: 14px 32px; display: flex; align-items: center; justify-content: space-between; }
+  /* Burgundy header = Admin saves to Supabase. Dark teal = Admin saves to Google Sheets. */
+  header.topbar { background: #7d2140; color: #fff; padding: 14px 32px; display: flex; align-items: center; justify-content: space-between; }
+  /* Country flag, far left. Every Supabase Admin has one: img/regional/flags-rect/<code>.webp */
+  header.topbar .topbar-flag { height: 44px; width: auto; flex: none; margin-right: 16px; border: 1px solid rgba(255,255,255,0.45); border-radius: 3px; }
+  header.topbar .topbar-flag + div { margin-right: auto; }
   header.topbar h1 { color: #fff; font-size: 1.35rem; margin: 0; }
   header.topbar .subtitle { color: rgba(255,255,255,0.72); font-size: 0.8rem; margin-top: 2px; }
   header.topbar .actions { display: flex; gap: 8px; align-items: center; }
@@ -102,22 +106,22 @@
   table.scholars tbody tr:hover { background: #fafaf0; }
   table.scholars .sid { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--muted); }
   table.scholars .conf-chip { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 500; }
-  .conf-Aimeliik { background: #E6394633; color: #7e1f26; }
-  .conf-Airai { background: #F4A26133; color: #865935; }
-  .conf-Angaur { background: #E9C46A33; color: #806b3a; }
-  .conf-Hatohobei { background: #2A9D8F33; color: #17564e; }
-  .conf-Kayangel { background: #4D7EA833; color: #2a455c; }
-  .conf-Koror { background: #8AB17D33; color: #4b6144; }
-  .conf-Melekeok { background: #6D597A33; color: #3b3043; }
-  .conf-Ngaraard { background: #B5838D33; color: #63484d; }
-  .conf-Ngarchelong { background: #457B9D33; color: #254356; }
-  .conf-Ngardmau { background: #2E86AB33; color: #19495e; }
-  .conf-Ngatpang { background: #FF7F5133; color: #8c452c; }
-  .conf-Ngchesar { background: #9C664433; color: #553825; }
-  .conf-Ngeremlengui { background: #43AA8B33; color: #245d4c; }
-  .conf-Ngiwal { background: #F2848233; color: #854847; }
-  .conf-Peleliu { background: #57759033; color: #2f404f; }
-  .conf-Sonsorol { background: #BC474933; color: #672728; }
+  .conf-Aimeliik    { background: #cef0f6; color: #0e5f70; }
+  .conf-Airai   { background: #fff2c0; color: #7a5c00; }
+  .conf-Angaur      { background: #ffd8dd; color: #7a1728; }
+  .conf-Hatohobei     { background: #dff3dc; color: #1f5f1a; }
+  .conf-Kayangel    { background: #cef0f6; color: #0e5f70; }
+  .conf-Koror   { background: #fff2c0; color: #7a5c00; }
+  .conf-Melekeok      { background: #ffd8dd; color: #7a1728; }
+  .conf-Ngaraard     { background: #dff3dc; color: #1f5f1a; }
+  .conf-Ngarchelong    { background: #cef0f6; color: #0e5f70; }
+  .conf-Ngardmau   { background: #fff2c0; color: #7a5c00; }
+  .conf-Ngatpang      { background: #ffd8dd; color: #7a1728; }
+  .conf-Ngchesar     { background: #dff3dc; color: #1f5f1a; }
+  .conf-Ngeremlengui    { background: #cef0f6; color: #0e5f70; }
+  .conf-Ngiwal   { background: #fff2c0; color: #7a5c00; }
+  .conf-Peleliu      { background: #ffd8dd; color: #7a1728; }
+  .conf-Sonsorol     { background: #dff3dc; color: #1f5f1a; }
   .conf-none       { background: #ececec; color: var(--muted); }
   .pub-count { font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; font-weight: 500; }
   .pub-count.gap { color: var(--danger); }
@@ -242,6 +246,7 @@
 </style>
 <link rel="stylesheet" href="css/plw-submissions.css?v=373e2aec">
 <link rel="stylesheet" href="css/plw-news-admin.css?v=08eba5e7">
+<script src="js/admin-time.js?v=c28821a0" defer></script>
 <script src="js/plw-attachment-review.js?v=76bdfeea" defer></script>
   <link rel="icon" type="image/png" sizes="32x32" href="img/favicons/flag-plw-32.png">
   <link rel="icon" type="image/png" sizes="64x64" href="img/favicons/flag-plw-64.png">
@@ -252,14 +257,16 @@
   .form-group label.me-retired-check:has(input:checked) { border-color:#0b7479; background:#e9f6f4; }
   .me-retired-group .hint { margin-top:6px; font-size:.8rem; color:#000; }
 </style>
+<link rel="stylesheet" href="css/admin-look.css?v=5d20f871">
+<link rel="stylesheet" href="css/country-add-records.css?v=0bac89fe">
 </head>
 <body>
 
 <!-- ============ LOGIN GATE ============ -->
 <section id="login">
   <div id="login-card">
-    <h1>Vave Lab · Palau Scholar Database Admin (V2)</h1>
-    <p class="subtitle">Scholar-ID keyed enrichment for Palau Scholar Master dashboard.</p>
+    <h1>Vave Lab · Palauan Scholar Database Admin (V2)</h1>
+    <p class="subtitle">Scholar-ID keyed enrichment for the Palauan Scholar Master dashboard.</p>
     <p><a href="admin-plw-review.html">Sign in with Google to review submissions</a></p>
     <form id="login-form" autocomplete="off">
       <label for="pw">Admin password</label>
@@ -273,13 +280,14 @@
 <!-- ============ DASHBOARD ============ -->
 <section id="dashboard">
   <header class="topbar">
+    <img class="topbar-flag" src="img/regional/flags-rect/plw.webp" alt="Palau flag">
     <div>
-      <h1>Palau Scholar Database Admin (V2)</h1>
-      <div class="subtitle">Authoritative source: Palau Master Google Sheet · Admin edits supplementary fields only</div>
+      <h1>Palauan Scholar Database Admin (V2)</h1>
+      <div class="subtitle">Authoritative source: Pacific Scholars Database in Supabase · Admin edits supplementary fields only</div>
     </div>
     <div class="actions">
       <span class="status-pill" id="db-status">unlocking…</span>
-      <button id="refresh-master" title="Re-read the Master Google Sheet and re-encrypt the repo files. Does NOT bump the cache-buster — viewers with cached JS won't see the change immediately.">Refresh from Sheet</button>
+      <button id="refresh-master" title="Re-read the database and re-encrypt the repo files. Does NOT bump the cache-buster — viewers with cached JS won't see the change immediately.">Refresh from database</button>
       <span class="mono" id="dispatch-status" style="font-size: 12px; color: var(--muted); margin-right: 8px;"></span>
       <button id="top-force-refresh" title="Refreshes content-hash cache-busters (?v=sha256[:8]) on every JS/CSS reference across the V2 HTML entrypoints AND dispatches the Master refresh workflow. Use this after any admin change — viewers get fresh JS/JSON on their next reload.">Force refresh</button>
       <span class="mono" id="top-force-refresh-status" style="font-size: 12px; color: var(--muted); margin-right: 8px;"></span>
@@ -287,7 +295,7 @@
     </div>
   </header>
 
-  <main class="wrap">
+  <main class="wrap" data-look="plw">
 
     <!-- KPI strip -->
     <div class="kpi-row" id="kpi-row"></div>
@@ -295,23 +303,25 @@
     <!-- Tabs -->
     <div class="tabs">
       <button class="tab-btn active" data-tab="scholars">Scholar profiles</button>
+      <button class="tab-btn" data-tab="add-records">Add records</button>
       <button class="tab-btn" data-tab="gaps">Authorship linkage gaps</button>
       <button class="tab-btn" data-tab="migration">Migration &amp; tools</button>
       <button class="tab-btn" data-tab="data-source">Data source &amp; GitHub</button>
       <button class="tab-btn" data-tab="scholar-submissions">Scholar Update Submissions</button>
       <button class="tab-btn" data-tab="geography-submissions">Publication Geography Submissions</button>
       <button class="tab-btn" data-tab="news-submissions">News Story Submissions</button>
+      <button class="tab-btn" data-tab="pasifika">Find postgraduate<span id="pp-badge" class="tonga-submission-badge" hidden></span></button>
       <button class="tab-btn" data-tab="changelog">Master change log</button>
     </div>
 
     <div class="tab-panel" id="tab-scholar-submissions"><div class="card" data-plw-queue="scholar"><h2>Scholar Update Submissions</h2></div></div>
     <div class="tab-panel" id="tab-geography-submissions"><div class="card" data-plw-queue="geography"><h2>Publication Geography Submissions</h2></div></div>
-    <div class="tab-panel" id="tab-news-submissions"><div class="card"><h2>News Story Submissions</h2><p class="meta">Links sent from the dashboard's "Share a story" button (Panel A3). Approving adds the story to the Master News tab with Show on Dashboard = Yes; it appears after the next Palau refresh.</p><div id="news-queue" data-place="Palau" data-id-example="PLW-S0000" data-multi-id="1" data-name-example="e.g. Hezel, Petersen or Kihleng"></div></div></div>
+    <div class="tab-panel" id="tab-news-submissions"><div class="card"><h2>News Story Submissions</h2><p class="meta">Links sent from the dashboard's "Share a story" button (Panel A3). Approving adds the story to the Master News tab with Show on Dashboard = Yes; it appears after the next Palau refresh.</p><div id="news-queue" data-place="Palau" data-id-example="PLW-S0000" data-multi-id="1" data-name-example="e.g. Tauiliili, Uperesa or Sunia"></div></div></div>
     <!-- ========= SCHOLARS TAB ========= -->
     <div class="tab-panel active" id="tab-scholars">
       <div class="card">
         <h2>Scholar profiles</h2>
-        <p class="meta">Click any row to edit that scholar's admin-owned fields. Read-only fields are pulled from the Master sheet and cannot be changed here.</p>
+        <p class="meta">Click any row to edit that scholar's admin-owned fields. Read-only fields are pulled from the database and cannot be changed here.</p>
 
         <div class="filter-row">
           <input type="search" id="search-scholars" placeholder="Search Scholar ID, name, institution…" />
@@ -365,10 +375,21 @@
     </div>
 
     <!-- ========= GAPS TAB ========= -->
+    <div class="tab-panel" id="tab-add-records">
+      <div class="card">
+        <h2>Add records</h2>
+        <p class="meta">Add a person, degree or publication that is not recorded yet. IDs are given automatically. Everything here saves to the main Palau records in Supabase.</p>
+        <div id="ar-pick" role="group" aria-label="What are you adding?" hidden><button type="button" data-kind="scholar">Add a scholar</button><button type="button" data-kind="degree">Add a degree</button><button type="button" data-kind="publication">Add a publication</button></div>
+        <div id="ar-done" role="status" tabindex="-1" hidden></div>
+        <p id="ar-msg" class="meta" role="status"></p>
+        <div id="ar-root" data-country="Palau"></div>
+      </div>
+    </div>
+
     <div class="tab-panel" id="tab-gaps">
       <div class="card">
         <h2>Master Authorship linkage gaps</h2>
-        <p class="meta">Scholars whose Master <span class="mono">Authorship</span> table is empty or sparse. This is a read-only diagnostic — repair happens in the Master Google Sheet, not here.</p>
+        <p class="meta">Scholars whose Master <span class="mono">Authorship</span> table is empty or sparse. This is a read-only diagnostic — repair happens in Supabase, not here.</p>
 
         <div class="filter-row">
           <select id="gap-filter-reason">
@@ -461,15 +482,15 @@
       </div>
 
       <div class="card">
-        <h2>Master write-back endpoint</h2>
-        <p class="meta">Apps Script Web App URL and shared secret used to write edits back to the Master sheet. Both are stored only in this browser's <span class="mono">localStorage</span> and are never sent to GitHub or any AI service. See <a href="docs/PLW-APPS-SCRIPT-DEPLOY.md">docs/PLW-APPS-SCRIPT-DEPLOY.md</a> for one-time setup.</p>
+        <h2>Connection to the database</h2>
+        <p class="meta">Edits made here are saved straight to the Pacific Scholars Database in Supabase. The address is fixed. The shared secret is the same one as before; it is stored only in this browser and is never sent to GitHub or any AI service.</p>
         <div class="form-row">
           <label for="writeback-endpoint">Endpoint URL</label>
-          <input id="writeback-endpoint" type="url" placeholder="https://script.google.com/macros/s/AKfyc.../exec" style="width: 100%; max-width: 700px;">
+          <input id="writeback-endpoint" type="url" readonly style="width: 100%; max-width: 700px;">
         </div>
         <div class="form-row">
           <label for="writeback-secret">Shared secret</label>
-          <input id="writeback-secret" type="password" placeholder="paste the 64-char hex string from generateSecret()" style="width: 100%; max-width: 700px;" autocomplete="off">
+          <input id="writeback-secret" type="password" placeholder="paste the shared secret" style="width: 100%; max-width: 700px;" autocomplete="off">
         </div>
         <div class="flex-row" style="margin-top:10px">
           <button class="btn btn-primary" id="writeback-save">Save endpoint</button>
@@ -484,10 +505,10 @@
         <h2>Refresh actions</h2>
         <p class="meta">The two refresh buttons are also in the top bar for quick access. Their differences:</p>
         <ul class="meta" style="margin: 6px 0 10px 18px; padding: 0;">
-          <li><strong>Refresh from Sheet</strong> — dispatches <span class="mono">refresh-plw-master-file.yml</span> to re-read the Master Google Sheet and re-encrypt the repo files. Runs automatically every 2 hours. <strong>Does NOT bump the cache-buster</strong> — viewers with cached JS/HTML will still see the stale copy on their next load. Since Phase 3.5, Save &amp; push in the edit modal auto-dispatches this whenever a Master-backed public field changed, so most of the time you no longer need to click it manually.</li>
+          <li><strong>Refresh from database</strong> — dispatches <span class="mono">refresh-plw-master-file.yml</span> to re-read the database and re-encrypt the repo files. Runs automatically every 2 hours. <strong>Does NOT bump the cache-buster</strong> — viewers with cached JS/HTML will still see the stale copy on their next load. Since Phase 3.5, Save &amp; push in the edit modal auto-dispatches this whenever a Master-backed public field changed, so most of the time you no longer need to click it manually.</li>
           <li><strong>Force refresh</strong> — refreshes the content-hash cache-buster (<span class="mono">?v=&lt;sha256[:8]&gt;</span>) on every V2 script/stylesheet tag so viewers' browsers stop serving the stale copy immediately, <strong>and also</strong> dispatches <span class="mono">refresh-plw-master-file.yml</span>. Mirrors <span class="mono">scripts/bust_cache.py</span>. Use this after any admin change (photo, insights, ORCID, etc.). GitHub Pages typically redeploys within ~30–90 seconds; then hard-refresh the public dashboard.</li>
         </ul>
-        <p class="meta" style="margin-top: 8px;">Rule of thumb: if you just edited the Master Sheet directly and can wait a couple of minutes, use <strong>Refresh from Sheet</strong>. If a viewer (including you) is looking at a stale public card right now, use <strong>Force refresh</strong>.</p>
+        <p class="meta" style="margin-top: 8px;">Rule of thumb: if you just edited the records in Supabase directly and can wait a couple of minutes, use <strong>Refresh from database</strong>. If a viewer (including you) is looking at a stale public card right now, use <strong>Force refresh</strong>.</p>
       </div>
 
       <div class="card">
@@ -503,19 +524,20 @@
         <table class="scholars" style="max-width: 900px;">
           <thead><tr><th>File</th><th>Ownership</th><th>Notes</th></tr></thead>
           <tbody>
-            <tr><td class="mono">data/plw-master-scholars.json.enc</td><td>Master sheet</td><td>Read-only. Auto-refresh workflow updates.</td></tr>
-            <tr><td class="mono">data/plw-master-publications.json.enc</td><td>Master sheet</td><td>Read-only.</td></tr>
-            <tr><td class="mono">data/plw-master-authorship.json.enc</td><td>Master sheet</td><td>Read-only. Publication↔scholar linkage.</td></tr>
-            <tr><td class="mono">data/plw-master-grad-degrees.json.enc</td><td>Master sheet</td><td>Read-only.</td></tr>
+            <tr><td class="mono">data/plw-master-scholars.json.enc</td><td>Supabase</td><td>Read-only. Auto-refresh workflow updates.</td></tr>
+            <tr><td class="mono">data/plw-master-publications.json.enc</td><td>Supabase</td><td>Read-only.</td></tr>
+            <tr><td class="mono">data/plw-master-authorship.json.enc</td><td>Supabase</td><td>Read-only. Publication↔scholar linkage.</td></tr>
+            <tr><td class="mono">data/plw-master-grad-degrees.json.enc</td><td>Supabase</td><td>Read-only.</td></tr>
             <tr><td class="mono">data/plw-scholar-enrichment.json.enc</td><td>This admin</td><td>Photo / URLs / sector / years — Scholar-ID keyed.</td></tr>
             <tr><td class="mono">data/plw-scholar-insights-master.json.enc</td><td>This admin</td><td>Keywords / summary / sources — Scholar-ID keyed.</td></tr>
-            <tr><td class="mono">img/scholars/&lt;TON-Sxxxx&gt;.jpg</td><td>This admin</td><td>Photo files. Uploaded direct via PAT.</td></tr>
+            <tr><td class="mono">img/scholars/&lt;PLW-Sxxxx&gt;.jpg</td><td>This admin</td><td>Photo files. Uploaded direct via PAT.</td></tr>
           </tbody>
         </table>
       </div>
     </div>
 
     <!-- ========= LOG TAB ========= -->
+    <div class="tab-panel" id="tab-pasifika"><div class="card"><h2>Find postgraduate</h2><p class="meta">Everything sent through the public page <a href="plw-postgraduates.html" target="_blank" rel="noopener">Help us find Our Palauan Postgraduates</a>. Setting a status here only tracks your review. It does not change the main Palau records.</p><div id="pp-queue" data-country="Palau"></div></div></div>
     <div class="tab-panel" id="tab-changelog">
       <div class="card">
         <h2>Master change log</h2>
@@ -549,7 +571,7 @@
         <div class="photo-widget">
           <div class="photo-preview" id="pf-photo-preview"></div>
           <div class="photo-actions">
-            <input type="text" id="pf-photo" placeholder="img/scholars/TON-Sxxxx.jpg (auto)" />
+            <input type="text" id="pf-photo" placeholder="img/scholars/PLW-Sxxxx.jpg (auto)" />
             <div class="drop" id="pf-photo-drop">Drop an image here or click to choose — resized to 400×400 JPEG</div>
             <input type="file" id="pf-photo-file" accept="image/*" style="display: none;" />
             <div class="row">
@@ -618,9 +640,9 @@
       <fieldset class="fieldset section-border-blue">
         <legend>Master fields — Paternal geography <span class="master-tag">editable via write-back</span></legend>
         <div class="form-grid">
-          <div class="form-group"><label>Paternal State</label><select id="me-div-paternal-derived" data-ws="Scholars" data-field="Paternal Island Division"><option value="">(select)</option><option>Aimeliik</option><option>Airai</option><option>Angaur</option><option>Hatohobei</option><option>Kayangel</option><option>Koror</option><option>Melekeok</option><option>Ngaraard</option><option>Ngarchelong</option><option>Ngardmau</option><option>Ngatpang</option><option>Ngchesar</option><option>Ngeremlengui</option><option>Ngiwal</option><option>Peleliu</option><option>Sonsorol</option></select></div>
+          <div class="form-group"><label>Paternal State</label><select id="me-div-paternal-derived" data-ws="Scholars" data-field="Paternal Island Division"><option value="">(select)</option><option>Aimeliik</option><option>Aimeliik</option><option>Aimeliik</option><option>Aimeliik</option></select></div>
           <div class="form-group"><label>Paternal hamlet</label><input type="text" id="me-prov-paternal" data-ws="Scholars" data-field="District Paternal" /></div>
-          <div class="form-group"><label>Clan</label><select id="me-clan-paternal" data-ws="Scholars" data-field="Clan Paternal"><option value="">(unset)</option></select></div>
+          <div class="form-group"><label>Lineage</label><select id="me-clan-paternal" data-ws="Scholars" data-field="Clan Paternal"><option value="">(unset)</option></select></div>
           <div class="form-group"><label>Paternal village/town (Village)</label><input type="text" id="me-vil-paternal" data-ws="Scholars" data-field="Village/Town Paternal (Kolo)" /></div>
         </div>
       </fieldset>
@@ -628,9 +650,9 @@
       <fieldset class="fieldset section-border-black">
         <legend>Master fields — Maternal geography <span class="master-tag">editable via write-back</span></legend>
         <div class="form-grid">
-          <div class="form-group"><label>Maternal State</label><select id="me-div-maternal-derived" data-ws="Scholars" data-field="Maternal Island Division"><option value="">(select)</option><option>Aimeliik</option><option>Airai</option><option>Angaur</option><option>Hatohobei</option><option>Kayangel</option><option>Koror</option><option>Melekeok</option><option>Ngaraard</option><option>Ngarchelong</option><option>Ngardmau</option><option>Ngatpang</option><option>Ngchesar</option><option>Ngeremlengui</option><option>Ngiwal</option><option>Peleliu</option><option>Sonsorol</option></select></div>
+          <div class="form-group"><label>Maternal State</label><select id="me-div-maternal-derived" data-ws="Scholars" data-field="Maternal Island Division"><option value="">(select)</option><option>Aimeliik</option><option>Aimeliik</option><option>Aimeliik</option><option>Aimeliik</option></select></div>
           <div class="form-group"><label>Maternal hamlet</label><input type="text" id="me-prov-maternal" data-ws="Scholars" data-field="District Maternal" /></div>
-          <div class="form-group"><label>Clan</label><select id="me-clan-maternal" data-ws="Scholars" data-field="Clan Maternal"><option value="">(unset)</option></select></div>
+          <div class="form-group"><label>Lineage</label><select id="me-clan-maternal" data-ws="Scholars" data-field="Clan Maternal"><option value="">(unset)</option></select></div>
           <div class="form-group"><label>Maternal village/town (Village)</label><input type="text" id="me-vil-maternal" data-ws="Scholars" data-field="Village/Town Maternal (Kolo)" /></div>
         </div>
       </fieldset>
@@ -684,7 +706,7 @@
 
       <fieldset class="fieldset section-border-black">
         <legend>Positions <span class="master-tag">multi-row · editable via write-back</span>
-          <span class="hint" style="font-size:0.75rem;color:var(--muted);">Fetched live from the Master sheet when the modal opens.</span>
+          <span class="hint" style="font-size:0.75rem;color:var(--muted);">Fetched live from the database when the modal opens.</span>
         </legend>
         <div id="positions-container">
           <div class="meta" id="positions-status" style="color:var(--muted);">Loading Positions rows…</div>
@@ -693,7 +715,7 @@
 
       <fieldset class="fieldset section-border-blue">
         <legend>Graduate Degrees <span class="master-tag">multi-row · editable via write-back</span>
-          <span class="hint" style="font-size:0.75rem;color:var(--muted);">Fetched live from the Master sheet when the modal opens.</span>
+          <span class="hint" style="font-size:0.75rem;color:var(--muted);">Fetched live from the database when the modal opens.</span>
         </legend>
         <div id="graddegrees-container">
           <div class="meta" id="graddegrees-status" style="color:var(--muted);">Loading Graduate Degrees rows…</div>
@@ -775,7 +797,7 @@
       <button class="close" id="preview-close" title="Close">&times;</button>
     </div>
     <div class="modal-body">
-      <p class="meta">Field-by-field classification of your edits against the <strong>current</strong> Master sheet. Only rows in <em>Will write</em> and rows in <em>Needs confirmation</em> that you explicitly change will be written; already-satisfied fields are skipped and stale-load fields adopt the current Master value silently. Blank <em>New value</em> = clear the cell.</p>
+      <p class="meta">Field-by-field classification of your edits against the <strong>current</strong> database. Only rows in <em>Will write</em> and rows in <em>Needs confirmation</em> that you explicitly change will be written; already-satisfied fields are skipped and stale-load fields adopt the current Master value silently. Blank <em>New value</em> = clear the cell.</p>
       <div id="preview-body"></div>
     </div>
     <div class="modal-footer">
@@ -788,18 +810,20 @@
 <div class="toast" id="toast"></div>
 
 <!-- scripts -->
-<script src="js/plw-db-gate.js?v=903569d5" defer></script>
-<script src="js/plw-clans.js?v=646c7c8a" defer></script>
-<script src="js/plw-database-adapter.js?v=bc47b650" defer></script>
-<script src="js/plw-admin-insights-migration.js?v=2c23dae3" defer></script>
-<script src="js/plw-admin-writeback-client.js?v=44c64d52" defer></script>
-<script src="js/plw-change-log.js?v=4576ca62" defer></script>
+<script src="js/plw-db-gate.js?v=bd1c0190" defer></script>
+<script src="js/plw-clans.js?v=4b88d146" defer></script>
+<script src="js/plw-database-adapter.js?v=6a2a7e0c" defer></script>
+<script src="js/plw-admin-insights-migration.js?v=6ad702e4" defer></script>
+<script src="js/plw-admin-writeback-client.js?v=261410af" defer></script>
+<script src="js/plw-change-log.js?v=3a110244" defer></script>
 <script src="js/admin-add-position.js?v=acbcc0bc" defer></script>
 <script src="js/admin-coursework.js?v=18543639"></script>
-<script src="js/admin-plw-master.js?v=01f8c2eb" defer></script>
+<script src="js/admin-plw-master.js?v=f7eee36a" defer></script>
 
 <script src="js/plw-countries.js?v=c276aa12" defer></script>
-<script src="js/plw-submissions-admin.js?v=162d5a4c" defer></script>
-<script src="js/plw-news-admin.js?v=40d16b5d" defer></script>
+<script src="js/plw-submissions-admin.js?v=c98cffb5" defer></script>
+<script src="js/plw-news-admin.js?v=737737f1" defer></script>
+<script src="fiji-admin/js/pasifika-submissions.js?v=4dff95a0" defer></script>
+<script src="js/country-add-records.js?v=c41c9d32" defer></script>
 </body>
 </html>

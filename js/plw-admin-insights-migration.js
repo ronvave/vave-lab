@@ -1,14 +1,14 @@
 /**
  * plw-admin-insights-migration.js
  *
- * Sister clone of js/admin-insights-migration.js for Palau Scholar
+ * Sister clone of js/admin-insights-migration.js for the Palauan Scholar
  * Database. Client-side one-off migration for the V1 name-keyed
  * research-insights file (data/plw-scholar-insights.json.enc) to a
  * Scholar-ID-keyed file (data/plw-scholar-insights-master.json.enc)
- * consumed by Palau V2 dashboard. Fully separate data files from the
+ * consumed by the Palauan V2 dashboard. Fully separate data files from the
  * iTaukei system \u2014 never reads or writes an iTaukei-prefixed path.
  *
- * Same relabeling as the rest of Palau admin build: District / Island
+ * Same relabeling as the rest of the Palauan admin build: District / Island
  * Division / Village-Town(Kolo) / Specific Island geography terms, Female /
  * Male gender labels, and TON-S#### Scholar IDs \u2014 none of which
  * affect this file's logic since it operates only on Scholar Name / Family

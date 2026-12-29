@@ -59,15 +59,15 @@ document.querySelectorAll('[data-plw-queue]').forEach(host=>{
  function message(text,error){status.textContent=text;status.classList.toggle('plw-error',!!error);}
  function savedState(){const out=new Map();cards.forEach(c=>out.set(c.row['Submission ID'],{geoKeys:c.geoPicks?c.geoPicks.filter(x=>x.checked).map(x=>x.value):undefined,note:c.note?.value,selected:c.select?.checked,picks:c.picks.map(p=>[p.key,p.box.checked,p.disposition?.value,p.evidence?.value])}));return out;}
  async function load(after){if(busy)return;busy=true;refresh.disabled=true;filter.disabled=true;message('Loading…');const controls=[...list.querySelectorAll('button,input,textarea,select')],disabled=controls.map(x=>x.disabled);controls.forEach(x=>x.disabled=true);const saved=savedState();countRequest=null;try{
-   if(!window.adminWriteback||!window.adminWriteback.isConfigured())throw new Error('Configure Palau endpoint and shared secret in Data source & GitHub first.');
+   if(!window.adminWriteback||!window.adminWriteback.isConfigured())throw new Error('Configure the Palau endpoint and shared secret in Data source & GitHub first.');
    const out=checked(await read(filter.value));
    if(!caps.version){try{caps=checked(await window.adminWriteback.reviewCapabilities());}catch(_){caps={};}}
    if(filter.value==='Pending'){badgeGeneration++;showCount((out.rows||[]).length);}else refreshBadge();
    list.replaceChildren();cards=[];(out.rows||[]).forEach(row=>render(row,saved.get(row['Submission ID'])));
    syncCount();
    if(!cards.length)el('p',scholar?'No scholar-profile submissions in this view.':'No submissions in this view.',list).className='meta';
-   message(after||'');loaded=true;dirty=false;stale=false;lastLoaded=Date.now();freshness.textContent='Last refreshed from Master: '+new Date(lastLoaded).toLocaleString()+'.';
- }catch(e){stale=true;freshness.textContent=lastLoaded?'Refresh failed. Displayed submissions are from '+new Date(lastLoaded).toLocaleString()+' and may have changed.':'Refresh failed. No current queue data available.';badge.textContent='?';badge.hidden=false;badge.title='Queue refresh failed; pending count is unverified.';message((after?after+' Queue display could not reload: ':'')+e.message,true);}finally{controls.forEach((x,i)=>x.disabled=disabled[i]);busy=false;refresh.disabled=false;filter.disabled=false;syncSelection();}}
+   message(after||'');loaded=true;dirty=false;stale=false;lastLoaded=Date.now();freshness.textContent='Last refreshed from Master: '+AdminTime.format(lastLoaded)+'.';
+ }catch(e){stale=true;freshness.textContent=lastLoaded?'Refresh failed. Displayed submissions are from '+AdminTime.format(lastLoaded)+' and may have changed.':'Refresh failed. No current queue data available.';badge.textContent='?';badge.hidden=false;badge.title='Queue refresh failed; pending count is unverified.';message((after?after+' Queue display could not reload: ':'')+e.message,true);}finally{controls.forEach((x,i)=>x.disabled=disabled[i]);busy=false;refresh.disabled=false;filter.disabled=false;syncSelection();}}
  function pick(parent,label,key,enabled,selected,c){const box=el('input',null,parent);box.type='checkbox';box.setAttribute('aria-label',label);box.disabled=!enabled;box.checked=!!selected;const p={box,key};c.picks.push(p);return p;}
  function render(row,saved){
   const pending=row.Status==='Pending',card=el('article',null,list),c={row,card,picks:[]};cards.push(c);
@@ -75,7 +75,7 @@ document.querySelectorAll('[data-plw-queue]').forEach(host=>{
   const top=el('div',null,card);top.className='plw-review-heading';
   if(pending){const label=el('label',null,top);c.select=el('input',null,label);c.select.type='checkbox';c.select.checked=saved?.selected||false;c.select.setAttribute('aria-label','Select '+(row['Publication Title']||row['Scholar Name']||row['Submission ID']));label.append(' Select');}
   const heading=el('div',null,top);el('h3',scholar?(row['Scholar Name']||row['Scholar ID']):(row['Publication Title']||row['Publication Key']),heading);
-  el('div',[!scholar&&row['Scholar Name'],row['Scholar ID'],!scholar&&row.Year,row['Submission ID'],row['Submitted At']].filter(Boolean).join(' · '),heading).className='meta';
+  el('div',[!scholar&&row['Scholar Name'],row['Scholar ID'],!scholar&&row.Year,row['Submission ID'],row['Submitted At']&&AdminTime.format(row['Submitted At'])].filter(Boolean).join(' · '),heading).className='meta';
   el('span',row.Status,top).className='plw-status-pill';
   const identity=el('p',null,card);identity.className='plw-submitter';identity.append('Submitted by: '+(row['Submitter Name']||'Unknown')+(row.Relationship?' ('+row.Relationship+')':'')+' · ');link(row['Submitter Email'],'mailto:'+row['Submitter Email'],identity);if(row['Profile URL']){identity.append(' · ');link('Submitted scholar profile',row['Profile URL'],identity);}
   if(scholar)renderScholar(c,pending);else{
@@ -83,7 +83,7 @@ document.querySelectorAll('[data-plw-queue]').forEach(host=>{
     if(invalid.length)row.countryValidationError='Invalid country or area: '+invalid.join('; ');
     const grid=el('div',null,card);grid.className='plw-geography-grid';
     chips(grid,'Current Palau locations',(row.currentPlwLocations||[]).map(locationText));
-    if(!Array.isArray(row.currentPlwLocations))el('p',row.currentGeographyError||'Current locations unavailable until Palau backend is updated. No locations have been inferred.',grid).className='plw-error';
+    if(!Array.isArray(row.currentPlwLocations))el('p',row.currentGeographyError||'Current locations unavailable until the Palau backend is updated. No locations have been inferred.',grid).className='plw-error';
     chips(grid,'Proposed Palau locations',parse(row['Proposed Palau Locations JSON'],[]).map(locationText));chips(grid,'Proposed Pacific countries',countries(row['Proposed Pacific Countries']));chips(grid,'Proposed other countries',countries(row['Proposed Other Countries']));
     if(row.countryValidationError)el('p',row.countryValidationError+' Reject this suggestion or request a corrected submission.',card).className='plw-error';
     if(pending&&caps.geographySelection&&!row.countryValidationError){
@@ -92,7 +92,7 @@ document.querySelectorAll('[data-plw-queue]').forEach(host=>{
      if(opts.length){const box=el('fieldset',null,card);box.className='plw-geo-select';el('legend','Choose which proposed locations to add',box);const savedKeys=saved?.geoKeys;c.geoPicks=opts.map(([key,text])=>{const l=el('label',null,box),cb=el('input',null,l);cb.type='checkbox';cb.value=key;cb.checked=savedKeys?savedKeys.includes(key):true;l.append(' '+text);return cb;});el('p','Unchecked locations are not added. Rows already in Research Geography are never duplicated.',box).className='meta';}
     }
   }
-  if(!pending){el('p',[row.Resolution,row['Review Notes'],row['Reviewed By'],row['Reviewed At']].filter(Boolean).join(' · '),card);return;}
+  if(!pending){el('p',[row.Resolution,row['Review Notes'],row['Reviewed By'],row['Reviewed At']&&AdminTime.format(row['Reviewed At'])].filter(Boolean).join(' · '),card);return;}
   const label=el('label','Optional review note',card);label.className='plw-note-label';c.note=el('textarea',null,label);c.note.value=saved?.note||row.reviewPlan?.note||'';c.note.setAttribute('aria-label','Review note for '+row['Submission ID']);
   const actions=el('div',null,card);actions.className='plw-review-actions';
   if(scholar){
@@ -130,8 +130,8 @@ document.querySelectorAll('[data-plw-queue]').forEach(host=>{
     const p=pick(item,'Use attachment '+f.name,f.fileId,pending&&(!outcome||outcome.state==='deferred'),outcome?outcome.state==='pending':true,c);p.file=f;
     const content=el('div',null,item);el('strong',f.name||'Attachment',content);el('div',(f.field||'attachment')+(f.size?' · '+Math.round(Number(f.size)/1024)+' KB':'')+(outcome?' · '+outcome.state:''),content).className='meta';
     let dataPromise;p.data=()=>{if(!dataPromise)dataPromise=window.adminWriteback.readSubmissionAttachment(row['Submission ID'],f.fileId).then(checked).catch(e=>{dataPromise=null;throw e;});return dataPromise;};
-    if(/^image\/(jpeg|png|webp|gif)$/i.test(f.type||'')||/\.(jpe?g|png|webp|gif)$/i.test(f.name||'')){
-      const preview=el('div','',content);preview.className='plw-attachment-preview';preview.setAttribute('role','status');button('Show preview',preview,()=>p.data().then(a=>{if(!/^image\/(jpeg|png|webp|gif)$/i.test(a.type))throw new Error('Unsupported image format');const img=el('img');img.alt='Submitted attachment preview';img.src='data:'+a.type+';base64,'+a.data;img.onerror=()=>{preview.textContent='Preview unavailable. Use Download original to inspect the file.';};preview.replaceChildren(img);}).catch(e=>{preview.textContent='Preview unavailable: '+e.message+'. Use Download original.';}));
+    if(/^image\/(jpeg|plw|webp|gif)$/i.test(f.type||'')||/\.(jpe?g|plw|webp|gif)$/i.test(f.name||'')){
+      const preview=el('div','',content);preview.className='plw-attachment-preview';preview.setAttribute('role','status');button('Show preview',preview,()=>p.data().then(a=>{if(!/^image\/(jpeg|plw|webp|gif)$/i.test(a.type))throw new Error('Unsupported image format');const img=el('img');img.alt='Submitted attachment preview';img.src='data:'+a.type+';base64,'+a.data;img.onerror=()=>{preview.textContent='Preview unavailable. Use Download original to inspect the file.';};preview.replaceChildren(img);}).catch(e=>{preview.textContent='Preview unavailable: '+e.message+'. Use Download original.';}));
     }
     button('Download original',content,async()=>{try{const a=await p.data(),bytes=Uint8Array.from(atob(a.data),x=>x.charCodeAt(0)),url=URL.createObjectURL(new Blob([bytes],{type:'application/octet-stream'})),aLink=el('a');aLink.href=url;aLink.download=a.name;aLink.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(e){message(e.message,true);}});
     if(pending&&f.field!=='headshot'){
