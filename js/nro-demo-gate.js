@@ -49,7 +49,7 @@
   var SHARE_WRAP_PREFIX = 'vavelab-nro-share-v2|';
   // Collaborator access: data passcode encrypted under the collaborator
   // password (base64 salt16|iv12|ct). Set by the Change country passcode workflow.
-  var COLLAB_WRAP = '';
+  var COLLAB_WRAP = 'GSwSCmjwYjqZLjcJL6SKm8GZ6WsMx6cr71chcmliSyvLus92kKN0IX0/l2RZESSdAsp5Hr/usxkH0ss=';
   var COLLAB_AAD = 'vavelab-nro-collab-v2';
 
   // ── State ────────────────────────────────────────────────────────────

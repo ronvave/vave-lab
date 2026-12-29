@@ -65,7 +65,7 @@
   //                                          200,000 iters, 32 bytes)
   var VERIFIER_SALT = new TextEncoder().encode('vavelab-db-verifier-v1');
   var VERIFIER_HASH_HEX =
-    'b025a88b68c270e824e564c55d00e55b6fde870995d8efd9cb91b0d385aad296';
+    '19952f313778b8cdc988700be60fb58a3c93428b18352338b2a4dd0676a8855d';
 
   // Every file the dei-Naoero database fetches. Maps the plaintext .json URL
   // that nro-database-adapter.js / admin-nro-master.js request onto
