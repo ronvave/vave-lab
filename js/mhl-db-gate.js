@@ -65,7 +65,7 @@
   //                                          200,000 iters, 32 bytes)
   var VERIFIER_SALT = new TextEncoder().encode('vavelab-db-verifier-v1');
   var VERIFIER_HASH_HEX =
-    '2f1f903c5fcc9e5e1c89e7205165a2eacff24ce6107701a45ea48694d0e8d8a9';
+    'f201ed53592b9ddf483b3d1830c3d756a7d1cbe5290929e2d285d25ccbf2f316';
 
   // Every file the Marshallese database fetches. Maps the plaintext .json URL
   // that mhl-database-adapter.js / admin-mhl-master.js request onto
