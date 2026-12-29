@@ -93,3 +93,5 @@ dialog.vanuatu-form::backdrop{background:rgba(6,47,53,.55)}
 html:not([data-theme="dark"]) .vanuatu-portal{--color-text:#111;--color-text-muted:#111;--color-text-faint:#111}
 html:not([data-theme="dark"]) .vanuatu-portal :is(.db-scholar-card__updated em,.sct-sub,.sct-meta,.db-item__meta em){color:#111!important}
 html:not([data-theme="dark"]) .vanuatu-portal :is(.vanuatu-summary-heading,.vanuatu-geography-list :is(legend,label,p:not([class]),label span,button:not([type="submit"])),.vanuatu-geo-submit :is(h3,p,legend,label,.vanuatu-geo-dirty-count)){color:#111!important}
+/* Intro links: same blue as the Find postgraduate pages */
+.vanuatu-portal .vanuatu-portal-intro a[href],.vanuatu-portal .vanuatu-portal-intro a[href] *{color:#0000FF!important;text-decoration:underline;text-underline-offset:2px}

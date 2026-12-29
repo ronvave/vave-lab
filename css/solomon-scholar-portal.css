@@ -50,3 +50,5 @@ dialog.solomon-form::backdrop{background:rgba(6,47,53,.55)}
 .solomon-summary .db-kpis{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:14px!important;}
 /* Summary panels match the dashboard panel width so the tiles are the same size. */
 .solomon-summary{margin-left:calc(50% - 536px)!important;margin-right:calc(50% - 536px)!important;padding:16px 20px!important;}
+/* Intro links: same blue as the Find postgraduate pages */
+.solomon-portal .solomon-portal-intro a[href],.solomon-portal .solomon-portal-intro a[href] *{color:#0000FF!important;text-decoration:underline;text-underline-offset:2px}

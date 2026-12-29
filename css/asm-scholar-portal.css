@@ -93,3 +93,5 @@ html:not([data-theme="dark"]) .asm-portal :is(.db-scholar-card__updated em,.sct-
 html:not([data-theme="dark"]) .asm-portal :is(.asm-summary-heading,.asm-geography-list :is(legend,label,p:not([class]),label span,button:not([type="submit"])),.asm-geo-submit :is(h3,p,legend,label,.asm-geo-dirty-count)){color:#111!important}
 /* Summary panels match the dashboard panel width so the tiles are the same size. */
 .asm-summary{margin-left:calc(50% - 536px)!important;margin-right:calc(50% - 536px)!important;padding:16px 20px!important;}
+/* Intro links: same blue as the Find postgraduate pages */
+.asm-portal .asm-portal-intro a[href],.asm-portal .asm-portal-intro a[href] *{color:#0000FF!important;text-decoration:underline;text-underline-offset:2px}

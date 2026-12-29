@@ -93,3 +93,5 @@ html:not([data-theme="dark"]) .tonga-portal :is(.db-scholar-card__updated em,.sc
 html:not([data-theme="dark"]) .tonga-portal :is(.tonga-summary-heading,.tonga-geography-list :is(legend,label,p:not([class]),label span,button:not([type="submit"])),.tonga-geo-submit :is(h3,p,legend,label,.tonga-geo-dirty-count)){color:#111!important}
 /* Summary panels match the dashboard panel width so the tiles are the same size. */
 .tonga-summary{margin-left:calc(50% - 536px)!important;margin-right:calc(50% - 536px)!important;padding:16px 20px!important;}
+/* Intro links: same blue as the Find postgraduate pages */
+.tonga-portal .tonga-portal-intro a[href],.tonga-portal .tonga-portal-intro a[href] *{color:#0000FF!important;text-decoration:underline;text-underline-offset:2px}
