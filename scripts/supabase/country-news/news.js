@@ -2,7 +2,7 @@
 // The caller has already proved who is asking and opened a transaction as that country's own database login.
 const P = { asm: "ASM", cook: "COK", fsm: "FSM", hawaii: "HAW", kiribati: "KIR", marshall: "MHL", naoero: "NRO", nz: "NZ", palau: "PLW", png: "PNG", samoa: "WSM", solomon: "SOL", tonga: "TNG", tuvalu: "TUV", vanuatu: "VAN", fiji: "ITK" };
 export const CODES = P;
-const LOCK = { cook: 20261223, tonga: 20261231, samoa: 20261232, asm: 20261233, solomon: 20261234, vanuatu: 20261235, fsm: 20261236, hawaii: 20261237, png: 20261238, nz: 20261239, naoero: 20261240, tuvalu: 20261241, kiribati: 20261242, marshall: 20261243, palau: 20261244 };
+const LOCK = { cook: 20261223, tonga: 20261231, solomon: 20261232, vanuatu: 20261233, samoa: 20261234, hawaii: 20261235, fsm: 20261236, asm: 20261237, png: 20261238, nz: 20261239, naoero: 20261240, tuvalu: 20261241, kiribati: 20261242, marshall: 20261243, palau: 20261244 };
 export const lockOf = (w) => LOCK[w];
 const TYPES = ["News", "Thesis", "Publication", "Event"], OPEN = ["Thesis", "Publication"];
 const CATEGORIES = ["Award", "Appointment", "Graduation", "Milestone", "Publication", "Research", "News"];

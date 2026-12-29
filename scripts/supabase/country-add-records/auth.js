@@ -14,6 +14,8 @@ const OLD = {
   "hawaii": "https://script.google.com/macros/s/AKfycbwLGQbpNunFLEHzN1vs2YdA64Q7IJyXwJ8Qo07XwI3PkVQY2yVlydESe_Gr8j1TwtXOsA/exec",
   "nz": "https://script.google.com/macros/s/AKfycbw_3d6l0G0eU2z3jqJjXCofHNLDFzy4xRMwbxHMpJ7vjP86fqlwohH3zgjyUaWcU558/exec"
 };
+// Built on Supabase from the start: no old service to ask, so only the saved password hash and roster count.
+const SUPABASE_ONLY = ["kiribati", "marshall", "naoero", "palau", "tuvalu"];
 const GOOGLE_CLIENT = "736953802264-krjcv9i8onhoesmg5fe6vhaie9lc7o4k.apps.googleusercontent.com";
 const text = (b) => new TextDecoder().decode(fromBase64(b));
 const sha = async (s) => toBase64(new Uint8Array(await crypto.subtle.digest("SHA-256", bytesOf(s))));
@@ -36,7 +38,7 @@ const askOld = async (word, body) => { const r = await fetch(OLD[word], { method
 const asService = (sql, word, f) => sql.begin(async (tx) => { await tx`select set_config('role',${word + "_service"},true)`; return await f(tx); });
 
 export async function whoIs(sql, word, body, old = askOld) {
-  if (!Object.hasOwn(OLD, word)) return {};
+  if (!Object.hasOwn(OLD, word) && !SUPABASE_ONLY.includes(word)) return {};
   if (body.idToken) {
     let c;
     try {
@@ -49,6 +51,7 @@ export async function whoIs(sql, word, body, old = askOld) {
     const [known] = await asService(sql, word, (tx) => tx`select email, google_sub, role, active from ${tx(word + "_app.reviewer")} where email=${c.email} or google_sub=${c.sub}`);
     let role = known?.role;
     if (known) { if (!known.active || known.email !== c.email || known.google_sub !== c.sub) return no; }
+    else if (!Object.hasOwn(OLD, word)) return no;
     else {
       const j = await old(word, { action: "reviewCapabilities", idToken: body.idToken }).catch(() => ({}));
       if (j.status !== "ok" || !["owner", "admin"].includes(j.role)) return no;
@@ -61,6 +64,7 @@ export async function whoIs(sql, word, body, old = askOld) {
   if (!secret || secret.length > 500 || !(Math.abs(Date.now() - ts) < 5 * 60e3)) return {};
   const [k] = await asService(sql, word, (tx) => tx`select salt, hash from ${tx(word + "_app.admin_key")}`);
   if (k) { if (await sha(k.salt + secret) !== k.hash) return {}; }
+  else if (!Object.hasOwn(OLD, word)) return {};
   else {
     const j = await old(word, { ...(word === "vanuatu" ? { method: "getVanuatuAdminState" } : { action: "ping" }), secret, clientTs: Date.now() }).catch(() => ({}));
     if (word === "vanuatu" ? !(j.ok === true && j.result?.country === "Vanuatu") : (j.status !== "ok" || j.pong !== true)) return {};

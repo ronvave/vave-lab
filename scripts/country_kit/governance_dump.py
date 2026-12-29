@@ -320,7 +320,7 @@ def build(key: str, dump: Path, cache=None):
                 continue
             if key == "hawaii" and d.get("Moku") and d.get("Hawaiʻi Island"):
                 d = dict(d, Island=f"{d['Moku']} ({d['Hawaiʻi Island']})" if f"{d['Moku']} ({d['Hawaiʻi Island']})" in cfg["districtList"] else d["Moku"])
-            div, dist = canon_place((d.get("Atoll / Island") if key == "mhl" else None) or (d.get("Province") if key == "png" else d.get("District") if key == "nro" else None) or d.get("Hamlet") or d.get("Island") or d.get("Municipality") or d.get("Island / Atoll")
+            div, dist = canon_place((d.get("Atoll / Island") if key == "mhl" else d.get("Village / Site") if key == "tuv" and canon_place(d.get("Village / Site"), cfg)[0] else None) or (d.get("Province") if key == "png" else d.get("District") if key == "nro" else None) or d.get("Hamlet") or d.get("Island") or d.get("Municipality") or d.get("Island / Atoll")
                                     or d.get("Political/Census District"), cfg)
             div2, _ = canon_place(d.get("Island Group") or (d.get("Island Chain") if key == "mhl" else None) or d.get("State") or d.get("Statistical Region") or d.get("Hawaiʻi Island"), cfg)
             geo_by_pub.setdefault(pid, set()).update(x for x in (div or div2, dist) if x)

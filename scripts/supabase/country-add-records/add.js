@@ -53,7 +53,7 @@ export function forms(w) {
       ['Authors, in printed order', 'Add every author. Scholars you choose by name get this publication on their card.', 'authors'],
       ['Where it was published', '', [['journal_book_title', 'Journal or book title', 'list', 'journals', '', 1], ['publisher_institution_school', 'Publisher', 'list', 'universities', '', 1], ['volume', 'Volume', 'text'], ['issue', 'Issue', 'text'], ['pages', 'Pages', 'text'], ['handle_isbn', 'Handle or ISBN', 'text'], ['doi', 'DOI', 'text', 0, 'For example, 10.1234/abcd'], ['url', 'Link', 'url', 0, 'Made from the DOI if left blank']]],
       ['Where the study was done', 'Tick the ' + S.word + ' the study covers, or the general option at the end. Leave blank if it was done elsewhere.', 'provinces'],
-      ['Record', '', [['record_source', 'Where did this record come from?', 'text', 0, 'For example, the journal page or a CV', 0, 1], ['about_country', 'Is it about ' + (w === 'fsm' ? 'FSM' : g.name) + '?', 'select', YES, 'Worked out from the places if left blank'], ['record_notes', 'Notes', 'area', 0, '', 1]]]
+      ['Record', '', [['record_source', 'Where did this record come from?', 'text', 0, 'For example, the journal page or a CV', 0, 1], ['about_country', 'Is it about ' + (w === 'fsm' ? 'FSM' : w === 'marshall' ? 'the Marshall Islands' : g.name) + '?', 'select', YES, 'Worked out from the places if left blank'], ['record_notes', 'Notes', 'area', 0, '', 1]]]
     ]
   };
   return out;
@@ -189,14 +189,14 @@ async function checkDegree(c, body) {
   if (st === NOYEAR) { f.completion_status = g.unknownYear || DONE; f.year_status = 'Year unresolved'; if (!H.year_status) f.notes = [f.notes, 'Completion year not known.'].filter(Boolean).join(' '); }
   else f.year_status = st === IN ? 'Current' : y && String(y);
   const away = row.country ? row.country !== (g.country || g.name) : null;
-  for (const k of ['international', 'international_study', 'international_from_tonga', 'international_from_american_samoa', 'international_from_png', 'international_from_new_zealand']) f[k] = away;
+  for (const k of ['international', 'international_study', 'international_from_tonga', 'international_from_american_samoa', 'international_from_png', 'international_from_new_zealand', 'international_from_naoero']) f[k] = away;
   if (c.w === 'hawaii' && row.country) f.outside_hawaii = !(row.country === 'United States' && fold(row.region) === 'hawaii');
   if (y && row.start_year) f.duration_years = y - row.start_year; if (g.year2 && y) f[g.year2] = y;
   if (row.thesis_repository_url) f.thesis_url_handle = row.thesis_repository_url;
   const out = { ...f, degree_id: s ? await nextId(c, 'degree') : '', scholar_id: sid, country_project: g.degree_project, last_checked: c.day, public_display_approved: true, created_at: c.day, created_by: c.who };
-  // The scholar's own summary follows the new degree (three countries do this by themselves).
+  // The scholar's own summary follows the new degree (four countries do this by themselves).
   const up = {}, had = level(s?.hi), finished = st && st !== IN;
-  if (s && L && !['hawaii', 'png', 'nz'].includes(c.w) && !(st === IN && L === 'ma' && had === 'phd')) {
+  if (s && L && !['hawaii', 'png', 'nz', 'naoero'].includes(c.w) && !(st === IN && L === 'ma' && had === 'phd')) {
     if (finished && c.w !== 'tonga') { if (L === 'phd' && had !== 'phd') up.highest_degree_recorded = g.high; else if (L === 'ma' && !had) up.highest_degree_recorded = "Master's"; else if (L === 'pro' && had !== 'phd' && had !== 'pro') up.highest_degree_recorded = 'Professional Doctorate'; }
     if (g.pg) { if (st === IN) up.pg_status_recorded = IN; else if (!s.pg || (/progress/i.test(s.pg) && L !== 'ma')) up.pg_status_recorded = g.pg; }
     else if (st === IN) up.pg_status_recorded = (L === 'ma' ? "Master's" : 'PhD') + ' in progress';

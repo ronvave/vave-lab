@@ -1,4 +1,4 @@
-// "Add records" for ten country Admins: Tonga, Cook Islands, Samoa, American Samoa, Solomon Islands, Vanuatu, PNG, FSM, Hawaiʻi and New Zealand.
+// "Add records" for fifteen country Admins: Tonga, Cook Islands, Samoa, American Samoa, Solomon Islands, Vanuatu, PNG, FSM, Hawaiʻi, New Zealand, Kiribati, Marshall Islands, Naoero, Palau and Tuvalu.
 // Opened with each country's own Admin sign-in, Owner only. Every request runs as that country's own database login, so it cannot reach another country.
 import postgres from "npm:postgres@3.4.5";
 import { CA } from "./ca.ts";
@@ -7,7 +7,7 @@ import { CONFIG } from "./config.js";
 import { addOptions, addRecord, context, linkAuthors } from "./add.js";
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "content-type", "Access-Control-Allow-Methods": "POST, OPTIONS", "Cache-Control": "no-store" };
 const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });
-const WORD: Record<string, string> = { TON: "tonga", COK: "cook", WSM: "samoa", ASM: "asm", SLB: "solomon", VUT: "vanuatu", PNG: "png", FSM: "fsm", HAW: "hawaii", NZL: "nz" };
+const WORD: Record<string, string> = { TON: "tonga", COK: "cook", WSM: "samoa", ASM: "asm", SLB: "solomon", VUT: "vanuatu", PNG: "png", FSM: "fsm", HAW: "hawaii", NZL: "nz", KIR: "kiribati", MHL: "marshall", NRO: "naoero", PLW: "palau", TUV: "tuvalu" };
 const pause = () => new Promise((r) => setTimeout(r, 800));
 
 Deno.serve(async (req) => {

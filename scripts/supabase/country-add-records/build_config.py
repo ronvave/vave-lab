@@ -66,6 +66,30 @@ for key, col in NZ:
     C['nz']['columns'][hit[0]] = col
 C['nz']['groupUnique'] = {i: g for g, v in nz.items() for i in v}
 del C['nz']['groupUnique']
+def side(cols): return two(cols, None)
+five = [
+ ('kiribati','kir','Kiribati','I-Kiribati',PHD,20261242,['KIR-P',6],['KIR-AUTH-BIB-',5],dict(roster_tier='Verified'),
+  [['paternal_island_group','Island group','group'],['paternal_island_atoll','Island','place'],['paternal_island_council','Island council','text'],['paternal_village_community','Village or community','text']],
+  dict(word='islands', place='island_atoll', group='island_group', whole='the whole island group')),
+ ('marshall','mhl','Marshall Islands','Marshallese',PHD,20261243,['MHL-P',6],['MHL-AUTH',4],dict(roster_tier='Verified'),
+  [['paternal_island_chain','Island chain','group'],['paternal_atoll_island','Atoll or island','place'],['paternal_municipality_local_government','Local government','text'],['paternal_village_community','Village or community','text']],
+  dict(word='atolls and islands', place='atoll_island', group='island_chain', whole='the whole island chain')),
+ ('naoero','nro','Naoero','dei-Naoero',PHD2,20261240,None,['NRO-AUTH',4],{},
+  [['paternal_constituency','Constituency','group'],['district_paternal','District','place'],['village_paternal','Village','text'],['location_paternal','Location','text']],
+  dict(word='districts', place='district', national='naoero_no_district_specified')),
+ ('palau','plw','Palau','Palauan',PHD,20261244,['PLW-P',6],['PLW-AUTH-',5],dict(roster_tier='Verified'),
+  [['paternal_state','State','group'],['paternal_hamlet','Hamlet','place'],['paternal_island','Island','text'],['paternal_village_community','Village or community','text']],
+  dict(word='states and hamlets', place='hamlet', group='state', whole='the whole state')),
+ ('tuvalu','tuv','Tuvalu','Tuvaluan',PHD,20261241,['TUV-P',6],['TUV-AUTH-BIB-',5],dict(roster_tier='Verified Indigenous scholar'),
+  [['paternal_island_atoll','Island','group'],['paternal_village_community','Village','place'],['paternal_kaupule_locality','Kaupule or locality','text']],
+  dict(word='islands and villages', place='village_site', group='island_atoll', whole='the whole island'))]
+for w, k, name, people, phd, lock, pub, auth, new, home, study in five:
+    K = k.upper()
+    C[w] = dict(name=name, people=people, phd=phd, high=phd, gender=FM, alive='Living', lock=lock, groups=groups(k), prof=1,
+      ids=ids([K+'-S',4],[K+'-D',4],pub,auth,[K+'-GEO',4]), new=dict(review_status='Verified', identity_verification_status='Verified', **new),
+      home=side(home), auto=home[0][0], notes='home_area_provenance_notes' if k == 'nro' else 'lineage_provenance_notes', study=study, project=name, degree_project=name)
+C['tuvalu']['pg'] = 'Completed'
+C['naoero'].update(tags=['tagged_naoero','tagged_naoero_13'], columns={p: p.lower() for v in C['naoero']['groups'].values() for p in v})
 cols = {}
 for r in json.load(open(sys.argv[1])):
     if r['s'] in C and r['t'] in ('scholar','degree','publication','authorship','research_geography'):
