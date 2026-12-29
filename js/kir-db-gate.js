@@ -65,7 +65,7 @@
   //                                          200,000 iters, 32 bytes)
   var VERIFIER_SALT = new TextEncoder().encode('vavelab-db-verifier-v1');
   var VERIFIER_HASH_HEX =
-    'd0afe70da261944a4f248320388e0e3063fc9b7342f112888050e19f9c91e261';
+    '52824ffc6ecc4e871411755203d340e7d0f9d62ff8d924677a4bd65e5169ba60';
 
   // Every file the I-Kiribati database fetches. Maps the plaintext .json URL
   // that kir-database-adapter.js / admin-kir-master.js request onto
