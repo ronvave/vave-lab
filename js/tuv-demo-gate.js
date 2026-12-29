@@ -49,7 +49,7 @@
   var SHARE_WRAP_PREFIX = 'vavelab-tuv-share-v2|';
   // Collaborator access: data passcode encrypted under the collaborator
   // password (base64 salt16|iv12|ct). Set by the Change country passcode workflow.
-  var COLLAB_WRAP = '';
+  var COLLAB_WRAP = 'kfEVSwGBmQCTB55Hdq6x66iADvogT1OPN2HM48scQB0pc7kaUBzQxhaO4mzArZqsH9tht43Z4rLdsNI=';
   var COLLAB_AAD = 'vavelab-tuv-collab-v2';
 
   // ── State ────────────────────────────────────────────────────────────

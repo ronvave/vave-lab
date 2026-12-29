@@ -65,7 +65,7 @@
   //                                          200,000 iters, 32 bytes)
   var VERIFIER_SALT = new TextEncoder().encode('vavelab-db-verifier-v1');
   var VERIFIER_HASH_HEX =
-    '43ee71d53b1fae29bb7e6a27ef3bebe6201b3cd206b1f49836d3d26f6286bdac';
+    'e4a89bbeb69b4e821f85912d567f6f01b2b72f38cb5b0b35a2c368c5ccdbfa2e';
 
   // Every file the Tuvaluan database fetches. Maps the plaintext .json URL
   // that tuv-database-adapter.js / admin-tuv-master.js request onto
