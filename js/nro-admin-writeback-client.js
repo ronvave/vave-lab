@@ -35,6 +35,9 @@
   try {
     var pngSecret = localStorage.getItem('pnglab_writeback_secret');
     if (!localStorage.getItem(LS_SECRET) && pngSecret) localStorage.setItem(LS_SECRET, pngSecret);
+    // Same for the GitHub token: every Admin saves photos and insights to the same repository.
+    var ghToken = localStorage.getItem('pnglab_gh_token') || localStorage.getItem('vavelab_gh_token');
+    if (!localStorage.getItem('nrolab_gh_token') && ghToken) localStorage.setItem('nrolab_gh_token', ghToken);
   } catch (_) {}
 
   // Naoero records live in Supabase. An old Google address saved in this browser is ignored.
