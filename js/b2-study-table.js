@@ -368,17 +368,27 @@
       function () { renderGroups(host, rows, opts); });
   }
   function esc2(s) { return esc(s); }
+  // Arrow-shaped section heading (Fiji Panel B1, css/fiji-b1-summary.css).
+  // `info` is a short text or a list of [label, number, icon].
+  function ribbon(title, info) {
+    var body = Array.isArray(info) ? info.map(function (d) {
+      return '<span class="b1-ribbon__stat">' + d[2] + '<span>' + esc2(d[0]) + '</span><b>' + fmt(d[1]) + '</b></span>';
+    }).join('') : esc2(info);
+    return '<div class="b1-ribbon"><span class="b1-ribbon__title">' + esc2(title) + '</span>' +
+      (body ? '<span class="b1-ribbon__info">' + body + '</span>' : '') + '</div>';
+  }
   // Whole Confederacy-style view: label with totals, group table, optional
   // second-level (province/district) table, optional note.
   function renderConfView(host, o) {
     if (!host) return;
     var rows = (o.rows || []).slice().sort(function (a, b) { return totalOf(b) - totalOf(a) || String(a.name).localeCompare(String(b.name)); });
     var t = rows.reduce(function (a, r) { return { m: a.m + num(r.masters), p: a.p + num(r.phd), t: a.t + totalOf(r) }; }, { m: 0, p: 0, t: 0 });
-    var html = '<div class="db-world-conf-list__label">' + esc2(o.groupTitle) + ' ' +
+    var html = o.ribbon ? ribbon(o.groupTitle, [['Total', t.t, ICONS.scholars], ['Master’s', t.m, ICONS.cap], ['PhD', t.p, ICONS.cap]]) + '<div class="b2t-groups" data-b2g="groups"></div>' :
+      '<div class="db-world-conf-list__label">' + esc2(o.groupTitle) + ' ' +
       '<span class="db-world-conf-list__label-totals">Total ' + t.t + ' | Masters ' + t.m + ' | PhD ' + t.p + '</span></div>' +
       '<div class="b2t-groups" data-b2g="groups"></div>';
     if (o.provTitle) {
-      html += '<div class="db-world-conf-list__prov-label">' + esc2(o.provTitle) + '</div>';
+      html += o.ribbon ? ribbon(o.provTitle.split(' · ')[0], o.provTitle.split(' · ')[1] || '') : '<div class="db-world-conf-list__prov-label">' + esc2(o.provTitle) + '</div>';
       html += (o.provRows && o.provRows.length) ? '<div class="b2t-groups" data-b2g="prov"></div>' : '<p class="db-conf-narrative">No provinces matched yet.</p>';
     }
     if (o.noteHtml) html += o.noteHtml;

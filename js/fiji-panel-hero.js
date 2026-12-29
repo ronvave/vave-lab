@@ -18,7 +18,9 @@
     var art = hero.querySelector(':scope > .tph-art'); if (!art) return;
     // The canoe spans from about 17% of the picture to its right edge (2.06 : 1),
     // so text stops just before the sail.
-    var pr = Math.round(hero.offsetHeight * 1.71) + 24;
+    // Capped at 40% of the header: without a cap, a narrow window makes the text
+    // wrap, the header grow and the padding grow again, without end.
+    var pr = Math.min(Math.round(hero.offsetHeight * 1.71) + 24, Math.round(hero.offsetWidth * 0.4));
     hero.style.setProperty('padding-right', pr + 'px', hero.tagName === 'SUMMARY' ? 'important' : '');
   }
   function addArt(hero) {

@@ -1,0 +1,152 @@
+/* Fiji Panel B1, the part below the map (Dec 2026): teal title bar with
+   hibiscus, separate view buttons, coloured tally cards, ribbon headings,
+   teal table headers and the wave along the foot. Artwork is cut from
+   Ron's supplied design (img/fiji/b1/). Nothing here changes any figure. */
+@import url("https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,500;0,600;0,700;0,800;0,900;1,500&display=swap");
+
+[data-panel="B2"] .db-world-panel-wide {
+  --b1-font: "Noto Sans", "Segoe UI", Arial, sans-serif;
+  --b1-navy: #0b1748; --b1-teal: #045a66; --b1-teal-deep: #03404b;
+  position: relative; box-sizing: border-box; overflow: hidden;
+  padding: 0 18px 62px !important; font-family: var(--b1-font);
+}
+[data-panel="B2"] .db-world-panel-wide::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 0; padding-bottom: 9.72%;
+  background: url("../img/fiji/b1/wave.webp") center bottom / 100% 100% no-repeat; pointer-events: none;
+}
+
+/* Title bar */
+[data-panel="B2"] .db-world-panel-wide h4 {
+  position: relative; isolation: isolate; box-sizing: border-box;
+  margin: 0 -18px 6px !important; min-height: 84px; padding: 12px 150px 24px 142px !important;
+  display: flex; align-items: center; border: 0 !important; background: none !important;
+  font: 800 1.52rem/1.15 var(--b1-font) !important; letter-spacing: .005em !important;
+  text-transform: uppercase !important; color: #fff !important; text-shadow: 0 2px 4px rgba(0,25,35,.45);
+}
+[data-panel="B2"] .db-world-panel-wide h4::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: url("../img/fiji/b1/title-pattern.webp") right top / auto 86px no-repeat,
+              linear-gradient(90deg, #046f8b 0%, #04495a 14%, #045266 45%, #057f9b 78%, #0691ad 100%);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0H100V100Q82 79 50 79Q20 79 0 89Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0H100V100Q82 79 50 79Q20 79 0 89Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+[data-panel="B2"] .db-world-panel-wide h4::after {
+  content: ""; position: absolute; left: 14px; bottom: 2px; width: 122px; height: 73px;
+  background: url("../img/fiji/b1/hibiscus.webp") center / contain no-repeat;
+  filter: drop-shadow(0 3px 3px rgba(40,25,5,.3)); pointer-events: none;
+}
+[data-panel="B2"] .db-world-panel-wide .db-conf-explain {
+  margin: 0 0 14px !important; max-width: none !important; padding: 0 2px;
+  font: 500 1.05rem/1.5 var(--b1-font) !important; color: var(--b1-navy) !important;
+}
+
+/* View buttons and tally cards */
+[data-panel="B2"] .b2t-toolbar { gap: .55em; margin: 0 0 20px; }
+[data-panel="B2"] .b2t-toolbar > .db-panel-b2__tabs { background: none; border: 0; box-shadow: none; padding: .3em .15em; gap: .5em; overflow: visible; }
+[data-panel="B2"] .b2t-toolbar .db-b2-tab {
+  padding: .72em .95em; border-radius: 999px; font: 700 .8em/1.1 var(--b1-font); color: #0c1220;
+  background: linear-gradient(#fdf0dc, #f7e2c3); border: 1px solid #ecd2a9; box-shadow: 0 2px 5px rgba(80,50,10,.2);
+}
+[data-panel="B2"] .b2t-toolbar .db-b2-tab:hover { background: #fbe6c6; }
+[data-panel="B2"] .b2t-toolbar .db-b2-tab.is-active {
+  background: linear-gradient(#06525d, #033a45) !important; color: #fff !important; border: 2px solid #f3b71b;
+  box-shadow: 0 0 0 1px #c98a06, 0 3px 7px rgba(60,40,0,.32);
+}
+[data-panel="B2"] .b2t-toolbar .db-b2-tab:focus-visible { outline: 3px solid #0b1748; outline-offset: 2px; }
+[data-panel="B2"] .b2t-tallies { border-left: 1px solid #9aa6b4; padding-left: .6em; gap: .5em; align-items: stretch; }
+[data-panel="B2"] .b2t-tally {
+  border: 2px solid #fff; border-radius: .85em; padding: .42em .8em; color: #fff; gap: .6em;
+  box-shadow: 0 0 0 1px rgba(10,30,60,.12), 0 3px 8px rgba(10,30,60,.32);
+}
+[data-panel="B2"] .b2t-tally--scholars { background: linear-gradient(135deg, #0a7a78, #04505a); }
+[data-panel="B2"] .b2t-tally--masters  { background: linear-gradient(135deg, #0b74d8, #053f95); }
+[data-panel="B2"] .b2t-tally--phd      { background: linear-gradient(135deg, #7a35c0, #451583); }
+[data-panel="B2"] .b2t-tally__icon { color: #fff !important; border: 0; padding: 0; }
+[data-panel="B2"] .b2t-tally__icon svg { width: 1.95em; height: 1.55em; }
+[data-panel="B2"] .b2t-tally__body { text-align: center; }
+[data-panel="B2"] .b2t-tally__label { font: 600 .72em/1.15 var(--b1-font); color: #fff !important; }
+[data-panel="B2"] .b2t-tally .b2t-tally__num { font: 800 1.45em/1.1 var(--b1-font); color: #fff !important; text-shadow: 0 1px 2px rgba(0,0,0,.25); }
+
+/* Ribbon headings */
+.b1-ribbon { position: relative; display: flex; align-items: center; margin: 22px 0 0; min-height: 44px; }
+.b1-ribbon::after {
+  content: ""; flex: 1 1 auto; min-width: 30px; height: 28px; margin-left: -14px;
+  background: url("../img/fiji/b1/band.webp") right center / auto 28px repeat-x;
+}
+.b1-ribbon__title {
+  position: relative; z-index: 2; align-self: stretch; display: flex; align-items: center;
+  padding: 6px 34px 6px 24px; border-radius: 14px 0 0 0; color: #fff;
+  background: linear-gradient(#056572, #03424d);
+  clip-path: polygon(0 0, calc(100% - 17px) 0, 100% 50%, calc(100% - 17px) 100%, 0 100%);
+  font: 800 1.28rem/1.1 var(--b1-font, "Noto Sans", Arial, sans-serif); text-transform: uppercase; white-space: nowrap;
+}
+.b1-ribbon__info {
+  position: relative; z-index: 1; align-self: stretch; display: flex; align-items: center; gap: 16px;
+  margin-left: -18px; padding: 4px 26px 4px 34px; border-radius: 0 20px 20px 0; color: #0c1220;
+  background: linear-gradient(#fff6e4, #fbdfac); border: 1px solid #dba95a; box-shadow: 0 2px 4px rgba(90,55,5,.22);
+  font: 700 1rem/1.1 var(--b1-font, "Noto Sans", Arial, sans-serif); text-transform: uppercase; white-space: nowrap;
+}
+.b1-ribbon__stat { display: inline-flex; align-items: center; gap: 9px; }
+.b1-ribbon__stat + .b1-ribbon__stat { border-left: 2px solid #b06a1c; padding-left: 16px; }
+.b1-ribbon__stat svg { width: 32px; height: 24px; color: #8a4a10; }
+.b1-ribbon__stat b { font-size: 1.5rem; font-weight: 800; color: #14206b; font-variant-numeric: tabular-nums; }
+
+/* Tables */
+[data-panel="B2"] .db-world-panel-wide .b2t-host { gap: 14px; }
+[data-panel="B2"] .db-world-panel-wide .b2t {
+  background: #fff; border: 1px solid #eadfcd; border-radius: 16px; padding: 10px;
+  box-shadow: 0 2px 7px rgba(70,45,10,.22);
+}
+[data-panel="B2"] .b1-ribbon + .b2t-host { margin: 0 0 14px; }
+[data-panel="B2"] .b1-ribbon + .b2t-host > .b2t:first-child { border-top-left-radius: 0; }
+[data-panel="B2"] .db-world-panel-wide .b2t__head {
+  background: linear-gradient(#04606c, #03454f); border-radius: 9px 9px 0 0; margin: 0; padding: 0 4px;
+}
+[data-panel="B2"] .db-world-panel-wide .b2t__th { border-left: 0; color: #fff !important; font: 700 1rem var(--b1-font); }
+[data-panel="B2"] .db-world-panel-wide .b2t__th * { color: #fff !important; }
+[data-panel="B2"] .db-world-panel-wide .b2t__th:hover { background: rgba(255,255,255,.1); }
+[data-panel="B2"] .db-world-panel-wide .b2t__th:focus-visible { outline-color: #f3b71b; }
+[data-panel="B2"] .db-world-panel-wide .b2t__sort-icon path { opacity: .9; }
+[data-panel="B2"] .db-world-panel-wide .b2t__th.is-sorted.is-asc .b2t__sort-down,
+[data-panel="B2"] .db-world-panel-wide .b2t__th.is-sorted.is-desc .b2t__sort-up { opacity: .3; }
+[data-panel="B2"] .db-world-panel-wide .b2t .b2t__row {
+  margin: 0; padding: 6px 4px; background: #fff; border-radius: 0; border-bottom: 1px solid #c3c8d2;
+}
+[data-panel="B2"] .db-world-panel-wide .b2t .b2t__row:last-child { border-bottom: 0; border-radius: 0 0 9px 9px; }
+[data-panel="B2"] .db-world-panel-wide .b2t .b2t__row:hover { background: #eef8fb; }
+[data-panel="B2"] .db-world-panel-wide .b2t .b2t__row--pinned { background: #fbecd6; }
+[data-panel="B2"] .db-world-panel-wide .b2t .b2t__row--sub { margin-left: 18px; background: #f8fbfc; }
+[data-panel="B2"] .db-world-panel-wide .b2t .b2t__row--region.is-open { box-shadow: inset 4px 0 0 #f3b71b; }
+[data-panel="B2"] .db-world-panel-wide .b2t .b2t__group-name,
+[data-panel="B2"] .db-world-panel-wide .b2t .b2t__region-name,
+[data-panel="B2"] .db-world-panel-wide .b2t .db-world-country-row__name,
+[data-panel="B2"] .db-world-panel-wide .b2t .b2t__row--uni .db-world-uni-row__name {
+  font-family: var(--b1-font); font-weight: 700; color: var(--b1-navy) !important;
+}
+[data-panel="B2"] .db-world-panel-wide .b2t .b2t__group-name { font-size: 1.12rem; gap: 13px; padding-left: 12px; }
+[data-panel="B2"] .db-world-panel-wide .b2t__swatch { width: 20px; height: 20px; border-radius: 6px; }
+[data-panel="B2"] .db-world-panel-wide .b2t__globe { background: var(--b1-teal); color: #fff; }
+[data-panel="B2"] .db-world-panel-wide .b2t__chev { color: var(--b1-teal); }
+[data-panel="B2"] .db-world-panel-wide .b2t__num { font-family: var(--b1-font); font-weight: 500; color: #0c1220; }
+[data-panel="B2"] .db-world-panel-wide .b2t .b2t__total {
+  background: #b3e2fb; color: var(--b1-navy) !important; border-radius: 10px; padding: 3px 10px;
+  font-family: var(--b1-font); font-weight: 800;
+}
+
+[data-panel="B2"] .db-world-panel-wide .b2t__head,
+[data-panel="B2"] .db-world-panel-wide .b2t .b2t__row { grid-template-columns: minmax(0, 1fr) 90px 62px 84px; }
+[data-panel="B2"] .db-world-panel-wide .b2t .db-world-country-row__name { font-size: 1.04rem; }
+[data-panel="B2"] .db-world-panel-wide .b2t .db-world-country-row__uni-count { font-size: .98rem; }
+
+/* Note */
+[data-panel="B2"] .db-world-panel-wide > .db-sync-inline {
+  display: flex; align-items: center; gap: 6px; width: fit-content; max-width: 66%; align-self: flex-start; justify-self: start; box-sizing: border-box; margin: 16px 0 0 !important;
+  padding: 8px 20px 8px 12px !important; border: 1px solid #e0c08a !important; border-radius: 14px;
+  background: linear-gradient(#fff8ea, #fdecc9); box-shadow: 0 2px 4px rgba(90,55,5,.16);
+  font: italic 500 1rem/1.4 var(--b1-font) !important; color: #0c1220 !important; position: relative; z-index: 1;
+}
+[data-panel="B2"] .db-world-panel-wide > .db-sync-inline b { font-weight: 700; color: var(--b1-teal) !important; white-space: nowrap; }
+[data-panel="B2"] .db-world-panel-wide > .db-sync-inline::before {
+  content: "i"; flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%; margin-right: 4px;
+  background: var(--b1-teal); color: #fff; font: 800 1.05rem/26px Georgia, serif; text-align: center;
+}
