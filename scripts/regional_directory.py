@@ -6,7 +6,7 @@ build_regional_scholars.py. Output goes ONLY into the encrypted bundle.
 
 Who appears (decision 2026-10-19):
   * the country's included roster (same rules as every other regional panel), and
-  * where a Master file has a "Public Display Approved" column, only rows marked TRUE.
+  * where a Master file has a "Public Display Approved" column, only rows marked TRUE or Yes.
     Countries without that column (Fiji, Tonga, Solomon Islands, Samoa) are
     included because those scholars are already shown on their own dashboards.
 
@@ -344,7 +344,7 @@ def build_directory(dumps, country_meta, regional=None):
                 fa[sid].add(local[pid])
 
         for r in roster:
-            if 'Public Display Approved' in r and fold(r.get('Public Display Approved')) != 'true':
+            if 'Public Display Approved' in r and fold(r.get('Public Display Approved')) not in ('true', 'yes'):
                 counts[(code, 'not approved')] += 1
                 continue
             sid = norm(r['Scholar ID'])
