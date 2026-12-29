@@ -1,0 +1,107 @@
+/* Country Admin sign-in screens: full-screen photo, see-through pattern strip, burgundy card.
+   <section id="login" data-login="plw"> picks the artwork in img/admin-login/. Shared by all 16 Admins. */
+@font-face { font-family: "Login Inter"; font-weight: 400; font-display: swap; src: url(../img/admin-login/inter-400.woff2) format("woff2"); }
+@font-face { font-family: "Login Inter"; font-weight: 600; font-display: swap; src: url(../img/admin-login/inter-600.woff2) format("woff2"); }
+@font-face { font-family: "Login Inter"; font-weight: 700; font-display: swap; src: url(../img/admin-login/inter-700.woff2) format("woff2"); }
+@font-face { font-family: "Login Inter"; font-weight: 700; font-display: swap; src: url(../img/admin-login/inter-ext-700.woff2) format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+1E00-1E9F; }
+
+#login[data-login] { position: relative; min-height: 100vh; padding: 40px 90px; border: 8px solid #fbfbfd; border-radius: 32px; overflow: hidden; background-color: #0b3b5c; background-position: 70% center; background-size: cover; background-clip: padding-box; font-family: "Login Inter", Arial, sans-serif; color: #111; }
+#login[data-login]::before { content: ""; position: absolute; left: 7px; top: 0; bottom: 0; box-sizing: border-box; width: 66px; background: color-mix(in srgb, var(--strip) 58%, transparent); border: solid color-mix(in srgb, var(--strip) 80%, transparent); border-width: 0 4px; outline: 1px solid color-mix(in srgb, var(--strip-line) 38%, transparent); }
+#login[data-login]::after { content: ""; position: absolute; left: 14px; top: 0; bottom: 0; width: 52px; background-repeat: repeat-y; opacity: .66; }
+#login[data-login] #login-card { position: relative; z-index: 1; container-type: inline-size; width: 37vw; min-width: 430px; max-width: 530px; padding: 0; border: 3px solid var(--edge); border-radius: 28px; overflow: hidden; background: #fff9ee; box-shadow: 0 14px 40px rgba(0,0,0,.4); }
+#login .login-head { padding: 21px 10px 14px; text-align: center; background-color: #7d2140; background-position: center; background-size: cover; }
+#login .login-head img { display: block; height: 60px; width: auto; margin: 0 auto 8px; border: 3px solid #fff; border-radius: 7px; box-shadow: 0 2px 6px rgba(0,0,0,.3); }
+#login[data-login] .login-head h1 { margin: 0; color: #fff; font: 700 var(--title, 6.6cqw)/46px "Login Inter", Arial, sans-serif; letter-spacing: -.4px; white-space: nowrap; }
+#login .login-band { height: 22px; background-position: center; }
+#login .login-body { padding: 18px 32px 26px; }
+#login[data-login] .subtitle { margin: 0 2px 14px; color: #111; font-size: 17px; line-height: 24px; }
+#login[data-login] label { margin: 0 2px 5px; color: #083f74; font-size: 19px; font-weight: 600; }
+#login[data-login] input[type="password"] { height: 48px; margin: 0; padding: 0 16px 0 57px; border: 2px solid var(--accent); border-radius: 10px; background: #fff no-repeat 16px center / 25px; color: #111; font-size: 18px; }
+#login[data-login] input[type="password"]:focus { border-color: var(--accent); outline: 3px solid color-mix(in srgb, var(--accent) 35%, transparent); }
+#login[data-login] #login-form button { height: 62px; margin: 21px 0 0; padding: 0; border: 0; border-bottom: 4px solid var(--btn-edge); border-radius: 16px; background: linear-gradient(var(--btn-top), var(--btn)); color: var(--btn-text); font: 700 27px "Login Inter", Arial, sans-serif; box-shadow: 0 5px 10px rgba(0,0,0,.2); }
+#login[data-login] #login-form button:hover { filter: brightness(1.06); }
+#login[data-login] #login-form button:focus-visible { outline: 3px solid #083f74; outline-offset: 2px; }
+#login[data-login] #login-error { font-size: 16px; }
+#login .login-review { margin: 18px 0 0; text-align: center; font-size: 17px; }
+#login .login-review a { color: #083f74; font-weight: 600; }
+
+#login[data-login="plw"] { --strip: #052e5c; --strip-line: #63cbf0; --edge: #ffd23f; --accent: #0b93e0; --btn-top: #ffe04a; --btn: #fcb913; --btn-edge: #d98a00; --btn-text: #08305a; background-image: url(../img/admin-login/plw-photo.webp); }
+#login[data-login="plw"]::after { background-image: url(../img/admin-login/plw-strip.svg); }
+#login[data-login="plw"] .login-head { background-image: url(../img/admin-login/plw-head.webp); }
+#login[data-login="plw"] .login-band { background-color: #c98a5e; background-image: url(../img/admin-login/plw-band.svg); }
+#login[data-login="plw"] input[type="password"] { background-image: url(../img/admin-login/plw-lock.svg); }
+#login[data-login="asm"] { --strip: #06264f; --strip-line: #8fd0ff; --edge: #ffd23f; --accent: #1b5fae; --btn-top: #e5484d; --btn: #bf0a30; --btn-edge: #7f0620; --btn-text: #fff; --title: 5.44cqw; background-image: url(../img/admin-login/asm-photo.webp); }
+#login[data-login="asm"]::after { background-image: url(../img/admin-login/asm-strip.svg); }
+#login[data-login="asm"] .login-head { background-image: url(../img/admin-login/asm-head.webp); }
+#login[data-login="asm"] .login-band { background-color: #a8703c; background-image: url(../img/admin-login/asm-band.svg); }
+#login[data-login="asm"] input[type="password"] { background-image: url(../img/admin-login/asm-lock.svg); }
+#login[data-login="cook"] { --strip: #04305f; --strip-line: #7fdcff; --edge: #ffd76a; --accent: #0b6fd0; --btn-top: #ffb45c; --btn: #f58220; --btn-edge: #b95508; --btn-text: #2a1300; --title: 6.11cqw; background-image: url(../img/admin-login/cook-photo.webp); }
+#login[data-login="cook"]::after { background-image: url(../img/admin-login/cook-strip.svg); }
+#login[data-login="cook"] .login-head { background-image: url(../img/admin-login/cook-head.webp); }
+#login[data-login="cook"] .login-band { background-color: #b9824f; background-image: url(../img/admin-login/cook-band.svg); }
+#login[data-login="cook"] input[type="password"] { background-image: url(../img/admin-login/cook-lock.svg); }
+#login[data-login="fiji"] { --strip: #05375f; --strip-line: #8fe6ff; --edge: #6adffc; --accent: #0a86c4; --btn-top: #9cecff; --btn: #4cc9ee; --btn-edge: #1689ad; --btn-text: #06304a; background-image: url(../img/admin-login/fiji-photo.webp); }
+#login[data-login="fiji"]::after { background-image: url(../img/admin-login/fiji-strip.svg); }
+#login[data-login="fiji"] .login-head { background-image: url(../img/admin-login/fiji-head.webp); }
+#login[data-login="fiji"] .login-band { background-color: #8a5a33; background-image: url(../img/admin-login/fiji-band.svg); }
+#login[data-login="fiji"] input[type="password"] { background-image: url(../img/admin-login/fiji-lock.svg); }
+#login[data-login="fsm"] { --strip: #06365e; --strip-line: #8bdcff; --edge: #ffffff; --accent: #2b7fc4; --btn-top: #a6d8ff; --btn: #6bb4ea; --btn-edge: #2f77b0; --btn-text: #08294a; background-image: url(../img/admin-login/fsm-photo.webp); }
+#login[data-login="fsm"]::after { background-image: url(../img/admin-login/fsm-strip.svg); }
+#login[data-login="fsm"] .login-head { background-image: url(../img/admin-login/fsm-head.webp); }
+#login[data-login="fsm"] .login-band { background-color: #b07b4e; background-image: url(../img/admin-login/fsm-band.svg); }
+#login[data-login="fsm"] input[type="password"] { background-image: url(../img/admin-login/fsm-lock.svg); }
+#login[data-login="hawaii"] { --strip: #0b3d1e; --strip-line: #a6e86a; --edge: #ffd23f; --accent: #2e8b2f; --btn-top: #ffe04a; --btn: #fcb913; --btn-edge: #d98a00; --btn-text: #3a2300; --title: 5.63cqw; background-image: url(../img/admin-login/hawaii-photo.webp); }
+#login[data-login="hawaii"]::after { background-image: url(../img/admin-login/hawaii-strip.svg); }
+#login[data-login="hawaii"] .login-head { background-image: url(../img/admin-login/hawaii-head.webp); }
+#login[data-login="hawaii"] .login-band { background-color: #8b5e34; background-image: url(../img/admin-login/hawaii-band.svg); }
+#login[data-login="hawaii"] input[type="password"] { background-image: url(../img/admin-login/hawaii-lock.svg); }
+#login[data-login="kir"] { --strip: #5a1410; --strip-line: #ffc38a; --edge: #ffc928; --accent: #c8202f; --btn-top: #ffd84a; --btn: #fbb516; --btn-edge: #c97f00; --btn-text: #4a1200; background-image: url(../img/admin-login/kir-photo.webp); }
+#login[data-login="kir"]::after { background-image: url(../img/admin-login/kir-strip.svg); }
+#login[data-login="kir"] .login-head { background-image: url(../img/admin-login/kir-head.webp); }
+#login[data-login="kir"] .login-band { background-color: #b9824f; background-image: url(../img/admin-login/kir-band.svg); }
+#login[data-login="kir"] input[type="password"] { background-image: url(../img/admin-login/kir-lock.svg); }
+#login[data-login="mhl"] { --strip: #10244f; --strip-line: #ffc47a; --edge: #ff9a3c; --accent: #1d4fa0; --btn-top: #ffb45c; --btn: #f07d1a; --btn-edge: #b25305; --btn-text: #2a1300; --title: 6.11cqw; background-image: url(../img/admin-login/mhl-photo.webp); }
+#login[data-login="mhl"]::after { background-image: url(../img/admin-login/mhl-strip.svg); }
+#login[data-login="mhl"] .login-head { background-image: url(../img/admin-login/mhl-head.webp); }
+#login[data-login="mhl"] .login-band { background-color: #a87445; background-image: url(../img/admin-login/mhl-band.svg); }
+#login[data-login="mhl"] input[type="password"] { background-image: url(../img/admin-login/mhl-lock.svg); }
+#login[data-login="nro"] { --strip: #1f3a08; --strip-line: #dff07a; --edge: #ffd23f; --accent: #16499a; --btn-top: #ffe04a; --btn: #fcc213; --btn-edge: #d08e00; --btn-text: #12305f; --title: 6.11cqw; background-image: url(../img/admin-login/nro-photo.webp); }
+#login[data-login="nro"]::after { background-image: url(../img/admin-login/nro-strip.svg); }
+#login[data-login="nro"] .login-head { background-image: url(../img/admin-login/nro-head.webp); }
+#login[data-login="nro"] .login-band { background-color: #9c7a3a; background-image: url(../img/admin-login/nro-band.svg); }
+#login[data-login="nro"] input[type="password"] { background-image: url(../img/admin-login/nro-lock.svg); }
+#login[data-login="nz"] { --strip: #063a34; --strip-line: #8fe3c4; --edge: #5fcf9a; --accent: #0c7a5a; --btn-top: #3fae7c; --btn: #0f7a52; --btn-edge: #07503a; --btn-text: #fff; background-image: url(../img/admin-login/nz-photo.webp); }
+#login[data-login="nz"]::after { background-image: url(../img/admin-login/nz-strip.svg); }
+#login[data-login="nz"] .login-head { background-image: url(../img/admin-login/nz-head.webp); }
+#login[data-login="nz"] .login-band { background-color: #7a4a2b; background-image: url(../img/admin-login/nz-band.svg); }
+#login[data-login="nz"] input[type="password"] { background-image: url(../img/admin-login/nz-lock.svg); }
+#login[data-login="png"] { --strip: #3b0a0a; --strip-line: #ffb27a; --edge: #ffd23f; --accent: #c8202f; --btn-top: #ffe04a; --btn: #fcb913; --btn-edge: #d98a00; --btn-text: #3a0a05; --title: 5.06cqw; background-image: url(../img/admin-login/png-photo.webp); }
+#login[data-login="png"]::after { background-image: url(../img/admin-login/png-strip.svg); }
+#login[data-login="png"] .login-head { background-image: url(../img/admin-login/png-head.webp); }
+#login[data-login="png"] .login-band { background-color: #7c4425; background-image: url(../img/admin-login/png-band.svg); }
+#login[data-login="png"] input[type="password"] { background-image: url(../img/admin-login/png-lock.svg); }
+#login[data-login="samoa"] { --strip: #5a1f06; --strip-line: #ffd58a; --edge: #ffcf5a; --accent: #1f4fa8; --btn-top: #e5484d; --btn: #c8102e; --btn-edge: #850a1e; --btn-text: #fff; background-image: url(../img/admin-login/samoa-photo.webp); }
+#login[data-login="samoa"]::after { background-image: url(../img/admin-login/samoa-strip.svg); }
+#login[data-login="samoa"] .login-head { background-image: url(../img/admin-login/samoa-head.webp); }
+#login[data-login="samoa"] .login-band { background-color: #a8703c; background-image: url(../img/admin-login/samoa-band.svg); }
+#login[data-login="samoa"] input[type="password"] { background-image: url(../img/admin-login/samoa-lock.svg); }
+#login[data-login="solomon"] { --strip: #063c5c; --strip-line: #8fe6ff; --edge: #ffd23f; --accent: #0b7f4f; --btn-top: #ffe04a; --btn: #fcc213; --btn-edge: #d08e00; --btn-text: #0b3a24; --title: 5.63cqw; background-image: url(../img/admin-login/solomon-photo.webp); }
+#login[data-login="solomon"]::after { background-image: url(../img/admin-login/solomon-strip.svg); }
+#login[data-login="solomon"] .login-head { background-image: url(../img/admin-login/solomon-head.webp); }
+#login[data-login="solomon"] .login-band { background-color: #a4522a; background-image: url(../img/admin-login/solomon-band.svg); }
+#login[data-login="solomon"] input[type="password"] { background-image: url(../img/admin-login/solomon-lock.svg); }
+#login[data-login="tonga"] { --strip: #04204f; --strip-line: #8ec5ff; --edge: #ffffff; --accent: #c1121f; --btn-top: #e5484d; --btn: #c1121f; --btn-edge: #7d0a14; --btn-text: #fff; background-image: url(../img/admin-login/tonga-photo.webp); }
+#login[data-login="tonga"]::after { background-image: url(../img/admin-login/tonga-strip.svg); }
+#login[data-login="tonga"] .login-head { background-image: url(../img/admin-login/tonga-head.webp); }
+#login[data-login="tonga"] .login-band { background-color: #8f5f38; background-image: url(../img/admin-login/tonga-band.svg); }
+#login[data-login="tonga"] input[type="password"] { background-image: url(../img/admin-login/tonga-lock.svg); }
+#login[data-login="tuv"] { --strip: #05305f; --strip-line: #8fdcff; --edge: #ffd23f; --accent: #1b86c9; --btn-top: #ffe04a; --btn: #fcc213; --btn-edge: #d08e00; --btn-text: #0a3358; background-image: url(../img/admin-login/tuv-photo.webp); }
+#login[data-login="tuv"]::after { background-image: url(../img/admin-login/tuv-strip.svg); }
+#login[data-login="tuv"] .login-head { background-image: url(../img/admin-login/tuv-head.webp); }
+#login[data-login="tuv"] .login-band { background-color: #b9824f; background-image: url(../img/admin-login/tuv-band.svg); }
+#login[data-login="tuv"] input[type="password"] { background-image: url(../img/admin-login/tuv-lock.svg); }
+#login[data-login="vanuatu"] { --strip: #06463f; --strip-line: #9bf0dc; --edge: #ffd23f; --accent: #0a8a45; --btn-top: #ffe04a; --btn: #fcc213; --btn-edge: #d08e00; --btn-text: #1d2a08; background-image: url(../img/admin-login/vanuatu-photo.webp); }
+#login[data-login="vanuatu"]::after { background-image: url(../img/admin-login/vanuatu-strip.svg); }
+#login[data-login="vanuatu"] .login-head { background-image: url(../img/admin-login/vanuatu-head.webp); }
+#login[data-login="vanuatu"] .login-band { background-color: #8a5a33; background-image: url(../img/admin-login/vanuatu-band.svg); }
+#login[data-login="vanuatu"] input[type="password"] { background-image: url(../img/admin-login/vanuatu-lock.svg); }
