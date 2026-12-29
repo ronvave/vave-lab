@@ -30,6 +30,12 @@
 
   var LS_ENDPOINT = 'tuvlab_writeback_endpoint';
   var LS_SECRET   = 'tuvlab_writeback_secret';
+  // This Admin accepts the same shared secret as the PNG Admin. If none is saved here yet,
+  // start with the one already saved in this browser for PNG.
+  try {
+    var pngSecret = localStorage.getItem('pnglab_writeback_secret');
+    if (!localStorage.getItem(LS_SECRET) && pngSecret) localStorage.setItem(LS_SECRET, pngSecret);
+  } catch (_) {}
 
   // Tuvalu records live in Supabase. An old Google address saved in this browser is ignored.
   var ADDRESS = 'https://jifqtyorvvoyotqvlphh.supabase.co/functions/v1/tuv-admin';
