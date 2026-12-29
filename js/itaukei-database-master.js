@@ -1455,6 +1455,9 @@
 
   function renderWorldPanelConfederacyView(host) {
     if (!host) return;
+    // Positions, dropdowns and the Rotuma & Untagged row (Dec 2026). The
+    // views below stay as fallbacks if that script or its data is missing.
+    if (window.FijiB1Confederacy && window.FijiB1Confederacy.render(host, state.master)) return;
     const { confRows, provRows, totals } = buildB2ConfederacyRollup();
     const parts = [];
     // Shared Panel B2 table look (Dec 2026); the bar/list layout below is

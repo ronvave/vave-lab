@@ -407,5 +407,5 @@
     renderGroups(host.querySelector('[data-b2g="groups"]'), o.rows || [], { label: o.header });
   }
 
-  window.B2StudyTable = { flag: function (name, iso) { return flagEl({ name: name, iso: iso }); }, renderCountries: renderCountries, renderUniversities: renderUniversities, renderRegions: renderRegions, renderGroups: renderGroups, renderConfView: renderConfView, renderGroupList: renderGroupList, regionHost: regionHost, setTallies: setTallies };
+  window.B2StudyTable = { ribbon: ribbon, icons: ICONS, flag: function (name, iso) { return flagEl({ name: name, iso: iso }); }, renderCountries: renderCountries, renderUniversities: renderUniversities, renderRegions: renderRegions, renderGroups: renderGroups, renderConfView: renderConfView, renderGroupList: renderGroupList, regionHost: regionHost, setTallies: setTallies };
 })();
