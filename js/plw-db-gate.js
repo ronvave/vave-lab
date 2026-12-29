@@ -65,7 +65,7 @@
   //                                          200,000 iters, 32 bytes)
   var VERIFIER_SALT = new TextEncoder().encode('vavelab-db-verifier-v1');
   var VERIFIER_HASH_HEX =
-    'cde6a4bfb7691da34b6e5c9f9ffe53da8600104e31a87411c46cf5461c68b86b';
+    '528cb8ddb64ba6dae115a080aff9067dcf122a6abd605a017e8217c3188fda15';
 
   // Every file Palau database fetches. Maps the plaintext .json URL
   // that plw-database-adapter.js / admin-plw-master.js request onto
