@@ -48,6 +48,8 @@ window.adminWriteback={
  readGeographySubmissions:status=>call('readPublicationGeographySubmissions',{status}),
  readNewsSubmissions:status=>call('readNewsSubmissions',{status}),
  previewNewsLink:(url,scholars)=>call('previewNewsLink',{url,scholars}),
+ // One shared service adds a story for every country; it checks this Google sign-in again.
+ newsService:async(country,request)=>{checkExpiry();if(!token){renew();throw new Error('Sign in again above, then retry. Your story is still in the form.');}const r=await fetch('https://jifqtyorvvoyotqvlphh.supabase.co/functions/v1/country-news',{method:'POST',cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(60000),body:JSON.stringify({country,idToken:token,request})});return await r.json();},
  resolveNewsSubmission:(submissionId,decision,story,reviewNotes)=>call('resolveNewsSubmission',{submissionId,decision,story,reviewNotes}),
  readSubmissionAttachment:(submissionId,fileId)=>call('readScholarSubmissionAttachment',{submissionId,fileId}),
  beginScholarReview:(submissionId,selectedChanges,selectedFiles,reviewNotes)=>call('beginScholarReview',{submissionId,selectedChanges,selectedFiles,reviewNotes}),

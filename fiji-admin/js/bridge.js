@@ -32,6 +32,7 @@
   W.readNewsSubmissions = function (s) { return call({ action: 'readNewsSubmissions', status: s }); };
   W.previewNewsLink = function (u, s) { return call({ action: 'previewNewsLink', url: u, scholars: s }); };
   W.resolveNewsSubmission = function (id, d, story, notes) { return call({ action: 'resolveNewsSubmission', submissionId: id, decision: d, story: story, reviewNotes: notes }); };
+  W.newsService = function (code, request) { return call(request); };
   W.reviewQueueCounts = function () { return call({ action: 'reviewQueueCounts' }); };
 
   function badges() {

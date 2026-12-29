@@ -252,6 +252,7 @@
   @media (max-width:640px) { .photo-widget { flex-direction:column; align-items:stretch; } #edit-modal .form-grid { grid-template-columns:minmax(0,1fr); } #edit-modal .form-group { grid-column:auto !important; } #edit-modal fieldset { min-width:0; } #edit-modal .modal-body { padding:14px; } .topbar { flex-wrap:wrap; } .test-banner { padding:10px 16px; } }
 </style>
 <link rel="stylesheet" href="css/tongan-news-admin.css?v=c7df1489">
+<link rel="stylesheet" href="../css/admin-add-news.css?v=f4a85ef8">
 <link rel="stylesheet" href="css/public-forms.css?v=e3500de7">
 <link rel="stylesheet" href="css/add-records.css?v=3fffb89a">
 <style>
@@ -385,7 +386,7 @@
       </div>
     </div>
 
-    <div class="tab-panel" id="tab-news-submissions"><div class="card"><h2>News Story Submissions</h2><p class="meta">Stories and events sent with the Share a story form under Public forms. Approving adds the story to the main Fiji records in Supabase.</p><div id="news-queue" data-place="Fiji" data-id-example="ITK-S0000" data-multi-id="1"></div></div></div>
+    <div class="tab-panel" id="tab-news-submissions"><div class="card"><h2>News Story Submissions</h2><p class="meta">Stories and events sent with the Share a story form under Public forms. Approving adds the story to the main Fiji records in Supabase.</p><div id="news-queue" data-news-code="fiji" data-place="Fiji" data-id-example="ITK-S0000" data-multi-id="1"></div></div></div>
 
     <div class="tab-panel" id="tab-public-forms">
       <div class="card">
@@ -686,8 +687,9 @@
 <script src="../js/admin-time.js?v=c28821a0" defer></script>
 <script src="../js/cook-change-log.js?v=84dea1dd" defer></script>
 <script src="js/admin-writeback-client.js?v=1da19129" defer></script>
-<script src="js/bridge.js?v=7e72da79" defer></script>
+<script src="js/bridge.js?v=3fd20a5a" defer></script>
 <script src="js/tongan-news-admin.js?v=cd68e9d0" defer></script>
+<script src="../js/admin-add-news.js?v=f7d2fa2c" defer></script>
 <script src="js/admin-add-position.js?v=6a71f2af" defer></script>
 <script src="js/admin-coursework.js?v=18543639" defer></script>
 <script src="js/publish-now.js?v=299b37bb" defer></script>
