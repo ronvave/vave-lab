@@ -49,7 +49,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 scripts/supabase_cook_export.py "$RUNNER_TEMP/cook"
-          for c in tonga solomon vanuatu samoa hawaii fsm asm png nz; do python3 scripts/supabase_country_export.py "$c" "$RUNNER_TEMP/others/$c"; done
+          for c in tonga solomon vanuatu samoa hawaii fsm asm png nz nro tuv kir mhl plw; do python3 scripts/supabase_country_export.py "$c" "$RUNNER_TEMP/others/$c"; done
       - name: Read the remaining Masters
         env:
           REGIONAL_GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.VANUATU_GOOGLE_SERVICE_ACCOUNT_JSON }}
