@@ -542,6 +542,10 @@
     // We do not block the modal; each fieldset shows "Loading…" until fetched.
     state.positionRows = null;
     state.gradDegreeRows = null;
+    // never show the previous scholar's roles or degrees while the new ones load
+    var oldRoles = document.getElementById('vl-roles-panel'); if (oldRoles) oldRoles.remove();
+    $('#positions-container').innerHTML = '<div class="meta" id="positions-status" style="color:var(--muted);">Loading positions\u2026</div>';
+    $('#graddegrees-container').innerHTML = '<div class="meta" id="graddegrees-status" style="color:var(--muted);">Loading graduate degrees\u2026</div>';
     loadPositionsForModal(sid);
     loadGradDegreesForModal(sid);
 
