@@ -35,7 +35,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gate_v2  # noqa: E402
-from v2_crypto import COUNTRIES, ROOT, gate_is_v2, opens, seal, collab_wrap, collab_unwrap, write_share_files  # noqa: E402
+from v2_crypto import COUNTRIES, ROOT, gate_is_v2, opens, seal, collab_wrap, collab_unwrap, write_share_files, retired_codes, share_id  # noqa: E402
 
 
 def main() -> int:
@@ -104,6 +104,8 @@ def main() -> int:
         if plain is not None:
             doc = json.loads(plain)
             mapping, country = doc.get('m') or {}, doc.get('country')
+            retired = retired_codes(key)
+            mapping = {s: t for s, t in mapping.items() if share_id(t) not in retired}
     if mapping is not None:
         changed = write_share_files(key, country or key, mapping, new)
         print(f'scholar profile links: {len(mapping)} ' + ('updated' if changed else 'unchanged'))

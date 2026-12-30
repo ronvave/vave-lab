@@ -92,6 +92,16 @@ def wrap_for_token(token: str, sid: str, pw: str) -> str:
     return base64.urlsafe_b64encode(iv + ct).rstrip(b"=").decode("ascii")
 
 
+def retired_codes() -> set:
+    """Hashes of Fiji profile codes that were once readable in public files."""
+    path = Path(__file__).resolve().parent / "country_kit" / "retired_share_codes.json"
+    return set(load_json(path, {}).get("fiji") or [])
+
+
+def is_retired(token: str, retired: set) -> bool:
+    return hashlib.sha256(("vavelab-share-id|" + token).encode("utf-8")).hexdigest() in retired
+
+
 def scholar_ids(path: Path) -> set[str]:
     doc = load_json(path, {})
     # The Master-file transformer writes this snapshot as a JSON list.  Keep
@@ -145,8 +155,19 @@ def main() -> int:
 
     if not args.no_prune:
         tokens = {sid: token for sid, token in tokens.items() if sid in roster}
+    # A code that was once public is never published again: wrapping the
+    # passcode with it would give the passcode away. The database's new code
+    # replaces it; during a passcode change (no --codes) the link waits for the
+    # next refresh.
+    retired = retired_codes()
+    dropped = {sid for sid, token in tokens.items() if is_retired(str(token).lower(), retired)}
+    tokens = {sid: token for sid, token in tokens.items() if sid not in dropped}
+    if args.codes and any(is_retired(code, retired) for code in codes.values()):
+        raise SystemExit("Stopped: a profile link code that was once public is still in use; replace the codes first.")
     new_ids = []
     for sid in sorted(roster):
+        if retired and not args.codes and sid not in tokens:
+            continue
         token = str(tokens.get(sid, "")).lower()
         if not HEX40_RE.fullmatch(token):
             # The update forms check the database's code, so publish that one.
@@ -177,7 +198,7 @@ def main() -> int:
     for doc in public_docs:
         doc["m"] = {
             sid: token for sid, token in doc.get("m", {}).items()
-            if sid in tokens
+            if sid in tokens and sid not in dropped
         }
     for sid in new_ids:
         public_docs[-1]["m"][sid] = tokens[sid]
@@ -185,7 +206,7 @@ def main() -> int:
     for doc in private_docs.values():
         doc["m"] = {
             cap_hash: sid for cap_hash, sid in doc.get("m", {}).items()
-            if sid in tokens
+            if sid in tokens and sid not in dropped
         }
     indexed_ids = {sid for doc in private_docs.values() for sid in doc["m"].values()}
     for sid, token in tokens.items():
