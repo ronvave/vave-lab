@@ -215,7 +215,7 @@
 
 /* The view's own note replaces the general one while it is showing. */
 .fb1-note {
-  display: flex; align-items: center; gap: 6px; box-sizing: border-box; width: fit-content; max-width: 74%; margin: 16px 0 0; padding: 8px 20px 8px 12px;
+  display: flex; align-items: center; gap: 6px; box-sizing: border-box; width: 100%; margin: 16px 0 0; padding: 8px 20px 8px 12px;
   position: relative; z-index: 1; border: 1px solid #e0c08a; border-radius: 14px; background: linear-gradient(#fff8ea, #fdecc9);
   box-shadow: 0 2px 4px rgba(90,55,5,.16); font: italic 500 1rem/1.4 var(--b1-font); color: #0c1220;
 }
