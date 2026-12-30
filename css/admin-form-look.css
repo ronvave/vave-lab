@@ -31,6 +31,7 @@
 
 /* ---- fields ---- */
 #edit-modal.fl .form-grid { gap: 0; }
+#edit-modal .form-group[hidden] { display: none; }
 #edit-modal.fl .form-group { gap: 5px; }
 #edit-modal.fl .form-grid > .form-group { position: relative; min-width: 0; padding: 10px 14px 12px 54px; border-bottom: 1px solid var(--line); }
 #edit-modal.fl .form-grid > .fl-left::after { content: ''; position: absolute; right: 0; top: 8px; bottom: 8px; width: 1px; background: var(--line); }

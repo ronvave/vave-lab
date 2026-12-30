@@ -64,7 +64,7 @@
   }
   // Column dividers and the last row are worked out from the page, because some rows are full width.
   function grid(gr) {
-    var col = 0, items = Array.prototype.filter.call(gr.children, function (x) { return x.classList.contains('form-group'); }), rows = [];
+    var col = 0, items = Array.prototype.filter.call(gr.children, function (x) { return x.classList.contains('form-group') && !x.hidden; }), rows = [];
     items.forEach(function (x) {
       var wide = /span 2|1 \/ -1/.test(x.style.gridColumn);
       x.classList.remove('fl-left', 'fl-last');
