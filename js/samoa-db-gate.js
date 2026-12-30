@@ -65,7 +65,7 @@
   //                                          200,000 iters, 32 bytes)
   var VERIFIER_SALT = new TextEncoder().encode('vavelab-db-verifier-v1');
   var VERIFIER_HASH_HEX =
-    '338d7b662c8918e135d6161eede5346ce5ee1a96ecc7ddb98bdc149e20cbd0c0';
+    '910f64e281f2dace4b89d3305a1f354839e158f8afff1af10e7833b21f0e38b0';
 
   // Every file the Samoan database fetches. Maps the plaintext .json URL
   // that samoa-database-adapter.js / admin-samoa-master.js request onto
