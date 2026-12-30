@@ -109,12 +109,17 @@
     switch (key) {
       case 'scholarId':    return sid || '';
       case 'name':         return (s['Scholar Name'] || (s['Family Name'] + ', ' + s['Given Names']) || '').toLowerCase();
-      case 'confederacy':  return String(s['Confederacy'] || '');
+      case 'confederacy':  return confedLabel(s);
       case 'discipline':   return String(s['Discipline'] || s['Primary Discipline / Field'] || '');
       case 'total':        return c.total;
       case 'firstAuthored':return c.firstAuthored;
       default:             return '';
     }
+  }
+
+  // Rotuma is not a confederacy, but its scholars get their own label in this column.
+  function confedLabel (s) {
+    return String(s['Province Paternal'] || s['Paternal Province'] || '').trim() === 'Rotuma' ? 'Rotuma' : String(s['Confederacy'] || '').trim();
   }
 
   function scholarRowHtml (s) {
@@ -123,8 +128,8 @@
     var ins = state.insightsDoc.scholars[sid] || {};
     var c = state.counts[sid] || { total: 0, firstAuthored: 0 };
     var link = classifyLinkage(sid);
-    var conf = (s['Confederacy'] || '').trim();
-    var confSlug = ['Burebasaga', 'Kubuna', 'Tovata'].indexOf(conf) !== -1 ? conf : 'none';
+    var conf = confedLabel(s);
+    var confSlug = ['Burebasaga', 'Kubuna', 'Tovata', 'Rotuma'].indexOf(conf) !== -1 ? conf : 'none';
     var confLabel = confSlug === 'none' ? '—' : conf;
     var name = s['Scholar Name'] || ((s['Family Name'] || '') + ', ' + (s['Given Names'] || ''));
     var discipline = s['Discipline'] || s['Primary Discipline / Field'] || '—';

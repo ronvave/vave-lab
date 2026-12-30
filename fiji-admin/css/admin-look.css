@@ -87,6 +87,7 @@ main.wrap .card .meta { color: var(--ink); font-size: 1rem; }
 #tab-scholars .conf-Kubuna { background: #92d8f7; color: #05324d; }
 #tab-scholars .conf-Burebasaga { background: #ffb3c0; color: #5c0a1e; }
 #tab-scholars .conf-Tovata { background: #ffe070; color: #4d3900; }
+#tab-scholars .conf-Rotuma { background: #003300; color: #fff; }
 #tab-scholars .conf-none { background: #e3e7ea; color: #000; }
 #tab-scholars .check { color: #067018; font-weight: 800; font-size: 1.05rem; }
 #tab-scholars td:is(:nth-child(7), :nth-child(8)) .check { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #aef0bd; }
