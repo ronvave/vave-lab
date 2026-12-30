@@ -9,6 +9,9 @@
   var bare = function (s) { return fold(s).replace(/^the /, '').replace(/\bmasters? (degree )?(of|in)\b/, 'master of'); };
   var blank = function (v) { return !v || /^(unclassified|unknown.*)$/i.test(v); };
   var within = function (a, b) { var w = bare(b).split(' '); return bare(a).split(' ').every(function (x) { return w.indexOf(x) >= 0; }); }; // every word of a is in b
+  // one small typing slip in a long word ("Universiry") still means the same university
+  var slip = function (a, b) { if (a === b) return true; if (Math.min(a.length, b.length) < 6 || Math.abs(a.length - b.length) > 1) return false; var i = 0, j = 0; while (i < a.length && a[i] === b[i]) i++; while (j < a.length - i && j < b.length - i && a[a.length - 1 - j] === b[b.length - 1 - j]) j++; var x = a.slice(i, a.length - j), y = b.slice(i, b.length - j); return x.length <= 1 && y.length <= 1 || x.length === 2 && x === y[1] + y[0]; };
+  var sameUni = function (a, b) { if (bare(a) === bare(b)) return true; var w = function (v) { return bare(v).split(' ').filter(function (q) { return q !== 'the'; }); }, x = w(a), y = w(b); return x.length === y.length && x.every(function (w, i) { return slip(w, y[i]); }); };
   var urlKey = function (u) { var s = String(u || '').toLowerCase().replace(/^https?:\/\/(www\.)?/, '').replace(/#.*$/, '').replace(/\/+$/, ''), f = s.split('/').pop(); return /\.pdf$/.test(f) ? f : s; };
   var cur = null, reload = null, BLANK = 'Blank';
   var T = { who: ['The scholar', '#7a1f3d'], vanua: ['Father’s and mother’s vanua', '#7a1f3d'], work: ['Current work and positions', '#5b1a8c'] };
@@ -81,6 +84,8 @@
       });
     });
     // degrees
+    // every degree has its own table, so what was sent is always beside the degree it belongs to
+    var titled = function (d) { return (d['Degree Stage'] === "Master's" ? 'Master’s degree: ' : 'PhD or doctorate: ') + ([d['C_Uni name'] || d['O_Uni name'], d['Degree / Qualification']].filter(Boolean).join(', ') || 'no details yet'); };
     var taken = {}, me = fold(r.given_names + ' ' + r.surname).split(' ');
     ['m', 'm2', 'm3', 'm4', 'd', 'd2', 'd3', 'd4', 'ip'].forEach(function (p) {
       var h = function (k) { return g(p + '_' + k); }, phd = p === 'ip' ? /phd|doctor/i.test(h('level')) : p[0] === 'd', stage = phd ? 'PhD/Doctorate' : "Master's", word = phd ? 'PhD' : 'Master’s', name = h('degree');
@@ -92,27 +97,30 @@
       var going = p === 'ip' || h('status') === 'In progress', yr = (h('year').match(/^(19|20)\d\d$/) || [''])[0], mode = /^Coursework$/i.test(h('mode')) ? 'Coursework' : /^Research/i.test(h('mode')) ? 'By thesis' : '';
       if (h('mode') && !mode) warn.push('pathway for the ' + word + ' was given as “' + h('mode') + '”. The database keeps only Coursework or By thesis.');
       var mine = D.degrees.filter(function (d) { return d['Degree Stage'] === stage && !taken[d['Degree ID']]; });
-      var score = function (d) { var u = h('uni') && [d['C_Uni name'], d['O_Uni name']].some(function (x) { return bare(x) === bare(h('uni')); }), y = yr && d['Year / Status'] === yr, n = name && (within(name, d['Degree / Qualification']) || within(d['Degree / Qualification'], name)); return (u ? 2 : 0) + (y ? 2 : 0) + (n ? 2 : 0) - (h('uni') && !blank(d['C_Uni name']) && !u ? 1 : 0) - (yr && /^\d{4}$/.test(d['Year / Status']) && !y ? 1 : 0); };
+      var score = function (d) { var u = h('uni') && [d['C_Uni name'], d['O_Uni name']].some(function (x) { return x && sameUni(x, h('uni')); }), y = yr && d['Year / Status'] === yr, n = name && (within(name, d['Degree / Qualification']) || within(d['Degree / Qualification'], name)); return (u ? 2 : 0) + (y ? 2 : 0) + (n ? 2 : 0) - (h('uni') && !blank(d['C_Uni name']) && !u ? 1 : 0) - (yr && /^\d{4}$/.test(d['Year / Status']) && !y ? 1 : 0); };
       var best = mine.map(function (d) { return [score(d), d]; }).sort(function (a, b) { return b[0] - a[0]; })[0], bits = ['degree', 'uni', 'year'].some(h);
-      var d = best && (best[0] >= 2 || (!bits && mine.length === 1)) ? best[1] : null, t = word === 'PhD' ? 'PhD or doctorate' : 'Master’s degree', count = secs.filter(function (s) { return s.t.indexOf(t) === 0; }).length; if (count) t += ' ' + (count + 1);
+      var d = best && (best[0] >= 2 || (!bits && mine.length === 1)) ? best[1] : null, t = (d ? titled(d) : (phd ? 'PhD or doctorate' : 'Master’s degree') + ' sent that is not in the database: ' + ([name, h('uni')].filter(Boolean).join(', ') || 'no details')), k0 = t, c0 = 1; while (T[t] && secs.some(function (s) { return s.t === t; })) t = k0 + ' (' + (++c0) + ')';
       T[t] = [t, phd ? '#6a1b9a' : '#016b7f'];
       if (d) {
-        taken[d['Degree ID']] = 1; var o = { rec: d, ws: 'Graduate Degrees', id: d['Degree ID'] }, w = function (x) { return Object.assign({}, o, x); }, was = same.length;
-        plain(t, p + 'n', 'Degree', name, 'Degree / Qualification', o); plain(t, p + 'u', 'University', h('uni'), 'O_Uni name', w({ eq: function (a, b) { return bare(a) === bare(b) || bare(d['C_Uni name']) === bare(b); } }));
-        plain(t, p + 'c', 'Country', h('country'), 'Country', w({ eq: function (a, b) { return bare(a) === bare(b) || bare(a).indexOf('new zealand') >= 0 && bare(b).indexOf('new zealand') >= 0; } }));
-        if (yr && !going) { var y0 = d['Year / Status']; if (y0 === yr) same.push('Year'); else { var busy = /^(current|in progress|ongoing)/i.test(y0) || d['Completion Status'] === 'In progress'; line(t, { key: p + 'y', label: 'Year completed', now: y0 || BLANK, sent: yr, mine: /^\d{4}$/.test(y0) || busy, why: busy ? 'Your record says this degree is still in progress. Check whether it is now finished.' : '', changes: [set(o.ws, o.id, 'Year / Status', y0, yr)].concat(d['Completion Status'] === 'Completed' ? [] : [set(o.ws, o.id, 'Completion Status', d['Completion Status'], 'Completed')]) }); } }
-        plain(t, p + 'm', 'Pathway', mode, 'Study Mode', o); plain(t, p + 'f', 'Field', h('field'), 'Field / Discipline', o);
-        plain(t, p + 't', 'Thesis title', h('title'), 'Thesis / Research Title', w({ eq: function (a, b) { return fold(a) === fold(b); } })); plain(t, p + 'l', 'Link to the thesis', direct(h('link')), 'Thesis / Repository URL', w({ eq: function (a, b) { return urlKey(a) === urlKey(b); } }));
+        taken[d['Degree ID']] = 1; var o = { rec: d, ws: 'Graduate Degrees', id: d['Degree ID'] }, w = function (x) { return Object.assign({}, o, x); };
+        // the same as plain(), but an answer the record already has is shown in this degree's table
+        var row = function (t, key, label, v, field, o) { var n = same.length; plain(t, key, label, v, field, o); if (same.length > n) { same.length = n; sec(t).push({ info: true, key: key, label: label, now: field === 'O_Uni name' ? d['C_Uni name'] || d[field] : d[field], sent: v }); } };
+        row(t, p + 'n', 'Degree', name, 'Degree / Qualification', o); row(t, p + 'u', 'University', h('uni'), 'O_Uni name', w({ eq: function (a, b) { return sameUni(a, b) || sameUni(d['C_Uni name'] || '', b); } }));
+        row(t, p + 'c', 'Country', h('country'), 'Country', w({ eq: function (a, b) { return bare(a) === bare(b) || bare(a).indexOf('new zealand') >= 0 && bare(b).indexOf('new zealand') >= 0; } }));
+        if (yr && !going) { var y0 = d['Year / Status']; if (y0 === yr) sec(t).push({ info: true, key: p + 'y', label: 'Year completed', now: y0, sent: yr }); else { var busy = /^(current|in progress|ongoing)/i.test(y0) || d['Completion Status'] === 'In progress'; line(t, { key: p + 'y', label: 'Year completed', now: y0 || BLANK, sent: yr, mine: /^\d{4}$/.test(y0) || busy, why: busy ? 'Your record says this degree is still in progress. Check whether it is now finished.' : '', changes: [set(o.ws, o.id, 'Year / Status', y0, yr)].concat(d['Completion Status'] === 'Completed' ? [] : [set(o.ws, o.id, 'Completion Status', d['Completion Status'], 'Completed')]) }); } }
+        row(t, p + 'm', 'Pathway', mode, 'Study Mode', o); row(t, p + 'f', 'Field', h('field'), 'Field / Discipline', o);
+        row(t, p + 't', 'Thesis title', h('title'), 'Thesis / Research Title', w({ eq: function (a, b) { return fold(a) === fold(b); } })); row(t, p + 'l', 'Link to the thesis', direct(h('link')), 'Thesis / Repository URL', w({ eq: function (a, b) { return urlKey(a) === urlKey(b); } }));
         var e = direct(h('proof')), slot = [1, 2].map(function (n) { return 'Evidence URL ' + n; }).find(function (k) { return !d[k]; });
-        if (e) { if ([1, 2].some(function (n) { return urlKey(d['Evidence URL ' + n]) === urlKey(e); })) same.push('Evidence link'); else if (slot) plain(t, p + 'e', 'Evidence link', e, slot, o); else warn.push('another evidence link was sent for the ' + word + ', but both evidence boxes on the record are full: ' + e); }
-        if (same.length > was) { same.length = was; same.push([d['Degree / Qualification'], d['C_Uni name'] || d['O_Uni name'], d.Country, d['Year / Status']].filter(Boolean).join(', ')); }
+        if (e) { if ([1, 2].some(function (n) { return urlKey(d['Evidence URL ' + n]) === urlKey(e); })) sec(t).push({ info: true, key: p + 'e', label: 'Evidence link', now: e, sent: e }); else if (slot) row(t, p + 'e', 'Evidence link', e, slot, o); else warn.push('another evidence link was sent for the ' + word + ', but both evidence boxes on the record are full: ' + e); }
       } else if (bits) {
         var F = { 'Degree Stage': stage, Verification: 'Not yet verified', 'Completion Status': going ? 'In progress' : yr ? 'Completed' : 'Completed / year unresolved' };
         [['Degree / Qualification', name], ['Field / Discipline', h('field')], ['O_Uni name', h('uni')], ['Country', h('country')], ['Year / Status', going ? '' : yr], ['Study Mode', mode], ['Thesis / Research Title', h('title')], ['Thesis / Repository URL', direct(h('link'))], ['Evidence URL 1', direct(h('proof'))]].forEach(function (x) { if (x[1]) F[x[0]] = x[1]; });
         var others = D.degrees.filter(function (x) { return x['Degree Stage'] === stage; });
-        line(t, { key: p + '+', label: 'Add this ' + word, now: others.length ? 'Has ' + others.map(function (x) { return [x['Degree / Qualification'], x['C_Uni name'], x['Year / Status']].filter(Boolean).join(', '); }).join('; ') : 'None listed', sent: [name, h('field'), h('uni'), h('country'), going ? 'in progress' : yr || 'year not known', h('title')].filter(Boolean).join(', '), degree: F, mine: !!others.length, swap: 'Add this as another ' + word, adds: true, why: others.length ? 'Your record already has a ' + word + '. Add this only if it is a different degree.' : '' });
+        line(t, { key: p + '+', label: 'Add this ' + word, now: others.length ? 'Has ' + others.map(function (x) { return [x['Degree / Qualification'], x['C_Uni name'], x['Year / Status']].filter(Boolean).join(', '); }).join('; ') : 'None listed', sent: [name, h('field'), h('uni'), h('country'), going ? 'in progress' : yr || 'year not known', mode, h('title'), direct(h('link')), direct(h('proof'))].filter(Boolean).join(', '), degree: F, mine: !!others.length, swap: 'Add this as another ' + word, adds: true, why: others.length ? 'Your record already has a ' + word + '. Add this only if it is a different degree.' : '' });
       }
     });
+    // degrees on the record that the form did not mention
+    D.degrees.forEach(function (d) { if (taken[d['Degree ID']]) return; var t = titled(d), k = t, n = 1; while (secs.some(function (s) { return s.t === t; })) t = k + ' (' + (++n) + ')'; T[t] = [t, d['Degree Stage'] === "Master's" ? '#016b7f' : '#6a1b9a']; sec(t).push({ info: true, none: true, key: 'x' + d['Degree ID'], label: 'All details', now: [d['Degree / Qualification'], d['C_Uni name'] || d['O_Uni name'], d.Country, d['Year / Status']].filter(Boolean).join(', '), sent: 'Nothing was sent about this degree' }); });
     // work
     var pos = [1, 2, 3, 4, 5, 6, 7, 8].map(function (n) { var q = function (k) { return g('pos' + n + '_' + k); }, ok = function (v) { return v && v !== 'Other' ? v : ''; }; return { n: n, title: q('title') || ok(q('rank')) || ok(q('lead')), rank: ok(q('rank')), lead: ok(q('lead')), uni: q('uni'), unit: q('unit'), country: q('country'), now: q('now') === 'Present' || q('now') === 'Current', from: (q('from').match(/^\d{4}$/) || [''])[0], to: (q('to').match(/^\d{4}$/) || [''])[0] }; }).filter(function (p) { return p.title || p.uni; });
     var here = pos.find(function (p) { return p.now && (!g('work_place') || bare(p.uni) === bare(g('work_place'))); }), place = g('work_place') || (here && here.uni) || '', land = here && here.country;
@@ -143,7 +151,7 @@
   }
 
   // ---- the panel ----
-  var rows = function () { return cur.c.secs.reduce(function (a, s) { return a.concat(s.rows); }, []); };
+  var rows = function () { return cur.c.secs.reduce(function (a, s) { return a.concat(s.rows.filter(function (x) { return !x.info; })); }, []); };
   var keeps = function (x) { return x.on && x.mine && !x.use && !(x.photo && cur.own); };
   var ticked = function () { return rows().filter(function (x) { return x.on; }); };
   var picked = function () { return rows().filter(function (x) { return x.on && !keeps(x); }); }; // only these change the record
@@ -166,8 +174,9 @@
     var r = cur.r, D = cur.D, c = cur.c;
     cur.el.innerHTML = '<div class="cp-hd">Update: ' + esc(r.given_names + ' ' + r.surname) + '<span>Draft only. Nothing has changed yet.</span></div><div class="up-body"><div class="up-warn" data-warn></div>' + sentFiles(r) +
       c.secs.map(function (s) { return '<table style="--h:' + T[s.t][1] + '"><caption>' + esc(T[s.t][0]) + '</caption><thead><tr><th>Use</th><th>Detail</th><th>In the database now</th><th>Sent on the form</th><th>When you approve</th></tr></thead><tbody>' + s.rows.map(function (x) {
+        if (x.info) return '<tr><td></td><td>' + esc(x.label) + '</td><td>' + esc(x.now) + '</td><td>' + esc(x.sent) + '</td><td><span class="up-pill is-off">' + (x.none ? 'Left as it is' : 'Already the same') + '</span></td></tr>';
         return '<tr data-row="' + x.key + '"><td><input type="checkbox" data-use="' + x.key + '" aria-label="Use ' + esc(x.label) + '"' + (x.on ? ' checked' : '') + '></td><td>' + esc(x.label) + '</td><td>' + (x.photo && D.photo ? '<img src="' + esc(/^(data:|https?:)/i.test(D.photo) ? D.photo : '../' + D.photo) + '" alt="Photo in the database now">' : esc(x.now)) + '</td><td>' + (x.photo ? '<span data-photo>Loading the photo</span>' : '<span class="up-new">' + esc(x.sent) + '</span>') + (x.why ? '<span class="up-why">' + esc(x.why) + '</span>' : '') + '<span class="up-bad" data-bad></span></td><td data-does></td></tr>'; }).join('') + '</tbody></table>'; }).join('') +
-      (c.secs.length ? '' : '<p><strong>There is nothing to tick.</strong> Everything sent is already in the record, or needs you to change it in the full profile. Approve marks the submission Added and changes nothing in the record.</p>') +
+      (rows().length ? '' : '<p><strong>There is nothing to tick.</strong> Everything sent is already in the record, or needs you to change it in the full profile. Approve marks the submission Added and changes nothing in the record.</p>') +
       (c.same.length ? '<p class="up-same"><strong>Already the same:</strong> ' + esc(c.same.join('; ')) + '.</p>' : '') + '</div><div class="cp-ft">' +
       (r.files && r.files.indexOf('cv') >= 0 ? '<p><strong>The CV is deleted when you approve or decline.</strong> Download it first, at the top of this panel, if you still need it.</p>' : '') +
       (D.hidden ? '<p>No thank-you email will be sent, because this scholar is hidden and has no card to look at.</p>' : r.contributor_email ? '<p><label class="cp-tick"><input type="checkbox" data-up-mail' + (cur.mail ? ' checked' : '') + '>Send a thank-you email to ' + esc((r.contributor_name ? r.contributor_name + ', ' : '') + r.contributor_email) + ' once the updated card can be found on the form</label></p>' : '<p>No email address was given, so no thank-you email can be sent.</p>') +
