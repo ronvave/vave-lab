@@ -65,7 +65,7 @@
   //                                          200,000 iters, 32 bytes)
   var VERIFIER_SALT = new TextEncoder().encode('vavelab-db-verifier-v1');
   var VERIFIER_HASH_HEX =
-    '99d1d022cf666657f0fc150fc5a1ad55c5edc8d86196c8afbd25805d5224a493';
+    'dc45365fb2add9c1a4f6dfe6099c1a25f5b988da95c5f0e2dcba7a8dfe0de172';
 
   // Every file the Cook Islands database fetches. Maps the plaintext .json URL
   // that cook-database-adapter.js / admin-cook-master.js request onto
