@@ -147,7 +147,7 @@
       note.className = 'fb1-title-note';
       explain.insertBefore(note, explain.firstChild);
     }
-    note.innerHTML = '<b>Note:</b> ' + text;
+    note.innerHTML = '<b>Note:</b> ' + text + ' ';
   }
 
   function check(attr, value, label, color) {
