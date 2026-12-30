@@ -531,6 +531,8 @@
     q('grid').addEventListener('error', e => { if (e.target.tagName === 'IMG' && e.target.closest('.db-scholar-card__photo')) e.target.remove(); }, true);
     const searchKw = k => { q('q').value = k; F.q = k; F.only = ''; clearHash(); render(); q('resultbar').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
     q('grid').addEventListener('keydown', e => { const t = e.target.closest('[data-kw]'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); searchKw(t.dataset.kw); } });
+    // Regional card links have no editable fields, so holding Share copies the same link.
+    if (window.VaveShareHold) window.VaveShareHold.resolver('[data-share]', b => { const s = S.find(x => x.id === b.dataset.share); return s ? regionalCardUrl(s) : ''; });
     q('grid').addEventListener('click', async e => {
       const ib = e.target.closest('[data-insight-btn]');
       if (ib) { const open = ib.getAttribute('aria-expanded') === 'true'; ib.setAttribute('aria-expanded', open ? 'false' : 'true'); document.getElementById(ib.getAttribute('aria-controls')).hidden = open; return; }

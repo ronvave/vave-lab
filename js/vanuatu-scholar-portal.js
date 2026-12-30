@@ -2,6 +2,7 @@
  * Submissions go only to the private Vanuatu Master review queues; nothing is public until the owner approves and refreshes. */
 (function(){
 'use strict';
+const viewOnly=new URLSearchParams(location.search).get('view')==='1'; // read-only profile (Share held for 2 seconds)
 const ENDPOINT='https://jifqtyorvvoyotqvlphh.supabase.co/functions/v1/vanuatu-admin';
 const G=window.VanuatuGeography||{provinces:[],inhabitedIslands:{}};
 const PROVINCES=G.provinces.slice();
@@ -9,10 +10,10 @@ const PACIFIC=['American Samoa','Australia','Cook Islands','Fiji','French Polyne
 const q=new URLSearchParams(location.search),sidParam=String(q.get('scholar')||'').toUpperCase();if(/^VAN-S\d{4,}$/.test(sidParam))window.__vanuatuSharedScholar={scholarId:sidParam};
 const isPreview=()=>!!(window.VanuatuBundle&&window.VanuatuBundle.isPreview&&window.VanuatuBundle.isPreview());
 function el(tag,text,parent){const n=document.createElement(tag);if(text!=null)n.textContent=text;if(parent)parent.append(n);return n;}
-function profileURL(id){const u=new URL('s-vanuatu.html',location.href);u.search='';u.hash='';u.searchParams.set('scholar',id);if(isPreview())u.searchParams.set('preview','1');return u.href;}
+function profileURL(id){const u=new URL('s-vanuatu.html',location.href);u.search='';u.hash='';u.searchParams.set('scholar',id);if(isPreview())u.searchParams.set('preview','1');if(viewOnly)u.searchParams.set('view','1');return u.href;}
 async function send(body){body=Object.assign({website:'',elapsedMs:Date.now()-OPENED},body);let cap;try{cap=await fetch(ENDPOINT+'?action=submissionCapabilities',{cache:'no-store'}).then(r=>r.json());}catch(_){cap=null;}if(!cap||cap.status!=='ok'||cap.country!=='Vanuatu'||!cap.publicSubmissionsEnabled)throw new Error('Vanuatu submissions are not open yet. Your entries remain here; please try again once submissions are enabled.');const result=await fetch(ENDPOINT,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(r=>r.json());if(result.status!=='ok')throw new Error(result.reason||result.error||result.status||'Submission failed');return result;}
 const OPENED=Date.now();
-function wireShare(card,row){const column=card.querySelector('.db-scholar-card__photo-col');if(!column||!row.scholarId)return;const b=el('button','Share',column);b.type='button';b.className='db-scholar-card__submit vanuatu-share';b.onclick=async e=>{e.stopPropagation();b.disabled=true;try{const url=profileURL(row.scholarId);try{await navigator.clipboard.writeText(url);}catch(_){const input=el('textarea',url,document.body);input.select();const ok=document.execCommand('copy');input.remove();if(!ok)throw new Error('Copy unavailable. Please copy this link: '+url);}b.textContent='Copied!';b.classList.add('copied');setTimeout(()=>{b.textContent='Share';b.classList.remove('copied');},1600);}catch(err){b.textContent='Try again';b.title=err.message;alert(err.message);}finally{b.disabled=false;}};}
+function wireShare(card,row){const column=card.querySelector('.db-scholar-card__photo-col');if(!column||!row.scholarId)return;const b=el('button','Share',column);b.type='button';b._viewUrl=async()=>{const u=new URL(profileURL(row.scholarId));u.searchParams.set('view','1');return u.href;};b.className='db-scholar-card__submit vanuatu-share';b.onclick=async e=>{e.stopPropagation();b.disabled=true;try{const url=profileURL(row.scholarId);try{await navigator.clipboard.writeText(url);}catch(_){const input=el('textarea',url,document.body);input.select();const ok=document.execCommand('copy');input.remove();if(!ok)throw new Error('Copy unavailable. Please copy this link: '+url);}b.textContent='Copied!';b.classList.add('copied');setTimeout(()=>{b.textContent='Share';b.classList.remove('copied');},1600);}catch(err){b.textContent='Try again';b.title=err.message;alert(err.message);}finally{b.disabled=false;}};}
 function input(parent,label,value='',type='text',options){const wrap=el('label',label,parent),n=el(options?'select':type==='textarea'?'textarea':'input',null,wrap);if(options){el('option','',n).value='';options.forEach(v=>{const o=el('option',v,n);o.value=v;});}else if(type!=='textarea')n.type=type;n.value=value==null?'':String(value);return n;}
 function section(form,title){const fs=el('fieldset',null,form);el('legend',title,fs);return fs;}
 function dialog(title){const d=el('dialog',null,document.body);d.className='vanuatu-form';const heading=el('h2',title,d);heading.id='vanuatu-update-title';heading.tabIndex=-1;d.setAttribute('aria-labelledby',heading.id);d.addEventListener('close',()=>d.remove());const form=el('form',null,d);form.method='dialog';const status=el('p','',d);status.setAttribute('role','status');d.showModal();heading.focus();return{d,form,status};}
@@ -214,9 +215,10 @@ async function renderShared(state,renderCard,renderItem){
    });
    n.replaceWith(clone);
   });
-  editors.set(item._masterPublicationId,buildGeographyToolbar(li,item,options,dirty,()=>updateCount()));list.append(li);
+  if(!viewOnly)editors.set(item._masterPublicationId,buildGeographyToolbar(li,item,options,dirty,()=>updateCount()));list.append(li);
  });
- if(items.length){updateCount=buildGeographySubmit(main,row,dirty,editors,list);updateCount();}
+ if(items.length&&!viewOnly){updateCount=buildGeographySubmit(main,row,dirty,editors,list);updateCount();}
+ if(viewOnly)window.VaveShareHold.readOnly(main);
  document.body.replaceChildren(...[sprites,header,banner,main].filter(Boolean));
  window.__vavelabProfileMaster=state.master;window.dispatchEvent(new CustomEvent('vavelab:profile-ready',{detail:{master:state.master}}));
 }

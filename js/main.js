@@ -250,14 +250,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if(!card||card.querySelector('[data-scholar-share]'))return;const updateBtn=card.querySelector('[data-submit-info]');if(!updateBtn)return;const id=idForCard(card);if(!id)return;
     const share=document.createElement('button');share.type='button';share.className='db-scholar-card__submit db-scholar-card__share';share.setAttribute('data-scholar-share',id);share.setAttribute('title',shareMapReady?'Copy this scholar profile link':'Preparing scholar profile link');share.setAttribute('aria-label','Copy direct link to this scholar profile');share.setAttribute('aria-live','polite');share.innerHTML=SHARE_ICON+'<span>Share</span>';
     if(!shareMapReady&&!secureParentUrlFor(id)){share.disabled=true;share.setAttribute('aria-busy','true')}
-    // Owner only (Fiji Admin key saved in this browser): quick click copies a full
-    // edit link; holding 2 seconds copies the view-only profile link.
-    let downAt=0,pointerHandled=false;const ownerNow=()=>!!(window.VaveLabEditAccess&&window.VaveLabEditAccess.isOwner());
-    share.addEventListener('pointerdown',ev=>{if(ev.button!==0||!ownerNow())return;downAt=Date.now();share.classList.remove('is-holding');void share.offsetWidth;share.classList.add('is-holding')});
-    const endHold=ev=>{if(!downAt)return;const held=Date.now()-downAt;downAt=0;share.classList.remove('is-holding');if(ev.type!=='pointerup')return;pointerHandled=true;ev.preventDefault();ev.stopPropagation();if(held>=2000)shareScholar(id,card,share,'view');else copyEditLink(id,share)};
-    share.addEventListener('pointerup',endHold);share.addEventListener('pointercancel',endHold);share.addEventListener('pointerleave',endHold);
-    share.addEventListener('contextmenu',ev=>{if(ownerNow())ev.preventDefault()});
-    share.addEventListener('click',ev=>{ev.preventDefault();ev.stopPropagation();if(pointerHandled){pointerHandled=false;return}if(ownerNow()){copyEditLink(id,share);return}shareScholar(id,card,share)});updateBtn.insertAdjacentElement('afterend',share);syncShareSize(updateBtn,share);
+    // Holding for 2 seconds copies the view-only link, for everyone (js/share-hold.js).
+    share._viewUrl=async()=>{let url=secureParentUrlFor(id);if(!url){await shareMapPromise;url=publicPermalinkFor(id)}if(!url)return'';const u=new URL(url);u.searchParams.set('view','1');return u.href};
+    const ownerNow=()=>!!(window.VaveLabEditAccess&&window.VaveLabEditAccess.isOwner());
+    share.addEventListener('click',ev=>{ev.preventDefault();ev.stopPropagation();if(ownerNow()){copyEditLink(id,share);return}shareScholar(id,card,share)});updateBtn.insertAdjacentElement('afterend',share);syncShareSize(updateBtn,share);
   }
 
   function scanCards(){document.querySelectorAll('.db-scholar-card').forEach(ensureShareButton)}

@@ -1,6 +1,7 @@
 /* Samoa scholar sharing and reviewed submissions. No admin credentials here. */
 (function(){
 'use strict';
+const viewOnly=new URLSearchParams(location.search).get('view')==='1'; // read-only profile (Share held for 2 seconds)
 const ENDPOINT='https://jifqtyorvvoyotqvlphh.supabase.co/functions/v1/samoa-admin';
 const CLANS=window.SAMOA_CLANS||[];
 const DIVISIONS=['Apia Urban Area',"North West Upolu","Rest of Upolu","Savaii"];
@@ -9,9 +10,9 @@ let tokenPromise;
 function el(tag,text,parent){const n=document.createElement(tag);if(text!=null)n.textContent=text;if(parent)parent.append(n);return n;}
 function tokenMap(){if(!tokenPromise)tokenPromise=fetch('data/samoa-share-tokens.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('Scholar links are being prepared. Please try again after the next data refresh.');return r.json();}).then(d=>d.m||{}).catch(e=>{tokenPromise=null;throw e;});return tokenPromise;}
 async function tokenFor(id){const t=(await tokenMap())[id];if(!/^[0-9a-f]{40}$/.test(t||''))throw new Error('This scholar’s link is not available yet. Please refresh after the next data sync.');return t;}
-function profileURL(token){return new URL('s-samoa.html?k='+token,location.href).href;}
+function profileURL(token){return new URL('s-samoa.html?k='+token+(viewOnly?'&view=1':''),location.href).href;}
 async function send(body){if(ENDPOINT.indexOf('REPLACE_WITH_SAMOA_DEPLOYMENT')>=0)throw new Error('Samoa submissions are not open yet. Your entries remain here; please try again once submissions are enabled.');const cap=await fetch(ENDPOINT+'?action=submissionCapabilities',{cache:'no-store'}).then(r=>r.json());if(cap.status!=='ok'||cap.country!=='Samoa'||!cap.publicSubmissionsEnabled)throw new Error('Samoa submissions are not open yet. Your entries remain here; please try again once submissions are enabled.');if(body.fields&&Object.prototype.hasOwnProperty.call(body.fields,'retired')&&!cap.retired)throw new Error('Retired status updates are not enabled on the review service yet. Your entries are retained; please try again after the service is updated.');if(body.fields&&Object.keys(body.fields).some(k=>/^position_show__/.test(k))&&!cap.positionDisplay)throw new Error('Position display updates are not enabled on the review service yet. Your entries are retained; please try again after the service is updated.');if(body.fields&&Object.keys(body.fields).some(k=>/^preferred_(given_names|family_name)$/.test(k))&&!cap.preferredNames)throw new Error('Name updates are not enabled on the review service yet. Your entries are retained; please try again after the service is updated.');const result=await fetch(ENDPOINT,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(r=>r.json());if(result.status!=='ok')throw new Error(result.error||result.reason||result.status||'Submission failed');return result;}
-function wireShare(card,row){const column=card.querySelector('.db-scholar-card__photo-col');if(!column||!row.scholarId)return;const b=el('button','Share',column);b.type='button';b.className='db-scholar-card__submit tonga-share';b.onclick=async e=>{e.stopPropagation();b.disabled=true;try{const url=profileURL(await tokenFor(row.scholarId));try{await navigator.clipboard.writeText(url);}catch(_){const input=el('textarea',url,document.body);input.select();const ok=document.execCommand('copy');input.remove();if(!ok)throw new Error('Copy unavailable. Open Update info to access the scholar page.');}b.textContent='Copied!';b.classList.add('copied');setTimeout(()=>{b.textContent='Share';b.classList.remove('copied');},1600);}catch(err){b.textContent='Try again';b.title=err.message;alert(err.message);}finally{b.disabled=false;}};}
+function wireShare(card,row){const column=card.querySelector('.db-scholar-card__photo-col');if(!column||!row.scholarId)return;const b=el('button','Share',column);b.type='button';b._viewUrl=async()=>{const u=new URL(profileURL(await tokenFor(row.scholarId)));u.searchParams.set('view','1');return u.href;};b.className='db-scholar-card__submit tonga-share';b.onclick=async e=>{e.stopPropagation();b.disabled=true;try{const url=profileURL(await tokenFor(row.scholarId));try{await navigator.clipboard.writeText(url);}catch(_){const input=el('textarea',url,document.body);input.select();const ok=document.execCommand('copy');input.remove();if(!ok)throw new Error('Copy unavailable. Open Update info to access the scholar page.');}b.textContent='Copied!';b.classList.add('copied');setTimeout(()=>{b.textContent='Share';b.classList.remove('copied');},1600);}catch(err){b.textContent='Try again';b.title=err.message;alert(err.message);}finally{b.disabled=false;}};}
 function input(parent,label,value='',type='text',options){const wrap=el('label',label,parent),n=el(options?'select':type==='textarea'?'textarea':'input',null,wrap);if(options){el('option','',n).value='';options.forEach(v=>{const o=el('option',v,n);o.value=v;});}else if(type!=='textarea')n.type=type;n.value=value==null?'':String(value);return n;}
 function section(form,title){const fs=el('fieldset',null,form);el('legend',title,fs);return fs;}
 function dialog(title){const d=el('dialog',null,document.body);d.className='samoa-form';const heading=el('h2',title,d);heading.id='samoa-update-title';heading.tabIndex=-1;d.setAttribute('aria-labelledby',heading.id);d.addEventListener('close',()=>d.remove());const form=el('form',null,d);form.method='dialog';const status=el('p','',d);status.setAttribute('role','status');d.showModal();heading.focus();return{d,form,status};}
@@ -224,9 +225,10 @@ async function renderShared(state,renderCard,renderItem){
    });
    n.replaceWith(clone);
   });
-  editors.set(item._masterPublicationId,buildGeographyToolbar(li,item,options,dirty,()=>updateCount()));list.append(li);
+  if(!viewOnly)editors.set(item._masterPublicationId,buildGeographyToolbar(li,item,options,dirty,()=>updateCount()));list.append(li);
  });
- if(items.length){updateCount=buildGeographySubmit(main,row,token,dirty,editors,list);updateCount();}
+ if(items.length&&!viewOnly){updateCount=buildGeographySubmit(main,row,token,dirty,editors,list);updateCount();}
+ if(viewOnly)window.VaveShareHold.readOnly(main);
  document.body.replaceChildren(...[sprites,header,banner,main].filter(Boolean));
  window.__vavelabProfileMaster=state.master;window.dispatchEvent(new CustomEvent('vavelab:profile-ready',{detail:{master:state.master}}));
 }
