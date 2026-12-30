@@ -99,9 +99,9 @@ async function change(c, table, key, id, row) {
   await c.sql`update ${T(c, table)} t set ${cols.map((k, i) => c.sql`${i ? c.sql`,` : c.sql``}${c.sql(k)}=x.${c.sql(k)}`)} from jsonb_populate_record(null::${T(c, table)}, ${J(r)}::text::jsonb) x where t.${c.sql(key)}=${id}`;
 }
 const KEY = { scholar: 'scholar_id', degree: 'degree_id', authorship: 'authorship_id', publication: 'publication_id', research_geography: 'geography_record_id' };
+// The next number also counts records in Recently deleted, so an ID is never given to someone else.
 async function nextId(c, table) {
-  const [stem, width] = c.g.ids[table], col = c.sql(KEY[table]), from = stem.length + 1;
-  const [r] = await c.sql`select coalesce(max(case when substring(${col} from ${from}::int) ~ '^[0-9]{1,8}$' then substring(${col} from ${from}::int)::int end),0)+1 n from ${T(c, table)} where starts_with(${col}, ${stem})`;
+  const [stem, width] = c.g.ids[table], [r] = await c.sql`select scholar_links.last_number(${c.w}::text, ${table}::text, ${stem}::text)+1 n`;
   return stem + String(r.n).padStart(width, '0');
 }
 const scholarOf = async (c, id) => (await c.sql`select scholar_id id, scholar_name name, family_name f, given_names g, highest_degree_recorded hi, pg_status_recorded pg, roster from ${T(c, 'scholar')} where scholar_id=${str(id).toUpperCase()}`)[0];

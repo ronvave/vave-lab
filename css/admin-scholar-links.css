@@ -1,0 +1,41 @@
+/* Pacific connections, Delete scholar and Recently deleted on the country Admins. */
+#sl-box[hidden],#sl-open[hidden],#sl-saverow[hidden],#sl-delete[hidden],#sl-removed[hidden]{display:none}
+#sl-box,.sl-dialog,#sl-removed{color:#000}
+#sl-box .sl-tick{display:flex;gap:10px;align-items:center;font-size:1rem;font-weight:700;color:#000;text-transform:none;letter-spacing:0;margin:0;cursor:pointer}
+#sl-box .sl-tick input{width:20px;height:20px;margin:0;flex:none}
+#sl-box .sl-hd,#sl-box .sl-row{display:grid;grid-template-columns:34px 32px minmax(130px,1.1fr) 58px minmax(130px,1fr) minmax(120px,1.2fr) 104px;gap:8px;align-items:center;padding:8px}
+#sl-box .sl-hd{font-size:.85rem;font-weight:700;margin-top:12px;padding-bottom:0}
+#sl-box .sl-row{border:1px solid #bbb;border-radius:8px;margin:7px 0;background:#fff}
+#sl-box .sl-row.is-home{border:2px solid #7d2140;background:#fbf1f4}
+.sl-flag{width:30px;height:20px;object-fit:cover;border:1px solid #999;border-radius:3px;flex:none}
+#sl-box .sl-n{font:700 1.15rem Arial,sans-serif;text-align:center}
+#sl-box .sl-pill{background:#7d2140;color:#fff;font:700 .72rem Arial,sans-serif;padding:4px 0;border-radius:10px;text-align:center}
+#sl-box select,#sl-box input[type=url],.sl-dialog select,.sl-dialog input{width:100%;min-width:0;box-sizing:border-box;padding:8px;font:inherit;font-size:.9rem;border:1px solid #888;border-radius:6px;background:#fff;color:#000}
+#sl-box .sl-mv{display:flex;gap:4px}
+#sl-box .sl-mv button{padding:6px 8px;border:1px solid #888;border-radius:5px;background:#fff;color:#000;font-size:.8rem;cursor:pointer}
+#sl-box button:disabled,.sl-dialog button:disabled{opacity:.45;cursor:not-allowed}
+#sl-box .sl-add{margin:4px 0;padding:8px 14px;border:1px dashed #555;border-radius:6px;background:#fff;color:#000;font:inherit;font-size:.9rem;cursor:pointer}
+#sl-box .sl-same{margin-top:12px;font-size:.92rem}
+#sl-box .sl-same label{display:flex;gap:9px;align-items:center;margin:8px 0 0;font-size:.92rem;font-weight:400;color:#000;text-transform:none;letter-spacing:0;cursor:pointer}
+#sl-box .sl-same input{width:18px;height:18px;margin:0;flex:none}
+#sl-box .sl-saverow{margin-top:12px}
+#sl-box .sl-warn,.sl-dialog .sl-note{background:#fff6d9;border:1px solid #c99a1a;border-radius:8px;padding:13px;margin-top:12px;font-size:.95rem;line-height:1.5}
+#sl-box .sl-warn .sl-main{margin-top:10px}
+.sl-main,.sl-plain,.sl-red,.modal-footer .sl-red{padding:9px 16px;font:inherit;font-size:.9rem;font-weight:700;border-radius:6px;cursor:pointer;border:1px solid #888;background:#fff;color:#000}
+.sl-main{background:#7d2140;border-color:#7d2140;color:#fff}
+.sl-red,.modal-footer .sl-red{background:#b3261e;border-color:#b3261e;color:#fff}
+.modal-footer #sl-delete-msg{margin:0 auto 0 0;align-self:center}
+.sl-msg{font-size:.9rem;margin:8px 0 0;color:#000}.sl-msg:empty{display:none}#sl-delete-msg:empty{display:block}
+.sl-saverow .sl-msg{margin:0 0 0 12px}.sl-msg.is-bad{color:#a3140c;font-weight:700}.sl-msg.is-ok{color:#0a5c2b;font-weight:700}
+.sl-dialog{width:min(760px,calc(100vw - 40px));max-height:88vh;padding:0;border:0;border-radius:12px;box-shadow:0 12px 40px #0006;overflow:auto}
+.sl-dialog::backdrop{background:#0008}
+.sl-dialog h2{margin:0;padding:18px 26px;background:#fbf1f4;color:#000;font-size:1.3rem}
+.sl-dialog.is-red h2{background:#fdecea}
+.sl-dialog h3{margin:18px 0 6px;font-size:1.02rem;color:#000}
+.sl-body{padding:16px 26px 6px;font-size:1rem;line-height:1.5}.sl-body p{margin:0 0 12px}.sl-body ul{margin:4px 0 10px;padding-left:22px}.sl-body li{margin:0 0 5px}
+.sl-body summary,#sl-removed summary{cursor:pointer;font-weight:700}.sl-body details{margin:0 0 6px}
+.sl-dialog>.sl-msg{margin:0 26px 12px}
+.sl-foot{display:flex;justify-content:flex-end;gap:10px;padding:14px 26px;border-top:1px solid #ccc;background:#fafaf0;position:sticky;bottom:0}
+.sl-two{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:0 0 14px}.sl-two label{display:block;font-weight:700;font-size:.92rem;margin:0 0 5px;color:#000}
+#sl-removed{margin-top:16px}
+#sl-removed .sl-gone{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 0;border-bottom:1px solid #bbb;font-size:.95rem;line-height:1.5}

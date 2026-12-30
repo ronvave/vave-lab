@@ -51,7 +51,8 @@ for _key, _name in (("tonga", "Tonga"), ("solomon", "Solomon Islands"), ("vanuat
                     ("naoero", "Naoero"), ("tuvalu", "Tuvalu"), ("kiribati", "Kiribati"), ("marshall", "Marshall Islands"), ("palau", "Palau")):
     COUNTRIES[_key] = {
         "name": _name,
-        "schemas": (_key, f"{_key}_app", f"{_key}_intake", f"{_key}_archive", f"{_key}_audit"),
+        # Pacific connections and Recently deleted are shared by every country; they travel with Kiribati's copy.
+        "schemas": (_key, f"{_key}_app", f"{_key}_intake", f"{_key}_archive", f"{_key}_audit") + (("scholar_links",) if _key == "kiribati" else ()),
         "core": (f"{_key}.scholar", f"{_key}.publication", f"{_key}.degree"),
         "no_csv": (f"{_key}_app.file",),
         "left_out": (f"{_key}_app.admin_key", f"{_key}_app.setting"),

@@ -52,7 +52,7 @@ export async function addNews(sql, w, actor, body) {
   }
   const names = picked.map(printed), who = shown || (names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names.at(-1) : names[0]);
   const stem = w === "hawaii" ? "HAW-N" : P[w] + "-NEWS";
-  const [{ id }] = await sql`select ${stem}::text||lpad((coalesce(max(substring(news_id from ${"^" + stem + "([0-9]+)$"}::text)::int),0)+1)::text,4,'0') id from ${news}`;
+  const [{ id }] = await sql`select ${stem}::text||lpad((scholar_links.last_number(${w}::text,'news',${stem}::text)+1)::text,4,'0') id`;
   await sql`insert into ${news} ${sql({
     news_id: id, scholar_id: ids.join("; ") || null, scholar_display_name: who, category: cat || null, headline: head, outlet: cut(f.outlet, 160) || null, publication_date: date, article_url: url, image_url: img || null,
     image_credit: img ? cut(f.imageCredit, 200) || null : null, summary: cut(f.summary, 600) || null, show_on_dashboard: true, added_by: actor.split(" (")[0], added_on: (await sql`select (now() at time zone 'Pacific/Honolulu')::date::text d`)[0].d,
