@@ -118,6 +118,12 @@ def share_id(token: str) -> str:
     return hashlib.sha256(('vavelab-share-id|' + token).encode()).hexdigest()
 
 
+def retired_codes(key: str) -> set:
+    """Hashes of profile codes that were once readable in public files."""
+    f = Path(__file__).resolve().parent / 'retired_share_codes.json'
+    return set(json.loads(f.read_text()).get(key) or [])
+
+
 def share_wrap(passcode: str, token: str, sid: str, key: str) -> str:
     k = hashlib.sha256((f'vavelab-{key}-share-v2|' + token).encode()).digest()
     iv = hmac.new(k, ('iv|' + sid).encode(), hashlib.sha256).digest()[:12]
@@ -132,6 +138,10 @@ def write_share_files(key: str, country: str, mapping: dict, passcode: str) -> b
     data = ROOT / 'data'
     if not passcode:
         raise SystemExit(f'VAVELAB_{COUNTRIES[key][1]}_PASSCODE is missing; cannot publish scholar links')
+    # A retired code is public, so wrapping the passcode with it would give the
+    # passcode away for good (Git keeps every version of the lookup).
+    if retired_codes(key) & {share_id(t) for t in mapping.values()}:
+        raise SystemExit('Stopped: a profile link code that was once public is still in use; replace the codes first.')
     changed = False
     plain = json.dumps({'v': 1, 'country': country, 'm': mapping}, sort_keys=True,
                        separators=(',', ':')).encode()

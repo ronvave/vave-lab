@@ -95,7 +95,10 @@ def main() -> int:
     mapping = None
     if pub.exists():
         doc = json.loads(pub.read_text())
-        mapping, country = doc.get('m') or {}, doc.get('country')
+        # These codes were public, so they are never wrapped with the new passcode.
+        # Replace them in the database, then refresh the country to publish links.
+        mapping, country = {}, doc.get('country')
+        print('::notice::Old public profile codes removed. Replace the codes, then run this country\'s refresh.')
     elif encm.exists():
         plain = opens(encm.read_bytes(), new)
         if plain is not None:
