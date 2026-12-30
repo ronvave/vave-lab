@@ -63,7 +63,7 @@
   //                                          200,000 iters, 32 bytes)
   var VERIFIER_SALT = new TextEncoder().encode('vavelab-db-verifier-v1');
   var VERIFIER_HASH_HEX =
-    '5fdf38ce4005a9a9308d6ed63fb96c1d7662912c6c68af572fe0b66bee4480b8';
+    'c0dd18820bf19e2d8d6c66a2836bf21aae7a103da4692cef9d232f65438f93e6';
 
   // Every file the Solomon Islands database fetches. Maps the plaintext .json URL
   // that solomon-database-adapter.js / admin-solomon-islands-master.js request onto

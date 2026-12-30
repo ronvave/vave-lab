@@ -1,49 +1,31 @@
 /**
- * Demo-mode gate for the Solomon Islands Scholar Database (dashboard).
+ * Demo-mode gate for the Solomon Islands Scholar Database (dashboard), v2.
  *
- * Sister clone of js/demo-gate.js (iTaukei). Uses its own baked passcode
- * and its own HMAC demo-token signing key, both distinct from the iTaukei/Solomon Islands
- * originals — see SOLOMON-DASHBOARD-BUILD-NOTES.md at the repo root for the
- * chosen values and rationale. Nothing in this file reads from or writes
- * to any iTaukei-prefixed data file.
+ * ── No passcode in this file (v2, December 2026) ──
+ * The data passcode is NOT stored in this file or anywhere in the public
+ * site. It reaches a browser only in these ways:
+ *   - Ron's devices: typed once (Ctrl+Alt+D / Alt+Shift+A or the padlock)
+ *     and kept in this browser's localStorage under PASS_KEY.
+ *   - Demo links: each #demo= link carries its own random 256-bit key plus
+ *     the passcode encrypted under that key, so only link holders can
+ *     unlock. Expiry and the revocations list are checked as before.
+ *   - Collaborator password: unwraps COLLAB_WRAP (the passcode encrypted
+ *     under that password); kept for the current tab only.
+ *   - Scholar profile links (?solomonProfile=<token>): data/solomon-share-lookup.json
+ *     holds the passcode encrypted under a key derived from that scholar's
+ *     private 40-hex token. The ID -> token map itself is encrypted.
+ *   - Panels in same-page frames read it from the already-unlocked parent.
+ * To change the passcode use the "Change country passcode" workflow.
  *
- * Replaces the earlier passcode-gate (db-gate.js). The dashboard is now
- * public by default — anyone who lands on the URL sees a skeleton with
- * placeholder messages where the sensitive panels used to render. The
- * real data unlocks only when:
- *
- *   1. Dev mode — the visitor's browser has been marked as Ron's dev
- *      device via localStorage.vavelab_dev = '1'. Once marked, the
- *      gate is transparent forever on that device.
- *
- *   2. Demo mode — the URL hash contains a valid, unexpired, non-revoked
- *      token issued by Ron (from the "Share demo view" button). Tokens
- *      last 2 hours by default. Ron can end a demo early by pressing
- *      "End demo", which appends the token's jti to a revocations file
- *      committed to GitHub — after which the URL is dead for everyone.
- *
- * ── Trade-off with the old passcode gate ──
- * The .enc data files stay encrypted with their own Solomon Islands passcode-derived
- * key (distinct from the iTaukei/Solomon Islands/Solomon Islands sister system's), but that passcode is now baked into this file
- * so the gate can decrypt without prompting. A determined viewer with
- * devtools could grep the bundle and pull the passcode out. That's a
- * lower bar than before — accepted trade-off for a friction-free daily
- * workflow. Anyone who wants to leak the data during a demo could just
- * screenshot it anyway; the gate defends against casual re-visits, not
- * against a determined viewer sitting through the demo.
- *
- * ── Token format ──
- * Hash fragment `#demo=<payload_b64u>.<sig_b64u>` where:
- *   payload = JSON { v: 1, iss: <ms>, exp: <ms>, jti: <8-hex random> }
- *   sig = HMAC-SHA256(payload_utf8, DEMO_SIGN_KEY)
- * Payload and sig are base64url encoded (no padding).
+ * ── Token format (v2) ──
+ * Hash fragment `#demo=<payload_b64u>.<wrapped_b64u>.<key_b64u>` where:
+ *   payload = JSON { v: 2, iss: <ms>, exp: <ms>, jti: <8-hex random> }
+ *   wrapped = iv(12) || AES-256-GCM(key, passcode, aad = payload bytes)
+ * v1 links (signed with the old baked key) no longer open.
  *
  * ── Revocations ──
- * data/revoked-demos.json is a plaintext JSON `{ jtis: [...] }`. Anyone
- * loading the page fetches it; if the current token's jti is in the
- * list, the token is rejected and the public shell renders. Ron's
- * End-demo button commits an updated file via the same GitHub PAT flow
- * admin.js already uses.
+ * data/solomon-revoked-demos.json is a plaintext JSON `{ jtis: [...] }`. Ron's End-demo button
+ * commits an updated file via the same GitHub PAT flow admin.js uses.
  */
 (function () {
   'use strict';
@@ -51,7 +33,6 @@
   // ── Constants ────────────────────────────────────────────────────────
   var DEMO_TTL_MS = 2 * 60 * 60 * 1000;      // 2 hours
   var DEV_FLAG_KEY = 'vavelab_dev';           // localStorage marker for Ron's device
-  var COLLAB_FLAG_KEY = 'vavelab_solomon_collaborator'; // session-only collaborator access
   var GH_TOKEN_KEY = 'vavelab_gh_token';      // GitHub PAT (shared with admin.js)
   var GH_OWNER = 'ronvave';
   var GH_REPO = 'vave-lab';
@@ -59,24 +40,17 @@
   var PBKDF2_ITERATIONS = 200000;
   var MAGIC = new Uint8Array([0x49, 0x56, 0x41, 0x56]); // "IVAV"
 
-  // Passcode baked in so the gate can decrypt .enc files without a
-  // prompt. See the module comment for the trade-off note. Kept as
-  // base64 so a casual grep of "Arachnid1" doesn't hit; anyone with
-  // devtools can still recover it. This is by design.
-  var BAKED_PASSCODE = atob('V2FlbGF2YTch');
-
-  // Human-facing collaborator password, separate from the data-encryption key.
-  var COLLABORATOR_PASSCODE = atob('UzBMMFNDSDBMQVIyMDI2IQ==');
-
-  // HMAC signing key for demo tokens. Base64 of a fixed random 32-byte
-  // string, embedded here for the same trade-off reason. If someone
-  // extracts this and the passcode, they can mint their own tokens.
-  // Revocations still work against forged tokens because the "End demo"
-  // button revokes by jti, and Ron can add any jti to the revocations
-  // list at any time.
-  // NOTE: this key is unique to the Solomon Islands Scholar Database and differs
-  // SOLOMON-DASHBOARD-BUILD-NOTES.md.
-  var DEMO_SIGN_KEY_B64 = '0CKhHj4fu0fLoh88YRMpJtwFNOFzcxX/G8B1PaRSWMg=';
+  // v2: the data passcode is never shipped in this file (see header).
+  var PASS_KEY = 'vavelab_solomon_pass_v2';              // Ron's devices (localStorage)
+  var COLLAB_PASS_KEY = 'vavelab_solomon_collab_pass_v2'; // collaborator tab (sessionStorage)
+  var PROBE_ENC = 'data/solomon-last-master-sync.json.enc';                // small file used to test a typed passcode
+  var SHARE_LOOKUP = 'data/solomon-share-lookup.json';
+  var SHARE_ID_PREFIX = 'vavelab-share-id|';
+  var SHARE_WRAP_PREFIX = 'vavelab-solomon-share-v2|';
+  // Collaborator access: data passcode encrypted under the collaborator
+  // password (base64 salt16|iv12|ct). Set by the Change country passcode workflow.
+  var COLLAB_WRAP = 'AXD5nZxqVuH2SeW+cWuRaBNkBpIwci0aXIUzeRGBgDZ8RuqMWsNjH4azOh7B2lxOvbnrb4pTmlXrSlc=';
+  var COLLAB_AAD = 'vavelab-solomon-collab-v2';
 
   // ── State ────────────────────────────────────────────────────────────
   var mode = 'public';       // 'public' | 'dev' | 'demo' | 'collaborator'
@@ -84,7 +58,6 @@
   var revokedJtis = null;    // Set<string> once fetched
   var cachedPasscode = null;
   var keyBySaltHex = Object.create(null);
-  var derivedSignKey = null;
 
   // ── Byte / base64 helpers ────────────────────────────────────────────
   function bytesEqual(a, b) {
@@ -191,6 +164,8 @@
   // never fetches those URLs, so this map is a strict superset and does not
   // affect production behaviour.
   var ENC_FILES = {
+    // Scholar ID -> private profile token map (encrypted since v2).
+    'data/solomon-share-tokens.json': 'data/solomon-share-tokens.json.enc',
     'data/solomon-master-institutions.json': 'data/solomon-master-institutions.json.enc',
     'data/solomon-master-geography-coordinates.json': 'data/solomon-master-geography-coordinates.json.enc',
     'data/solomon-zotero-snapshot.json': 'data/solomon-zotero-snapshot.json.enc',
@@ -282,52 +257,144 @@
       embedded = true;
     }
     if (!embedded) return false;
-    cachedPasscode = BAKED_PASSCODE;
+    var p = '';
+    try {
+      var pg = window.parent && window.parent !== window && window.parent.demoGate;
+      if (pg && typeof pg.framePasscode === 'function') p = pg.framePasscode() || '';
+    } catch (e) {}
+    if (!p) p = readCollabPass() || (isDevMarked() ? readStoredPass() : '');
+    if (!p) return false;
+    cachedPasscode = p;
     return true;
   }
 
-  // ── Token signing / verifying ────────────────────────────────────────
-  async function getSignKey() {
-    if (derivedSignKey) return derivedSignKey;
-    derivedSignKey = await crypto.subtle.importKey(
-      'raw',
-      b64ToBytes(DEMO_SIGN_KEY_B64),
-      { name: 'HMAC', hash: 'SHA-256' },
-      false,
-      ['sign', 'verify']
-    );
-    return derivedSignKey;
+  // ── Passcode helpers (v2) ────────────────────────────────────────────
+  function readStoredPass() {
+    try { return localStorage.getItem(PASS_KEY) || ''; } catch (e) { return ''; }
   }
-  async function signPayloadBytes(payloadBytes) {
-    var key = await getSignKey();
-    var sig = await crypto.subtle.sign('HMAC', key, payloadBytes);
-    return new Uint8Array(sig);
+  function storePass(p) {
+    try { localStorage.setItem(PASS_KEY, p); } catch (e) {}
   }
-  async function verifyPayloadBytes(payloadBytes, sigBytes) {
-    var key = await getSignKey();
-    return crypto.subtle.verify('HMAC', key, sigBytes, payloadBytes);
+  function clearStoredPass() {
+    try { localStorage.removeItem(PASS_KEY); } catch (e) {}
   }
+  function readCollabPass() {
+    try { return sessionStorage.getItem(COLLAB_PASS_KEY) || ''; } catch (e) { return ''; }
+  }
+  function clearCollabPass() {
+    try { sessionStorage.removeItem(COLLAB_PASS_KEY); } catch (e) {}
+  }
+  // Download the check file, retrying so a brief connection problem or a
+  // site update in progress is never mistaken for a wrong passcode.
+  async function fetchProbe() {
+    var waits = [0, 700, 1500, 3000];
+    for (var i = 0; i < waits.length; i++) {
+      if (waits[i]) await new Promise(function (r) { setTimeout(r, waits[i]); });
+      try {
+        var res = await fetch(bust(PROBE_ENC), { cache: 'no-store' });
+        if (res.ok) return parseBlob(await res.arrayBuffer());
+      } catch (e) {}
+    }
+    return null;
+  }
+  // 'yes' = opens the data, 'no' = really the wrong passcode,
+  // 'unknown' = the check file could not be downloaded.
+  async function checkPasscode(passcode) {
+    if (!passcode) return 'no';
+    var parts = await fetchProbe();
+    if (!parts) return 'unknown';
+    try {
+      var key = await deriveAesKey(passcode, parts.salt);
+      await crypto.subtle.decrypt({ name: 'AES-GCM', iv: parts.iv }, key, parts.ct);
+      keyBySaltHex[bytesToHex(parts.salt)] = key;
+      return 'yes';
+    } catch (e) {
+      return 'no';
+    }
+  }
+  // Passcodes are plain characters only, so undo what copy-paste and smart
+  // punctuation add: invisible characters, curly quotes and long dashes.
+  function cleanTyped(text) {
+    return String(text)
+      .replace(/[\u200B-\u200F\u2060\uFEFF\u00AD]/g, '')
+      .replace(/[\u2018\u2019]/g, "'")
+      .replace(/[\u201C\u201D]/g, '"')
+      .replace(/[\u2013\u2014]/g, '-')
+      .replace(/\u2026/g, '...')
+      .replace(/\u00A0/g, ' ')
+      .trim();
+  }
+  async function importAesRaw(bytes) {
+    return crypto.subtle.importKey('raw', bytes, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+  }
+  async function unwrapCollaborator(password) {
+    if (!COLLAB_WRAP || !password) return '';
+    try {
+      var raw = b64ToBytes(COLLAB_WRAP);
+      var key = await deriveAesKey(password, raw.slice(0, 16));
+      var plain = await crypto.subtle.decrypt(
+        { name: 'AES-GCM', iv: raw.slice(16, 28), additionalData: new TextEncoder().encode(COLLAB_AAD) },
+        key, raw.slice(28));
+      return new TextDecoder().decode(plain);
+    } catch (e) {
+      return '';
+    }
+  }
+  async function sha256Bytes(text) {
+    return new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)));
+  }
+  // Scholar profile link -> { sid, passcode } via the public lookup file.
+  async function lookupShare(token, idPattern) {
+    var res = await fetch(bust(SHARE_LOOKUP), { cache: 'no-store' });
+    if (!res.ok) throw new Error('Scholar links are not yet available.');
+    var doc = await res.json();
+    var entry = doc && doc.h && doc.h[bytesToHex(await sha256Bytes(SHARE_ID_PREFIX + token))];
+    if (!entry || !idPattern.test(String(entry[0]))) return null;
+    var sid = String(entry[0]);
+    var wrapped = b64uDecode(String(entry[1]));
+    var key = await importAesRaw(await sha256Bytes(SHARE_WRAP_PREFIX + token));
+    var plain = await crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv: wrapped.slice(0, 12), additionalData: new TextEncoder().encode(sid) },
+      key, wrapped.slice(12));
+    return { sid: sid, passcode: new TextDecoder().decode(plain) };
+  }
+
+  // ── Demo tokens (v2: self-contained key + wrapped passcode) ──────────
   async function mintToken(ttlMs) {
+    if (!cachedPasscode) throw new Error('Unlock this device with the passcode first.');
     var now = Date.now();
-    var payload = { v: 1, iss: now, exp: now + (ttlMs || DEMO_TTL_MS), jti: randomHex(8) };
-    var payloadJson = JSON.stringify(payload);
-    var payloadBytes = new TextEncoder().encode(payloadJson);
-    var sig = await signPayloadBytes(payloadBytes);
-    return { payload: payload, raw: b64uEncode(payloadBytes) + '.' + b64uEncode(sig) };
+    var payload = { v: 2, iss: now, exp: now + (ttlMs || DEMO_TTL_MS), jti: randomHex(8) };
+    var payloadBytes = new TextEncoder().encode(JSON.stringify(payload));
+    var rawKey = crypto.getRandomValues(new Uint8Array(32));
+    var iv = crypto.getRandomValues(new Uint8Array(12));
+    var key = await importAesRaw(rawKey);
+    var ct = new Uint8Array(await crypto.subtle.encrypt(
+      { name: 'AES-GCM', iv: iv, additionalData: payloadBytes },
+      key, new TextEncoder().encode(cachedPasscode)));
+    var wrapped = new Uint8Array(12 + ct.length);
+    wrapped.set(iv, 0); wrapped.set(ct, 12);
+    return {
+      payload: payload,
+      raw: b64uEncode(payloadBytes) + '.' + b64uEncode(wrapped) + '.' + b64uEncode(rawKey)
+    };
   }
   async function parseAndVerifyToken(rawStr) {
     if (!rawStr || typeof rawStr !== 'string') return null;
     var parts = rawStr.split('.');
-    if (parts.length !== 2) return null;
+    if (parts.length !== 3) return null;
     try {
       var payloadBytes = b64uDecode(parts[0]);
-      var sigBytes = b64uDecode(parts[1]);
-      var ok = await verifyPayloadBytes(payloadBytes, sigBytes);
-      if (!ok) return null;
+      var wrapped = b64uDecode(parts[1]);
+      var rawKey = b64uDecode(parts[2]);
+      if (rawKey.length !== 32 || wrapped.length < 12 + 16) return null;
+      var key = await importAesRaw(rawKey);
+      var plain = await crypto.subtle.decrypt(
+        { name: 'AES-GCM', iv: wrapped.slice(0, 12), additionalData: payloadBytes },
+        key, wrapped.slice(12));
       var payload = JSON.parse(new TextDecoder().decode(payloadBytes));
-      if (!payload || payload.v !== 1) return null;
+      if (!payload || payload.v !== 2) return null;
       if (typeof payload.exp !== 'number') return null;
-      return { payload: payload, raw: rawStr };
+      return { payload: payload, raw: rawStr, passcode: new TextDecoder().decode(plain) };
     } catch (e) {
       return null;
     }
@@ -391,6 +458,7 @@
   }
   function unmarkDev() {
     try { localStorage.removeItem(DEV_FLAG_KEY); } catch (e) {}
+    clearStoredPass();
   }
   // Accept `?dev=1` in the URL as a one-time opt-in: sets the flag and
   // strips the param from the URL so no shared screenshot leaks it.
@@ -483,25 +551,25 @@
     wireBadgeTripleClick();
   }
 
-  function collaboratorSessionUnlocked() {
-    try { return sessionStorage.getItem(COLLAB_FLAG_KEY) === '1'; }
-    catch (e) { return false; }
-  }
-
   function wireCollaboratorUnlock() {
     var form = document.querySelector('[data-collaborator-form]');
     var input = document.querySelector('[data-collaborator-password]');
     var error = document.querySelector('[data-collaborator-error]');
     if (!form || !input || form.dataset.wired === '1') return;
     form.dataset.wired = '1';
-    form.addEventListener('submit', function (event) {
+    form.addEventListener('submit', async function (event) {
       event.preventDefault();
-      if (input.value !== COLLABORATOR_PASSCODE) {
-        if (error) error.textContent = 'Incorrect password. Please try again.';
+      var button = form.querySelector('button[type="submit"]');
+      if (button) button.disabled = true;
+      if (error) error.textContent = COLLAB_WRAP ? '' : 'Collaborator access is not set up yet.';
+      var pass = (await unwrapCollaborator(input.value)) || (await unwrapCollaborator(cleanTyped(input.value)));
+      if (button) button.disabled = false;
+      if (!pass) {
+        if (error && COLLAB_WRAP) error.textContent = 'Incorrect password. Please try again.';
         input.select();
         return;
       }
-      try { sessionStorage.setItem(COLLAB_FLAG_KEY, '1'); } catch (e) {}
+      try { sessionStorage.setItem(COLLAB_PASS_KEY, pass); } catch (e) {}
       location.reload();
     });
     setTimeout(function () { input.focus(); }, 0);
@@ -556,13 +624,20 @@
     });
   }
 
-  function promptAdminUnlock() {
+  async function promptAdminUnlock() {
     var entered = window.prompt('Admin passcode:');
     if (entered === null) return;
-    if (entered !== BAKED_PASSCODE) {
+    entered = cleanTyped(entered);
+    var result = await checkPasscode(entered);
+    if (result === 'unknown') {
+      showToast('Could not check the passcode because the site did not respond. Your passcode may be fine. Try again in a minute.', true);
+      return;
+    }
+    if (result !== 'yes') {
       showToast('Wrong passcode.', true);
       return;
     }
+    storePass(entered);
     // Correct passcode. What happens next depends on the current mode.
     if (mode === 'demo') {
       // Live demo in progress: reveal the End-demo pill so Ron can
@@ -826,14 +901,11 @@
     if (profileToken !== null) {
       try {
         if (!/^[0-9a-f]{40}$/.test(profileToken)) throw new Error('Invalid scholar link.');
-        const response = await fetch('data/solomon-share-tokens.json', {cache:'no-cache'});
-        if (!response.ok) throw new Error('Scholar links are not yet available.');
-        const doc = await response.json();
-        if(doc.country!=='Solomon Islands')throw new Error('Wrong country scholar links.');
-        const sid = Object.keys(doc.m || {}).find(id => doc.m[id] === profileToken && /^SOL-S\d{4}$/.test(id));
+        const found = await lookupShare(profileToken, /^SOL-S\d{4}$/);
+        const sid = found && found.sid;
         if (!sid) throw new Error('This scholar link was not found.');
         window.__solomonSharedScholar = {scholarId:sid, token:profileToken};
-        cachedPasscode = BAKED_PASSCODE;
+        cachedPasscode = found.passcode;
         onReady();
       } catch (error) {
         document.body.replaceChildren();
@@ -849,10 +921,24 @@
     // regardless of which mode we end up in (public / demo / dev).
     wireAdminUnlockKeys();
 
-    // Dev mode wins over everything.
-    if (isDevMarked()) {
+    // Dev mode wins over everything (needs the passcode typed on this device).
+    var storedPass = isDevMarked() ? readStoredPass() : '';
+    // Forget the saved passcode only when it is really wrong, never because
+    // the site could not be reached.
+    if (storedPass) {
+      var storedCheck = await checkPasscode(storedPass);
+      if (storedCheck === 'unknown') {
+        renderPublicShell('The site did not respond, so the dashboard could not be opened. Your passcode is still saved on this device. Refresh the page in a minute.');
+        return;
+      }
+      if (storedCheck === 'no') {
+        clearStoredPass();
+        storedPass = '';
+      }
+    }
+    if (isDevMarked() && storedPass) {
       mode = 'dev';
-      cachedPasscode = BAKED_PASSCODE;
+      cachedPasscode = storedPass;
       // Wait for DOM to be ready before injecting controls.
       var wireDev = function () { injectDevControls(); };
       if (document.body) wireDev();
@@ -862,9 +948,21 @@
     }
 
     // Collaborator password access lasts for the current browser tab.
-    if (collaboratorSessionUnlocked()) {
+    var collabPass = readCollabPass();
+    if (collabPass) {
+      var collabCheck = await checkPasscode(collabPass);
+      if (collabCheck === 'unknown') {
+        renderPublicShell('The site did not respond, so the dashboard could not be opened. You are still signed in on this tab. Refresh the page in a minute.');
+        return;
+      }
+      if (collabCheck === 'no') {
+        clearCollabPass();
+        collabPass = '';
+      }
+    }
+    if (collabPass) {
       mode = 'collaborator';
-      cachedPasscode = BAKED_PASSCODE;
+      cachedPasscode = collabPass;
       removePublicShell();
       onReady();
       return;
@@ -873,7 +971,7 @@
     // Otherwise, look for a demo token.
     var rawToken = readTokenFromHash();
     if (!rawToken) {
-      renderPublicShell();
+      renderPublicShell(isDevMarked() ? 'The passcode has changed. Press Ctrl+Alt+D (or Alt+Shift+A), or triple-click the padlock, and enter the new passcode to unlock this device.' : '');
       return;
     }
     var verified = await parseAndVerifyToken(rawToken);
@@ -892,10 +990,21 @@
       return;
     }
 
+    // A link made before the last passcode change no longer opens.
+    var linkCheck = await checkPasscode(verified.passcode);
+    if (linkCheck === 'unknown') {
+      renderPublicShell('The site did not respond, so the dashboard could not be opened. Refresh the page in a minute.');
+      return;
+    }
+    if (linkCheck !== 'yes') {
+      renderPublicShell('This demo link has ended.');
+      return;
+    }
+
     // Valid demo — unlock and render controls.
     mode = 'demo';
     activeToken = verified;
-    cachedPasscode = BAKED_PASSCODE;
+    cachedPasscode = verified.passcode;
     var wireDemo = function () { injectDemoControls(); };
     if (document.body) wireDemo();
     else document.addEventListener('DOMContentLoaded', wireDemo);
@@ -909,6 +1018,8 @@
     encryptForUpload: encryptString,
     unlockEmbeddedRead: unlockEmbeddedRead,
     isUnlocked: function () { return !!cachedPasscode; },
+    // Same-origin panel frames only (cross-origin frames cannot reach this).
+    framePasscode: function () { return cachedPasscode; },
     getMode: function () { return mode; }
   };
 
