@@ -152,7 +152,8 @@
 }
 
 /* By Confederacy & Province view (js/fiji-b1-confederacy.js) */
-.fb1-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 4px 0 14px; }
+.fb1-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 0 0 14px; }
+.fb1-cards .b1-ribbon { margin-bottom: 4px; }
 .fb1-card {
   display: flex; align-items: center; box-sizing: border-box; min-height: 78px; padding: 8px 14px; border-radius: 14px;
   box-shadow: 0 2px 7px rgba(70,45,10,.2); font-family: var(--b1-font); color: var(--b1-navy);

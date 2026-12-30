@@ -1950,6 +1950,11 @@
     state._b2Points = points;
     if (window.B2StudyTable) {
       const kp = Object.fromEntries(kpiPairs);
+      // Total # of Scholars is everyone in the database, iTaukei and Rotuman, as on
+      // the Find postgraduate page: people still studying, medical doctors and
+      // degrees without a university are included, not only those on the map.
+      const everyone = new Set(((state.master && state.master.scholars) || []).map(s => String(s['Scholar ID'] || '').trim()).filter(Boolean)).size;
+      if (everyone) kp.scholars = everyone;
       window.B2StudyTable.setTallies(listView, { scholars: kp.scholars, masters: kp.masters, phd: kp.phd });
     }
 

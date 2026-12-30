@@ -1,5 +1,5 @@
 /* Fiji Panel B1, "By Confederacy & Province" view (Dec 2026).
-   Three confederacies, a separate Rotuma & Untagged row, and a By Province
+   Three confederacies, separate Rotuma and Untagged boxes, and a By Province
    table with positions and two dropdowns (provinces; completed / in progress /
    both). The dropdowns change only the By Province table and the note.
 
@@ -175,12 +175,11 @@
     host.innerHTML = '<div class="fb1">' +
       B.ribbon('By Confederacy', [['Total', sum('total'), B.icons.scholars], ['Master’s', sum('masters'), B.icons.cap], ['PhD', sum('phd'), B.icons.cap]]) +
       '<div class="b2t-groups b2t-host" data-fb1-conf-table></div>' +
-      B.ribbon('Rotuma & Untagged', '') +
-      '<div class="fb1-cards">' + card('rotuma', ROTUMA, 'palm.webp', 'cap-teal.webp', data.done[ROTUMA], data.people.rotuma) + card('untagged', 'Untagged', 'people.webp', 'cap-brown.webp', data.untagged, data.people.untagged) + '</div>' +
+      '<div class="fb1-cards"><div>' + B.ribbon('Rotuma', '') + card('rotuma', ROTUMA, 'palm.webp', 'cap-teal.webp', data.done[ROTUMA], data.people.rotuma) + '</div><div>' + B.ribbon('Untagged', '') + card('untagged', 'Untagged', 'people.webp', 'cap-brown.webp', data.untagged, data.people.untagged) + '</div></div>' +
       B.ribbon('By Province', ' ') +
       '<div class="b2t-groups b2t-host fb1-prov" data-fb1-prov-table></div>' +
       '<div class="fb1-note" aria-live="polite"><b>Note:</b><span data-fb1-note></span></div></div>';
-    var bar = host.querySelectorAll('.b1-ribbon')[2];
+    var bar = host.querySelectorAll('.b1-ribbon')[3];
     bar.classList.add('fb1-bar');
     bar.insertAdjacentHTML('beforeend', '<div class="fb1-ctl">' + dropdown('area', 'Choose confederacies and provinces', areaMenu()) + dropdown('status', 'Choose completed or in-progress degrees', statusMenu()) + '</div>');
 
