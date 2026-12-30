@@ -65,7 +65,7 @@
   //                                          200,000 iters, 32 bytes)
   var VERIFIER_SALT = new TextEncoder().encode('vavelab-db-verifier-v1');
   var VERIFIER_HASH_HEX =
-    '338d7b662c8918e135d6161eede5346ce5ee1a96ecc7ddb98bdc149e20cbd0c0';
+    '8cad77eb958584956dac7a02454823f1956058f5a9bee0515f9f792689bcf8da';
 
   // Every file the Native Hawaiian database fetches. Maps the plaintext .json URL
   // that hawaii-database-adapter.js / admin-hawaii-master.js request onto
