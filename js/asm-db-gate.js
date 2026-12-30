@@ -65,7 +65,7 @@
   //                                          200,000 iters, 32 bytes)
   var VERIFIER_SALT = new TextEncoder().encode('vavelab-db-verifier-v1');
   var VERIFIER_HASH_HEX =
-    '961df39b4b8e039350ac330e2caca8aff465c7d254722834ad2f58d32997ee03';
+    '87255a7f210bfd482a94c8b1f47921513aafd02f86538fd795d9eee98e18e1a3';
 
   // Every file the American Samoan database fetches. Maps the plaintext .json URL
   // that asm-database-adapter.js / admin-asm-master.js request onto
