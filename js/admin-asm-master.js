@@ -3043,6 +3043,14 @@
     $('#pf-insights-json').addEventListener('input', updateInsightsPreview);
   }
   window.AsmSubmissionAdmin={approvePhoto:approveScholarSubmissionPhoto_,refresh:dispatchRefresh};
+  // Takes deleted or moved scholars off this page at once (js/admin-scholar-links.js).
+  window.VaveLabAdminDrop = function (ids) {
+    if (!state.scholars.some(function (s) { return ids.indexOf(s['Scholar ID']) >= 0; })) return;
+    state.scholars = state.scholars.filter(function (s) { return ids.indexOf(s['Scholar ID']) < 0; });
+    ids.forEach(function (id) { delete state.scholarById[id]; });
+    if (ids.indexOf(state.editingSid) >= 0) closeEditModal();
+    renderKpi(); renderScholars(); renderGaps();
+  };
   // Scholar list for the News Story Submissions name search (js/asm-news-admin.js).
   window.VaveLabAdminRoster = function () {
     return (state.scholars || []).filter(function (s) { return s['Scholar ID']; }).map(function (s) {

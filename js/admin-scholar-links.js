@@ -1,12 +1,25 @@
 /* Pacific connections, Delete scholar and Recently deleted, inside the country Admin.
-   Used by Kiribati, Tuvalu and Samoa (data-country on the script tag). Owner sign-in only.
+   Used by all 16 country Admins (data-country on the script tag). Owner sign-in only.
    Every delete or move is shown first and a full copy is kept, so it can be brought back. */
 (function () {
   'use strict';
   var CODE = document.currentScript.dataset.country, API = 'https://jifqtyorvvoyotqvlphh.supabase.co/functions/v1/scholar-links', GH = 'https://api.github.com/repos/ronvave/vave-lab/actions/workflows/';
   var PLACES = { WSM: ['Samoa', 'wsm'], TUV: ['Tuvalu', 'tuv'], KIR: ['Kiribati', 'kir'], FJI: ['Fiji', 'fji'], TON: ['Tonga', 'ton'], SLB: ['Solomon Islands', 'slb'], VUT: ['Vanuatu', 'vut'], PNG: ['Papua New Guinea', 'png'], COK: ['Cook Islands', 'cok'], FSM: ['Federated States of Micronesia', 'fsm'], MHL: ['Marshall Islands', 'mhl'], PLW: ['Palau', 'plw'], NRO: ['Naoero', 'nro'], ASM: ['American Samoa', 'asm'], HAW: ['Hawaiʻi', 'haw'], NZL: ['New Zealand', 'nzl'],
     NIU: ['Niue'], TKL: ['Tokelau'], GUM: ['Guam'], MNP: ['Northern Mariana Islands'], PYF: ['French Polynesia'], NCL: ['New Caledonia'], WLF: ['Wallis and Futuna'], RAP: ['Rapa Nui'], PCN: ['Pitcairn Islands'], TLS: ['Timor-Leste'] };
-  var OURS = { KIR: ['kirlab_gh_token', 'KirSubmissionAdmin', 'refresh-kir-master-file.yml'], TUV: ['tuvlab_gh_token', 'TuvSubmissionAdmin', 'refresh-tuv-master-file.yml'], WSM: ['samoalab_gh_token', 'SamoaSubmissionAdmin', 'refresh-samoa-master-file.yml'] };
+  var OURS = { KIR: ['kirlab_gh_token', 'KirSubmissionAdmin', 'refresh-kir-master-file.yml'], TUV: ['tuvlab_gh_token', 'TuvSubmissionAdmin', 'refresh-tuv-master-file.yml'], WSM: ['samoalab_gh_token', 'SamoaSubmissionAdmin', 'refresh-samoa-master-file.yml'],
+    FJI: ['vavelab_gh_token', '', 'refresh-master-file.yml'],
+    TON: ['tonganlab_gh_token', 'TongaSubmissionAdmin', 'refresh-tongan-master-file.yml'],
+    COK: ['cooklab_gh_token', 'CookSubmissionAdmin', 'refresh-cook-master-file.yml'],
+    ASM: ['asmlab_gh_token', 'AsmSubmissionAdmin', 'refresh-asm-master-file.yml'],
+    SLB: ['solomonlab_gh_token', 'SolomonSubmissionAdmin', 'refresh-solomon-master-file.yml'],
+    VUT: ['vanuatulab_gh_token', 'VanuatuSubmissionAdmin', 'refresh-vanuatu-master-file.yml'],
+    PNG: ['pnglab_gh_token', 'PngSubmissionAdmin', 'refresh-png-master-file.yml'],
+    FSM: ['fsmlab_gh_token', 'FsmSubmissionAdmin', 'refresh-fsm-master-file.yml'],
+    HAW: ['hawaiilab_gh_token', 'HawaiiSubmissionAdmin', 'refresh-hawaii-master-file.yml'],
+    NZL: ['nzlab_gh_token', 'NzSubmissionAdmin', 'refresh-nz-master-file.yml'],
+    MHL: ['mhllab_gh_token', 'MhlSubmissionAdmin', 'refresh-mhl-master-file.yml'],
+    NRO: ['nrolab_gh_token', 'NroSubmissionAdmin', 'refresh-nro-master-file.yml'],
+    PLW: ['plwlab_gh_token', 'PlwSubmissionAdmin', 'refresh-plw-master-file.yml'] };
   var KINDS = ['Heritage', 'Born or raised there', 'Worked or studied there', 'Other'];
   var REASONS = ["Belongs in another country's database", 'Added by mistake', 'Duplicate record', 'Not eligible for the database', 'Asked to be removed', 'Other'];
   var box, sid = '', info = null, rows = [], same = {}, saved = '', busy = false, turn = 0;
@@ -14,10 +27,10 @@
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
   function btn(cls, text, fn) { var b = el('button', cls, text); b.type = 'button'; b.onclick = fn; return b; }
   function name(c) { return PLACES[c] ? PLACES[c][0] : c; }
-  function flag(c) { var f = PLACES[c] && PLACES[c][1]; if (!f) return el('span'); var i = el('img', 'sl-flag'); i.src = 'img/regional/flags/' + f + '.png'; i.alt = ''; return i; }
+  function flag(c) { var f = PLACES[c] && PLACES[c][1]; if (!f) return el('span'); var i = el('img', 'sl-flag'); i.src = (CODE === 'FJI' ? '../' : '') + 'img/regional/flags/' + f + '.png'; i.alt = ''; return i; }
   function list(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
   function n(count, one, many) { return count + ' ' + (count === 1 ? one : many || one + 's'); }
-  function secret() { return (window.adminWriteback && window.adminWriteback.getSecret && window.adminWriteback.getSecret()) || ''; }
+  function secret() { var w = window.adminWriteback; if (!w) return ''; return (w.getOwnerKey ? w.getOwnerKey() : w.getSecret && w.getSecret()) || ''; }
   async function call(request) {
     var res = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ country: CODE, secret: secret(), clientTs: Date.now(), request: request }) });
     var j = await res.json().catch(function () { return {}; });
@@ -36,6 +49,7 @@
   function drop(ids) { if (window.VaveLabAdminDrop) window.VaveLabAdminDrop(ids); }
   // Asks each changed country's dashboard and Regional to refresh. Regional reads the database itself, so it need not wait.
   async function refresh(codes) {
+    if (CODE === 'FJI') return 'The Fiji dashboard will show this after you press Publish now, or at its next automatic refresh. The other dashboards will show it within about 2 and a half hours.';
     var ok = true, token = ''; try { token = localStorage.getItem(OURS[CODE][0]) || ''; } catch (e) { token = ''; }
     for (var c of codes.concat('ALL')) {
       if (c === CODE) { if (!await window[OURS[c][1]].refresh({ silent: true })) ok = false; continue; }
@@ -98,6 +112,7 @@
       if (!any) w.body.appendChild(el('p', '', 'Nothing new. Everything is already in the ' + home + ' record.'));
       var u = el('ul'), had = {}; p.steps.forEach(function (s) { if (s.made) return; Object.keys(LAB).forEach(function (k) { if (s.had[k]) had[k] = (had[k] || 0) + s.had[k]; }); });
       var hk = Object.keys(had); if (hk.length) u.appendChild(el('li', '', 'In more than one of the records, so added only once: ' + list(hk.map(function (k) { return had[k] + ' ' + LAB[k].toLowerCase(); })) + '.'));
+      if (p.steps.some(function (s) { return s.raised; })) u.appendChild(el('li', '', 'The ' + home + ' record is on its part-heritage list now, which is not counted. Moving makes it a full scholar record that is shown and counted on the ' + home + ' dashboard.'));
       u.appendChild(el('li', '', 'Home places (island, village and the family lines) do not move, because each country records them differently. Please fill them in on the ' + home + ' record.'));
       u.appendChild(el('li', '', 'Study locations on publications, and any AI summary and keywords typed in this Admin, do not move.'));
       var blank = [].concat.apply([], p.steps.map(function (s) { return s.blank; })); if (blank.length) u.appendChild(el('li', '', 'Left blank for you to choose: ' + blank.map(function (t) { return t.charAt(0).toLowerCase() + t.slice(1); }).join('; ') + '.'));
@@ -174,7 +189,7 @@
     new MutationObserver(opened).observe($('modal-sid'), { childList: true, characterData: true, subtree: true });
   }
   function opened() {
-    var id = $('modal-sid').textContent.trim(), ok = !!secret() && /^[A-Z]+-[A-Z]+\d+$/.test(id); box.hidden = $('sl-delete').hidden = !ok; $('sl-delete-msg').textContent = ''; if (!ok) { sid = ''; return; }
+    var id = $('modal-sid').textContent.trim(), ok = !!secret() && /^[A-Z]+-[A-Z]+-?\d+$/.test(id); box.hidden = $('sl-delete').hidden = !ok; $('sl-delete-msg').textContent = ''; if (!ok) { sid = ''; return; }
     sid = id; info = null; rows = []; same = {}; $('sl-tick').checked = false; $('sl-tick').disabled = true; $('sl-open').hidden = true; $('sl-saverow').hidden = true;
     read(id).catch(function (e) { if (id !== sid) return; $('sl-saverow').hidden = false; $('sl-save').disabled = true; var o = $('sl-save-msg'); o.textContent = e.message; o.className = 'sl-msg is-bad'; });
   }

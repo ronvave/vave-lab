@@ -1474,6 +1474,14 @@
     state.scholars.forEach(function (s) { state.scholarById[s['Scholar ID']] = s; });
     Object.keys(res.web).forEach(function (k) { setWebFlags(k, res.web[k].photo, res.web[k].insights); });
   }
+  // Takes deleted or moved scholars off this page at once (js/admin-scholar-links.js).
+  window.VaveLabAdminDrop = function (ids) {
+    if (!state.scholars.some(function (s) { return ids.indexOf(s['Scholar ID']) >= 0; })) return;
+    state.scholars = state.scholars.filter(function (s) { return ids.indexOf(s['Scholar ID']) < 0; });
+    ids.forEach(function (id) { delete state.scholarById[id]; });
+    if (ids.indexOf(state.editingSid) >= 0) closeEditModal();
+    renderKpi(); renderScholars();
+  };
   window.VaveLabAdminOpen = function (sid) { openEditModal(sid); };
   window.VaveLabAdminReload = async function () {
     var res = await adminWriteback.loadAll(); if (res.status !== 'ok') throw new Error(res.reason || res.status);

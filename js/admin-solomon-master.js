@@ -2940,4 +2940,12 @@
     }catch(e){toast(e.message,'error');}finally{button.disabled=false;}
   });
   window.SolomonSubmissionAdmin={approvePhoto:approveScholarSubmissionPhoto_,refresh:dispatchRefresh};
+  // Takes deleted or moved scholars off this page at once (js/admin-scholar-links.js).
+  window.VaveLabAdminDrop = function (ids) {
+    if (!state.scholars.some(function (s) { return ids.indexOf(s['Scholar ID']) >= 0; })) return;
+    state.scholars = state.scholars.filter(function (s) { return ids.indexOf(s['Scholar ID']) < 0; });
+    ids.forEach(function (id) { delete state.scholarById[id]; });
+    if (ids.indexOf(state.editingSid) >= 0) closeEditModal();
+    renderKpi(); renderScholars(); renderGaps();
+  };
 })();

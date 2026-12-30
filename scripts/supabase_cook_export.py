@@ -58,6 +58,8 @@ def worksheets(data):
 
 
 def check_totals(data, folder):
+    # Scholars moved or deleted on purpose in the Admin this past week are an expected loss.
+    gone = data.get("removed") or {}
     for what, name in PREVIOUS.items():
         path = Path(folder) / name
         if not path.exists():
@@ -66,7 +68,7 @@ def check_totals(data, folder):
         lists = [saved] if isinstance(saved, list) else [v for v in saved.values() if isinstance(v, list)]
         before, now = max(map(len, lists), default=0), data["counts"][what]
         print(f"{what}: {before} on the dashboard, {now} in Supabase")
-        if now < before * 0.9:
+        if now < (before - gone.get(what, 0)) * 0.9:
             raise SystemExit(f"Stopped: {what} fell by more than 10%; the published data was kept.")
 
 

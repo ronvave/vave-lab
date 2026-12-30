@@ -21,6 +21,7 @@
   }
   window.adminWriteback = {
     call: call, pasifika: pasifika, positions: positions,
+    getOwnerKey: function () { return pw; }, // for js/admin-scholar-links.js only; bridge.js keeps getSecret blank on purpose
     setPassword: function (v) { pw = v; }, clear: function () { pw = ''; }, isConfigured: function () { return !!pw; },
     loadAll: function () { return call({ action: 'loadAll' }); },
     readScholar: function (id) { return call({ action: 'readScholar', scholarId: id }); },
