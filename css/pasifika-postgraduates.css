@@ -258,3 +258,5 @@
 .pp-sent { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 26px; margin-top: 16px; padding: 13px 20px; border: 1.5px solid #0b3a66; border-radius: 10px; background: #fff; color: #1c2b3a; font: 400 .95rem/1.35 Arial, Helvetica, sans-serif; }
 .pp-sent > strong { flex: 1 1 210px; color: #0b3a66; font-size: 1rem; }
 .pp-sent b { margin-right: 3px; color: #0b3a66; font-size: 1.45rem; font-weight: 800; vertical-align: -2px; }
+/* Pictures that reach further left: keep the line below them */
+@media (min-width: 641px) { :is([data-country="WSM"], [data-country="VUT"], [data-country="MHL"]) .pp .tph-hero:has(.pp-status) .tph-art, :is([data-country="WSM"], [data-country="VUT"], [data-country="MHL"]).pp .tph-hero:has(.pp-status) .tph-art { bottom: 48px; } }
