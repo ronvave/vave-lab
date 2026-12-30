@@ -1,0 +1,77 @@
+/* Edit-scholar form look (Ron's design, 29 Dec 2026). js/admin-form-look.js adds the classes.
+   Banner and header patterns in img/admin-form/ are cut from his artwork. Nothing here changes what is saved. */
+#edit-modal.fl { --navy: #0b1a4a; }
+#edit-modal.fl .modal { background: #fdf9f3; overflow: hidden; color: #000; }
+#edit-modal.fl .modal::before { content: ''; display: block; aspect-ratio: 2076 / 166; background: url(../img/admin-form/banner.webp) center / 100% 100% no-repeat; }
+#edit-modal.fl .modal-header { padding: 10px 26px 12px; border: 0; }
+#edit-modal.fl .modal-header h2 { font: 800 1.65rem/1.2 'DM Sans', system-ui, sans-serif; color: var(--navy); }
+#edit-modal.fl #modal-sid { color: #000 !important; }
+#edit-modal.fl .modal-header .close { width: 40px; height: 40px; border-radius: 50%; line-height: 1; color: var(--navy); }
+#edit-modal.fl .modal-header .close:hover { background: #e3edf3; }
+#edit-modal.fl .modal-body { padding: 4px 16px 24px; }
+#edit-modal.fl .count-summary { margin: 0 0 18px; border-radius: 12px; }
+#edit-modal.fl .count-summary:not(.gap, .sparse) { background: #e6f5f7; border-color: #a9d8de; }
+
+/* ---- section ---- */
+#edit-modal.fl .fl-sec { --h1: #015172; --h2: #028a9f; --c: #5b2c9f; --bg: #fffefb; --line: #d9d5e6; --edge: #9cc9d2; --art: url(../img/admin-form/teal.webp); --aw: 331px;
+  margin: 0 0 20px; padding: 0 0 16px; min-width: 0; border: 1.5px solid var(--edge); border-radius: 18px; background: var(--bg); overflow: hidden; box-shadow: 0 3px 8px rgba(20, 40, 80, .14); }
+#edit-modal.fl .fl-blue { --h1: #03509a; --h2: #0a6fc4; --c: #0a55a0; --bg: #eff9fe; --line: #bfdff0; --edge: #7dbbe2; --art: url(../img/admin-form/blue.webp); --aw: 274px; }
+#edit-modal.fl .fl-green { --h1: #23701a; --h2: #2f8a26; --c: #1c741a; --bg: #f4fcf0; --line: #cbe6c3; --edge: #94c98b; --art: url(../img/admin-form/green.webp); --aw: 256px; }
+#edit-modal.fl .fl-purple { --h1: #6a2a96; --h2: #7d3fa5; --c: #65289a; --bg: #f9f2fd; --line: #dccbea; --edge: #bb95d4; --art: url(../img/admin-form/purple.webp); --aw: 159px; }
+#edit-modal.fl .fl-sec > legend { position: relative; float: left; width: 100%; margin: 0; min-height: 68px; padding: 0 20px 14px 20px; display: flex; align-items: center; gap: 14px; box-sizing: border-box;
+  font: 800 1.16rem/1.2 'DM Sans', system-ui, sans-serif; letter-spacing: .005em; text-transform: uppercase; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .35); background: linear-gradient(90deg, var(--h1), var(--h2)); }
+#edit-modal.fl .fl-sec > legend::before { content: ''; position: absolute; right: 0; top: 0; width: var(--aw); height: 54px; background: var(--art) right top / 100% 100% no-repeat; -webkit-mask: linear-gradient(90deg, transparent, #000 34%); mask: linear-gradient(90deg, transparent, #000 34%); }
+#edit-modal.fl .fl-sec > legend::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 15px; background: var(--bg); border-radius: 15px 15px 0 0; }
+#edit-modal.fl .fl-sec > legend > * { position: relative; }
+#edit-modal.fl .fl-sec > legend .fl-ic { flex: none; width: 34px; height: 34px; background: #fff; }
+#edit-modal.fl .fl-ic { display: block; -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; }
+#edit-modal.fl .fl-sec :is(.master-tag, .admin-tag) { flex: none; margin: 0; padding: 5px 14px; text-transform: none; border-radius: 999px; letter-spacing: 0; font-size: .8rem; font-weight: 600; line-height: 1.2; color: #0a1f33; text-shadow: none; background: #edf6dc; }
+#edit-modal.fl .fl-sec > *:not(legend) { clear: both; margin-left: 16px; margin-right: 16px; }
+#edit-modal.fl .fl-note { margin-top: 0; margin-bottom: 8px; padding: 0 0 0 48px; font-size: .84rem; font-weight: 600; line-height: 1.4; color: #1d3a7a; }
+
+/* ---- fields ---- */
+#edit-modal.fl .form-grid { gap: 0; }
+#edit-modal.fl .form-group { gap: 5px; }
+#edit-modal.fl .form-grid > .form-group { position: relative; min-width: 0; padding: 10px 14px 12px 54px; border-bottom: 1px solid var(--line); }
+#edit-modal.fl .form-grid > .fl-left::after { content: ''; position: absolute; right: 0; top: 8px; bottom: 8px; width: 1px; background: var(--line); }
+#edit-modal.fl .form-grid > .fl-last { border-bottom: 0; }
+#edit-modal.fl .form-group > .fl-ic { position: absolute; left: 10px; top: 17px; width: 31px; height: 31px; background: var(--c); }
+#edit-modal.fl .form-group > label:not(.me-retired-check, .acw-box) { font-size: .93rem; font-weight: 700; line-height: 1.3; letter-spacing: 0; text-transform: none; color: var(--navy); }
+#edit-modal.fl .form-group > label .hint { font-size: .82rem !important; font-weight: 500; color: var(--navy) !important; }
+#edit-modal.fl .fl-sec :is(.form-group, .photo-actions) :is(input:not([type=checkbox], [type=radio]), select, textarea) { width: 100%; min-width: 0; padding: 8px 12px; font-size: .95rem; color: #000; border: 1.5px solid #41578f; border-radius: 8px; background-color: #fff; }
+#edit-modal.fl .fl-sec .form-group select { appearance: none; -webkit-appearance: none; padding-right: 38px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b1a4a' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 9 7 7 7-7'/%3E%3C/svg%3E") right 12px center / 17px no-repeat; }
+#edit-modal.fl .fl-sec :is(input, textarea)::placeholder { color: #4c5a7d; opacity: 1; }
+#edit-modal.fl .fl-sec .form-group input.acw-greyed { background: #ececec !important; }
+#edit-modal.fl .fl-sec :is(input, select, textarea, button):focus-visible { outline: 3px solid #ffb800; outline-offset: 1px; }
+#edit-modal.fl .form-group .hint { color: #000; font-size: .82rem; }
+#edit-modal.fl .fl-sec .form-group .hint ul { color: #000 !important; }
+
+/* Retired and Medical Doctor share one pale green band */
+#edit-modal.fl .form-grid > .me-retired-group { margin-top: 10px; padding: 12px 14px 14px 66px; border: 0; background: #e9f3e4; border-radius: 12px 0 0 12px; }
+#edit-modal.fl .form-grid > .me-md-group { border-radius: 0 12px 12px 0; }
+#edit-modal.fl .me-retired-group::after { background: #9dbf95 !important; }
+#edit-modal.fl .me-retired-group > .fl-ic { left: 16px; top: 17px; width: 36px; height: 36px; background: #1a5a2c; }
+#edit-modal.fl .me-retired-group > label:not(.me-retired-check) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#edit-modal.fl .form-group label.me-retired-check { padding: 4px 0; border: 0; background: none; font-size: 1.02rem; font-weight: 700; color: var(--navy); }
+#edit-modal.fl .me-retired-check input { width: 22px; height: 22px; flex: none; }
+#edit-modal.fl .me-retired-group .hint { margin: 0 0 0 32px; font-style: italic; color: var(--navy); }
+
+#edit-modal.fl .photo-widget { padding-top: 8px; }
+#edit-modal.fl .fl-sec > .form-group { padding-top: 6px; }
+/* ---- photo, rows, roles, insights ---- */
+#edit-modal.fl .photo-actions .drop { border-color: #65289a; background: #fff; color: #000; }
+#edit-modal.fl .photo-actions .row .hint { color: #000 !important; }
+#edit-modal.fl .photo-actions button { border: 1.5px solid #41578f; color: var(--navy); font-weight: 600; }
+#edit-modal.fl .row-block { padding: 12px 12px 4px !important; margin-bottom: 14px !important; border: 1.5px solid var(--edge) !important; border-radius: 12px !important; background: #fff; }
+#edit-modal.fl .row-block > .mono { font: 700 .9rem 'DM Sans', system-ui, sans-serif; color: var(--c) !important; }
+#edit-modal.fl .fl-sec .meta, #edit-modal.fl .fl-sec .vl-help, #edit-modal.fl .fl-sec .vl-role-meta, #edit-modal.fl .vl-row-state { color: #000 !important; }
+#edit-modal.fl .vl-roles { --ocean: #0a6277; margin-top: 14px; border-radius: 12px; overflow: hidden; }
+#edit-modal.fl .vl-roles > h4 { border-radius: 0; }
+#edit-modal.fl .fl-sec > .form-group > .fl-ic { display: none; }
+#edit-modal.fl .insights-preview { background: #fff; border-color: var(--edge); }
+#edit-modal.fl .insights-preview em { color: #000 !important; }
+#edit-modal.fl .modal-footer { padding: 14px 20px; background: #e9f3f5; border-color: #b9d8de; }
+#edit-modal.fl .modal-footer button { padding: 11px 22px; font-size: .97rem; border-radius: 10px; }
+#edit-modal.fl .modal-footer .btn-secondary { border: 1.5px solid #41578f; color: var(--navy); }
+#edit-modal.fl .modal-footer .btn-primary { background: linear-gradient(#0a6b84, #015172); }
+@media (max-width: 700px) { #edit-modal.fl .form-grid { grid-template-columns: 1fr; } #edit-modal.fl .form-grid > .form-group { grid-column: auto !important; } }
