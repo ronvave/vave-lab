@@ -76,15 +76,36 @@ def size(v):
     return len(v) if isinstance(v, (list, dict)) else ''
 
 
+def removal_kind(field):
+    """Which removed records can lower this total."""
+    if field.startswith('pubs'):
+        return 'publications'
+    return 'degrees' if field in ('masters', 'phd', 'profDoc') else 'scholars'
+
+
+def removed(folder):
+    """{country code: {scholars, publications, degrees, authorship}} moved or deleted
+    in the Admins during the past week, as reported by each country's export."""
+    from build_regional_scholars import SUPABASE
+    out = {}
+    for name, code in SUPABASE.items():
+        path = Path(folder or '') / name / 'source.json'
+        if folder and path.exists():
+            out[code] = json.loads(path.read_text()).get('removed') or {}
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('old')
     ap.add_argument('new')
     ap.add_argument('--max-drop', type=float, default=0.10)
+    ap.add_argument('--supabase-dir', help='folder of <country>/source.json, for scholars moved or deleted on purpose')
     a = ap.parse_args()
     pw = os.environ.get('REGIONAL_PASSCODE') or sys.exit('Set REGIONAL_PASSCODE')
     old, new = load(a.old, pw), load(a.new, pw)
     problems, lines = [], []
+    gone = removed(a.supabase_dir)
 
     src = {s['code']: s for s in new.get('sources', [])}
     oldsrc = {s['code']: s for s in old.get('sources', [])}
@@ -110,7 +131,8 @@ def main():
                 base = (ov or 0) - (o.get('profDoc') or 0)
             mark = '' if ov == nv else ' *'
             cells.append(f'{ov} → {nv}{mark}')
-            if isinstance(base, (int, float)) and base > 0 and isinstance(nv, (int, float)) and nv < base * (1 - a.max_drop):
+            known = gone.get(code, {}).get(removal_kind(f), 0) if isinstance(base, (int, float)) else 0
+            if isinstance(base, (int, float)) and base > 0 and isinstance(nv, (int, float)) and nv < (base - known) * (1 - a.max_drop):
                 problems.append(f'{code}: {f} fell from {base} to {nv}')
         lines.append(f'| {code} | ' + ' | '.join(cells) + ' |')
 

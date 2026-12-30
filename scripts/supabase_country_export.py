@@ -8,7 +8,8 @@ function, which gives them only to this repository's own GitHub runs on main
 
   supabase_country_export.py COUNTRY OUT_DIR    fetch; write rows.json and source.json
   ... --dump DIR                                also write the refresh's input files
-  ... --previous DIR                            stop if records fell by more than 10%
+  ... --previous DIR                            stop if records fell by more than 10%,
+                                                not counting scholars moved or deleted in the Admin
   ... --share-links                             publish the scholar profile links
   ... --from-file FILE                          use a saved reply (local tests)
 """
@@ -92,6 +93,8 @@ def tonga_lists(data, out):
 
 
 def check_totals(c, data, folder):
+    # Scholars moved or deleted on purpose in the Admin this past week are an expected loss.
+    gone = data.get("removed") or {}
     for what, name in PREVIOUS.items():
         path = Path(folder) / f"{FILES.get(c, c)}-master-{name}.json"
         if not path.exists():
@@ -99,8 +102,8 @@ def check_totals(c, data, folder):
         saved = json.loads(path.read_text())
         lists = [saved] if isinstance(saved, list) else [v for v in saved.values() if isinstance(v, list)]
         before, now = max(map(len, lists), default=0), data["counts"][what]
-        print(f"{what}: {before} on the dashboard, {now} in Supabase")
-        if now < before * 0.9:
+        print(f"{what}: {before} on the dashboard, {now} in Supabase" + (f", {gone[what]} removed on purpose" if gone.get(what) else ""))
+        if now < (before - gone.get(what, 0)) * 0.9:
             raise SystemExit(f"Stopped: {what} fell by more than 10%; the published data was kept.")
 
 
@@ -157,7 +160,7 @@ def main():
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     (out / "rows.json").write_text(json.dumps(rows, ensure_ascii=False))
-    (out / "source.json").write_text(json.dumps({"name": data["name"], "modifiedTime": data["modifiedTime"]}))
+    (out / "source.json").write_text(json.dumps({"name": data["name"], "modifiedTime": data["modifiedTime"], "removed": data.get("removed") or {}}))
     if a.dump:
         write_inputs(c, rows, Path(a.dump), data)
     if a.share_links:

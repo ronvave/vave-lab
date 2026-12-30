@@ -132,7 +132,7 @@ jobs:
         id: cmp
         env:
           REGIONAL_PASSCODE: ${{ secrets.REGIONAL_PASSCODE }}
-        run: python3 scripts/regional_rebuild_check.py "$RUNNER_TEMP/live.enc" data/regional-scholars.json.enc
+        run: python3 scripts/regional_rebuild_check.py "$RUNNER_TEMP/live.enc" data/regional-scholars.json.enc --supabase-dir "$RUNNER_TEMP/others"
       - name: Remove plaintext before committing
         run: |
           rm -rf "$RUNNER_TEMP/dumps" "$RUNNER_TEMP/fiji" "$RUNNER_TEMP/cook" "$RUNNER_TEMP/others" /tmp/uni data/regional-scholars.json
