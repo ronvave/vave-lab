@@ -62,7 +62,7 @@
     }
     if (state.filterConfederacy) {
       rows = rows.filter(function (s) {
-        return String(s['Confederacy'] || '').trim() === state.filterConfederacy;
+        return confedLabel(s) === state.filterConfederacy;
       });
     }
     var chips = state.filterChips;
