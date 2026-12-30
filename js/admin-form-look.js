@@ -43,12 +43,13 @@
     s.style.setProperty('--i', 'url("data:image/svg+xml,' + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='#000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'>" + P[k] + '</svg>').replace(/'/g, '%27') + '")');
     return s;
   }
-  // first match wins
-  var SECTION = [[/photo/, 'camera', 'purple'], [/identity ver/, 'check', 'teal'], [/identity/, 'person', 'teal'], [/paternal geo|affiliation 1/, 'palm', 'blue'], [/maternal geo|affiliation 2/, 'leaf', 'green'],
-    [/cultural/, 'paddles', 'purple'], [/current position/, 'brief', 'teal'], [/profile url/, 'globe', 'blue'], [/provenance|notes/, 'note', 'green'], [/^positions/, 'clock', 'purple'], [/degree/, 'cap', 'teal'], [/admin-owned/, 'sliders', 'blue'], [/insight/, 'chart', 'green']];
-  var FIELD = [[/retired/, 'desk'], [/medical doctor/, 'kit'], [/salutation|^degree|completion status|study mode/, 'cap'], [/family name/, 'family'], [/given|variant/, 'person'], [/gender/, 'gender'], [/year of death/, 'calx'],
-    [/year|duration|last ver/, 'cal'], [/alive/, 'heart'], [/disciplin/, 'stack'], [/url|orcid|repository|link/, 'link'], [/estate/, 'hall'], [/haʻa|ha'a/, 'sprig'], [/kāinga/, 'weave'], [/self-ident/, 'home'], [/lineage \/ prov|notes|evidence|thesis/, 'note'],
-    [/lineage|clan/, 'people'], [/village/, 'houses'], [/hamlet|district/, 'house'], [/countr|international/, 'globe'], [/state$|division|province|island|city/, 'pin'], [/leadership|rank/, 'star'], [/status|verif/, 'check'], [/title|role/, 'brief'], [/institution|universit|department|sector|unit/, 'building']];
+  // first match wins; colours go purple, teal, blue, green down the form
+  var COLOUR = ['purple', 'teal', 'blue', 'green'];
+  var SECTION = [[/connections/, 'link'], [/photo/, 'camera'], [/identity ver/, 'check'], [/identity/, 'person'], [/paternal geo|affiliation 1/, 'palm'], [/maternal geo|affiliation 2/, 'leaf'],
+    [/cultural/, 'paddles'], [/current position/, 'brief'], [/profile url/, 'globe'], [/provenance|notes/, 'note'], [/^positions/, 'clock'], [/degree/, 'cap'], [/admin-owned/, 'sliders'], [/insight/, 'chart']];
+  var FIELD = [[/retired/, 'desk'], [/medical doctor/, 'kit'], [/salutation|^degree|^stage|completion status|study mode/, 'cap'], [/family name/, 'family'], [/given|variant/, 'person'], [/gender/, 'gender'], [/year of death/, 'calx'],
+    [/year|duration|last (ver|check)/, 'cal'], [/alive|living/, 'heart'], [/disciplin/, 'stack'], [/url|doi|orcid|repository|link/, 'link'], [/estate/, 'hall'], [/haʻa|ha'a/, 'sprig'], [/kāinga/, 'weave'], [/self-ident|marae/, 'home'], [/cultural aff|iwi|hapū|āiga|mataqali|constit/, 'people'], [/lineage \/ prov|vanua|notes|evidence|thesis/, 'note'],
+    [/lineage|clan/, 'people'], [/village/, 'houses'], [/hamlet|district|county|municip|council|moku/, 'house'], [/atoll|puna|(paternal|maternal|^) ?island$/, 'palm'], [/countr|international/, 'globe'], [/state$|division|province|confed|region|island|city/, 'pin'], [/leadership|rank/, 'star'], [/status|verif|approved|flag/, 'check'], [/title|role/, 'brief'], [/institution|universit|department|sector|unit/, 'building']];
   function find(list, text) { for (var i = 0; i < list.length; i++) if (list[i][0].test(text)) return list[i]; return null; }
   function ownText(el) { return Array.prototype.filter.call(el.childNodes, function (n) { return n.nodeType === 3 && n.nodeValue.trim(); })[0]; }
   // "Family name" to "Family Name"; short joining words and anything in brackets stay as they are
@@ -76,10 +77,11 @@
   }
   function fields(root) { root.querySelectorAll('.form-grid > .form-group').forEach(group); root.querySelectorAll('.form-grid').forEach(grid); }
 
-  modal.querySelectorAll('.modal-body > fieldset.fieldset:not(#sl-box)').forEach(function (fs) {
+  var n = 0;
+  modal.querySelectorAll('.modal-body > fieldset.fieldset').forEach(function (fs) {
     var lg = fs.querySelector('legend'), t = lg && ownText(lg); if (!t) return;
-    var hit = find(SECTION, t.nodeValue.trim().toLowerCase().replace(/^master fields\s*—\s*/, '')) || [0, 'note', 'teal'];
-    fs.classList.remove('section-border-black', 'section-border-blue'); fs.classList.add('fl-sec', 'fl-' + hit[2]);
+    var hit = find(SECTION, t.nodeValue.trim().toLowerCase().replace(/^master fields\s*—\s*/, '')) || [0, 'note'];
+    fs.classList.remove('section-border-black', 'section-border-blue'); fs.classList.add('fl-sec', 'fl-' + (fs.id === 'sl-box' ? 'green' : COLOUR[n++ % 4]));
     var name = d.createElement('span'); name.textContent = t.nodeValue.trim(); lg.replaceChild(name, t);
     var note = lg.querySelector('.hint');
     if (note) { note.removeAttribute('style'); note.className = 'fl-note'; var p = d.createElement('p'); p.className = 'fl-note'; p.textContent = note.textContent; note.remove(); lg.after(p); }
