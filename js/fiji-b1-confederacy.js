@@ -39,14 +39,19 @@
   function stageOf(s) { return /master/i.test(s || '') ? 'masters' : (/phd|doctor/i.test(s || '') ? 'phd' : ''); }
   function blank() { return { masters: 0, phd: 0 }; }
 
-  // -> { done: {area: {masters, phd}}, prog: {...}, untagged: {masters, phd} }, or null
+  // -> { done: {area: {masters, phd}}, prog: {...}, untagged: {masters, phd},
+  //      people: {rotuma, untagged} (scholars on this dashboard, not degrees) }, or null
   function count(master) {
     var points = master && master.masterWorldPoints && master.masterWorldPoints.worldPoints;
     if (!Array.isArray(points) || !points.length || !Array.isArray(master.scholars)) return null;
     var provinceById = new Map(master.scholars.map(function (s) {
       return [String(s['Scholar ID'] || '').trim(), String(s['Province Paternal'] || '').trim()];
     }));
-    var out = { done: {}, prog: {}, untagged: blank() };
+    var out = { done: {}, prog: {}, untagged: blank(), people: { rotuma: 0, untagged: 0 } };
+    provinceById.forEach(function (p) {
+      if (p === ROTUMA) out.people.rotuma += 1;
+      else if (!CONF_OF[p]) out.people.untagged += 1;
+    });
     AREAS.forEach(function (a) { out.done[a] = blank(); out.prog[a] = blank(); });
     points.forEach(function (p) {
       (p.degrees || []).forEach(function (d) {
@@ -146,9 +151,9 @@
     return '<div class="fb1-dd" data-fb1-dd="' + id + '"><button type="button" class="fb1-dd__btn" data-fb1-open="' + id + '" aria-haspopup="true" aria-label="' + label + '"><span></span>' + CHEV + '</button>' +
       '<div class="fb1-menu fb1-menu--' + id + '" role="group" aria-label="' + label + '">' + menu + '</div></div>';
   }
-  function card(kind, name, art, cap, c) {
+  function card(kind, name, art, cap, c, people) {
     function stat(l, v) { return '<span class="fb1-card__stat"><img src="' + IMG + cap + '" alt=""><span>' + l + '</span><b>' + v + '</b></span>'; }
-    return '<div class="fb1-card fb1-card--' + kind + '"><img class="fb1-card__art" src="' + IMG + art + '" alt=""><span class="fb1-card__name">' + name + '</span>' +
+    return '<div class="fb1-card fb1-card--' + kind + '"><img class="fb1-card__art" src="' + IMG + art + '" alt=""><span class="fb1-card__name"><span>' + name + '<b title="' + people + ' scholars in total" aria-label="' + people + ' scholars in total">' + people + '</b></span></span>' +
       stat('Master’s', c.masters) + stat('PhD', c.phd) + '</div>';
   }
 
@@ -171,7 +176,7 @@
       B.ribbon('By Confederacy', [['Total', sum('total'), B.icons.scholars], ['Master’s', sum('masters'), B.icons.cap], ['PhD', sum('phd'), B.icons.cap]]) +
       '<div class="b2t-groups b2t-host" data-fb1-conf-table></div>' +
       B.ribbon('Rotuma & Untagged', '') +
-      '<div class="fb1-cards">' + card('rotuma', ROTUMA, 'palm.webp', 'cap-teal.webp', data.done[ROTUMA]) + card('untagged', 'Untagged', 'people.webp', 'cap-brown.webp', data.untagged) + '</div>' +
+      '<div class="fb1-cards">' + card('rotuma', ROTUMA, 'palm.webp', 'cap-teal.webp', data.done[ROTUMA], data.people.rotuma) + card('untagged', 'Untagged', 'people.webp', 'cap-brown.webp', data.untagged, data.people.untagged) + '</div>' +
       B.ribbon('By Province', ' ') +
       '<div class="b2t-groups b2t-host fb1-prov" data-fb1-prov-table></div>' +
       '<div class="fb1-note" aria-live="polite"><b>Note:</b><span data-fb1-note></span></div></div>';
@@ -193,9 +198,10 @@
         return r;
       });
       sortRows(rows, st.prov);
-      // Position follows the sorted figure, highest first; ties share it.
+      // Position follows the sorted figure, highest first. Ties share it and the next
+      // province takes the next number (10th, 10th, 11th).
       var rank = st.prov.key === 'name' ? 'total' : st.prov.key;
-      var posn = function (r) { return r[rank] ? ordinal(1 + rows.filter(function (x) { return x[rank] > r[rank]; }).length) : '–'; };
+      var posn = function (r) { return r[rank] ? ordinal(1 + new Set(rows.map(function (x) { return x[rank]; }).filter(function (v) { return v > r[rank]; })).size) : '–'; };
       q('[data-fb1-prov-table]').innerHTML = rows.length ? tables(rows, head('prov', 'Province', st.prov), function (r) { return rowHtml(r, posn(r)); }) : '';
       bar.querySelector('.b1-ribbon__info').textContent = (st.prov.dir === 'asc' ? 'Ascending' : 'Descending') + ' by ' + COLS[st.prov.key];
       q('[data-fb1-note]').textContent = noteText(rows);
