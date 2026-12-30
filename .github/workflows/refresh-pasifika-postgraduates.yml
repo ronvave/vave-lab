@@ -78,10 +78,15 @@ jobs:
           PASS_PNG: ${{ secrets.VAVELAB_PNG_PASSCODE }}
           PASS_NZL: ${{ secrets.VAVELAB_NZ_PASSCODE }}
           PASS_HAW: ${{ secrets.VAVELAB_HAWAII_PASSCODE }}
+          PASS_TUV: ${{ secrets.VAVELAB_TUV_PASSCODE }}
+          PASS_KIR: ${{ secrets.VAVELAB_KIR_PASSCODE }}
+          PASS_PLW: ${{ secrets.VAVELAB_PLW_PASSCODE }}
+          PASS_MHL: ${{ secrets.VAVELAB_MHL_PASSCODE }}
+          PASS_NRO: ${{ secrets.VAVELAB_NRO_PASSCODE }}
         run: |
           python3 -m playwright install --with-deps chromium >/dev/null 2>&1
           mkdir -p "$RUNNER_TEMP/cards"
-          printf '%s\n' FJI TON SLB WSM VUT COK FSM ASM PNG NZL HAW | xargs -P 3 -I{} sh -c 'PASSCODE=$(printenv PASS_{}) timeout 400 python3 scripts/pasifika_cards.py "$RUNNER_TEMP/cards/{}.json" {} 2>/dev/null || echo "{}: cards not read, the saved ones stay"'
+          printf '%s\n' FJI TON SLB WSM VUT COK FSM ASM PNG NZL HAW TUV KIR PLW MHL NRO | xargs -P 3 -I{} sh -c 'PASSCODE=$(printenv PASS_{}) timeout 400 python3 scripts/pasifika_cards.py "$RUNNER_TEMP/cards/{}.json" {} 2>/dev/null || echo "{}: cards not read, the saved ones stay"'
       - name: Update the search index
         run: |
           CARDS=()

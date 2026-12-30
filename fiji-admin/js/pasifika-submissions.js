@@ -16,9 +16,14 @@
     ASM: ['district', 'county', 'village'],
     PNG: ['province', 'district', 'village'],
     NZL: ['iwi', 'rohe', 'marae'],
-    HAW: ['island', 'moku', 'ahupuaʻa']
+    HAW: ['island', 'moku', 'ahupuaʻa'],
+    TUV: ['island', 'village or community'],
+    KIR: ['island', 'village or community'],
+    PLW: ['state', 'hamlet', 'village or community'],
+    MHL: ['atoll or island', 'village or community'],
+    NRO: ['district', 'village']
   }[COUNTRY];
-  var F = { alt_names: 'Other names', indigenous: { FJI: 'Indigeneity', TON: 'Indigenous Tongan?', SLB: 'Indigenous Solomon Islander?', WSM: 'Indigenous Samoan?', VUT: 'ni-Vanuatu?', COK: 'Indigenous Cook Islander?', FSM: 'Indigenous to FSM?', ASM: 'Indigenous American Samoan?', PNG: 'Indigenous Papua New Guinean?', NZL: 'Māori?', HAW: 'Native Hawaiian?' }[COUNTRY], salutation: 'Title/Salutation', gender: 'Gender', mother: 'Maternal indigeneity', work_place: 'Institution or employer', work_role: 'Position', profile: 'Profile link at current institution', orcid: 'ORCID', scholar: 'Google Scholar', correction: 'Details', evidence: 'Notes/Comments/Feedback', file_cv: 'CV sent', file_photo: 'Photo sent', retired: 'Retired', retired_year: 'Year retired', deceased: 'Deceased', deceased_year: 'Year of death' };
+  var F = { alt_names: 'Other names', indigenous: { FJI: 'Indigeneity', TON: 'Indigenous Tongan?', SLB: 'Indigenous Solomon Islander?', WSM: 'Indigenous Samoan?', VUT: 'ni-Vanuatu?', COK: 'Indigenous Cook Islander?', FSM: 'Indigenous to FSM?', ASM: 'Indigenous American Samoan?', PNG: 'Indigenous Papua New Guinean?', NZL: 'Māori?', HAW: 'Native Hawaiian?', TUV: 'Indigenous Tuvaluan?', KIR: 'I-Kiribati?', PLW: 'Indigenous Palauan?', MHL: 'Indigenous Marshallese?', NRO: 'dei-Naoero?' }[COUNTRY], salutation: 'Title/Salutation', gender: 'Gender', mother: 'Maternal indigeneity', work_place: 'Institution or employer', work_role: 'Position', profile: 'Profile link at current institution', orcid: 'ORCID', scholar: 'Google Scholar', correction: 'Details', evidence: 'Notes/Comments/Feedback', file_cv: 'CV sent', file_photo: 'Photo sent', retired: 'Retired', retired_year: 'Year retired', deceased: 'Deceased', deceased_year: 'Year of death' };
   var P = { status: 'status', degree: 'degree', field: 'major or field of study', proof: 'institutional evidence', uni: 'university', country: 'country of study', year: 'year', mode: 'pathway', title: 'thesis title', link: 'thesis link', note: 'notes/comments' };
   var POS = { rank: 'academic rank', lead: 'leadership position', title: 'exact title', uni: 'university', unit: 'school or department', country: 'country', now: 'past or present', from: 'start year', to: 'end year' };
   function label(k) {

@@ -108,7 +108,7 @@
   // Find postgraduate submissions use the same sign-in but their own service.
   async function pasifika(request) {
     requireConfigured();
-    var res = await fetch('https://jifqtyorvvoyotqvlphh.supabase.co/functions/v1/pasifika-postgrads-review', { method: 'POST', cache: 'no-store', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ country: 'Kiribati', secret: getSecret(), clientTs: Date.now(), request: request }) });
+    var res = await fetch('https://jifqtyorvvoyotqvlphh.supabase.co/functions/v1/pasifika-postgrads-review', { method: 'POST', cache: 'no-store', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ country: 'KIR', secret: getSecret(), clientTs: Date.now(), request: request }) });
     try { return await res.json(); } catch (_) { return { status: 'error', reason: 'unexpected reply (' + res.status + ')' }; }
   }
 

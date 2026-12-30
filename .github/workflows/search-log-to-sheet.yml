@@ -1,8 +1,8 @@
-name: Copy Fiji searches to private Sheet
+name: Copy Find postgraduate searches to private Sheets
 
-# Every hour. Adds new Find postgraduate searches (Fiji only) to Ron's private
-# Google Sheet. Uses the read-only database login and the Google service account
-# that the weekly backup uses. Nothing is committed; the log shows only a count.
+# Every hour, 23 minutes past, for all 16 countries together. Adds new Find
+# postgraduate searches to each country's private Google Sheet. Uses the read-only database login and the Google service account
+# that the weekly backup uses. Nothing is committed; the log shows only counts.
 on:
   schedule:
     - cron: "23 * * * *"
@@ -37,5 +37,4 @@ jobs:
           PGSSLMODE: verify-full
           PGSSLROOTCERT: scripts/supabase-root-ca.crt
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.VANUATU_GOOGLE_SERVICE_ACCOUNT_JSON }}
-          SEARCH_SHEET_ID: ${{ secrets.SEARCH_SHEET_ID }}
         run: python3 scripts/search_log_to_sheet.py

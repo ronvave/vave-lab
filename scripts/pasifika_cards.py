@@ -38,6 +38,11 @@ COUNTRY = {
     'PNG': ('png-research-database-master.html', 'png-database-master.js', 'PNG-S', 73, 55, 'village'),
     'NZL': ('nz-research-database-master.html', 'nz-database-master.js', 'NZ-S-', 105, 75, 'none'),
     'HAW': ('hawaii-research-database-master.html', 'hawaii-database-master.js', 'HAW-S', 80, 60, 'none'),
+    'TUV': ('tuv-research-database-master.html', 'tuv-database-master.js', 'TUV-S', 24, 15, 'village'),
+    'KIR': ('kir-research-database-master.html', 'kir-database-master.js', 'KIR-S', 35, 25, 'village'),
+    'PLW': ('plw-research-database-master.html', 'plw-database-master.js', 'PLW-S', 80, 60, 'village'),
+    'MHL': ('mhl-research-database-master.html', 'mhl-database-master.js', 'MHL-S', 36, 25, 'village'),
+    'NRO': ('nro-research-database-master.html', 'nro-database-master.js', 'NRO-S', 28, 20, 'village'),
 }
 CARDS = '[data-db-leaders] .db-scholar-card'
 TRIM = r"""([prefix, lines]) => {

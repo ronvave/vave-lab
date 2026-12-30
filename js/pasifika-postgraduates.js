@@ -32,7 +32,17 @@
     NZL: { name: 'Māori', origins: ['Iwi', 'Rohe', 'Marae'], area: 'iwi', topic: 'Iwi, rohe and marae', near: 'From the same iwi, rohe or marae',
       areas: null },
     HAW: { name: 'Native Hawaiian', origins: ['Island (mokupuni)', 'Moku', 'Ahupuaʻa'], area: 'island', topic: 'Island, moku and ahupuaʻa', near: 'From the same ahupuaʻa, moku or island',
-      areas: ['Hawaiʻi', 'Maui', 'Molokaʻi', 'Lānaʻi', 'Kahoʻolawe', 'Oʻahu', 'Kauaʻi', 'Niʻihau'] }
+      areas: ['Hawaiʻi', 'Maui', 'Molokaʻi', 'Lānaʻi', 'Kahoʻolawe', 'Oʻahu', 'Kauaʻi', 'Niʻihau'] },
+    TUV: { name: 'Tuvaluan', origins: ['Island', 'Village or community'], area: 'island', topic: 'Island and village', near: 'From the same village or island',
+      areas: ['Nanumea', 'Nanumaga', 'Niutao', 'Nui', 'Vaitupu', 'Nukufetau', 'Funafuti', 'Nukulaelae', 'Niulakita'] },
+    KIR: { name: 'I-Kiribati', origins: ['Island', 'Village or community'], area: 'island', topic: 'Island and village', near: 'From the same village or island',
+      areas: ['Abaiang', 'Abemama', 'Aranuka', 'Arorae', 'Banaba', 'Beru', 'Betio', 'Butaritari', 'Kanton', 'Kiritimati', 'Kuria', 'Maiana', 'Makin', 'Marakei', 'Nikunau', 'Nonouti', 'North Tarawa', 'Onotoa', 'South Tarawa', 'Tabiteuea North', 'Tabiteuea South', 'Tabuaeran', 'Tamana', 'Teraina'] },
+    PLW: { name: 'Palauan', origins: ['State', 'Hamlet', 'Village or community'], area: 'state', topic: 'State, hamlet and village', near: 'From the same village, hamlet or state',
+      areas: ['Aimeliik', 'Airai', 'Angaur', 'Hatohobei', 'Kayangel', 'Koror', 'Melekeok', 'Ngaraard', 'Ngarchelong', 'Ngardmau', 'Ngatpang', 'Ngchesar', 'Ngeremlengui', 'Ngiwal', 'Peleliu', 'Sonsorol'] },
+    MHL: { name: 'Marshallese', origins: ['Atoll or island', 'Village or community'], area: 'atoll or island', topic: 'Atoll or island and village', near: 'From the same village or atoll',
+      areas: ['Ailinglaplap', 'Ailuk', 'Arno', 'Aur', 'Ebon', 'Enewetak', 'Jabat', 'Jaluit', 'Kili', 'Kwajalein', 'Lae', 'Lib', 'Likiep', 'Majuro', 'Maloelap', 'Mejit', 'Mili', 'Namdrik', 'Namu', 'Rongelap', 'Ujae', 'Utirik', 'Wotho', 'Wotje'] },
+    NRO: { name: 'dei-Naoero', origins: ['District', 'Village'], area: 'district', topic: 'District and village', near: 'From the same village or district',
+      areas: ['Aiwo', 'Anabar', 'Anetan', 'Anibare', 'Baitsi', 'Boe', 'Buada', 'Denigomodu', 'Ewa', 'Ijuw', 'Meneng', 'Nibok', 'Uaboe', 'Yaren'] }
   };
   var COUNTRY = document.body.dataset.country || 'FJI', SITE = SITES[COUNTRY], last = null;
   var ORIGINS = SITE.origins;
@@ -72,7 +82,8 @@
     var at = function (zone, o) { return new Date(r.updated).toLocaleString('en-US', Object.assign({ timeZone: zone }, o)); };
     var hour = { hour: 'numeric' }, nz = at('Pacific/Auckland', hour) === at('Pacific/Fiji', hour) ? 'NZST' : 'NZDT'; // Fiji stays on UTC+12
     var local = { FJI: ['Pacific/Fiji', 'FJT', 'Fiji'], TON: ['Pacific/Tongatapu', 'TOT', 'Tonga'], SLB: ['Pacific/Guadalcanal', 'SBT', 'Solomon Islands'], WSM: ['Pacific/Apia', 'WST', 'Samoa'], VUT: ['Pacific/Efate', 'VUT', 'Vanuatu'], COK: ['Pacific/Rarotonga', 'CKT', 'Cook Islands'],
-      FSM: ['Pacific/Pohnpei', 'PONT', 'Federated States of Micronesia'], ASM: ['Pacific/Pago_Pago', 'SST', 'American Samoa'], PNG: ['Pacific/Port_Moresby', 'PGT', 'Papua New Guinea'], NZL: ['Pacific/Auckland', nz, 'New Zealand'] }[COUNTRY];
+      FSM: ['Pacific/Pohnpei', 'PONT', 'Federated States of Micronesia'], ASM: ['Pacific/Pago_Pago', 'SST', 'American Samoa'], PNG: ['Pacific/Port_Moresby', 'PGT', 'Papua New Guinea'], NZL: ['Pacific/Auckland', nz, 'New Zealand'],
+      TUV: ['Pacific/Funafuti', 'TVT', 'Tuvalu'], KIR: ['Pacific/Tarawa', 'GILT', 'Kiribati'], PLW: ['Pacific/Palau', 'PWT', 'Palau'], MHL: ['Pacific/Majuro', 'MHT', 'Marshall Islands'], NRO: ['Pacific/Nauru', 'NRT', 'Naoero'] }[COUNTRY];
     u.innerHTML = [['Pacific/Honolulu', 'HST', 'Hawaiʻi', 'haw']].concat(local ? [local.concat(COUNTRY.toLowerCase())] : []).map(function (z, i) {
       return '<span class="pp-when">' + (i ? '' : 'Last updated ') + esc(at(z[0], when)) + ' ' + z[1] + ' <img src="img/regional/flags-rect/' + z[3] + '.webp" alt="' + z[2] + '" width="26" height="17"></span>';
     }).join('');
@@ -221,7 +232,7 @@
   function head(title, look) { return '<legend class="pp-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[look] + '</svg><span>' + title + '</span></legend>'; }
   function group(title, note, html, cls, sect, look) { look = look || sect; return '<fieldset class="pp-group ' + (cls || '') + '" data-look="' + look + '"' + (sect ? ' data-sect="' + sect + '"' : '') + '>' + head(title, look) + (note ? (note.indexOf('<div') ? '<p>' + note + '</p>' : note) : '') + '<div class="pp-row">' + html + '</div></fieldset>'; }
   // First question about the scholar, worded for each country. Shown in Admin as part of the submission.
-  var IDENTITY = { FJI: 'Indigeneity?', TON: 'Indigenous Tongan?', SLB: 'Indigenous Solomon Islander?', WSM: 'Indigenous Samoan?', VUT: 'ni-Vanuatu?', COK: 'Indigenous Cook Islander?', FSM: 'Indigenous to FSM?', ASM: 'Indigenous American Samoan?', PNG: 'Indigenous Papua New Guinean?', NZL: 'Māori?', HAW: 'Native Hawaiian?' };
+  var IDENTITY = { FJI: 'Indigeneity?', TON: 'Indigenous Tongan?', SLB: 'Indigenous Solomon Islander?', WSM: 'Indigenous Samoan?', VUT: 'ni-Vanuatu?', COK: 'Indigenous Cook Islander?', FSM: 'Indigenous to FSM?', ASM: 'Indigenous American Samoan?', PNG: 'Indigenous Papua New Guinean?', NZL: 'Māori?', HAW: 'Native Hawaiian?', TUV: 'Indigenous Tuvaluan?', KIR: 'I-Kiribati?', PLW: 'Indigenous Palauan?', MHL: 'Indigenous Marshallese?', NRO: 'dei-Naoero?' };
   // Fiji answers from the scholar's parents; the other countries still use Yes, No, Unsure.
   var ANSWERS = COUNTRY === 'FJI' ? ['iTaukei', 'Part iTaukei', 'Rotuman', 'Unsure'] : ['Yes', 'No', 'Unsure'];
   // Shown above the question. Each reason follows that page's own introduction.
@@ -232,12 +243,16 @@
       '<li><strong>Rotuman:</strong> the father is Rotuman, whether or not the mother is.</li>' +
       '<li><strong>Unsure:</strong> you do not know, or you know about only one parent and that parent is not iTaukei or Rotuman.</li></ul>' +
       '<p>Your answer helps us organise the database. It does not decide anyone’s identity, land rights or place in their vanua.</p></div>';
-    var both = function (n) { return [n + ' and part-' + n + ' scholars', ' If the scholar is part-' + n + ', choose Yes.']; };
-    var who = { TON: both('Tongan'), SLB: both('Solomon Islander'), WSM: both('Samoan'), VUT: both('ni-Vanuatu'), COK: both('Cook Islander'), ASM: both('American Samoan'), PNG: both('Papua New Guinean'),
-      FSM: ['scholars from the Federated States of Micronesia (Yap, Chuuk, Pohnpei and Kosrae)', ''], NZL: ['Māori scholars', ''], HAW: ['Native Hawaiian scholars', ''] }[COUNTRY];
-    return '<strong>Why the first question is required:</strong> ' + 'this database is for ' + who[0] + ', so your answer helps us check who should be included.' + who[1] + ' If you do not know, choose Unsure.';
+    var both = function (n) { return [n + ' and part-' + n + ' scholars', n + ' or part-' + n, n]; };
+    var who = { TON: both('Tongan'), SLB: both('Solomon Islander'), WSM: both('Samoan'), VUT: both('ni-Vanuatu'), COK: both('Cook Islander'), ASM: both('American Samoan'), PNG: both('Papua New Guinean'), TUV: both('Tuvaluan'), KIR: both('I-Kiribati'), PLW: both('Palauan'), MHL: both('Marshallese'), NRO: both('dei-Naoero'),
+      FSM: ['scholars from the Federated States of Micronesia (Yap, Chuuk, Pohnpei and Kosrae)', 'Indigenous to the Federated States of Micronesia, in full or in part', 'Indigenous to the Federated States of Micronesia'], NZL: ['Māori scholars', 'Māori, in full or in part', 'Māori'], HAW: ['Native Hawaiian scholars', 'Native Hawaiian, in full or in part', 'Native Hawaiian'] }[COUNTRY];
+    return '<div class="pp-why"><p>This database is for ' + who[0] + ', so your answer helps us check who should be included:</p><ul>' +
+      '<li><strong>Yes:</strong> the scholar is ' + who[1] + '.</li>' +
+      '<li><strong>No:</strong> the scholar is not ' + who[2] + '.</li>' +
+      '<li><strong>Unsure:</strong> you do not know.</li></ul>' +
+      '<p>Your answer helps us organise the database. It does not decide anyone’s identity, land rights or place in their community.</p></div>';
   })();
-  function identity() { return select('indigenous', IDENTITY[COUNTRY] + (COUNTRY === 'FJI' ? ' <span class="pp-req">(Required)</span>' : ' (required)'), ANSWERS).replace('<select', '<select required'); }
+  function identity() { return select('indigenous', IDENTITY[COUNTRY] + ' <span class="pp-req">(Required)</span>', ANSWERS).replace('<select', '<select required'); }
   function title() { return select('salutation', 'Title/Salutation', ['Dr', 'Prof', 'Rev', 'Rev Dr', 'Mr', 'Mrs', 'Ms'], '(no title)').replace('<label', '<label class="pp-start"'); } // starts the name row
   /* Retired and Deceased, each with an optional year. Typing a year answers Yes; No puts the year box away. */
   var LIFE = { retired: 'Year retired', deceased: 'Year of passing' };
@@ -275,21 +290,21 @@
   function province(k, label) { return !PROVINCES ? input(k, label) : select(k, label, PROVINCES, 'Choose ' + (/^[aeiou]/.test(SITE.area) ? 'an ' : 'a ') + SITE.area).replace('</select>', '<option hidden>Unknown</option><option hidden>Prefer not to disclose</option></select>'); }
   var MODES = ['Coursework', 'Research (thesis)', 'Mixed coursework and research', 'Unknown'], STATES = ['Completed', 'In progress', 'Not completed', 'Unknown'];
   var LINK_HINT = 'A library or repository page for the thesis is fine. Please do not use a staff or student profile page.';
-  // Fiji: field of study, coursework evidence, and more than one Master's or PhD (kept as m_, m2_, m3_, m4_ and d_, d2_ ...).
-  var FJI = COUNTRY === 'FJI', MORE = 4, SETS = ['m', 'd'].reduce(function (a, t) { for (var n = 1; n <= (FJI ? MORE : 1); n++) a.push(t + (n > 1 ? n : '')); return a; }, []);
+  // Field of study, coursework evidence, and more than one Master's or PhD (kept as m_, m2_, m3_, m4_ and d_, d2_ ...).
+  var FJI = COUNTRY === 'FJI', MORE = 4, SETS = ['m', 'd'].reduce(function (a, t) { for (var n = 1; n <= MORE; n++) a.push(t + (n > 1 ? n : '')); return a; }, []);
   var GRADS = '<small>Example: <a href="https://www.usp.ac.fj/wp-content/uploads/sites/165/2023/09/USP-Graduation-Booklet-31-Aug-to-1-Sept-2023.pdf" target="_blank" rel="noopener noreferrer">USP Graduation list 2023</a></small>';
-  function study(k) { return FJI ? input(k + '_field', 'Major or field of study', { ph: 'e.g. International Affairs' }) : ''; }
+  function study(k) { return input(k + '_field', 'Major or field of study', { ph: 'e.g. International Affairs' }); }
   // done: a completed degree, added to or corrected on an existing record. Otherwise the scholar form, with a status.
   function degree(t, done) {
     var n = t === 'm' ? 'Master’s' : 'PhD or doctorate';
     var h = group(done ? 'Completed ' + n + ': add or correct' : n, done ? 'Fill in only what is missing or wrong. If this scholar has more than one ' + n + ', give the degree name so we know which one you mean.' : '', degreeFields(t, done), '', done ? t : '', t);
-    return FJI ? h.replace(/<\/fieldset>$/, '<button type="button" class="pp-btn pp-btn--quiet pp-pos-add" data-deg-add="' + t + '">Add another ' + (t === 'm' ? 'Master’s' : 'PhD') + '</button></fieldset>') : h;
+    return h.replace(/<\/fieldset>$/, '<button type="button" class="pp-btn pp-btn--quiet pp-pos-add" data-deg-add="' + t + '">Add another ' + (t === 'm' ? 'Master’s' : 'PhD') + '</button></fieldset>');
   }
   function degreeFields(t, done) {
     var m = t[0] === 'm';
     return (done ? '' : select(t + '_status', 'Status', STATES)) + input(t + '_degree', 'Degree name', { ph: m ? 'e.g. Master of Arts' : 'e.g. PhD in Education' }) + study(t) +
       input(t + '_uni', 'University') + land(t + '_country') + input(t + '_year', 'Year completed', { num: 1 }) + select(t + '_mode', 'Pathway (coursework or thesis)', MODES) +
-      (FJI && m ? '<label class="pp-wide" hidden>Institutional evidence<input data-f="' + t + '_proof" type="url" maxlength="500" autocomplete="off" placeholder="weblink to university list of graduates">' + GRADS + '</label>' : '') +
+      (m ? '<label class="pp-wide" hidden>Institutional evidence<input data-f="' + t + '_proof" type="url" maxlength="500" autocomplete="off" placeholder="weblink to university list of graduates">' + GRADS + '</label>' : '') +
       input(t + '_title', 'Thesis title', { wide: 1 }) + '<label class="pp-wide"><span data-lab>Thesis link or DOI</span><input data-f="' + t + '_link" type="url" maxlength="500" autocomplete="off" placeholder="https://"><small>' + LINK_HINT + '</small></label><label class="pp-wide">Notes/Comments<textarea data-f="' + t + '_note" maxlength="3000"></textarea></label>';
   }
   function moreDegree(t, n, done) {
@@ -341,7 +356,7 @@
     var f = $('#pp-form'), g = last.gaps, full = kind === 'new' || kind === 'possible', h = '';
     var intro = { 'new': ['Add this scholar', 'Fill in what you know and leave the rest blank. For someone still studying, choose In progress.'], possible: ['Send what you know', 'We will check whether this scholar is already recorded.'], progress: ['Add a Master’s or PhD in progress', 'Fill in what you know and leave the rest blank.'], files: ['Send your CV or photo', 'You can also tick anything below that you would like to type in yourself.'] }[kind] || ['Add or correct information', 'Tick what you would like to add or correct. Fill in what you know and leave the rest blank.'];
     h += '<h3 class="pp-form-title">' + intro[0] + '</h3><p class="pp-note" style="margin-top:0">' + intro[1] + '</p>';
-    if (full) h += group('The scholar', WHY, identity() + (FJI ? gender().replace('Gender<select', 'Gender <span class="pp-req">(Required)</span><select required') : gender()) + (FJI ? '' : PROVINCES ? select('p0', FIRST, PROVINCES, 'Not known') : input('p0', FIRST)) + title() + '<label>' + (FJI ? 'First (and middle names if known) <span class="pp-req">(Required)</span>' : 'First and middle names') + '<input id="f-given"' + (FJI ? ' required' : '') + ' maxlength="120" value="' + esc(last.given) + '"></label><label>Surname' + (FJI ? ' <span class="pp-req">(Required)</span>' : '') + '<input id="f-surname"' + (FJI ? ' required' : '') + ' maxlength="120" value="' + esc(last.surname) + '"></label>', '', '', 'scholar') + life('') + (FJI ? '<div data-vanua></div>' : '') + degree('m') + degree('d') + work() + positions();
+    if (full) h += group('The scholar', WHY, identity() + gender().replace('Gender<select', 'Gender <span class="pp-req">(Required)</span><select required') + title() + '<label>First (and middle names if known) <span class="pp-req">(Required)</span><input id="f-given" required maxlength="120" value="' + esc(last.given) + '"></label><label>Surname <span class="pp-req">(Required)</span><input id="f-surname" required maxlength="120" value="' + esc(last.surname) + '"></label>', '', '', 'scholar') + life('') + (FJI ? '<div data-vanua></div>' : origins()) + degree('m') + degree('d') + work() + positions();
     else {
       var gap = function (re) { return g.some(function (x) { return re.test(x); }); }, og = gap(/^[pm]\d$/);
       var on = kind === 'progress' ? { ip: 1 } : kind === 'files' ? {} : { m: gap(/^m_|^degree$/), d: gap(/^d_|^degree$/), origins: og, work: gap(/^(work|profile)$/), pos: 1, prof: gap(/^profile$/), other: !g.length };
@@ -416,7 +431,7 @@
     fail(err, '');
     if (full && (!body.given || !body.surname)) { fail(err, 'Enter the scholar’s first name and surname.'); $(body.given ? '#f-surname' : '#f-given').focus(); return; }
     if (!fields.indigenous) { fail(err, 'Answer the first question: ' + IDENTITY[COUNTRY] + ' Choose Unsure if you do not know.'); $('[data-f="indigenous"]', f).focus(); return; }
-    if (FJI && full && !fields.gender) { fail(err, 'Choose the scholar’s gender.'); $('[data-f="gender"]', f).focus(); return; }
+    if (full && !fields.gender) { fail(err, 'Choose the scholar’s gender.'); $('[data-f="gender"]', f).focus(); return; }
     for (var lk in LIFE) {
       var ly = fields[lk + '_year'];
       if (ly && (!/^(19|20)\d\d$/.test(ly) || +ly > new Date().getFullYear())) { fail(err, LIFE[lk] + ' should be a four-digit year, no later than this year.'); $('[data-f="' + lk + '_year"]', f).focus(); return; }
