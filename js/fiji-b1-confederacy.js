@@ -128,6 +128,28 @@
       ' for ' + where + ': ' + m + ' Master’s and ' + p + ' PhD, ' + (m + p) + ' in total. Untagged scholars are not included.';
   }
 
+  // The panel title names who the By Province table counts: Fijian for iTaukei
+  // and Rotuman together, iTaukei when Rotuma is unticked, Rotuman for Rotuma alone.
+  function drawTitle(host) {
+    var view = host.closest('[data-world-list-view]');
+    var title = view && view.querySelector('[data-world-list-title]');
+    var explain = view && view.querySelector('[data-world-list-explain]');
+    if (!title || !explain) return;
+    var s = selection();
+    var who = s.names.length && !s.rotuma ? 'iTaukei' : (!s.names.length && s.rotuma ? 'Rotuman' : 'Fijian');
+    var text = { Fijian: '“Fijian” here means iTaukei and Rotuman scholars counted together. Untick Rotuma in the By Province dropdown to see iTaukei only.',
+      iTaukei: 'The By Province table is filtered to iTaukei scholars only. The totals at the top of this panel still include Rotuman scholars.',
+      Rotuman: 'The By Province table is filtered to Rotuman scholars only. The totals at the top of this panel still include iTaukei scholars.' }[who];
+    title.textContent = who + ' graduates by Confederacy · Province';
+    var note = explain.querySelector('.fb1-title-note');
+    if (!note) {
+      note = document.createElement('span');
+      note.className = 'fb1-title-note';
+      explain.insertBefore(note, explain.firstChild);
+    }
+    note.innerHTML = '<b>Note:</b> ' + text;
+  }
+
   function check(attr, value, label, color) {
     return '<label><input type="checkbox" ' + attr + '="' + esc(value) + '">' + (color ? '<i style="background:' + color + '"></i>' : '') + esc(label) + '</label>';
   }
@@ -204,6 +226,7 @@
       q('[data-fb1-prov-table]').innerHTML = rows.length ? tables(rows, head('prov', 'Province', st.prov), function (r) { return rowHtml(r, posn(r)); }) : '';
       bar.querySelector('.b1-ribbon__info').textContent = (st.prov.dir === 'asc' ? 'Ascending' : 'Descending') + ' by ' + COLS[st.prov.key];
       q('[data-fb1-note]').textContent = noteText(rows);
+      drawTitle(host);
     }
     function drawMenus() {
       each('[data-fb1-dd]', function (d) {

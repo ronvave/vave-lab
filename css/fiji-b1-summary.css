@@ -246,3 +246,6 @@
   [data-panel="B2"] .db-world-panel-wide .fb1-prov .b2t__name-cell { font-size: .88rem; gap: 6px; padding-left: 2px; padding-right: 0; }
   .fb1-prov .fb1-posn { font-size: .88rem; }
 }
+
+/* Note under the panel title: who the title counts (Fijian or iTaukei) */
+.fb1-title-note { display: block; margin-bottom: 6px; }
