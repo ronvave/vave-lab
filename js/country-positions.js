@@ -548,10 +548,11 @@
     'fiji school of medicine': 'Fiji National University',
     'pacific theological college': 'Pasifika Communities University',
     'the university of fiji': 'University of Fiji',
+    'the university of the south pacific': 'University of the South Pacific',
     'te herenga waka\u2014victoria university of wellington': 'Victoria University of Wellington'
   };
   // Shortened display names (not former names): no "(formerly ...)" on cards.
-  var UNI_SHORT = { 'Victoria University of Wellington': 1 };
+  var UNI_SHORT = { 'Victoria University of Wellington': 1, 'University of the South Pacific': 1 };
   function uniNow(u) { return UNI_NOW[String(u || '').trim().toLowerCase()] || u || ''; }
   var CTRY_SHORT = { 'Federated States of Micronesia': 'FSM' };
   function ctryLabel(c) { return CTRY_SHORT[c] || c; }

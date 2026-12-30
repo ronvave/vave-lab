@@ -27,7 +27,7 @@ LEAD = [  # (key, label, regex) — most senior first; Pro/Deputy before VC
 RANK = [
  ('prof', 'Professor', re.compile(r"(?<!associate )(?<!assistant )(?<!assoc\. )(?<!adjunct )(?<!honorary )(?<!visiting )(?<!clinical )\bprofessor\b(?!ial fellow)|professor emerit|emerit\w* professor|distinguished professor|full professor", re.I)),
  ('assoc', 'Associate Professor', re.compile(r"(?<!honorary )(?<!adjunct )associate professor|\bassoc\. prof|\breader\b", re.I)),
- ('senlec', 'Senior Lecturer', re.compile(r"senior lecturer|principal lecturer", re.I)),
+ ('senlec', 'Senior Lecturer', re.compile(r"senior (?:(?:nursing|clinical|teaching|research|medical) )?lecturer|principal lecturer", re.I)),
  ('asst', 'Assistant Professor', re.compile(r"assistant (clinical )?professor", re.I)),
  ('lec', 'Lecturer', re.compile(r"(?<!senior )(?<!assistant )(?<!principal )(?<!sessional )(?<!guest )\blecturer\b", re.I)),
  ('asstlec', 'Assistant Lecturer / Tutor / Teaching Assistant', re.compile(r"assistant lecturer|\btutor\b|teaching assistant|graduate assistant|teaching fellow|sessional lecturer|^fellow in\b", re.I)),
