@@ -233,3 +233,28 @@
 .pp-group > .pp-pos-add[data-deg-add]:hover { background: color-mix(in srgb, var(--h) 80%, #000); }
 
 .pp-req { font-size: .8em; font-weight: 500; white-space: nowrap; }
+
+/* A1: survey status, start date and latest update on one line in the header; each with its own look */
+.pp-status { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px -130px 0 0; }
+.pp-st { display: inline-flex; align-items: center; gap: 7px; box-sizing: border-box; min-height: 29px; padding: 4px 10px; border-radius: 999px; font: 700 .84rem/1.3 Arial, Helvetica, sans-serif; white-space: nowrap; }
+.pp-st time { margin-left: -3px; }
+.pp-st--open { background: #166534; border: 1px solid #86efac; color: #fff; }
+.pp-st--open .db-pill__dot { width: 10px; height: 10px; background: #86efac; box-shadow: 0 0 0 3px rgba(134,239,172,.3); }
+.pp-st--open.is-stale { background: #92400e; border-color: #fcd34d; } .pp-st--open.is-stale .db-pill__dot { background: #fcd34d; box-shadow: 0 0 0 3px rgba(252,211,77,.3); }
+.pp-st--start { background: #fff; color: #0b3a66; }
+.pp-st--upd { border: 1px dashed rgba(255,255,255,.85); border-radius: 6px; background: rgba(4,26,52,.78); color: #fff; font-weight: 400; }
+/* Narrower windows: the line runs the full width of the header, below the picture */
+@media (min-width: 641px) and (max-width: 1300px) { .pp .tph-hero:has(.pp-status) .tph-art { bottom: 48px; } .pp-status { margin-right: -300px; } }
+@media (max-width: 640px) { .pp-st { font-size: .8rem; } .pp-status { margin-right: -44px; } }
+/* A1: change since the survey started, along the foot of each card */
+.pp .pp-five .db-kpi:has(.pp-since) { flex-wrap: wrap; align-content: space-between; padding-bottom: 0; overflow: hidden; }
+.pp .pp-five .db-kpi:has(.pp-since) .db-kpi__body { flex: 1 1 0; }
+.pp-five .pp-since { flex: 0 0 calc(100% + 40px); margin: 10px -20px 0; padding: 7px 6px; background: rgba(0,0,0,.32); color: #fff; font: 400 .875rem/1.3 Arial, Helvetica, sans-serif; text-align: center; }
+.pp-five .pp-since strong { font-size: 1.06rem; font-weight: 800; }
+.pp-split-row > div:has(.pp-since) { display: flex; flex-direction: column; padding-bottom: 0; overflow: hidden; }
+.pp-split-row span.pp-since { margin: auto -12px 0 -14px; padding: 5px 12px 5px 14px; background: #eef2f5; color: #1c2b3a; font: 400 .85rem/1.3 Arial, Helvetica, sans-serif; }
+.pp-split-row span:not(.pp-since) { padding-bottom: 9px; }
+.pp-split-row .pp-since strong { font-size: .95rem; font-weight: 800; }
+.pp-sent { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 26px; margin-top: 16px; padding: 13px 20px; border: 1.5px solid #0b3a66; border-radius: 10px; background: #fff; color: #1c2b3a; font: 400 .95rem/1.35 Arial, Helvetica, sans-serif; }
+.pp-sent > strong { flex: 1 1 210px; color: #0b3a66; font-size: 1rem; }
+.pp-sent b { margin-right: 3px; color: #0b3a66; font-size: 1.45rem; font-weight: 800; vertical-align: -2px; }

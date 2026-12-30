@@ -72,21 +72,37 @@
     });
     rows2.forEach(function (x) { x.hidden = false; });
   }
-  function live(ok) { var p = $('#pp-live'); p.classList.toggle('is-stale', !ok); p.lastElementChild.textContent = ok ? 'Search is open' : 'Search is unavailable'; }
+  /* ---- change since the survey started, and what people have sent that was added ---- */
+  function showSince(r, p) {
+    if (!r) return;
+    var KEYS = ['scholars', 'masters', 'phd', 'works', 'led'], day = +p.start.slice(8) + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][p.start.slice(5, 7) - 1];
+    function put(key, now, then, home) {
+      var el = $('[data-k="' + key + '"]');
+      if (!el || now == null || then == null) return;
+      var x = document.createElement('span'), n = now - then;
+      x.className = 'pp-since';
+      x.innerHTML = (n ? '<strong>' + (n > 0 ? '+' : '−') + Math.abs(n).toLocaleString() + '</strong>' : 'No change') + ' since ' + day;
+      el.closest(home).appendChild(x);
+    }
+    KEYS.forEach(function (k, i) { put(k, r[i + 1], p.base[i], '.db-kpi'); });
+    var a = r[6], b = p.base[5];
+    if (a && b) ['i', 'r'].forEach(function (g, n) {
+      KEYS.forEach(function (k, i) { var s = i < 3 ? 0 : 1, at = s ? n * 2 + i - 3 : n * 3 + i; put(g + '-' + k, a[s] && a[s][at], b[s] && b[s][at], '.pp-split-row > div'); });
+    });
+    var box = $('#pp-sent'), s = p.sent || [0, 0, 0];
+    function num(n, one, many) { return '<span><b>' + n.toLocaleString() + '</b> ' + (n === 1 ? one : many) + '</span>'; }
+    box.innerHTML = '<strong>Sent in through this form<br>and added so far</strong>' + (s[0] ? num(s[0], 'submission', 'submissions') + num(s[1], 'new scholar', 'new scholars') + num(s[2], 'profile updated', 'profiles updated') : '<span>None yet. Yours could be the first.</span>');
+    box.hidden = false;
+  }
+  function live(ok) { var p = $('#pp-live'); p.classList.toggle('is-stale', !ok); p.lastElementChild.textContent = ok ? 'Survey is open' : 'Survey is unavailable'; }
   call({ action: 'stats' }).then(function (r) {
     if (r.status !== 'ok' || !r.countries.length) return live(false);
     live(true); showStats(r.countries);
-    var u = $('#pp-updated'); u.hidden = false;
-    var when = { day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit' };
-    // The same moment in Hawaiʻi and in this country (its capital), whatever zone the visitor is in
-    var at = function (zone, o) { return new Date(r.updated).toLocaleString('en-US', Object.assign({ timeZone: zone }, o)); };
-    var hour = { hour: 'numeric' }, nz = at('Pacific/Auckland', hour) === at('Pacific/Fiji', hour) ? 'NZST' : 'NZDT'; // Fiji stays on UTC+12
-    var local = { FJI: ['Pacific/Fiji', 'FJT', 'Fiji'], TON: ['Pacific/Tongatapu', 'TOT', 'Tonga'], SLB: ['Pacific/Guadalcanal', 'SBT', 'Solomon Islands'], WSM: ['Pacific/Apia', 'WST', 'Samoa'], VUT: ['Pacific/Efate', 'VUT', 'Vanuatu'], COK: ['Pacific/Rarotonga', 'CKT', 'Cook Islands'],
-      FSM: ['Pacific/Pohnpei', 'PONT', 'Federated States of Micronesia'], ASM: ['Pacific/Pago_Pago', 'SST', 'American Samoa'], PNG: ['Pacific/Port_Moresby', 'PGT', 'Papua New Guinea'], NZL: ['Pacific/Auckland', nz, 'New Zealand'],
-      TUV: ['Pacific/Funafuti', 'TVT', 'Tuvalu'], KIR: ['Pacific/Tarawa', 'GILT', 'Kiribati'], PLW: ['Pacific/Palau', 'PWT', 'Palau'], MHL: ['Pacific/Majuro', 'MHT', 'Marshall Islands'], NRO: ['Pacific/Nauru', 'NRT', 'Naoero'] }[COUNTRY];
-    u.innerHTML = [['Pacific/Honolulu', 'HST', 'Hawaiʻi', 'haw']].concat(local ? [local.concat(COUNTRY.toLowerCase())] : []).map(function (z, i) {
-      return '<span class="pp-when">' + (i ? '' : 'Last updated ') + esc(at(z[0], when)) + ' ' + z[1] + ' <img src="img/regional/flags-rect/' + z[3] + '.webp" alt="' + z[2] + '" width="26" height="17"></span>';
-    }).join('');
+    if (r.progress && r.progress[COUNTRY]) showSince(r.countries.find(function (x) { return x[0] === COUNTRY; }), r.progress[COUNTRY]);
+    // The most recent update, in the visitor's own date and time
+    var d = new Date(r.updated), n = d.getDate(), h = d.getHours(), u = $('#pp-updated');
+    u.textContent = 'Last updated: ' + d.toLocaleDateString('en-US', { weekday: 'short' }) + ', ' + n + (n > 10 && n < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th') + ' ' + d.toLocaleDateString('en-US', { month: 'short' }) + ' ' + d.getFullYear() + ', ' + (h % 12 || 12) + '.' + String(d.getMinutes()).padStart(2, '0') + (h < 12 ? 'am' : 'pm');
+    u.hidden = false;
   }).catch(function () { live(false); });
 
   function clear() { $('#pp-result').innerHTML = ''; closeForm(); fail($('#pp-search-err'), ''); }
