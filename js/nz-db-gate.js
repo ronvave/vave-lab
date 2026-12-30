@@ -65,7 +65,7 @@
   //                                          200,000 iters, 32 bytes)
   var VERIFIER_SALT = new TextEncoder().encode('vavelab-db-verifier-v1');
   var VERIFIER_HASH_HEX =
-    '61b77400c50d91ad49068d43fbbbdb64399c4d1457f0321375f0d9c39406e2b1';
+    '4d6a9c43b2a5f0a999cf1c8116d5ddca42383a493ca7c0c9f2afe23482787846';
 
   // Every file the Māori database fetches. Maps the plaintext .json URL
   // that nz-database-adapter.js / admin-nz-master.js request onto
