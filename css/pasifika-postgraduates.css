@@ -260,11 +260,13 @@
 .pp-sent b { margin-right: 3px; color: #0b3a66; font-size: 1.45rem; font-weight: 800; vertical-align: -2px; }
 /* Pictures that reach further left: keep the line below them */
 @media (min-width: 641px) { :is([data-country="WSM"], [data-country="VUT"], [data-country="MHL"]) .pp .tph-hero:has(.pp-status) .tph-art, :is([data-country="WSM"], [data-country="VUT"], [data-country="MHL"]).pp .tph-hero:has(.pp-status) .tph-art { bottom: 48px; } }
-/* Fiji: a parent's section switched off, and scholars who belong in another Pacific Island country's database */
+/* A parent's section switched off, and scholars who belong in another Pacific Island country's database */
 .pp .pp-off { color: #5f686a; }
-.pp .pp-off input, .pp .pp-off select { background: #e4e6e6; color: #5f686a; border: 1px dashed #8a9393; opacity: 1; cursor: not-allowed; }
+.pp fieldset:disabled label { color: #5f686a; }
+.pp .pp-off input, .pp .pp-off select, .pp fieldset:disabled input, .pp fieldset:disabled select { background: #e4e6e6; color: #5f686a; border: 1px dashed #8a9393; opacity: 1; cursor: not-allowed; }
 .pp-vanua .pp-req { white-space: nowrap; }
 .pp-group .pp-home-note { margin: 0; padding: 14px 18px; border: 2px solid #0b4f8a; border-left-width: 8px; border-radius: 8px; background: #eef5fc; color: #0b4f8a; font-weight: 700; font-size: 1.05rem; line-height: 1.5; max-width: none; }
+.pp-home .pp-home-at { max-width: 760px; margin-top: 14px; }
 .pp-ethnic { display: flex; flex-wrap: wrap; gap: 4px 24px; }
 .pp-ethnic .pp-lab { flex: 0 0 100%; }
 .pp .pp-dad select { max-width: 420px; }
