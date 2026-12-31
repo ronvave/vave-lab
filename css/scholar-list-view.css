@@ -1,0 +1,58 @@
+/* Scholar List view: Cards | List switch and table (js/scholar-list-view.js).
+   Used by Panel F on country dashboards and Panel D on the regional dashboard. */
+.slv-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 14px 0 12px; font-size: .88rem; color: #111; }
+.slv-cap { margin-left: auto; }
+.slv-seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: #e8eef5; border: 1px solid #d3dde8; }
+.slv-seg button { display: inline-flex; align-items: center; gap: 6px; border: 0; margin: 0; background: transparent; color: #111; font: inherit; font-size: .84rem; font-weight: 700; line-height: 1.3; padding: 6px 15px; border-radius: 999px; cursor: pointer; }
+.slv-seg button:hover { background: #d5e3ea; }
+.slv-seg button[aria-selected="true"] { background: #0b4f5c; color: #fff; box-shadow: 0 1px 4px rgba(11, 79, 92, .35); }
+.slv-seg svg { width: 15px; height: 15px; flex: none; }
+.slv-seg button:focus-visible, .slv th button:focus-visible, .slv a:focus-visible, .slv-close:focus-visible { outline: 2px solid #F6BB1F; outline-offset: 2px; }
+
+.db-scholars-grid.is-list, #ps-dir .db-scholars-grid.is-list { display: block; }
+.slv-box { max-height: 760px; overflow: auto; border: 1px solid #d3dde8; border-radius: 12px; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .06); }
+.slv { width: 100%; border-collapse: separate; border-spacing: 0; font-size: .84rem; line-height: 1.35; color: #111; }
+.slv th { position: sticky; top: 0; z-index: 3; padding: 0; background: #0b4f5c; text-align: left; white-space: nowrap; }
+.slv th button { display: inline-flex; align-items: center; gap: 6px; width: 100%; border: 0; background: none; color: #fff; padding: 11px 9px; font: inherit; font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; cursor: pointer; }
+.slv th button:hover { background: #0e6271; }
+.slv th.slv-n button { justify-content: flex-end; text-align: right; }
+.db-scholars-grid[data-db-leaders].is-list .slv th.slv-n { white-space: normal; }
+.db-scholars-grid[data-db-leaders].is-list .slv-s { min-width: 150px; }
+.slv-sort { width: 8px; height: 12px; flex: none; }
+.slv-sort path { fill: #fff; opacity: .45; }
+.slv .is-ascending .up, .slv .is-descending .dn { opacity: 1; }
+.slv .is-ascending .dn, .slv .is-descending .up { opacity: .2; }
+.slv td { padding: 7px 9px; border-bottom: 1px solid #e6ecf2; vertical-align: middle; background: #fff; color: #111; }
+.slv tr.is-alt > td { background: #f4f8fb; }
+.slv tr.slv-row:hover > td, .slv tr.is-open > td { background: #e6f3f5; }
+.slv tbody tr:last-child > td { border-bottom: 0; }
+.slv td.slv-n { text-align: right; font-weight: 700; font-variant-numeric: lining-nums tabular-nums; font-size: .95rem; }
+.slv .slv-n { width: 1%; }
+.slv-s { display: flex; align-items: center; gap: 10px; min-width: 165px; }
+.slv-ph { position: relative; display: grid; place-items: center; width: 36px; height: 36px; flex: none; overflow: hidden; border-radius: 50%; background: #0e7490; color: #fff; font: 700 .75rem Arial, sans-serif; box-shadow: 0 0 0 1.5px #c9d4df; }
+.slv-ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; background: #fff; }
+.slv-s a { color: #0b5cad; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.slv-s a:hover { color: #073f78; }
+.slv-c { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+.slv-c img { width: 36px; height: 24px; flex: none; border-radius: 3px; object-fit: cover; box-shadow: 0 0 0 1px rgba(0, 0, 0, .15); }
+.slv-loc { display: inline-block; padding: 4px 11px; border-radius: 999px; font-size: .74rem; font-weight: 700; line-height: 1.25; }
+.slv-deg { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px 5px 10px; border-radius: 999px; font-size: .73rem; font-weight: 700; line-height: 1.2; white-space: nowrap; background: #9fb3c8; color: #04121f; }
+.slv-deg svg { width: 15px; height: 15px; flex: none; }
+.slv-deg--male { background: #22cde0; }
+.slv-deg--male.slv-deg--phd { background: #1417e6; color: #fff; }
+.slv-deg--female { background: #ff6cb9; color: #1d0614; }
+.slv-deg--female.slv-deg--phd { background: #ff2a9a; color: #fff; }
+.slv-t { min-width: 130px; }
+.slv-cl { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.slv-w { display: flex; align-items: center; gap: 9px; }
+.slv-w > span { min-width: 102px; }
+.slv-flag { width: 34px; height: 23px; flex: none; border-radius: 3px; object-fit: cover; box-shadow: 0 0 0 1px rgba(0, 0, 0, .15); }
+.slv-cc { flex: none; padding: 3px 9px; border-radius: 999px; font-size: .7rem; line-height: 1.2; white-space: nowrap; }
+.slv-na { font-style: italic; color: #111; }
+.slv-empty { margin: 0; padding: 20px; color: #111; }
+
+/* The scholar's own card, opened under the row. */
+.slv tr.slv-open > td { position: relative; padding: 14px 14px 18px; background: #e6f3f5; white-space: normal; }
+.slv-cardwrap { max-width: 720px; font-size: 1rem; line-height: 1.5; }
+.slv-close { position: absolute; top: 14px; right: 14px; border: 0; border-radius: 999px; background: #0b4f5c; color: #fff; padding: 7px 16px; font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer; }
+.slv-close:hover { background: #0e6271; }

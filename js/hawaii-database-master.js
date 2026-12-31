@@ -7567,6 +7567,11 @@
     try { renderItems && renderItems(); } catch (e) {}
 
     // Pagination state (10 per page)
+    // Cards | List switch (js/scholar-list-view.js). True means the list drew this page.
+    if (window.ScholarListView && window.ScholarListView.country({
+      grid, rows, state, pageSize: SCHOLAR_PAGE_SIZE, card: renderScholarCard, local: r => String(r._conf || '').replace(/['’]/g, 'ʻ'), colour: r => (CONF_GRADIENT[String(r._conf || '').replace(/['’]/g, 'ʻ')] || {}).from,
+      country: scholarWorkCountry, iso: COUNTRY_ISO, pager: renderScholarPager, rerender: renderLeaders
+    })) return;
     const totalPages = Math.max(1, Math.ceil(rows.length / SCHOLAR_PAGE_SIZE));
     if (state.scholarPage > totalPages) state.scholarPage = totalPages;
     const start = (state.scholarPage - 1) * SCHOLAR_PAGE_SIZE;

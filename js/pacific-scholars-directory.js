@@ -76,6 +76,10 @@
   let root, S = [], P = [], X = {}, C = {}, order = [], shown = [], page = 1;
   const F = { country: '', disc: '', degree: '', gender: '', work: '', region: '', sector: '', expl: '', name: '', q: '', only: '' };
   let SORT = 'pubs';
+  // Cards | List switch (js/scholar-list-view.js); LSORT is a heading click in the list.
+  const LV = window.ScholarListView;
+  let MODE = 'cards', LSORT = null;
+  const OPEN = new Set();
   // Concept-aware search (js/scholar-search.js): exact toggle, removed chips, tips open.
   const SS = window.ScholarSearch;
   const XQ = { exact: false, off: new Set(), tips: false };
@@ -371,6 +375,24 @@
     </article>`;
   }
 
+  const HAW = { M: 'K\u0101ne', F: 'Wahine' };
+  function listItem(s) {
+    const g = s.g === 'M' ? 'male' : s.g === 'F' ? 'female' : '', dg = s.dg || [], done = dg.filter(x => x.y !== 'In progress');
+    const phd = dg.length ? done.some(x => x.s === 'phd' && !x.k) : (s.d || []).includes('P');
+    const deg = phd ? 'phd' : done.some(x => x.k === 'pro') ? 'doc' : (s.d || []).includes('M') ? 'masters' : (s.md || done.some(x => x.k === 'md')) ? 'md' : (s.d || []).includes('P') ? 'doc' : dg.some(x => x.s === 'phd') ? 'phdip' : dg.length ? 'mip' : '';
+    return { id: s.id, name: `${s.sal ? s.sal + ' ' : ''}${s.n}`, bare: s.n, photo: s.ph || (X[s.id] || {}).ph || '', href: '#dir=' + s.id, gender: g,
+      glab: g ? (s.c === 'HAW' ? HAW[s.g] : g === 'male' ? 'Male' : 'Female') : '', deg, loc: { text: C[s.c].name, flag: `img/regional/flags-rect/${s.c.toLowerCase()}.webp` },
+      field: s.fld || (s.s || []).join(', '), role: s.role || '', inst: s.inst || '', country: s.wc || '', cc: s.iso || '', pubs: (s.p || []).length, fa: s.fa || 0, s };
+  }
+  function renderList(grid, size, byRel) {
+    const cur = LSORT || (byRel ? null : { pubs: { key: 'pubs', dir: -1 }, fa: { key: 'fa', dir: -1 }, name: { key: 'name', dir: 1 } }[SORT] || null);
+    grid.innerHTML = LV.table(shown.slice((page - 1) * size, page * size).map(listItem), { cols: LV.columns('Country', true), sort: cur });
+    LV.wire(grid, {
+      open: OPEN,
+      card: id => { const s = S.find(x => x.id === id), t = document.createElement('template'); if (!s) return null; t.innerHTML = card(s).trim(); return t.content.firstElementChild; },
+      onSort: k => { LSORT = LV.next(cur, k); OPEN.clear(); render(); const b = grid.querySelector(`[data-slv-sort="${k}"]`); if (b) b.focus({ preventScroll: true }); }
+    });
+  }
   function render(keepPage) {
     if (!keepPage) page = 1;
     shown = S.filter(match);
@@ -393,14 +415,22 @@
     let xb = root.querySelector('#psd-xq');
     if (!xb) { xb = document.createElement('div'); xb.id = 'psd-xq'; xb.className = 'ss-bar'; q('chips').before(xb); }
     SS.bar(xb, F.only ? '' : F.q, XQ, () => render());
-    const pages = Math.max(1, Math.ceil(shown.length / PAGE));
+    const list = !!LV && MODE === 'list', size = list ? LV.PAGE : PAGE;
+    if (list && LSORT) {
+      shown = LV.sort(shown.map(listItem), LSORT).map(x => x.s);
+      if (sl) sl.textContent = LV.caption(LSORT, 'Country');
+    }
+    const pages = Math.max(1, Math.ceil(shown.length / size));
     page = Math.min(Math.max(1, page), pages);
     const grid = q('grid');
-    grid.innerHTML = shown.length ? shown.slice((page - 1) * PAGE, page * PAGE).map(card).join('') : '<div class="empty">No scholars match these filters. Try removing one.</div>';
+    const lb = q('mode'); if (lb && LV) lb.innerHTML = LV.bar(MODE);
+    grid.classList.toggle('is-list', list && !!shown.length);
+    if (list && shown.length) renderList(grid, size, byRel);
+    else grid.innerHTML = shown.length ? shown.slice((page - 1) * PAGE, page * PAGE).map(card).join('') : '<div class="empty">No scholars match these filters. Try removing one.</div>';
     const active = Object.entries(F).filter(([, v]) => v);
     q('chips').innerHTML = active.map(([k, v]) => `<span class="db-filter-chip"><span>${LABEL[k]}:</span>${esc(k === 'country' ? C[v].name : k === 'degree' ? (v === 'P' ? 'PhD or doctorate' : "Master's") : k === 'gender' ? (v === 'F' ? 'Female' : 'Male') : k === 'expl' ? (v === 'yes' ? 'Recorded' : 'Not yet recorded') : k === 'only' ? (S.find(s => s.id === v) || {}).n || '' : (k === 'work' || k === 'region') ? regionLabel(v) : v)}<button type="button" data-rm="${k}" aria-label="Remove ${LABEL[k]} filter">\u00d7</button></span>`).join('');
     q('clear').classList.toggle('is-hidden', !active.length);
-    const from = shown.length ? (page - 1) * PAGE + 1 : 0, to = Math.min(page * PAGE, shown.length);
+    const from = shown.length ? (page - 1) * size + 1 : 0, to = Math.min(page * size, shown.length);
     q('count').textContent = `Showing ${from.toLocaleString()}\u2013${to.toLocaleString()} of ${shown.length.toLocaleString()} matching scholars \u00b7 ${S.length.toLocaleString()} in the directory`;
     renderPager(pages);
     for (const k of Object.keys(MENUS)) syncMenu(k);
@@ -518,7 +548,12 @@
     q('f-sector').innerHTML = '<option value="">All sectors</option>' + SECTORS.map(d => `<option>${esc(d)}</option>`).join('');
     const withEx = S.filter(s => X[s.id] && String(X[s.id].sm || '').trim()).length;
     if (q('f-expl')) q('f-expl').innerHTML = `<option value="">All scholars</option><option value="yes">Explanation recorded (${withEx.toLocaleString()})</option><option value="no">Not yet recorded (${(S.length - withEx).toLocaleString()})</option>`;
-    if (q('sort')) q('sort').addEventListener('change', e => { SORT = e.target.value; render(); });
+    if (q('sort')) q('sort').addEventListener('change', e => { SORT = e.target.value; LSORT = null; render(); });
+    if (q('mode')) q('mode').addEventListener('click', e => {
+      const b = e.target.closest('[data-slv-mode]'); if (!b || b.dataset.slvMode === MODE) return;
+      MODE = b.dataset.slvMode; LSORT = null; OPEN.clear(); render();
+      const f = q('mode').querySelector(`[data-slv-mode="${MODE}"]`); if (f) f.focus({ preventScroll: true });
+    });
     for (const [k, id] of Object.entries(IDS)) q(id).addEventListener(k === 'q' || k === 'name' ? 'input' : 'change', e => { F[k] = e.target.value.trim(); F.only = ''; clearHash(); render(); });
     q('clear').addEventListener('click', () => { for (const [k, id] of Object.entries(IDS)) { F[k] = ''; q(id).value = ''; } F.work = F.region = ''; F.only = ''; clearHash(); render(); });
     q('chips').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (!b) return; const k = b.dataset.rm; F[k] = ''; if (IDS[k]) q(IDS[k]).value = ''; if (k === 'only') clearHash(); render(); });
@@ -553,7 +588,7 @@
     });
     q('lkey').innerHTML = Object.entries(LOCAL).map(([c, L]) => `<div class="lk"><div class="lk-h"><img src="img/regional/flags/${c.toLowerCase()}.png" alt="">${esc(C[c] ? C[c].name : c)}<span>Same as the ${esc(L.src)}</span></div><div class="lk-f">Field: ${esc(L.field)}</div><div class="lk-c">${Object.entries(L.map).map(([k, [f, t, i]]) => `<span class="lchip" style="background:linear-gradient(135deg,${f},${t});color:${i || L.ink}">${esc(L.fmt(k))}</span>`).join('')}</div></div>`).join('');
     q('lkey-none').textContent = `No local label shown: ${countries.filter(c => !LOCAL[c]).map(c => C[c].name).join(', ')}.`;
-    addEventListener('hashchange', () => { const id = readHash(); if (id) { F.only = id; render(); focusTarget(); } });
+    addEventListener('hashchange', () => { const id = readHash(); if (id) { MODE = 'cards'; F.only = id; render(); focusTarget(); } });
   }
   function focusTarget() {
     const el = q('grid').querySelector('.db-scholar-card');
