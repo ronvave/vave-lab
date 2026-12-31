@@ -71,6 +71,10 @@
     var spare = []; clean.forEach(function (u, i) { var D = degrees[0], k = D && [1, 2].map(function (n) { return 'Evidence URL ' + n; }).find(function (n) { return !D[n] || D[n] === u; }); if (k) { D[k] = u; tags['0:' + k] = u === ev[i] ? 'form' : 'calc'; } else spare.push(u); });
     if (spare.length) notes.push('More evidence links were sent: ' + spare.join(' '));
     var main = degrees.length && degrees[degrees.length - 1]['Field / Discipline']; if (main) put(S, 's:', 'Primary Discipline / Field', main, 'calc');
+    if (f.indigenous === 'Part iTaukei') { // a father's village sent with "Don't know" is shown, never filled in
+      var dadAt = ['Village', 'District', 'Island', 'Province'].map(function (n) { var k = n + ' Paternal', v = S[k]; delete S[k]; delete tags['s:' + k]; return v; }).filter(Boolean).join(', ');
+      if (dadAt) notes.push('Father’s side was sent as “' + dadAt + '”, but the father was not confirmed as iTaukei, so it is left out.');
+    }
     if (f.indigenous === 'Part iTaukei') notes.push('Marked Part iTaukei: leave the father’s province blank, so no confederacy is counted.');
     if (Object.keys(f).some(function (k) { return /^pos\d_/.test(k); })) notes.push('Positions were sent. They are not added here. Add them in the full profile after you approve.');
     if (f.correction) notes.push('Note from the sender: “' + f.correction + '”');
@@ -255,6 +259,7 @@
       if (r.scholar_id) { if (window.UpdateProfile) window.UpdateProfile.dress(art, r, again); return; } // already in the database: update-profile.js
       if (!/^(new|possible)$/.test(r.kind)) return;
       var bar = document.createElement('div'), ok = ['iTaukei', 'Yes', 'Part iTaukei', 'Rotuman'].indexOf(f.indigenous) >= 0; bar.className = 'cp-bar';
+      if (f.pacific || f.indigenous === 'Not iTaukei') return; // the note above the details says where this one goes
       if (!ok) { bar.innerHTML = '<span><strong>Create profile is not available:</strong> this person is marked “' + esc(f.indigenous || 'not answered') + '”. Only iTaukei, part iTaukei and Rotuman scholars are added to the Fiji database.</span>'; first.before(bar); return; }
       var deg = [['m'], ['m2'], ['m3'], ['m4'], ['d'], ['d2'], ['d3'], ['d4'], ['ip']].map(function (x) { var n = f[x[0] + '_degree']; return [fold(n) === fold(r.given_names + ' ' + r.surname) ? '' : n, f[x[0] + '_uni'], f[x[0] + '_year']].filter(Boolean).join(', '); }).filter(Boolean).join(' · ');
       var sum = document.createElement('p'); sum.className = 'meta'; sum.textContent = [f.indigenous === 'Yes' ? 'iTaukei' : f.indigenous, deg].filter(Boolean).join(' · ') + (r.draft_at ? ' · Draft saved ' + AdminTime.format(r.draft_at) : '');

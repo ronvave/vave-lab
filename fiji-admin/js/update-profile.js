@@ -77,7 +77,7 @@
       ['Province', 'District', 'Village', 'Island'].forEach(function (n, i) {
         var v = s[0] === 'p' && !i ? father : g(s[0] + i), key = s[0] + i, label = s[1] + n.toLowerCase(), why = '', bad = ''; if (!v) return;
         if (!i) { var hit = D.provinces.find(function (p) { return fold(p) === fold(v); }); if (hit) v = hit; else why = bad = 'This is not in the province list. Choose it in the full profile.'; }
-        if (said === 'Part iTaukei' && key === 'p0') why = 'A part iTaukei scholar has no father’s province.';
+        if (said === 'Part iTaukei' && s[0] === 'p') why = i ? 'The father was not confirmed as iTaukei.' : 'A part iTaukei scholar has no father’s province.';
         var x = plain('vanua', key, label, v, n + ' ' + s[2], { why: why, fixed: !!bad });
         var kin = secs.length && secs[0].rows.find(function (y) { return y.key === 'kin'; });
         if (x && s[0] === 'p' && kin && said !== 'Part iTaukei' && ((x.on && !x.mine) || (!i && !why))) { x.withKin = true; if (kin.on) { x.on = true; x.use = !!x.mine; } else if (!x.mine) { x.on = false; x.why = 'This goes with Identity, so tick both or neither.'; } }

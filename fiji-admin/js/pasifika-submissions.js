@@ -23,7 +23,7 @@
     MHL: ['atoll or island', 'village or community'],
     NRO: ['district', 'village']
   }[COUNTRY];
-  var F = { alt_names: 'Other names', indigenous: { FJI: 'Indigeneity', TON: 'Indigenous Tongan?', SLB: 'Indigenous Solomon Islander?', WSM: 'Indigenous Samoan?', VUT: 'ni-Vanuatu?', COK: 'Indigenous Cook Islander?', FSM: 'Indigenous to FSM?', ASM: 'Indigenous American Samoan?', PNG: 'Indigenous Papua New Guinean?', NZL: 'Māori?', HAW: 'Native Hawaiian?', TUV: 'Indigenous Tuvaluan?', KIR: 'I-Kiribati?', PLW: 'Indigenous Palauan?', MHL: 'Indigenous Marshallese?', NRO: 'dei-Naoero?' }[COUNTRY], salutation: 'Title/Salutation', gender: 'Gender', mother: 'Maternal indigeneity', work_place: 'Institution or employer', work_role: 'Position', profile: 'Profile link at current institution', orcid: 'ORCID', scholar: 'Google Scholar', correction: 'Details', evidence: 'Notes/Comments/Feedback', file_cv: 'CV sent', file_photo: 'Photo sent', retired: 'Retired', retired_year: 'Year retired', deceased: 'Deceased', deceased_year: 'Year of death' };
+  var F = { alt_names: 'Other names', indigenous: { FJI: 'Indigeneity', TON: 'Indigenous Tongan?', SLB: 'Indigenous Solomon Islander?', WSM: 'Indigenous Samoan?', VUT: 'ni-Vanuatu?', COK: 'Indigenous Cook Islander?', FSM: 'Indigenous to FSM?', ASM: 'Indigenous American Samoan?', PNG: 'Indigenous Papua New Guinean?', NZL: 'Māori?', HAW: 'Native Hawaiian?', TUV: 'Indigenous Tuvaluan?', KIR: 'I-Kiribati?', PLW: 'Indigenous Palauan?', MHL: 'Indigenous Marshallese?', NRO: 'dei-Naoero?' }[COUNTRY], salutation: 'Title/Salutation', gender: 'Gender', father: 'iTaukei or Rotuman father', mother: 'iTaukei or Rotuman mother', pacific: 'Indigenous to', ethnicity: 'Ethnicity', ethnicity_other: 'Other ethnicity', citizen: 'Citizen of Fiji', moved: 'Moved here', work_place: 'Institution or employer', work_role: 'Position', profile: 'Profile link at current institution', orcid: 'ORCID', scholar: 'Google Scholar', correction: 'Details', evidence: 'Notes/Comments/Feedback', file_cv: 'CV sent', file_photo: 'Photo sent', retired: 'Retired', retired_year: 'Year retired', deceased: 'Deceased', deceased_year: 'Year of death' };
   var P = { status: 'status', degree: 'degree', field: 'major or field of study', proof: 'institutional evidence', uni: 'university', country: 'country of study', year: 'year', mode: 'pathway', title: 'thesis title', link: 'thesis link', note: 'notes/comments' };
   var POS = { rank: 'academic rank', lead: 'leadership position', title: 'exact title', uni: 'university', unit: 'school or department', country: 'country', now: 'past or present', from: 'start year', to: 'end year' };
   function label(k) {
@@ -37,16 +37,27 @@
     m = k.match(/^ip_(.+)$/);
     return m ? 'In progress: ' + ({ level: 'Master’s or PhD', year: 'expected year', title: 'thesis title or topic' }[m[1]] || P[m[1]] || m[1]) : k;
   }
-  var ORDER = ['indigenous', 'salutation', 'alt_names', 'gender', 'p0', 'p1', 'p2', 'p3', 'mother', 'm0', 'm1', 'm2', 'm3', 'retired', 'retired_year', 'deceased', 'deceased_year'].concat(['m', 'm2', 'm3', 'm4', 'd', 'd2', 'd3', 'd4'].reduce(function (a, t) { return a.concat(Object.keys(P).map(function (k) { return t + '_' + k; })); }, []), ['ip_level', 'ip_degree', 'ip_field', 'ip_uni', 'ip_country', 'ip_year', 'ip_title'], [1, 2, 3, 4, 5, 6, 7, 8].reduce(function (a, n) { return a.concat(Object.keys(POS).map(function (k) { return 'pos' + n + '_' + k; })); }, []), Object.keys(F).slice(1));
+  var ORDER = ['moved', 'indigenous', 'pacific', 'ethnicity', 'ethnicity_other', 'citizen', 'salutation', 'alt_names', 'gender', 'father', 'p0', 'p1', 'p2', 'p3', 'mother', 'm0', 'm1', 'm2', 'm3', 'retired', 'retired_year', 'deceased', 'deceased_year'].concat(['m', 'm2', 'm3', 'm4', 'd', 'd2', 'd3', 'd4'].reduce(function (a, t) { return a.concat(Object.keys(P).map(function (k) { return t + '_' + k; })); }, []), ['ip_level', 'ip_degree', 'ip_field', 'ip_uni', 'ip_country', 'ip_year', 'ip_title'], [1, 2, 3, 4, 5, 6, 7, 8].reduce(function (a, n) { return a.concat(Object.keys(POS).map(function (k) { return 'pos' + n + '_' + k; })); }, []), Object.keys(F).slice(1));
   var link = function (v) { return esc(v).replace(/https?:\/\/[^\s<]+/g, function (u) { return '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + u + '</a>'; }); };
   var css = document.createElement('style');
-  css.textContent = '#pp-badge{display:inline-block;background:#b23a48;color:#fff;border-radius:999px;padding:1px 7px;margin-left:5px;font-size:.7rem;font-weight:700}#pp-badge[hidden]{display:none}#pp-queue .ppq-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 12px}#pp-queue select,#pp-queue input,#pp-queue button{font:inherit;padding:8px 12px;border:1px solid #9bb;border-radius:8px;background:#fff;color:#111}#pp-queue button{background:#005f6b;color:#fff;border-color:#005f6b;font-weight:600;cursor:pointer}#pp-queue button:disabled{opacity:.6}.ppq{border:1px solid #cdd;border-left:5px solid #c9552a;border-radius:10px;padding:14px 16px;margin:0 0 12px;background:#fff;color:#111}.ppq[data-s=Added]{border-left-color:#1d6b3a}.ppq[data-s=Declined]{border-left-color:#777}.ppq[data-s=Checking]{border-left-color:#c8a84b}.ppq h3{margin:0 0 4px;font-size:1.1rem}.ppq .meta{margin:0 0 8px}.ppq dl{display:grid;grid-template-columns:minmax(140px,210px) 1fr;gap:4px 14px;margin:0 0 12px}.ppq dt{font-weight:600}.ppq dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.ppq .ppq-del{background:#fff!important;color:#8c1d18!important;border-color:#8c1d18!important}.ppq .ppq-note{flex:1 1 240px}';
+  css.textContent = '#pp-badge{display:inline-block;background:#b23a48;color:#fff;border-radius:999px;padding:1px 7px;margin-left:5px;font-size:.7rem;font-weight:700}#pp-badge[hidden]{display:none}#pp-queue .ppq-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 12px}#pp-queue select,#pp-queue input,#pp-queue button{font:inherit;padding:8px 12px;border:1px solid #9bb;border-radius:8px;background:#fff;color:#111}#pp-queue button{background:#005f6b;color:#fff;border-color:#005f6b;font-weight:600;cursor:pointer}#pp-queue button:disabled{opacity:.6}.ppq{border:1px solid #cdd;border-left:5px solid #c9552a;border-radius:10px;padding:14px 16px;margin:0 0 12px;background:#fff;color:#111}.ppq[data-s=Added]{border-left-color:#1d6b3a}.ppq[data-s=Declined]{border-left-color:#777}.ppq[data-s=Checking]{border-left-color:#c8a84b}.ppq h3{margin:0 0 4px;font-size:1.1rem}.ppq .meta{margin:0 0 8px}.ppq dl{display:grid;grid-template-columns:minmax(140px,210px) 1fr;gap:4px 14px;margin:0 0 12px}.ppq dt{font-weight:600}.ppq dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.ppq .ppq-del{background:#fff!important;color:#8c1d18!important;border-color:#8c1d18!important}.ppq .ppq-note{flex:1 1 240px}.ppq-route{border:2px solid #0b4f8a;border-left-width:8px;border-radius:8px;background:#eef5fc;color:#0b3f6e;padding:10px 14px;margin:0 0 12px}.ppq-route p{margin:0}.ppq-route p+button{margin-top:8px}';
   document.head.appendChild(css);
 
   /* Number on the tab: submissions still waiting (New or Checking). Counted after login, when the
      page is looked at again and every two minutes, so a new one shows without opening the tab. */
   var badge = document.getElementById('pp-badge'), fresh = false, counted = 0;
-  var open = function (r) { return r.status === 'New' || r.status === 'Checking'; };
+  // Fiji form: a scholar Indigenous to another Pacific Island country is moved to that country's Admin. One whose country has no
+  // database yet, and a Fiji citizen of another ethnicity, are held: kept here, outside the waiting number and the database.
+  var HOME = { 'American Samoa': 'ASM', 'Cook Islands': 'COK', 'Federated States of Micronesia': 'FSM', 'Hawaiʻi': 'HAW', 'Kiribati': 'KIR', 'Marshall Islands': 'MHL', 'Naoero (Nauru)': 'NRO', 'New Zealand (Māori)': 'NZL', 'Palau': 'PLW', 'Papua New Guinea': 'PNG', 'Samoa': 'WSM', 'Solomon Islands': 'SLB', 'Tonga': 'TON', 'Tuvalu': 'TUV', 'Vanuatu': 'VUT' };
+  var undecided = function (r) { return r.status === 'New' || r.status === 'Checking'; };
+  var held = function (r) { return COUNTRY === 'FJI' && undecided(r) && !r.scholar_id && (r.fields.pacific ? !HOME[r.fields.pacific] : r.fields.indigenous === 'Not iTaukei'); };
+  var open = function (r) { return undecided(r) && !held(r); };
+  function route(r) {
+    if (COUNTRY !== 'FJI' || !undecided(r) || r.scholar_id) return '';
+    var p = r.fields.pacific, say = p ? (HOME[p] ? '<strong>For ' + esc(p) + ', not Fiji.</strong> Move it when you are ready. It then shows in the ' + esc(p) + ' Admin, under Find postgraduate, and leaves this list.' : '<strong>For ' + esc(p) + ', not Fiji.</strong> Held here until ' + esc(p) + ' has a database.') :
+      held(r) ? '<strong>Held: neither parent is iTaukei or Rotuman.</strong> Not in the Fiji database or its totals.' : '';
+    return say && '<div class="ppq-route"><p>' + say + '</p>' + (p && HOME[p] ? '<button type="button" data-move="' + HOME[p] + '">Move to ' + esc(p) + '</button> <span role="status"></span>' : '') + '</div>';
+  }
   var ours = function (r) { return r.rows.filter(function (x) { return x.country === COUNTRY; }); };
   function mark(list) { var n = list.filter(open).length; badge.textContent = n; badge.hidden = !n; badge.title = n + (n === 1 ? ' submission' : ' submissions') + ' waiting'; }
   async function count() {
@@ -74,13 +85,13 @@
   var show = 'open';
   function draw() {
     mark(rows);
-    var list = rows.filter(function (r) { return (show === 'all' || (show === 'open') === open(r)); });
-    root.innerHTML = '<div class="ppq-bar"><label>Show <select data-show><option value="open">Waiting (' + rows.filter(open).length + ')</option><option value="done">Decided</option><option value="all">All</option></select></label><button type="button" data-reload>Refresh</button></div>' +
+    var list = rows.filter(function (r) { return show === 'all' || (show === 'open' ? open(r) : show === 'held' ? held(r) : !undecided(r)); });
+    root.innerHTML = '<div class="ppq-bar"><label>Show <select data-show><option value="open">Waiting (' + rows.filter(open).length + ')</option>' + (COUNTRY === 'FJI' ? '<option value="held">Held (' + rows.filter(held).length + ')</option>' : '') + '<option value="done">Decided</option><option value="all">All</option></select></label><button type="button" data-reload>Refresh</button></div>' +
       (list.length ? list.map(function (r) {
         var ks = Object.keys(r.fields).sort(function (a, b) { return ORDER.indexOf(a) - ORDER.indexOf(b); });
         var kinds = ['cv', 'photo'].filter(function (k) { return r.fields['file_' + k]; });
         var files = kinds.map(function (k) { return '<div class="ppq-bar">' + (r.files && r.files.indexOf(k) >= 0 ? '<button type="button" data-get="' + k + '">Download ' + (k === 'cv' ? 'CV' : 'photo') + '</button><button type="button" class="ppq-del" data-drop="' + k + '">Delete ' + (k === 'cv' ? 'CV' : 'photo') + '</button><span role="status"></span>' : '<span>' + (k === 'cv' ? 'CV' : 'Photo') + ': no file stored (deleted, or the upload did not finish)</span>') + '</div>'; }).join('') + (r.files && r.files.indexOf('cv') >= 0 ? '<p class="meta">The CV is deleted automatically when you save this submission as Added or Declined. Download it first if you still need it.</p>' : '');
-        return '<article class="ppq" data-id="' + r.id + '" data-s="' + r.status + '"><h3>' + esc(r.given_names + ' ' + r.surname) + '</h3><p class="meta">' + [KIND[r.kind], r.scholar_id && 'Record ' + r.scholar_id, AdminTime.format(r.created_at)].filter(Boolean).map(esc).join(' · ') + '</p><dl>' +
+        return '<article class="ppq" data-id="' + r.id + '" data-s="' + r.status + '"><h3>' + esc(r.given_names + ' ' + r.surname) + '</h3><p class="meta">' + [KIND[r.kind], r.scholar_id && 'Record ' + r.scholar_id, AdminTime.format(r.created_at)].filter(Boolean).map(esc).join(' · ') + '</p>' + route(r) + '<dl>' +
           ks.map(function (k) { return '<dt>' + esc(label(k)) + '</dt><dd>' + link(r.fields[k]) + '</dd>'; }).join('') +
           '<dt>Sent by</dt><dd>' + esc([r.contributor_name || 'Name not given', r.relationship, r.contributor_email].filter(Boolean).join(' · ')) + '</dd></dl>' + files + '<div class="ppq-bar" style="margin:0" data-decide><label>Status <select data-to>' + ['New', 'Checking', 'Added', 'Declined'].map(function (s) { return '<option' + (s === r.status ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></label><input class="ppq-note" data-note maxlength="2000" aria-label="Review note" placeholder="Review note (optional)" value="' + esc(r.review_note) + '"><button type="button" data-save>Save</button><span role="status"></span></div></article>';
       }).join('') : '<p>No submissions here.</p>');
@@ -109,8 +120,20 @@
     } catch (x) { say.textContent = x.message; }
     b.disabled = false;
   }
+  async function move(b) {
+    var a = b.closest('.ppq'), row = rows.find(function (x) { return x.id === a.dataset.id; }), to = row.fields.pacific, say = b.parentNode.querySelector('[role=status]');
+    if (window.CreateProfile && !await window.CreateProfile.before()) return;
+    if (!await window.FT.confirm('Move ' + row.given_names + ' ' + row.surname + ' to the ' + to + ' Admin? This submission then leaves the Fiji list. Nothing is added to any database until it is approved there.')) return;
+    b.disabled = true; say.textContent = 'Moving';
+    try {
+      var r = await window.adminWriteback.pasifika({ action: 'move', id: row.id, to: b.dataset.move });
+      if (r.status !== 'ok') throw new Error(r.reason || 'Not moved.');
+      rows = rows.filter(function (x) { return x !== row; }); draw();
+    } catch (x) { say.textContent = x.message; b.disabled = false; }
+  }
   root.addEventListener('click', async function (e) {
     if (e.target.matches('[data-reload]')) return load();
+    if (e.target.matches('[data-move]')) return move(e.target);
     if (e.target.matches('[data-get], [data-drop]')) return file(e.target);
     if (!e.target.matches('[data-save]')) return;
     var a = e.target.closest('.ppq'), say = a.querySelector('[data-decide] [role=status]'), to = a.querySelector('[data-to]').value, note = a.querySelector('[data-note]').value.trim(), mail = a.querySelector('[data-thanks]');
