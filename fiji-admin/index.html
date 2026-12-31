@@ -237,6 +237,16 @@
   .form-group .me-retired-check input:read-only { background:#fff; cursor:pointer; }
   .form-group label.me-retired-check:has(input:checked) { border-color:#0b7479; background:#e9f6f4; }
   .me-retired-group .hint { margin-top:6px; font-size:.8rem; color:#000; }
+  .me-indig { grid-column:1 / -1; margin:12px 0 4px; padding:14px 18px; border:2px solid #0b5563; border-radius:10px; background:#eef8fa; color:#0b1f4b; }
+  .me-indig-title { font-weight:700; font-size:1rem; margin-bottom:10px; }
+  .me-indig-row { display:flex; flex-wrap:wrap; gap:10px; }
+  .me-indig-row label { display:flex; gap:10px; align-items:flex-start; flex:1 1 200px; margin:0; padding:10px 12px; border:1px solid #8fa9b5; border-radius:8px; background:#fff; font-weight:400; font-size:.82rem; line-height:1.45; cursor:pointer; }
+  .me-indig-row label:has(input:checked) { border-color:#0b5563; box-shadow:inset 0 0 0 1px #0b5563; }
+  .me-indig-row strong { display:block; font-size:.95rem; }
+  .me-indig-row input { width:18px; height:18px; margin:2px 0 0; flex:none; accent-color:#0b5563; cursor:pointer; }
+  .me-indig p { margin:10px 0 0; font-size:.85rem; line-height:1.45; }
+  .me-indig .me-indig-warn { padding:8px 12px; border-radius:8px; background:#fde8e8; color:#8b1515; font-weight:700; }
+  .me-indig .me-indig-warn[hidden] { display:none; }
   .test-banner { background:#fff4d6; color:#5a3c00; border-bottom:2px solid #d79a1e; padding:10px 28px; font-size:.92rem; }
   .form-group .hint { font-size:.75rem; }
   .import-card { background:#fff4d6; border:1px solid #d79a1e; border-radius:12px; padding:16px 20px; margin:0 0 18px; color:#3d2900; }
@@ -516,6 +526,17 @@
             <input type="hidden" id="me-md" data-ws="Scholars" data-field="Medical Doctor" />
             <div class="hint">Shows the Medical Doctor icon on the scholar card.</div>
           </div>
+          <div class="me-indig" role="radiogroup" aria-labelledby="me-indig-title">
+            <div class="me-indig-title" id="me-indig-title">Indigeneity</div>
+            <input type="hidden" id="me-indigeneity" data-ws="Scholars" data-field="Indigeneity" />
+            <div class="me-indig-row">
+              <label><input type="radio" name="me-indig" value="iTaukei" /><span><strong>iTaukei</strong>Father is iTaukei.</span></label>
+              <label><input type="radio" name="me-indig" value="Part iTaukei" /><span><strong>Part iTaukei</strong>Mother is iTaukei. Father is not, or is unknown.</span></label>
+              <label><input type="radio" name="me-indig" value="Rotuman" /><span><strong>Rotuman</strong>Father is Rotuman.</span></label>
+            </div>
+            <p>Part iTaukei scholars stay on the dashboard, but are not counted under any province or confederacy. The father’s province must be left unset.</p>
+            <p class="me-indig-warn" id="me-indig-warn" role="alert" hidden></p>
+          </div>
         </div>
       </fieldset>
 
@@ -696,7 +717,7 @@
 <script src="js/admin-add-position.js?v=3032ea90" defer></script>
 <script src="js/admin-coursework.js?v=18543639" defer></script>
 <script src="js/publish-now.js?v=299b37bb" defer></script>
-<script src="js/admin.js?v=518a91bd" defer></script>
+<script src="js/admin.js?v=465a85d9" defer></script>
 <script src="../js/admin-form-look.js?v=4847662f" defer></script>
 <script src="../js/admin-scholar-links.js?v=630c3ffa" data-country="FJI" defer></script>
 <script src="js/publication-geography-admin.js?v=a24e1ae7" defer></script>

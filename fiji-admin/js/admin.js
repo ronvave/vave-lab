@@ -254,6 +254,7 @@
         });
       }
     })();
+    setMe('me-indigeneity', s['Indigeneity'] || '');
     setMe('me-year-of-death',  s['Year of Death'] || '');
     setMe('me-discipline',     s['Primary Discipline / Field'] || s['Discipline'] || s['Primary Discipline/Field'] || '');
     setMe('me-prov-paternal',  provPat);
@@ -261,6 +262,7 @@
     setMe('me-vil-paternal',   s['Village Paternal'] || s['Paternal Village'] || '');
     setMe('me-isl-paternal',   s['Island Paternal'] || '');
     setMe('me-prov-maternal',  provMat);
+    wireIndigeneity();
     setMe('me-dist-maternal',  s['District Maternal'] || '');
     setMe('me-vil-maternal',   s['Village Maternal'] || s['Maternal Village'] || '');
     setMe('me-isl-maternal',   s['Island Maternal'] || '');
@@ -303,6 +305,28 @@
     state.gradDegreeRows = null;
     state.pendingChanges = null;
   }
+
+  // Indigeneity: the hidden #me-indigeneity carries the value and the three choices mirror it.
+  function wireIndigeneity () {
+    var hid = $('#me-indigeneity'), prov = $('#me-prov-paternal');
+    $$('[name="me-indig"]').forEach(function (r) {
+      r.checked = r.value === hid.value;
+      if (!r._wired) { r._wired = true; r.addEventListener('change', function () { hid.value = r.value; warnIndigeneity(); }); }
+    });
+    if (!prov._indig) { prov._indig = true; prov.addEventListener('change', warnIndigeneity); }
+    warnIndigeneity();
+  }
+  // The father's line decides it, so the choice and the father's province must agree. Only checked when one of them was edited.
+  function indigeneityProblem () {
+    var hid = $('#me-indigeneity'), prov = $('#me-prov-paternal'), v = hid.value, p = prov.value;
+    if (!v || (v === hid.getAttribute('data-shown') && p === prov.getAttribute('data-shown'))) return '';
+    if (p === 'Unclassified') p = '';
+    if (v === 'Part iTaukei' && p) return 'A part iTaukei scholar has no father’s province. Set Paternal Province to (unset), or choose another answer.';
+    if (v === 'Rotuman' && p !== 'Rotuma') return 'For a Rotuman scholar, choose Rotuma as the Paternal Province.';
+    if (v !== 'Rotuman' && p === 'Rotuma') return 'The Paternal Province is Rotuma, so choose Rotuman, or change the province.';
+    return '';
+  }
+  function warnIndigeneity () { var w = $('#me-indig-warn'), t = indigeneityProblem(); w.textContent = t; w.hidden = !t; }
 
   function setMe (id, val) {
     var el = document.getElementById(id);
@@ -974,6 +998,8 @@
       // input events / dirty-state churn when the field is already canonical.
       if (orcidInput.value !== norm.value) orcidInput.value = norm.value;
     }
+    var indig = indigeneityProblem();
+    if (indig) { warnIndigeneity(); toast(indig, 'error', 9000); $('.me-indig').scrollIntoView({ block: 'center' }); return; }
     var masterChanges;
     try { masterChanges = collectMasterChanges(sid); }
     catch (e) { toast(e.message, 'error', 9000); return; }
