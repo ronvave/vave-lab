@@ -222,6 +222,10 @@
     return got === ADMIN_VERIFIER.hash;
   }
 
+  // A collaborator signed in with Google (js/tongan-google-signin.js): no GitHub token, so no photo or insight files.
+  function isGoogle () { return !!(window.adminWriteback && window.adminWriteback.isGoogle && window.adminWriteback.isGoogle()); }
+  window.TonganAdminStart = function () { startDashboard(); };
+
   document.addEventListener('DOMContentLoaded', function () {
     if (sessionStorage.getItem(SESSION_KEY) === '1') {
       startDashboard();
@@ -1456,7 +1460,7 @@
       log('Classification failed: ' + (e.message || e), 'error');
     } finally {
       saveBtn.disabled = false;
-      saveBtn.textContent = 'Save & push';
+      saveBtn.textContent = isGoogle() ? 'Save' : 'Save & push';
     }
   }
 
@@ -1580,6 +1584,7 @@
         var c = state.pendingChanges[origIdx] || {};
         var final = null;
         if (r.status === 'ok') {
+          state.wroteRecords = true;
           final = (r.intendedValue != null ? r.intendedValue : c.newValue);
           if (isPanelFField_(c.worksheet, c.field)) wrotePanelFField = true;
           // Overlay newly-written Master value into the in-memory scholar
@@ -1649,6 +1654,15 @@
 
   async function performNonMasterPush (sid, opts) {
     opts = opts || {};
+    if (isGoogle()) {
+      var wrote = state.wroteRecords === true; state.wroteRecords = state.savedPanelFFields = false;
+      if (!wrote) { toast('There was nothing new to save.', 'ok', 5000); return; }
+      var going = await dispatchRefresh({ silent: true });
+      toast((opts.keepModalOpen ? 'Saved, except for the fields listed as rejected.' : 'Saved.') + (going ? ' The dashboard will show it in about 5 minutes.' : ' The dashboard will show it after the next scheduled update, within 2 hours.'), 'ok', 9000);
+      if (!opts.keepModalOpen) closeEditModal();
+      renderKpi(); renderScholars(); renderGaps();
+      return;
+    }
     var saveBtn = $('#modal-save');
     saveBtn.disabled = true;
     saveBtn.textContent = 'Saving…';
@@ -1794,7 +1808,7 @@
       log('Save failed: ' + (e.message || e), 'error');
     } finally {
       saveBtn.disabled = false;
-      saveBtn.textContent = 'Save & push';
+      saveBtn.textContent = isGoogle() ? 'Save' : 'Save & push';
     }
   }
 
@@ -2133,6 +2147,7 @@
   }
 
   function getGhToken () {
+    if (isGoogle()) return '';
     try { return localStorage.getItem(GH_TOKEN_KEY) || ''; }
     catch (e) { return ''; }
   }
@@ -2402,6 +2417,14 @@
     var token = getGhToken();
     var el = $('#dispatch-status');
     var btn = $('#refresh-master');
+    if (isGoogle()) {
+      try {
+        var started = await window.adminWriteback.refreshDashboard();
+        if (started && started.status === 'ok') return true;
+        log('Refresh not started: ' + ((started && (started.reason || started.error)) || 'no reply'), 'warn');
+      } catch (e) { log('Refresh not started: ' + (e.message || e), 'warn'); }
+      return false;
+    }
     if (!token) {
       if (!opts.silent) { toast('Save a GitHub PAT first.', 'error'); if (el) el.textContent = 'no token'; }
       log('Refresh dispatch skipped: no GitHub PAT saved.', 'warn');
@@ -3042,7 +3065,7 @@
     // insights preview
     $('#pf-insights-json').addEventListener('input', updateInsightsPreview);
   }
-  window.TongaSubmissionAdmin={approvePhoto:approveScholarSubmissionPhoto_,refresh:dispatchRefresh};
+  window.TongaSubmissionAdmin={approvePhoto:async function(){if(isGoogle())throw new Error('Ron publishes photos. This photo stays Pending; approved text is saved.');return approveScholarSubmissionPhoto_.apply(null,arguments);},refresh:dispatchRefresh};
   // Takes deleted or moved scholars off this page at once (js/admin-scholar-links.js).
   window.VaveLabAdminDrop = function (ids) {
     if (!state.scholars.some(function (s) { return ids.indexOf(s['Scholar ID']) >= 0; })) return;

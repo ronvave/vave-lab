@@ -16,7 +16,7 @@ async function refreshPublic(){
  if(admin&&typeof admin.refresh==='function'){
   if(Date.now()-lastDispatch<120000)return 'Master saved. A public refresh was started in the last 2 minutes and will include this change.';
   try{const ok=await admin.refresh({silent:true});if(ok){lastDispatch=Date.now();return 'Master saved. Public refresh started; dashboards and profiles update in about 5 minutes.';}}catch(_){}
-  return 'Master saved. Public profiles update after the next scheduled data refresh (about every 2 hours). To publish sooner, save a GitHub token in Data source & GitHub.';
+  return 'Master saved. Public profiles update after the next scheduled data refresh (about every 2 hours).'+(window.adminWriteback.isGoogle&&window.adminWriteback.isGoogle()?'':' To publish sooner, save a GitHub token in Data source & GitHub.');
  }
  return 'Master saved. Public profiles update after the next successful scheduled data refresh.';
 }

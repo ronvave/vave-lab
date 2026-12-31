@@ -34,12 +34,21 @@
   // Tonga records live in Supabase. An old Google address saved in this browser is ignored.
   var ADDRESS = 'https://jifqtyorvvoyotqvlphh.supabase.co/functions/v1/tonga-admin';
   function getEndpoint() { return ADDRESS; }
-  function getSecret()   { try { return localStorage.getItem(LS_SECRET)   || ''; } catch (_) { return ''; } }
+  // Collaborators sign in with Google (js/tongan-google-signin.js). Their token stays in memory and replaces the password.
+  var google = null;
+  function useGoogle(token, until, renew) { google = { token: token, until: until, renew: renew }; }
+  function credentials() {
+    if (!google) return { secret: getSecret(), clientTs: Date.now() };
+    if (Date.now() >= google.until) { google.renew(); throw new Error('Your Google sign-in has ended. Sign in again, then retry. Nothing you typed is lost.'); }
+    return { idToken: google.token };
+  }
+  function getSecret()   { if (google) return ''; try { return localStorage.getItem(LS_SECRET)   || ''; } catch (_) { return ''; } }
   function setEndpoint() { try { localStorage.removeItem(LS_ENDPOINT); } catch (_) {} }
   function setSecret(v)   { try { if (v) localStorage.setItem(LS_SECRET,   v); else localStorage.removeItem(LS_SECRET);   } catch (_) {} }
   function clear()        { setEndpoint(''); setSecret(''); }
 
   function requireConfigured() {
+    if (google) return;
     if (!getEndpoint()) throw new Error('Master write-back endpoint URL is not set (Data source tab \u2192 Master write-back endpoint).');
     if (!getSecret())   throw new Error('Master write-back shared secret is not set (Data source tab \u2192 Master write-back endpoint).');
   }
@@ -65,10 +74,7 @@
     // Apps Script Content-Type quirk: to avoid the CORS preflight (which the
     // web-app endpoint doesn't support cleanly), we send text/plain and let
     // the server JSON.parse `e.postData.contents`.
-    var body = Object.assign({}, payload, {
-      secret:   getSecret(),
-      clientTs: Date.now()
-    });
+    var body = Object.assign({}, payload, credentials());
     var res = await fetch(url, {
       method: 'POST',
       cache: 'no-store',
@@ -99,7 +105,7 @@
   // Find postgraduate submissions (Tonga) use the same sign-in but their own service.
   async function pasifika(request) {
     requireConfigured();
-    var res = await fetch('https://jifqtyorvvoyotqvlphh.supabase.co/functions/v1/pasifika-postgrads-review', { method: 'POST', cache: 'no-store', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ country: 'TON', secret: getSecret(), clientTs: Date.now(), request: request }) });
+    var res = await fetch('https://jifqtyorvvoyotqvlphh.supabase.co/functions/v1/pasifika-postgrads-review', { method: 'POST', cache: 'no-store', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ country: 'TON', request: request }, credentials())) });
     try { return await res.json(); } catch (_) { return { status: 'error', reason: 'unexpected reply (' + res.status + ')' }; }
   }
 
@@ -124,7 +130,14 @@
     return callGetWithParams('readChangeLog', { limit: limit || 50 });
   }
 
+  // Starts the dashboard refresh for a Google sign-in, which has no GitHub token.
+  async function refreshDashboard() { return callPost({ action: 'refreshDashboard' }); }
+
   window.adminWriteback = {
+    useGoogle: useGoogle,
+    isGoogle: function () { return !!google; },
+    credentials: credentials,
+    refreshDashboard: refreshDashboard,
     pasifika: pasifika,
     readAttachmentAnalysis: submissionId => callPost({action:'readAttachmentAnalysis',submissionId}),
     refreshAttachmentProposals: params => callPost(Object.assign({},params,{action:'refreshAttachmentProposals'})),
@@ -164,6 +177,6 @@
     readScholar: readScholar,
     readRows:    readRows,
     readChangeLog: readChangeLog,
-    isConfigured: function () { return !!(getEndpoint() && getSecret()); }
+    isConfigured: function () { return !!(google || (getEndpoint() && getSecret())); }
   };
 })();

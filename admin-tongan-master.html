@@ -8,6 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=DM+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<link rel="stylesheet" href="css/tongan-google-signin.css?v=799df1f9">
 <link rel="stylesheet" href="css/tongan-change-log.css?v=5154c1cc">
 <style>
   :root {
@@ -273,7 +275,12 @@
       <button type="submit">Sign in</button>
       <div id="login-error">Wrong password. Try again.</div>
     </form>
-    <p class="login-review"><a href="admin-tongan-review.html">Sign in with Google to review submissions</a></p>
+    <div class="login-google">
+      <h2>Collaborators</h2>
+      <div id="google-signin"></div>
+      <p id="google-message" role="status"></p>
+      <p id="google-review" hidden><a href="admin-tongan-review.html">Open the submissions review page</a></p>
+    </div>
     </div>
   </div>
 </section>
@@ -287,6 +294,7 @@
       <div class="subtitle">Authoritative source: Pacific Scholars Database in Supabase · Admin edits supplementary fields only</div>
     </div>
     <div class="actions">
+      <span class="status-pill" id="signed-in-as" hidden></span>
       <span class="status-pill" id="db-status">unlocking…</span>
       <button id="refresh-master" title="Re-read the database and re-encrypt the repo files. Does NOT bump the cache-buster — viewers with cached JS won't see the change immediately.">Refresh from database</button>
       <span class="mono" id="dispatch-status" style="font-size: 12px; color: var(--muted); margin-right: 8px;"></span>
@@ -556,7 +564,8 @@
     <div class="modal-body">
       <div class="count-summary" id="modal-count-summary"></div>
 
-      <fieldset class="fieldset">
+      <p class="collaborator-note">Ron adds photos, sector, institution links and research insights. You can edit everything else here.</p>
+      <fieldset class="fieldset" data-owner-only>
         <legend>Photo <span class="admin-tag">admin</span></legend>
         <div class="photo-widget">
           <div class="photo-preview" id="pf-photo-preview"></div>
@@ -712,7 +721,7 @@
         </div>
       </fieldset>
 
-      <fieldset class="fieldset section-border-black">
+      <fieldset class="fieldset section-border-black" data-owner-only>
         <legend>Admin-owned fields <span class="admin-tag">editable</span></legend>
         <div class="form-grid">
           <div class="form-group">
@@ -741,7 +750,7 @@
         </div>
       </fieldset>
 
-      <fieldset class="fieldset section-border-blue">
+      <fieldset class="fieldset section-border-blue" data-owner-only>
         <legend>Research insights <span class="admin-tag">editable · paste JSON</span></legend>
         <div class="form-group">
           <label for="pf-insights-json">Insights JSON</label>
@@ -804,19 +813,20 @@
 <script src="js/tongan-clans.js?v=9de7085a" defer></script>
 <script src="js/tongan-database-adapter.js?v=181514a0" defer></script>
 <script src="js/tongan-admin-insights-migration.js?v=c2bcb539" defer></script>
-<script src="js/tongan-admin-writeback-client.js?v=376db157" defer></script>
-<script src="js/tongan-change-log.js?v=2546337f" defer></script>
-<script src="js/admin-add-position.js?v=9560e0fb" defer></script>
+<script src="js/tongan-admin-writeback-client.js?v=0ff95493" defer></script>
+<script src="js/tongan-change-log.js?v=16a549c0" defer></script>
+<script src="js/admin-add-position.js?v=4bc06136" defer></script>
 <script src="js/admin-coursework.js?v=18543639"></script>
-<script src="js/admin-tongan-master.js?v=1a08145a" defer></script>
+<script src="js/admin-tongan-master.js?v=61318442" defer></script>
+<script src="js/tongan-google-signin.js?v=7964b922" defer></script>
 <script src="js/admin-form-look.js?v=4847662f" defer></script>
 <script src="js/admin-scholar-links.js?v=16ef47cf" data-country="TON" defer></script>
 
 <script src="js/tonga-countries.js?v=ff034128" defer></script>
-<script src="js/tongan-submissions-admin.js?v=f1b1585b" defer></script>
+<script src="js/tongan-submissions-admin.js?v=b67a5500" defer></script>
 <script src="js/tongan-news-admin.js?v=baa64bab" defer></script>
-<script src="js/admin-add-news.js?v=f7d2fa2c" defer></script>
+<script src="js/admin-add-news.js?v=61795c18" defer></script>
 <script src="fiji-admin/js/pasifika-submissions.js?v=0372d955" defer></script>
-<script src="js/country-add-records.js?v=9bc747ea" defer></script>
+<script src="js/country-add-records.js?v=dc42a4dd" defer></script>
 </body>
 </html>

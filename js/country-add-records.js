@@ -13,11 +13,13 @@
   var KINDS = Object.keys(FORMS), roster = [], used = '';
   var fold = function (t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\u2018\u2019\u02bb\u02bc'`]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); };
   function secret() { return (window.adminWriteback && window.adminWriteback.getSecret && window.adminWriteback.getSecret()) || ''; }
+  // Tonga collaborators sign in with Google instead of the Owner password.
+  function google() { var w = window.adminWriteback; return !!(w && w.isGoogle && w.isGoogle()); }
   async function call(request) {
-    var key = secret(); if (!key) throw new Error('Please sign in to this Admin with the Owner password first.');
-    var res = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ country: CODE, secret: key, clientTs: Date.now(), request: request }) });
+    var key = secret(); if (!key && !google()) throw new Error('Please sign in to this Admin with the Owner password first.');
+    var res = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ country: CODE, request: request }, google() ? window.adminWriteback.credentials() : { secret: key, clientTs: Date.now() })) });
     var j = await res.json().catch(function () { throw new Error('The service did not answer properly.'); });
-    if (j.status === 'unauthorized') throw new Error('Your sign-in was not accepted. Copy what you typed, then sign in again with the Owner password.');
+    if (j.status === 'unauthorized') throw new Error('Your sign-in was not accepted. Copy what you typed, then sign in again' + (google() ? '.' : ' with the Owner password.'));
     return j;
   }
   function find(q) { var w = fold(q).split(' ').filter(Boolean); if (!w.length) return []; return roster.filter(function (s) { var n = ' ' + fold(s.name + ' ' + s.full + ' ' + s.alt); return w.every(function (x) { return n.indexOf(' ' + x) >= 0; }) || s.id.toLowerCase() === q.trim().toLowerCase(); }).slice(0, 12); }
@@ -202,7 +204,7 @@
   // New people reach the dashboards and the Scholar profiles tab at the next refresh, so offer it here.
   function api() { return window[(CODE === 'TON' ? 'Tonga' : CODE === 'COK' ? 'Cook' : CODE === 'WSM' ? 'Samoa' : CODE === 'SLB' ? 'Solomon' : CODE === 'VUT' ? 'Vanuatu' : CODE === 'HAW' ? 'Hawaii' : CODE === 'NZL' ? 'Nz' : CODE.charAt(0) + CODE.slice(1).toLowerCase()) + 'SubmissionAdmin']; }
   var LATER = ' It will show on the dashboard and the Scholar profiles tab after the next refresh.';
-  function updateBtn() { var a = api(); if (!a || !a.refresh) return null; var b = btn('Refresh the dashboard now', async function () { b.disabled = true; b.textContent = 'Starting the refresh…'; var ok = false; try { ok = await a.refresh({ silent: true }); } catch (e) { ok = false; } b.textContent = ok === false ? 'Not started. Open Data source & GitHub and save your GitHub token' : 'Refresh started. It takes a few minutes'; }); return b; }
+  function updateBtn() { var a = api(); if (!a || !a.refresh) return null; var b = btn('Refresh the dashboard now', async function () { b.disabled = true; b.textContent = 'Starting the refresh…'; var ok = false; try { ok = await a.refresh({ silent: true }); } catch (e) { ok = false; } b.textContent = ok === false ? google() ? 'Not started. It will update by itself within 2 hours' : 'Not started. Open Data source & GitHub and save your GitHub token' : 'Refresh started. It takes a few minutes'; }); return b; }
   async function refresh() { try { var r = await call({ action: 'addOptions' }); if (r.status !== 'ok') throw 0; roster = r.roster; return ''; } catch (e) { return ' The name list here could not refresh. Reload the page before adding more.'; } }
   function say(text, buttons) { var b = $('ar-done'), row = el('div', 'pf2-row'); b.textContent = ''; b.hidden = false; b.appendChild(el('p', '', text)); buttons.forEach(function (x) { if (x) row.appendChild(x); }); if (row.children.length) b.appendChild(row); b.scrollIntoView({ block: 'center' }); b.focus(); }
   async function fresh(kind) { if (dirty(kind) && !await window.confirm('The ' + FORMS[kind].noun + ' form already has something typed in it. Clear it and start again?')) return false; reset(kind); choose(kind); return true; }

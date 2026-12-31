@@ -260,7 +260,7 @@
     var wb = w.adminWriteback, j;
     if (wb && wb.positions) j = await wb.positions(request); // Fiji
     else {
-      var res = await fetch(API, { method: 'POST', cache: 'no-store', credentials: 'omit', body: JSON.stringify({ country: word(), secret: (wb && wb.getSecret && wb.getSecret()) || '', clientTs: Date.now(), request: request }) });
+      var res = await fetch(API, { method: 'POST', cache: 'no-store', credentials: 'omit', body: JSON.stringify(Object.assign({ country: word(), request: request }, wb && wb.credentials ? wb.credentials() : { secret: (wb && wb.getSecret && wb.getSecret()) || '', clientTs: Date.now() })) });
       j = await res.json().catch(function () { return {}; });
     }
     if (j.status !== 'ok') throw new Error(j.reason || 'The service did not answer. Nothing was changed.');

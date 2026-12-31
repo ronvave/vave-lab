@@ -1,0 +1,14 @@
+/* Tonga Admin: collaborators' Google sign-in, and what they do not need to see. */
+#login .login-google { margin: 20px 0 0; padding: 16px 0 0; border-top: 2px solid #e6d3b3; text-align: center; }
+#login .login-google h2 { margin: 0 0 10px; color: #083f74; font: 600 19px/1.2 "Login Inter", Arial, sans-serif; }
+#google-signin { display: flex; justify-content: center; min-height: 44px; color-scheme: light; }
+#login .login-google p { margin: 8px 0 0; color: #111; font-size: 16px; line-height: 1.4; }
+#login .login-google p:empty { display: none; }
+#login .login-google a { color: #083f74; font-weight: 600; }
+.collaborator-note { display: none; margin: 0 0 14px; color: #000; }
+[data-admin="google"] .collaborator-note { display: block; }
+[data-admin="google"] :is([data-owner-only], #sl-box, #refresh-master, #dispatch-status, #top-force-refresh, #top-force-refresh-status, [data-tab="migration"], [data-tab="data-source"]) { display: none !important; }
+header.topbar #signed-in-as { font-size: 0.85rem; font-weight: 600; }
+#google-renew { position: fixed; z-index: 100000; top: 14px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 16px; max-width: 720px; padding: 12px 18px; border: 3px solid #7d2140; border-radius: 12px; background: #fff; box-shadow: 0 8px 28px rgba(0,0,0,.35); color-scheme: light; }
+#google-renew[hidden] { display: none; }
+#google-renew p { margin: 0; color: #000; font-size: 15px; }

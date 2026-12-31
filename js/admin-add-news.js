@@ -22,7 +22,8 @@
   async function service(request) {
     var w = wb();
     if (w.newsService) return w.newsService(CODE, request);
-    var r = await fetch(API, { method: 'POST', cache: 'no-store', credentials: 'omit', body: JSON.stringify({ country: CODE, secret: w.getSecret(), clientTs: Date.now(), request: request }), signal: AbortSignal.timeout(60000) });
+    var who = w.credentials ? w.credentials() : { secret: w.getSecret(), clientTs: Date.now() };
+    var r = await fetch(API, { method: 'POST', cache: 'no-store', credentials: 'omit', body: JSON.stringify(Object.assign({ country: CODE, request: request }, who)), signal: AbortSignal.timeout(60000) });
     try { return await r.json(); } catch (_) { throw new Error('The save service did not answer. Please try again.'); }
   }
 
