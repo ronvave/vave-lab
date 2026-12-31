@@ -320,7 +320,7 @@
   /* Every country, when the answer is None or Neither of the above: ethnicity, then either residency or, for a Pacific
      Islander from elsewhere, the home country. The details can be sent here and are passed to that country's Admin, wherever
      the scholar lives. Fiji also asks for the father's Pacific country when only the mother is iTaukei or Rotuman. */
-  var ETHNIC = COUNTRY === 'FJI' ? ['Indo-Fijian', 'Chinese / Part-Chinese', 'European', 'Part-European', 'Banaban', 'Other Pacific Islander', 'Prefer not to say'] : ['Other Pacific Islander', 'Asian', 'European', 'Prefer not to say'];
+  var ETHNIC = COUNTRY === 'FJI' ? ['Indo-Fijian', 'Chinese / Part-Chinese', 'European', 'Part-European', 'Other Pacific Islander', 'Prefer not to say'] : ['Other Pacific Islander', 'Asian', 'European', 'Prefer not to say'];
   var HOMES = ['American Samoa', 'Cook Islands', 'Federated States of Micronesia', 'Hawaiʻi', 'Kiribati', 'Marshall Islands', 'Naoero (Nauru)', 'New Zealand (Māori)', 'Palau', 'Papua New Guinea', 'Samoa', 'Solomon Islands', 'Tonga', 'Tuvalu', 'Vanuatu'].filter(function (n) { return n.replace(/ \(.*/, '') !== PLACE.replace(/^the /, ''); });
   if (COUNTRY !== 'FJI') HOMES.splice(HOMES.indexOf('Hawaiʻi') < 0 ? HOMES.indexOf('Kiribati') : HOMES.indexOf('Hawaiʻi'), 0, 'Fiji (iTaukei)', 'Fiji (Rotuman)');
   var LATER = ['French Polynesia', 'Guam', 'New Caledonia', 'Niue', 'Northern Mariana Islands', 'Pitcairn Islands', 'Rapa Nui (Easter Island)', 'Tokelau', 'Wallis and Futuna', 'West Papua'];
