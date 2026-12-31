@@ -259,7 +259,7 @@
       if (r.scholar_id) { if (window.UpdateProfile) window.UpdateProfile.dress(art, r, again); return; } // already in the database: update-profile.js
       if (!/^(new|possible)$/.test(r.kind)) return;
       var bar = document.createElement('div'), ok = ['iTaukei', 'Yes', 'Part iTaukei', 'Rotuman'].indexOf(f.indigenous) >= 0; bar.className = 'cp-bar';
-      if (f.pacific || f.indigenous === 'Not iTaukei') return; // the note above the details says where this one goes
+      if (f.pacific || f.indigenous === 'Not iTaukei' || f.indigenous === 'Part Rotuman') return; // the note above the details says where this one goes
       if (!ok) { bar.innerHTML = '<span><strong>Create profile is not available:</strong> this person is marked “' + esc(f.indigenous || 'not answered') + '”. Only iTaukei, part iTaukei and Rotuman scholars are added to the Fiji database.</span>'; first.before(bar); return; }
       var deg = [['m'], ['m2'], ['m3'], ['m4'], ['d'], ['d2'], ['d3'], ['d4'], ['ip']].map(function (x) { var n = f[x[0] + '_degree']; return [fold(n) === fold(r.given_names + ' ' + r.surname) ? '' : n, f[x[0] + '_uni'], f[x[0] + '_year']].filter(Boolean).join(', '); }).filter(Boolean).join(' · ');
       var sum = document.createElement('p'); sum.className = 'meta'; sum.textContent = [f.indigenous === 'Yes' ? 'iTaukei' : f.indigenous, deg].filter(Boolean).join(' · ') + (r.draft_at ? ' · Draft saved ' + AdminTime.format(r.draft_at) : '');

@@ -47,14 +47,15 @@
      page is looked at again and every two minutes, so a new one shows without opening the tab. */
   var badge = document.getElementById('pp-badge'), fresh = false, counted = 0;
   // Fiji form: a scholar Indigenous to another Pacific Island country is moved to that country's Admin. One whose country has no
-  // database yet, and a Fiji citizen of another ethnicity, are held: kept here, outside the waiting number and the database.
+  // database yet, a Fiji citizen of another ethnicity, and a scholar with only a Rotuman mother (Ron decides) are held: kept here, outside the waiting number and the database.
   var HOME = { 'American Samoa': 'ASM', 'Cook Islands': 'COK', 'Federated States of Micronesia': 'FSM', 'Hawaiʻi': 'HAW', 'Kiribati': 'KIR', 'Marshall Islands': 'MHL', 'Naoero (Nauru)': 'NRO', 'New Zealand (Māori)': 'NZL', 'Palau': 'PLW', 'Papua New Guinea': 'PNG', 'Samoa': 'WSM', 'Solomon Islands': 'SLB', 'Tonga': 'TON', 'Tuvalu': 'TUV', 'Vanuatu': 'VUT' };
   var undecided = function (r) { return r.status === 'New' || r.status === 'Checking'; };
-  var held = function (r) { return COUNTRY === 'FJI' && undecided(r) && !r.scholar_id && (r.fields.pacific ? !HOME[r.fields.pacific] : r.fields.indigenous === 'Not iTaukei'); };
+  var held = function (r) { return COUNTRY === 'FJI' && undecided(r) && !r.scholar_id && (r.fields.pacific ? !HOME[r.fields.pacific] : /^(Not iTaukei|Part Rotuman)$/.test(r.fields.indigenous)); };
   var open = function (r) { return undecided(r) && !held(r); };
   function route(r) {
     if (COUNTRY !== 'FJI' || !undecided(r) || r.scholar_id) return '';
     var p = r.fields.pacific, say = p ? (HOME[p] ? '<strong>For ' + esc(p) + ', not Fiji.</strong> Move it when you are ready. It then shows in the ' + esc(p) + ' Admin, under Find postgraduate, and leaves this list.' : '<strong>For ' + esc(p) + ', not Fiji.</strong> Held here until ' + esc(p) + ' has a database.') :
+      held(r) && r.fields.indigenous === 'Part Rotuman' ? '<strong>Held for your decision: Part Rotuman.</strong> The mother is Rotuman and the father is not confirmed as iTaukei or Rotuman. Not in the Fiji database or its totals.' :
       held(r) ? '<strong>Held: neither parent is iTaukei or Rotuman.</strong> Not in the Fiji database or its totals.' : '';
     return say && '<div class="ppq-route"><p>' + say + '</p>' + (p && HOME[p] ? '<button type="button" data-move="' + HOME[p] + '">Move to ' + esc(p) + '</button> <span role="status"></span>' : '') + '</div>';
   }
