@@ -210,12 +210,15 @@
 .pp-why li::marker { color: #7a1040; font-size: 1.25em; }
 .pp-why li strong { color: #14122e; font-weight: 700; }
 .pp-why a, .pp-group .pp-lab a, .pp-group label a { color: #0b57c2; font-weight: 700; }
+.pp-group .pp-lab a { font-weight: inherit; }
 .pp-why .pp-info { position: relative; display: flex; align-items: center; min-height: 36px; margin: 0 0 14px; padding: 5px 160px 5px 48px; border: 1.5px solid #a9cee4; border-radius: 9px; background: url("../img/form-heads/note-wave.webp") right center / auto 100% no-repeat, #d6eaf7; color: #10203a; font-size: .95rem; font-style: italic; line-height: 1.4; }
 .pp-why .pp-info::before { content: "i"; position: absolute; left: 13px; top: 50%; width: 24px; height: 24px; margin-top: -12px; border-radius: 50%; background: #0a3f8f; color: #fff; font: 700 16px/24px Georgia, serif; text-align: center; }
 @media (max-width: 760px) { .pp-why .pp-for { padding: 12px 16px 62px; background: linear-gradient(#ffeee0, #fee6d6 12%, #fee6d6 86%, #fff0dd); font-size: 1.05rem; } .pp-why ul { padding-left: 20px; } .pp-why .pp-info { padding-bottom: 34px; padding-right: 14px; background-size: auto 30px; background-position: right bottom; } .pp-why .pp-info::before { top: 22px; } }
 /* Field names: bold, in the colour of their section */
-.pp-group label, .pp-group .pp-lab { color: var(--h); font-weight: 700; }
-.pp .pp-group .pp-ethnic label, .pp .pp-group .pp-home-list label { color: #111; }
+.pp-group label, .pp-group .pp-lab { color: color-mix(in srgb, var(--h) 90%, #000); font: 900 .985rem/1.35 'Noto Sans', var(--font-body); font-stretch: 87.5%; }
+.pp .pp-group label .pp-req, .pp .pp-group .pp-lab .pp-req { font-size: .82rem; font-weight: 400; }
+.pp .pp-group label small, .pp .pp-group .pp-lab small { font-family: var(--font-body); font-stretch: 100%; }
+.pp .pp-group .pp-ethnic label, .pp .pp-group .pp-home-list label { color: #111; font: 400 .95rem var(--font-body); }
 .pp-group select { appearance: none; padding-right: 38px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10' fill='none' stroke='%231a1a2e' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2 2 6 6 6-6'/%3E%3C/svg%3E") right 13px center / 16px 10px no-repeat; }
 /* Section headers on the form: Ron's design. The pattern and hibiscus are cut from his artwork (img/form-heads), one colour per section. */
 .pp .pp-head { float: left; position: relative; box-sizing: border-box; display: flex; align-items: center; width: calc(100% + 36px); min-height: 68px; margin: 0 -18px 4px; padding: 6px 84px 18px 26px; background: var(--art) right 12px top / auto 56px no-repeat, var(--h); color: #fff; font: 700 1.4rem/1.2 var(--font-body); }
