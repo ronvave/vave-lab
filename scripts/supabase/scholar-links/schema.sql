@@ -648,3 +648,44 @@ AS $function$ select scholar_links.from_form(p_id) $function$
 ;
 revoke all on function scholar_links.from_form(uuid), scholar_links.place_code(text), community.form_links(uuid) from public, anon, authenticated;
 grant execute on function community.form_links(uuid) to fiji_admin_editor;
+
+-- FSM ethnicity: kept on the scholar record, shown only in the Admin. These two columns are deliberately NOT listed in
+-- fsm_app.sheet_column, so the worksheets, the dashboard refresh and Regional never receive them.
+-- null = never filled in (an added form submission may fill it); '' = cleared in the Admin, so a form never fills it again.
+alter table fsm.scholar add column if not exists community_affiliation_1_ethnicity text, add column if not exists community_affiliation_2_ethnicity text;
+comment on column fsm.scholar.community_affiliation_1_ethnicity is 'Admin only. Never add to fsm_app.sheet_column: that would send it to the dashboard.';
+comment on column fsm.scholar.community_affiliation_2_ethnicity is 'Admin only. Never add to fsm_app.sheet_column: that would send it to the dashboard.';
+
+create or replace function scholar_links.ethnicity(code text, q jsonb, actor text) returns jsonb language plpgsql set search_path='' as $$
+declare sid text := upper(coalesce(q->>'scholarId','')); a text; b text; na text; nb text; f record; bad jsonb := jsonb_build_object('status','bad_request','reason','This scholar is not in the database. Refresh the page.');
+begin
+  if code<>'FSM' then return jsonb_build_object('status','bad_request','reason','Ethnicity is only kept for the FSM.'); end if;
+  if q->>'action'='save_ethnicity' then
+    na := btrim(coalesce(q->>'first','')); nb := btrim(coalesce(q->>'second',''));
+    if length(na)>80 or length(nb)>80 or (na||nb) ~ '[<>@[:cntrl:]]' then return jsonb_build_object('status','bad_request','reason','Give a short ethnicity name, without symbols.'); end if;
+  end if;
+  perform scholar_links.begin_work(array['FSM'],actor);
+  select community_affiliation_1_ethnicity, community_affiliation_2_ethnicity into a,b from fsm.scholar where scholar_id=sid for update;
+  if not found then return bad; end if;
+  if q->>'action'='save_ethnicity' then
+    if coalesce(a,'') is distinct from coalesce(q->>'was1','') or coalesce(b,'') is distinct from coalesce(q->>'was2','') then return jsonb_build_object('status','bad_request','reason','The ethnicity was changed elsewhere. Close this scholar, open it again, then make your change.'); end if;
+    if na is distinct from coalesce(a,'') then update fsm.scholar set community_affiliation_1_ethnicity=na where scholar_id=sid; perform scholar_links.log(code,sid,'Community affiliation 1 ethnicity',coalesce(nullif(na,''),'cleared'),'Set in Admin',actor); end if;
+    if nb is distinct from coalesce(b,'') then update fsm.scholar set community_affiliation_2_ethnicity=nb where scholar_id=sid; perform scholar_links.log(code,sid,'Community affiliation 2 ethnicity',coalesce(nullif(nb,''),'cleared'),'Set in Admin',actor); end if;
+    return jsonb_build_object('status','ok','saved',true,'first',na,'second',nb);
+  end if;
+  -- Fill blanks from the newest form submission marked Added. A value already in the Admin always stays.
+  if a is null or b is null then
+    select nullif(btrim(s.fields->>'p3'),'') p, nullif(btrim(s.fields->>'m3'),'') m into f from community.submission s
+      where s.country='FSM' and s.status='Added' and (s.fields ? 'p3' or s.fields ? 'm3') and (s.scholar_id=sid or (s.scholar_id is null
+        and exists(select 1 from fsm.scholar x where x.scholar_id=sid and scholar_links.fold(x.family_name)=scholar_links.fold(s.surname) and scholar_links.fold(x.given_names)=scholar_links.fold(s.given_names))
+        and (select count(*) from fsm.scholar x where scholar_links.fold(x.family_name)=scholar_links.fold(s.surname) and scholar_links.fold(x.given_names)=scholar_links.fold(s.given_names))=1))
+      order by s.created_at desc limit 1;
+    if found and ((a is null and f.p is not null) or (b is null and f.m is not null)) then
+      perform set_config('fsm_app.actor','Find postgraduates form',true);
+      update fsm.scholar set community_affiliation_1_ethnicity=coalesce(a,f.p), community_affiliation_2_ethnicity=coalesce(b,f.m) where scholar_id=sid returning community_affiliation_1_ethnicity, community_affiliation_2_ethnicity into a,b;
+      perform scholar_links.log(code,sid,'Ethnicity','filled in','From the Find postgraduates form','Find postgraduates form');
+    end if;
+  end if;
+  return jsonb_build_object('status','ok','first',coalesce(a,''),'second',coalesce(b,''));
+end $$;
+revoke all on function scholar_links.ethnicity(text,jsonb,text) from public;

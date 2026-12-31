@@ -229,7 +229,7 @@
     finally { lock(false); }
   }
   function choose(kind) { now = kind; KINDS.forEach(function (k) { $('ar-' + k).hidden = k !== kind; }); document.querySelectorAll('#ar-pick button').forEach(function (b) { var on = b.dataset.kind === kind; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on); }); }
-  function lists(r) { var L = { universities: r.universities, countries: r.countries, fields: r.fields, broad: r.broad, journals: r.journals, institutions: r.institutions, wards: r.wards, places: Object.values(r.groups).flat() }; Object.keys(L).forEach(function (k) { var d = el('datalist'); d.id = 'ar-dl-' + k; (L[k] || []).forEach(function (x) { d.appendChild(new Option('', typeof x === 'string' ? x : x.n)); }); ROOT.appendChild(d); }); }
+  function lists(r) { var L = { universities: r.universities, countries: r.countries, fields: r.fields, broad: r.broad, journals: r.journals, institutions: r.institutions, wards: r.wards, places: Object.values(r.groups).flat() }; Object.assign(L, r.lists || {}); Object.keys(L).forEach(function (k) { var d = el('datalist'); d.id = 'ar-dl-' + k; (L[k] || []).forEach(function (x) { d.appendChild(new Option('', typeof x === 'string' ? x : x.n)); }); ROOT.appendChild(d); }); }
   async function load() {
     var key = secret(), m = $('ar-msg'); if (opts && key === used) return;
     if (opts) { used = key; return; } if (load.busy) return; load.busy = true; m.textContent = 'Loading the lists…'; $('ar-pick').hidden = true;

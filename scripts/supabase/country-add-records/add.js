@@ -30,7 +30,7 @@ const TYPES = ['Journal Article', 'Book Chapter', 'Book', 'Report', 'PhD Thesis'
 const HAW = { 'Journal Article': 'Journal article', 'Book Chapter': 'Book chapter', 'PhD Thesis': 'Doctoral dissertation', "Master's Thesis": "Master's thesis", 'Conference Paper': 'Conference paper', 'Other Thesis': 'Other thesis', 'Working Paper': 'Working paper', 'Book Review': 'Book review' };
 export function forms(w) {
   const g = CONFIG[w], S = g.study, D = g.cols.degree, sides = g.sides || ['Father’s side', 'Mother’s side'];
-  const home = (k) => g.home[k].map(([col, label, type, list]) => [col, label, type, list || 0, type === 'places' ? 'Separate more than one with a semicolon' : '']);
+  const home = (k) => g.home[k].map(([col, label, type, list]) => [col, label, type, list || 0, type === 'places' ? 'Separate more than one with a semicolon' : list === 'ethnicities' ? 'Admin only. Never shown on the dashboard' : '']);
   const out = {
     scholar: [
       ['Name', '', [['family_name', 'Family name', 'text', 0, '', 0, 1], ['given_names', 'Given names', 'text', 0, 'First and middle names', 0, 1], ['title_salutation', 'Title', 'select', ['Dr', 'Prof', 'Rev', 'Rev Dr', 'Mr', 'Mrs', 'Ms']], ['gender', 'Gender', 'select', [...g.gender, 'Unknown / verify']], ['name_variants_aliases', 'Other names used', 'text', 0, 'Separate each name with a semicolon', 1]]],
@@ -138,7 +138,7 @@ async function checkScholar(c, body) {
     }
     if (why) dups.push({ id: s.id, scholarId: s.id, title: s.name, detail: [s.d, s.inst, s.roster === 'core' ? '' : 'On the part-' + g.people + ' list'].filter(Boolean).join(' · '), why, strong, block: why === 'Same ORCID' });
   }
-  if (![...g.home.f, ...g.home.m].some((f) => row[f[0]])) notes.push('No home place was entered.');
+  if (![...g.home.f, ...g.home.m].some((f) => f[3] !== 'ethnicities' && row[f[0]])) notes.push('No home place was entered.');
   const id = await nextId(c, 'scholar'), alive = !row.alive_deceased || row.alive_deceased === 'Alive' ? g.alive : row.alive_deceased;
   const out = { medical_doctor: false, retired: false, ...g.new, ...row, scholar_id: id, scholar_name: [row.given_names, row.family_name].filter(Boolean).join(' '), alive_deceased: alive };
   if (g.identity) out.identity_verification_status = g.identity[basis === 'source' ? 1 : 0];
@@ -318,6 +318,6 @@ export async function addOptions(c) {
     await col(c.sql`select journal_book_title v from ${T(c, 'publication')} where publication_type ilike '%journal%article%' and journal_book_title is not null group by 1 having count(*)>1 order by 1`),
     await col(c.sql`select distinct current_institution v from ${T(c, 'scholar')} where current_institution is not null order by 1`),
     await c.sql`select scholar_id id, scholar_name name, family_name f, given_names g, name_variants_aliases al, current_institution inst, roster from ${T(c, 'scholar')} order by scholar_name`];
-  return { status: 'ok', name: g.name, forms: forms(c.w), groups: g.groups, wards: g.wards || [], places: studyPlaces(g), national: g.name + ' — general or national study', phd: g.phd, universities: unis, fields, broad, journals, institutions: insts, countries: COUNTRIES, roster: people.map((s) => ({ id: s.id, name: s.name, full: printed(s), alt: s.al || '', inst: [s.inst, s.roster === 'core' ? '' : 'part list'].filter(Boolean).join(' · ') })) };
+  return { status: 'ok', name: g.name, forms: forms(c.w), groups: g.groups, wards: g.wards || [], lists: g.lists || {}, places: studyPlaces(g), national: g.name + ' — general or national study', phd: g.phd, universities: unis, fields, broad, journals, institutions: insts, countries: COUNTRIES, roster: people.map((s) => ({ id: s.id, name: s.name, full: printed(s), alt: s.al || '', inst: [s.inst, s.roster === 'core' ? '' : 'part list'].filter(Boolean).join(' · ') })) };
 }
 export const context = async (sql, w, who) => ({ sql, w, g: CONFIG[w], who, day: (await sql`select (now() at time zone 'Pacific/Honolulu')::date::text d`)[0].d });

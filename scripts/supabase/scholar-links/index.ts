@@ -15,7 +15,7 @@ Deno.serve(async (req) => {
   try { const raw = await req.text(); if (raw.length > 200_000) throw 0; body = JSON.parse(raw); } catch { return reply({ status: "bad_request" }, 400); }
   const r = body?.request, code = String(body?.country ?? ""), word = Object.hasOwn(WORD, code) ? WORD[code] : "";
   if (!word || typeof body.secret !== "string" || !body.secret) { await pause(); return reply({ status: "unauthorized" }, 401); }
-  if (!r || typeof r !== "object" || !["read", "save", "delete", "removed", "restore", "move"].includes(r.action)) return reply({ status: "bad_request" }, 400);
+  if (!r || typeof r !== "object" || !["read", "save", "delete", "removed", "restore", "move", "ethnicity", "save_ethnicity"].includes(r.action)) return reply({ status: "bad_request" }, 400);
   const tls: any = { ssl: { ca: CA, rejectUnauthorized: true }, max: 1, prepare: false, connect_timeout: 10, idle_timeout: 5, onnotice: () => {} };
   if (word === "fiji") {
     if (body.secret.length < 16 || body.secret.length > 500) { await pause(); return reply({ status: "unauthorized" }, 401); }
@@ -31,7 +31,7 @@ Deno.serve(async (req) => {
     const w: any = word === "fiji" ? { role: "owner", actor: "Ron Vave (owner)" } : await whoIs(sql, word, { secret: body.secret, clientTs: body.clientTs });
     if (w.role !== "owner") { await pause(); return reply({ status: "unauthorized", reason: "Please sign in again." }, 401); }
     if (JSON.stringify(r).length > 20_000) return reply({ status: "bad_request" }, 400);
-    const [{ out }] = await sql`select scholar_links.api(${code}, ${sql.json(r)}, ${w.actor}) out`;
+    const [{ out }] = r.action.endsWith("ethnicity") ? await sql`select scholar_links.ethnicity(${code}, ${sql.json(r)}, ${w.actor}) out` : await sql`select scholar_links.api(${code}, ${sql.json(r)}, ${w.actor}) out`;
     return reply(out);
   } catch (e) {
     console.error("scholar-links", word, (e as { code?: string })?.code || (e as Error)?.name, String((e as Error)?.message || "").slice(0, 200));
