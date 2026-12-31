@@ -51,6 +51,17 @@
   var PROVINCES = SITE.areas, FIRST = (SITE.sides ? 'State of community affiliation 1' : 'Paternal ' + SITE.area) + ', if known';
   var RELATION = ['I am the scholar', 'Family member or relative', SITE.near, 'Academic colleague', 'Former or current student', 'Friend or acquaintance', 'University or institutional representative', 'Other'];
 
+  /* Test mode, for Ron's own browsers: searches work as usual but are not recorded. A page address ending in ?test=on or ?test=off sets it
+     for this browser on every country page; js/admin-scholar-links.js also turns it on when the Owner signs in to an Admin. */
+  var QUIET = 'vavelab_test_mode';
+  function quiet(v) { try { if (v) localStorage.setItem(QUIET, v); return localStorage.getItem(QUIET) === 'on'; } catch (_) { return v === 'on'; } }
+  var testing = quiet((/[?&]test=(on|off)\b/.exec(location.search) || [])[1]);
+  if (testing) {
+    var bar = document.createElement('div'); bar.className = 'pp-test'; bar.setAttribute('role', 'status');
+    bar.innerHTML = '<span>Test mode: your searches are not recorded</span><button type="button">Turn off</button>';
+    $('button', bar).onclick = function () { testing = quiet('off'); bar.remove(); }; document.body.appendChild(bar);
+  }
+
   async function call(body) {
     var res = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
     return res.json();
@@ -121,7 +132,7 @@
     if (given && sur ? sur.length < 2 : (given || sur).length < 2) { fail(err, 'Enter a first name or a surname, with at least two letters.'); $(sur ? '#q-surname' : '#q-given').focus(); return; }
     var word = btn.textContent; btn.disabled = true; btn.textContent = 'Checking';
     try {
-      var r = await call(Object.assign({ action: 'search', country: COUNTRY, given: given, surname: sur }, extra));
+      var r = await call(Object.assign({ action: 'search', country: COUNTRY, given: given, surname: sur }, testing ? { quiet: true } : {}, extra));
       last = { given: given, surname: sur, extra: extra, ref: r.ref, gaps: r.gaps || [], people: r.people || [], at: 0 };
       if (!/^(found|partial|possible|none)$/.test(r.status)) { fail(err, r.reason || trouble); return; }
       result(r); addAgain();

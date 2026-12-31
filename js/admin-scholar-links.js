@@ -30,6 +30,8 @@
   function flag(c) { var f = PLACES[c] && PLACES[c][1]; if (!f) return el('span'); var i = el('img', 'sl-flag'); i.src = (CODE === 'FJI' ? '../' : '') + 'img/regional/flags/' + f + '.png'; i.alt = ''; return i; }
   function list(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
   function n(count, one, many) { return count + ' ' + (count === 1 ? one : many || one + 's'); }
+  // Only the Owner gets an answer from this service, so this is Ron's browser: the Find postgraduates pages then leave his searches out of the record.
+  function ownBrowser() { try { if (!localStorage.getItem('vavelab_test_mode')) localStorage.setItem('vavelab_test_mode', 'on'); } catch (e) {} }
   function secret() { var w = window.adminWriteback; if (!w) return ''; return (w.getOwnerKey ? w.getOwnerKey() : w.getSecret && w.getSecret()) || ''; }
   async function call(request) {
     var res = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ country: CODE, secret: secret(), clientTs: Date.now(), request: request }) });
@@ -174,7 +176,7 @@
     });
   }
   async function read(id) {
-    var my = ++turn, j = await call({ action: 'read', scholarId: id }); if (my !== turn || id !== sid) return;
+    var my = ++turn, j = await call({ action: 'read', scholarId: id }); ownBrowser(); if (my !== turn || id !== sid) return;
     info = j; rows = j.places.map(function (p) { return { place: p.place, kind: p.kind, source: p.source }; }); same = {};
     j.records.forEach(function (r) { same[r.country + ':' + r.id] = true; }); j.maybe.forEach(function (r) { same[r.country + ':' + r.id] = false; });
     $('sl-tick').checked = rows.length > 0; $('sl-tick').disabled = false; saved = key(); var o = $('sl-save-msg'); o.textContent = ''; o.className = 'sl-msg'; draw();
@@ -196,7 +198,7 @@
 
   // ---- recently deleted ----
   async function loadRemoved() {
-    var j; try { j = await call({ action: 'removed' }); } catch (e) { return; }
+    var j; try { j = await call({ action: 'removed' }); } catch (e) { return; } ownBrowser();
     drop(j.list.map(function (r) { return r.id; }));
     var c = $('sl-removed'); if (!c) { c = el('details', 'card'); c.id = 'sl-removed'; $('tab-scholars').appendChild(c); } c.hidden = !j.list.length; c.textContent = '';
     c.appendChild(el('summary', '', 'Recently deleted (' + j.list.length + ')')); if (!j.list.length) return;

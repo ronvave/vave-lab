@@ -295,3 +295,6 @@
 .pp-home-picks .is-ready { color: #0b5a2b; font-weight: 700; }
 .pp-home-picks em { color: #7a1f3d; font-style: normal; font-weight: 700; }
 @media (max-width: 640px) { .pp-home-list { grid-template-columns: 1fr; } }
+.pp-test { position: fixed; left: 12px; bottom: 12px; z-index: 50; display: flex; align-items: center; gap: 10px; max-width: calc(100vw - 24px); padding: 8px 12px; border-radius: 8px; background: #1b2a33; color: #fff; font-size: 14px; line-height: 1.3; }
+.pp-test button { flex: none; padding: 4px 10px; border: 1px solid #fff; border-radius: 6px; background: transparent; color: #fff; font: inherit; cursor: pointer; }
+@media print { .pp-test { display: none; } }
