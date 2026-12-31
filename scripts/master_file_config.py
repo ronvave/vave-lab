@@ -126,6 +126,7 @@ SCHOLAR_PUBLIC_FIELDS = [
     "Year of Death",
     "Retired",
     "Medical Doctor",
+    "Card Label",
     "Paternal Confederacy",
     "Province Paternal",
     "District Paternal",

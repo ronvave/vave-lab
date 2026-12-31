@@ -235,6 +235,21 @@ def add_event_columns(cur, tab_rows):
     return out
 
 
+def add_card_label(cur, tab_rows):
+    """A scholar tagged Part iTaukei in Fiji Admin shows "Fijian Scholar" on the card.
+
+    Only that wording goes to the dashboard. The tag itself (Review Status) stays
+    private, and it changes no total. Everyone else keeps the usual label."""
+    part = {i for i, status in cur.execute("SELECT scholar_id, review_status FROM fiji.scholar WHERE roster = 'core'") if re.search(r"part.?itaukei", status or "", re.I)}
+    key = tab_rows[HEADER_ROW - 1].index("Scholar ID")
+    out = [list(r) for r in tab_rows]
+    width = max(map(len, out))
+    for number, row in enumerate(out, 1):
+        row.extend([""] * (width - len(row)))
+        row.append("Card Label" if number == HEADER_ROW else "Fijian Scholar" if number > HEADER_ROW and row[key] in part else "")
+    return out
+
+
 def web_profiles(cur):
     rows = table(cur, "SELECT * FROM fiji.dashboard_web_profile ORDER BY scholar_id")
     if not rows:
@@ -320,6 +335,7 @@ def main(out_dir, with_codes=False):
         for tab in TABS:
             corrected[tab], original[tab] = build_tab(cur, tab)
         corrected["News"] = add_event_columns(cur, corrected["News"])
+        corrected["Scholars"] = add_card_label(cur, corrected["Scholars"])
         profiles = web_profiles(cur)
         codes = share_codes(cur) if with_codes else None
         last_change = cur.execute("SELECT changed_at FROM fiji.dashboard_last_change").fetchone()[0]

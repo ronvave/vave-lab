@@ -8980,7 +8980,7 @@
     const confederacy = provinceToConfederacy(paternal);
     const rotuman = paternal === 'Rotuma';
     const gradient = rotuman ? ROTUMAN_GRADIENT : (confederacy && CONF_GRADIENT[confederacy]) || NEUTRAL_GRADIENT;
-    const bannerLabel = rotuman ? 'Rotuman Scholar' : confederacy ? `${confederacy} Confederacy` : 'iTaukei Scholar';
+    const bannerLabel = rotuman ? 'Rotuman Scholar' : confederacy ? `${confederacy} Confederacy` : (r.cardLabel || 'iTaukei Scholar');
     const institution = r.institution || '';
     const title = r.title || '';
     const lastUpdate = formatLastUpdate(r.lastUpdate);
