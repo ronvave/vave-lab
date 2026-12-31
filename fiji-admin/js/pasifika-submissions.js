@@ -12,7 +12,7 @@
     WSM: ['island', 'traditional district (itūmālō)', 'village'],
     VUT: ['province', 'island', 'village or community'],
     COK: ['island', 'village or tapere'],
-    FSM: ['state', 'island or atoll', 'village'],
+    FSM: ['state', 'island or island group', 'village', 'ethnicity'],
     ASM: ['district', 'county', 'village'],
     PNG: ['province', 'district', 'village'],
     NZL: ['iwi', 'rohe', 'marae'],

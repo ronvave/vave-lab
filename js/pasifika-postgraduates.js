@@ -22,7 +22,7 @@
       areas: ['Malampa', 'Penama', 'Sanma', 'Shefa', 'Tafea', 'Torba'] },
     COK: { name: 'Cook Islands', origins: ['Island', 'Village or tapere'], area: 'island', topic: 'Island and village or tapere', near: 'From the same village, tapere or island',
       areas: ['Aitutaki', 'Atiu', 'Mangaia', 'Manihiki', 'Maʻuke', 'Mitiʻaro', 'Nassau', 'Palmerston', 'Penrhyn (Tongareva)', 'Pukapuka', 'Rakahanga', 'Rarotonga'] },
-    FSM: { name: 'FSM', origins: ['State', 'Island or atoll', 'Village'], area: 'state', topic: 'Community affiliations', near: 'From the same village, island or state',
+    FSM: { name: 'FSM', origins: ['State', 'Island or island group', 'Village', 'Ethnicity'], area: 'state', topic: 'Community affiliations', near: 'From the same village, island or state',
       sides: ['Community affiliation 1', 'Community affiliation 2'],
       areas: ['Chuuk', 'Kosrae', 'Pohnpei', 'Yap'] },
     ASM: { name: 'American Samoa', origins: ['District', 'County', 'Village'], area: 'district', topic: 'District, county and village', near: 'From the same village, county or district',
@@ -256,11 +256,35 @@
     FSM: ['Indigenous to FSM', 'Part Indigenous to FSM']
   }[COUNTRY] || [IDENTITY[COUNTRY].slice(0, -1), IDENTITY[COUNTRY].slice(0, -1).replace('Indigenous', 'Part')]).concat('Neither of the above'), NONE = ANSWERS[ANSWERS.length - 1];
   var PLACE = { FJI: 'Fiji', TON: 'Tonga', SLB: 'Solomon Islands', WSM: 'Samoa', VUT: 'Vanuatu', COK: 'the Cook Islands', FSM: 'the Federated States of Micronesia', ASM: 'American Samoa', PNG: 'Papua New Guinea', NZL: 'New Zealand', HAW: 'Hawaiʻi', TUV: 'Tuvalu', KIR: 'Kiribati', PLW: 'Palau', MHL: 'the Marshall Islands', NRO: 'Naoero' }[COUNTRY];
+  /* Ethnicities for someone who is not Indigenous here: the groups from outside the Pacific in each country's own census.
+     Samoa and Papua New Guinea have no census ethnicity question, and Tuvalu's names no group from outside the Pacific. */
+  var USA = ['White', 'Black or African American', 'American Indian or Alaska Native', 'Chinese', 'Filipino', 'Asian Indian', 'Vietnamese', 'Korean', 'Japanese', 'Other Asian'], NZR = 'New Zealander (not Māori)';
+  var MICRO = 'https://microdata.pacificdata.org/index.php/catalog/', USDOC = 'https://www2.census.gov/programs-surveys/decennial/2020/technical-documentation/';
+  var CENSUS = {
+    FJI: [['Indo-Fijian', 'Chinese / Part-Chinese', 'European', 'Part-European'], 'Indo-Fijian, Chinese / Part-Chinese, European or Part-European', 'Fiji’s 2007 national census (PDF)', 'https://unstats.un.org/unsd/Demographic/sources/census/quest/FJI2007en.pdf'],
+    ASM: [USA, 'White, Filipino or Chinese', 'the 2020 U.S. census of American Samoa (PDF)', USDOC + 'island-areas-tech-docs/detailed-cross-tabulations/2020-iac-dct-technical-documentation.pdf#page=132'],
+    HAW: [USA, 'White, Filipino or Japanese', 'the 2020 U.S. census (PDF)', USDOC + 'questionnaires-and-instructions/questionnaires/2020-informational-questionnaire-english_DI-Q1.pdf'],
+    COK: [['New Zealand European'], 'New Zealand European', 'the Cook Islands’ 2021 national census (PDF)', 'https://stats.gov.ck/download/83/census-2021/1497/2021-census-report-with-tables-and-questionnaire.pdf#page=185'],
+    FSM: [['U.S. American', 'Australian / ' + NZR, 'Other Caucasian / White', 'Filipino', 'Chinese / Taiwanese', 'Japanese', 'Other Asian'], 'U.S. American, Filipino or Japanese', 'the FSM’s 2010 national census', MICRO + '9/variable/F1/V131?name=SINGLE_ETHNICITY'],
+    KIR: [['Chinese', 'Australian', NZR, 'Asian', 'European', 'American (USA)'], 'Chinese, Australian or European', 'Kiribati’s 2020 national census', MICRO + '767/variable/V2508'],
+    MHL: [['Taiwanese', 'Chinese', 'Japanese', 'South Korean', 'Filipino', 'American (USA)', NZR, 'Australian'], 'Filipino, American (USA) or Chinese', 'the Marshall Islands’ 2021 national census (PDF)', 'https://rmihealth.org/media/attachments/2025/08/08/marshall_islands_2021_census_vol1_table_report.pdf'],
+    NRO: [['Australian', NZR, 'Filipino', 'Chinese', 'Taiwanese', 'Indian'], 'Australian, Filipino or Chinese', 'Naoero’s 2021 national census', MICRO + '816/variable/V895'],
+    NZL: [['New Zealand European', 'Chinese', 'Indian'], 'New Zealand European, Chinese or Indian', 'New Zealand’s 2023 national census (PDF)', 'https://www.census.govt.nz/assets/Alternate-formats/Large-Print/2023-Census-Individual-Form_Large-Print_SAMPLE.pdf'],
+    PLW: [['Asian', 'Caucasian', 'Black'], 'Asian, Caucasian or Black', 'Palau’s 2020 national census', MICRO + '866/variable/V213'],
+    SLB: [['Chinese', 'European', 'Australian', NZR, 'Malaysian', 'Indonesian'], 'Chinese, European or Australian', 'Solomon Islands’ 2019 national census (PDF)', 'https://solomons.gov.sb/wp-content/uploads/2023/09/Solomon-Islands-2019-Population-and-Housing-Census_National-Report-Vol-1-2.pdf#page=131'],
+    TON: [['European', 'Indian', 'Chinese', 'Other Asian'], 'European, Indian or Chinese', 'Tonga’s 2021 national census', MICRO + '861/data-dictionary/F9'],
+    TUV: [[], '', 'Tuvalu’s 2022 national census (PDF)', 'https://stats.gov.tv/download/85/population-and-housing-census/1836/tuvalu_2022_census_report#page=24'],
+    VUT: [['European', 'Asian', 'African'], 'European, Asian or African', 'Vanuatu’s 2020 national census', MICRO + '769/variable/V1084'],
+    WSM: [['Asian', 'European'], 'Asian or European'], PNG: [['Asian', 'European'], 'Asian or European']
+  }[COUNTRY];
+  function source(t, u) { return '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + t + '</a>'; }
+  var CHOICES = ' If you choose this, a new section will open below where you can ' + (CENSUS[1] ? 'select their ethnicity, such as ' + CENSUS[1] + '.' : 'type their ethnicity.') +
+    (!CENSUS[2] ? '' : CENSUS[1] ? ' The choices are based on the ' + (CENSUS[0] === USA ? 'race' : 'ethnic') + ' groups used in ' + source(CENSUS[2], CENSUS[3]) + '.' : ' There is no list to choose from because ' + source(CENSUS[2], CENSUS[3]) + ' does not name any ethnic group from outside the Pacific.');
   var OTHERS = ' This includes permanent residents of ' + PLACE + ' who are of another ethnicity, and anyone from another Pacific Island country.';
   // Shown above the question. Each reason follows that page's own introduction.
   var WHY = (function () {
     if (COUNTRY === 'FJI') return '<div class="pp-why"><p>This database is for iTaukei, the Indigenous people of Fiji, and for Rotumans, so your answer helps us check who should be included:</p><ul>' +
-      ['the scholar’s father is iTaukei.', 'the scholar’s mother is iTaukei, but their father is not iTaukei or Rotuman, or is not known.', 'the scholar’s father is Rotuman.', 'the scholar’s mother is Rotuman, but their father is not iTaukei or Rotuman, or is not known.', 'neither the scholar’s father nor mother is iTaukei or Rotuman.' + OTHERS + ' If you choose this, a new section will open below where you can select their ethnicity, such as Indo-Fijian, Chinese / Part-Chinese, European or Part-European. The choices are based on the ethnic groups used in <a href="https://unstats.un.org/unsd/Demographic/sources/census/quest/FJI2007en.pdf" target="_blank" rel="noopener noreferrer">Fiji’s 2007 national census (PDF)</a>.'].map(function (t, i) { return '<li><strong>' + ANSWERS[i] + ':</strong> ' + t + '</li>'; }).join('') +
+      ['the scholar’s father is iTaukei.', 'the scholar’s mother is iTaukei, but their father is not iTaukei or Rotuman, or is not known.', 'the scholar’s father is Rotuman.', 'the scholar’s mother is Rotuman, but their father is not iTaukei or Rotuman, or is not known.', 'neither the scholar’s father nor mother is iTaukei or Rotuman.' + OTHERS + CHOICES].map(function (t, i) { return '<li><strong>' + ANSWERS[i] + ':</strong> ' + t + '</li>'; }).join('') +
       '</ul><p>Your answer helps us organise the database. It does not decide anyone’s identity, land rights or place in their vanua.</p></div>';
     var both = function (n) { return [n + ' and part-' + n + ' scholars', (/Islander$/.test(n) ? 'a ' : '') + n]; };
     var who = { TON: both('Tongan'), SLB: both('Solomon Islander'), WSM: both('Samoan'), VUT: both('ni-Vanuatu'), COK: both('Cook Islander'), ASM: both('American Samoan'), PNG: both('Papua New Guinean'), TUV: both('Tuvaluan'), KIR: both('I-Kiribati'), PLW: both('Palauan'), MHL: both('Marshallese'), NRO: both('dei-Naoero'),
@@ -268,7 +292,7 @@
     return '<div class="pp-why"><p>This database is for ' + who[0] + ', so your answer helps us check who should be included:</p><ul>' +
       '<li><strong>' + ANSWERS[0] + ':</strong> the scholar’s father is ' + who[1] + '.</li>' +
       '<li><strong>' + ANSWERS[1] + ':</strong> the scholar’s father is not ' + who[1] + ', but their mother is.</li>' +
-      '<li><strong>' + ANSWERS[2] + ':</strong> neither the scholar’s father nor mother is ' + who[1] + '.' + OTHERS + '</li></ul>' +
+      '<li><strong>' + ANSWERS[2] + ':</strong> neither the scholar’s father nor mother is ' + who[1] + '.' + OTHERS + CHOICES + '</li></ul>' +
       '<p>Your answer helps us organise the database. It does not decide anyone’s identity, land rights or place in their community.</p></div>';
   })();
   function identity() { return select('indigenous', IDENTITY[COUNTRY] + ' <span class="pp-req">(Required)</span>', ANSWERS).replace('<select', '<select required'); }
@@ -316,11 +340,11 @@
     });
     ethnicity();
   }
-  var SIDE_NOTE = 'Voluntary. Share only if you are comfortable doing so.';
+  var SIDE_NOTE = 'Voluntary. Share only if you are comfortable doing so.' + (COUNTRY !== 'FSM' ? '' : '<br><strong>About the choices:</strong> the ethnicities are the 13 FSM groups in ' + source(CENSUS[2], CENSUS[3]) + '. The islands and states follow the FSM government’s pages for ' + ['Yap', 'Chuuk', 'Pohnpei', 'Kosrae'].map(function (t, i) { return (i === 3 ? ' and ' : i ? ', ' : '') + source(t, 'https://personnel.gov.fm/' + t.toLowerCase() + '-government/'); }).join('') + '. If the island or ethnicity is not listed, choose Another island or Another ethnicity and type it.');
   /* Every country, when the answer is None or Neither of the above: ethnicity, then either residency or, for a Pacific
      Islander from elsewhere, the home country. The details can be sent here and are passed to that country's Admin, wherever
      the scholar lives. Fiji also asks for the father's Pacific country when only the mother is iTaukei or Rotuman. */
-  var ETHNIC = COUNTRY === 'FJI' ? ['Indo-Fijian', 'Chinese / Part-Chinese', 'European', 'Part-European', 'Other Pacific Islander', 'Prefer not to say'] : ['Other Pacific Islander', 'Asian', 'European', 'Prefer not to say'];
+  var ETHNIC = CENSUS[0].concat('Other Pacific Islander', 'Prefer not to say');
   var HOMES = ['American Samoa', 'Cook Islands', 'Federated States of Micronesia', 'Hawaiʻi', 'Kiribati', 'Marshall Islands', 'Naoero (Nauru)', 'New Zealand (Māori)', 'Palau', 'Papua New Guinea', 'Samoa', 'Solomon Islands', 'Tonga', 'Tuvalu', 'Vanuatu'].filter(function (n) { return n.replace(/ \(.*/, '') !== PLACE.replace(/^the /, ''); });
   if (COUNTRY !== 'FJI') HOMES.splice(HOMES.indexOf('Hawaiʻi') < 0 ? HOMES.indexOf('Kiribati') : HOMES.indexOf('Hawaiʻi'), 0, 'Fiji (iTaukei)', 'Fiji (Rotuman)');
   var LATER = ['French Polynesia', 'Guam', 'New Caledonia', 'Niue', 'Northern Mariana Islands', 'Pitcairn Islands', 'Rapa Nui (Easter Island)', 'Tokelau', 'Wallis and Futuna', 'West Papua'];
@@ -372,10 +396,27 @@
   $('#pp-form').addEventListener('keydown', function (e) {
     if (e.target.name === 'pp-home' && (e.key === 'Enter' || e.key === 'Escape')) { e.preventDefault(); homes(false); $('[data-home-open]').focus(); }
   });
+  /* FSM: 13 ethnicities, each with its island or island group and state. Choosing a state shortens the island list, and
+     choosing an island fills in a blank state. Ethnicity is never filled in for anyone. */
+  var FSM = [['Yapese', 'Yap Main Islands', 'Yap'], ['Ulithian', 'Ulithi Atoll', 'Yap'], ['Woleaian', 'Woleai Atoll', 'Yap'], ['Satawalese', 'Satawal Island', 'Yap'], ['Chuukese', 'Chuuk Lagoon and surrounding islands', 'Chuuk'], ['Mortlockese', 'Mortlock Islands', 'Chuuk'], ['Pohnpeian', 'Pohnpei Island', 'Pohnpei'], ['Sapwuahfikese', 'Sapwuahfik (Ngatik) Atoll', 'Pohnpei'], ['Pingelapese', 'Pingelap Atoll', 'Pohnpei'], ['Mwoakilese', 'Mwoakilloa (Mokil) Atoll', 'Pohnpei'], ['Nukuoroan', 'Nukuoro Atoll', 'Pohnpei'], ['Kapingamarangian', 'Kapingamarangi Atoll', 'Pohnpei'], ['Kosraean', 'Kosrae Island', 'Kosrae']];
+  function fsmList(n, state) {
+    return '<option value="">Choose ' + (n ? 'an island or island group' : 'an ethnicity') + '</option>' + ['Yap', 'Chuuk', 'Pohnpei', 'Kosrae'].filter(function (t) { return !state || t === state; }).map(function (t) {
+      return '<optgroup label="' + t + '">' + FSM.filter(function (x) { return x[2] === t; }).map(function (x) { return '<option>' + x[n] + '</option>'; }).join('') + '</optgroup>'; }).join('') +
+      '<optgroup label="Not in this list"><option value="+">' + (n ? 'Another island' : 'Another ethnicity') + '</option></optgroup><option hidden>Unknown</option><option hidden>Prefer not to disclose</option>';
+  }
+  function fsmField(k, n) { return '<div class="pp-land"><label>' + (n ? ORIGINS[1] : 'Ethnicity') + '<select data-land data-f="' + k + '">' + fsmList(n) + '</select></label><label hidden>Name of the ' + (n ? 'island' : 'ethnicity') + '<input data-f="' + k + '" maxlength="120" autocomplete="off"></label></div>'; }
+  function fsmPlace(f, k) {
+    var st = $('[data-f="' + k[0] + '0"]', f), is = $('select[data-f="' + k[0] + '1"]', f), at = is && is.value; if (!st || !is) return;
+    var own = FSM.filter(function (x) { return x[1] === at; })[0];
+    if (k[1] === '1' && own && !st.value) st.value = own[2];
+    is.innerHTML = fsmList(1, st.value); is.value = at; if (is.selectedIndex < 0) is.value = '';
+  }
   function origins(want) {
     if (FJI) return '';
     return ['p', 'm'].map(function (s) {
-      var f = ORIGINS.map(function (l, i) { return want && want.indexOf(s + i) < 0 ? '' : i ? input(s + i, l) : province(s + i, l); }).join('');
+      var f = ORIGINS.map(function (l, i) { return want && want.indexOf(s + i) < 0 && l !== 'Ethnicity' ? '' : COUNTRY === 'FSM' && i % 2 ? fsmField(s + i, i === 1 ? 1 : 0) : i ? input(s + i, l) : province(s + i, l); });
+      if (COUNTRY === 'FSM') f.splice(2, 0, f.pop()); // ethnicity before village
+      f = f.join('');
       return f && group(side(s), '<span class="pp-side-note">' + SIDE_NOTE + '</span>', f + '<label>Or choose<select data-origin="' + s + '"><option value="">I can share this</option><option>Unknown</option><option>Prefer not to disclose</option></select></label>', '', 'origins', s === 'p' ? 'p' : 'ma').replace('<fieldset', '<fieldset data-side="' + s + '"');
     }).join('');
   }
@@ -504,6 +545,7 @@
     if (e.target.name === 'pp-home') homePick(e.target.value, e.target.checked);
     if (e.target.hasAttribute('data-eth') || e.target.dataset.f === 'father_pacific') ethnicity();
     if (e.target.matches('[data-land]')) { var own = e.target.parentNode.nextElementSibling; own.hidden = e.target.value !== '+'; if (!own.hidden) $('input', own).focus(); }
+    if (COUNTRY === 'FSM' && /^[pm][01]$/.test(e.target.dataset.f)) fsmPlace(this, e.target.dataset.f);
     var lf = /^(retired|deceased)(_year)?$/.exec(e.target.dataset.f || '');
     if (lf) { var ans = $('[data-f="' + lf[1] + '"]', this), yr = $('[data-f="' + lf[1] + '_year"]', this); if (lf[2] && yr.value.trim() && !ans.value) ans.value = 'Yes'; yr.parentNode.hidden = ans.value === 'No'; }
     if (/^pos\d_now$/.test(e.target.dataset.f)) posYears(e.target.closest('.pp-pos'));
@@ -513,7 +555,8 @@
       if (bad) { e.target.value = ''; e.target.insertAdjacentHTML('afterend', '<span class="pp-file-err" role="alert">' + bad + '</span>'); }
     }
     var s = e.target.dataset.origin;
-    if (s) this.querySelectorAll('[data-f^="' + s + '"]').forEach(function (i) { if (new RegExp('^' + s + '\\d$').test(i.dataset.f)) { i.disabled = !!e.target.value; i.value = e.target.value; } });
+    if (s) this.querySelectorAll('[data-f^="' + s + '"]').forEach(function (i) { if (new RegExp('^' + s + '\\d$').test(i.dataset.f)) { i.disabled = !!e.target.value; i.value = e.target.value; if (i.matches('[data-land]')) i.parentNode.nextElementSibling.hidden = true; } });
+    if (s && COUNTRY === 'FSM' && !e.target.value) fsmPlace(this, s + '0');
   });
   $('#pp-form').addEventListener('submit', async function (e) {
     e.preventDefault();
@@ -547,8 +590,8 @@
     if (bare) { fail(err, 'Choose an academic rank or a leadership position for Position ' + bare.dataset.pos + ', or type the title.'); $('select', bare).focus(); return; }
     // On a scholar already recorded, iTaukei, Unsure or the country's first answer alone tells us nothing new; the other answers do.
     if (!full && ['iTaukei', 'Unsure', ANSWERS[0]].indexOf(fields.indigenous) > -1 && !Object.keys(fields).some(function (k) { return !/^(indigenous|father|mother|father_pacific)$/.test(k); }) && !files.length) { fail(err, 'Fill in at least one detail, or attach a CV or photo, before sending.'); return; }
-    var typed = [].find.call(f.querySelectorAll('[data-land]'), function (x) { return x.value === '+' && !x.closest('[hidden]') && !fields[x.dataset.f]; });
-    if (typed) { fail(err, 'Type the name of the country, or choose one from the list.'); $('input', typed.closest('.pp-land')).focus(); return; }
+    var typed = [].find.call(f.querySelectorAll('[data-land]'), function (x) { return x.value === '+' && !x.closest('[hidden], fieldset:disabled') && !fields[x.dataset.f]; });
+    if (typed) { fail(err, 'Type the name' + (/^[pm]\d$/.test(typed.dataset.f) ? '' : ' of the country') + ', or choose one from the list.'); $('input', typed.closest('.pp-land')).focus(); return; }
     var LINK = /^(https?:\/\/\S+\.\S+|(doi\.org\/|doi:\s*)?10\.\d{4,}\/\S+)$/i;
     for (var t of SETS) {
       var x = thesis(t), v = fields[t + '_link'];
