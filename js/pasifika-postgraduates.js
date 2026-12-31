@@ -249,8 +249,9 @@
   function group(title, note, html, cls, sect, look) { look = look || sect; return '<fieldset class="pp-group ' + (cls || '') + '" data-look="' + look + '"' + (sect ? ' data-sect="' + sect + '"' : '') + '>' + head(title, look) + (note ? (note.indexOf('<div') ? '<p>' + note + '</p>' : note) : '') + '<div class="pp-row">' + html + '</div></fieldset>'; }
   // First question about the scholar, worded for each country. Shown in Admin as part of the submission.
   var IDENTITY = { FJI: 'Indigeneity?', TON: 'Indigenous Tongan?', SLB: 'Indigenous Solomon Islander?', WSM: 'Indigenous Samoan?', VUT: 'ni-Vanuatu?', COK: 'Indigenous Cook Islander?', FSM: 'Indigenous to FSM?', ASM: 'Indigenous American Samoan?', PNG: 'Indigenous Papua New Guinean?', NZL: 'Māori?', HAW: 'Native Hawaiian?', TUV: 'Indigenous Tuvaluan?', KIR: 'I-Kiribati?', PLW: 'Indigenous Palauan?', MHL: 'Indigenous Marshallese?', NRO: 'dei-Naoero?' };
-  // Fiji asks about each parent instead (vanua and ethnicity, below); the other countries still use Yes, No, Unsure.
-  var ANSWERS = ['Yes', 'No', 'Unsure'];
+  // Fiji asks about each parent instead (vanua and ethnicity, below); American Samoa asks which side
+  // (father first); the other countries still use Yes, No, Unsure.
+  var ANSWERS = COUNTRY === 'ASM' ? ['Indigenous American Samoan', 'Part American Samoan', 'Neither of above'] : ['Yes', 'No', 'Unsure'];
   // Shown above the question. Each reason follows that page's own introduction.
   var WHY = (function () {
     if (COUNTRY === 'FJI') return '<div class="pp-why"><p>This database is for iTaukei, the Indigenous people of Fiji, and for Rotumans. Please answer from the scholar’s parents.</p>' +
@@ -259,9 +260,12 @@
     var who = { TON: both('Tongan'), SLB: both('Solomon Islander'), WSM: both('Samoan'), VUT: both('ni-Vanuatu'), COK: both('Cook Islander'), ASM: both('American Samoan'), PNG: both('Papua New Guinean'), TUV: both('Tuvaluan'), KIR: both('I-Kiribati'), PLW: both('Palauan'), MHL: both('Marshallese'), NRO: both('dei-Naoero'),
       FSM: ['scholars from the Federated States of Micronesia (Yap, Chuuk, Pohnpei and Kosrae)', 'Indigenous to the Federated States of Micronesia, in full or in part', 'Indigenous to the Federated States of Micronesia'], NZL: ['Māori scholars', 'Māori, in full or in part', 'Māori'], HAW: ['Native Hawaiian scholars', 'Native Hawaiian, in full or in part', 'Native Hawaiian'] }[COUNTRY];
     return '<div class="pp-why"><p>This database is for ' + who[0] + ', so your answer helps us check who should be included:</p><ul>' +
+      (COUNTRY === 'ASM' ? '<li><strong>Indigenous American Samoan:</strong> the scholar’s father is American Samoan.</li>' +
+      '<li><strong>Part American Samoan:</strong> the scholar’s father is not American Samoan, but their mother is.</li>' +
+      '<li><strong>Neither of above:</strong> neither the scholar’s father nor mother is American Samoan.</li></ul>' :
       '<li><strong>Yes:</strong> the scholar is ' + who[1] + '.</li>' +
       '<li><strong>No:</strong> the scholar is not ' + who[2] + '.</li>' +
-      '<li><strong>Unsure:</strong> you do not know.</li></ul>' +
+      '<li><strong>Unsure:</strong> you do not know.</li></ul>') +
       '<p>Your answer helps us organise the database. It does not decide anyone’s identity, land rights or place in their community.</p></div>';
   })();
   function identity() { return COUNTRY === 'FJI' ? '' : select('indigenous', IDENTITY[COUNTRY] + ' <span class="pp-req">(Required)</span>', ANSWERS).replace('<select', '<select required'); }
@@ -523,7 +527,7 @@
         fields.indigenous === 'Not iTaukei' && !fields.citizen ? ['Answer whether the scholar is a citizen of Fiji. Choose Don’t know if you do not know.', '[data-f="citizen"]'] : null;
       if (miss) { fail(err, miss[0]); $(miss[1], f).focus(); return; }
     }
-    if (!fields.indigenous) { fail(err, 'Answer the first question: ' + IDENTITY[COUNTRY] + ' Choose Unsure if you do not know.'); $('[data-f="indigenous"]', f).focus(); return; }
+    if (!fields.indigenous) { fail(err, 'Answer the first question: ' + IDENTITY[COUNTRY] + (COUNTRY === 'ASM' ? '' : ' Choose Unsure if you do not know.')); $('[data-f="indigenous"]', f).focus(); return; }
     if (full && !fields.gender) { fail(err, 'Choose the scholar’s gender.'); $('[data-f="gender"]', f).focus(); return; }
     for (var lk in LIFE) {
       var ly = fields[lk + '_year'];
@@ -533,7 +537,7 @@
     var bare = [].find.call(f.querySelectorAll('.pp-pos'), function (p) { var k = 'pos' + p.dataset.pos + '_'; return !p.closest('[hidden]') && Object.keys(fields).some(function (x) { return x.indexOf(k) === 0; }) && !fields[k + 'rank'] && !fields[k + 'lead'] && !fields[k + 'title']; });
     if (bare) { fail(err, 'Choose an academic rank or a leadership position for Position ' + bare.dataset.pos + ', or type the title.'); $('select', bare).focus(); return; }
     // On a scholar already recorded, Yes, iTaukei or Unsure alone tells us nothing new; the other answers do.
-    if (!full && ['Yes', 'iTaukei', 'Unsure'].indexOf(fields.indigenous) > -1 && !Object.keys(fields).some(function (k) { return !/^(indigenous|father|mother|father_pacific)$/.test(k); }) && !files.length) { fail(err, 'Fill in at least one detail, or attach a CV or photo, before sending.'); return; }
+    if (!full && ['Yes', 'iTaukei', 'Indigenous American Samoan', 'Unsure'].indexOf(fields.indigenous) > -1 && !Object.keys(fields).some(function (k) { return !/^(indigenous|father|mother|father_pacific)$/.test(k); }) && !files.length) { fail(err, 'Fill in at least one detail, or attach a CV or photo, before sending.'); return; }
     var typed = [].find.call(f.querySelectorAll('[data-land]'), function (x) { return x.value === '+' && !x.closest('[hidden]') && !fields[x.dataset.f]; });
     if (typed) { fail(err, 'Type the name of the country, or choose one from the list.'); $('input', typed.closest('.pp-land')).focus(); return; }
     var LINK = /^(https?:\/\/\S+\.\S+|(doi\.org\/|doi:\s*)?10\.\d{4,}\/\S+)$/i;
