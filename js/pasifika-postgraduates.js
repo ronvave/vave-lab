@@ -296,17 +296,17 @@
   var OTHERS = ' This includes permanent residents of ' + PLACE + ' who are of another ethnicity, and anyone from another Pacific Island country.';
   // Shown above the question. Each reason follows that page's own introduction.
   var WHY = (function () {
-    if (COUNTRY === 'FJI') return '<div class="pp-why"><p><strong>This database is primarily for iTaukei or Indigenous Fijians, and Rotumans, but can accommodate others who call Fiji home which includes:</strong></p><ul>' +
+    if (COUNTRY === 'FJI') return '<div class="pp-why"><p class="pp-for">This database is primarily for iTaukei or Indigenous Fijians, and Rotumans, but can accommodate others who call Fiji home</p><ul>' +
       ['the scholar’s father is iTaukei.', 'the scholar’s mother is iTaukei, but their father is not iTaukei or Rotuman, or is not known.', 'the scholar’s father is Rotuman.', 'the scholar’s mother is Rotuman, but their father is not iTaukei or Rotuman, or is not known.', 'neither the scholar’s father nor mother is iTaukei or Rotuman.' + OTHERS + CHOICES].map(function (t, i) { return '<li><strong>' + ANSWERS[i] + ':</strong> ' + t + '</li>'; }).join('') +
-      '</ul><p>Your answer helps us organise the database. It does not decide anyone’s identity, land rights or place in their vanua.</p></div>';
+      '</ul><p class="pp-info">Your answer helps us organise the database. It does not decide anyone’s identity, land rights or place in their vanua.</p></div>';
     var both = function (n) { return [(/-/.test(n) ? n : 'Indigenous ' + n + (/ese$/.test(n) ? '' : 's')), (/Islander$/.test(n) ? 'a ' : '') + n]; };
     var who = { TON: both('Tongan'), SLB: both('Solomon Islander'), WSM: both('Samoan'), VUT: both('ni-Vanuatu'), COK: both('Cook Islander'), ASM: both('American Samoan'), PNG: both('Papua New Guinean'), TUV: both('Tuvaluan'), KIR: both('I-Kiribati'), PLW: both('Palauan'), MHL: both('Marshallese'), NRO: both('dei-Naoero'),
       FSM: ['scholars Indigenous to the Federated States of Micronesia (Yap, Chuuk, Pohnpei and Kosrae)', 'Indigenous to the Federated States of Micronesia'], NZL: ['Māori', 'Māori'], HAW: ['Native Hawaiians', 'Native Hawaiian'] }[COUNTRY];
-    return '<div class="pp-why"><p><strong>This database is primarily for ' + who[0] + ', but can accommodate others who call ' + PLACE + ' home which includes:</strong></p><ul>' +
+    return '<div class="pp-why"><p class="pp-for">This database is primarily for ' + who[0] + ', but can accommodate others who call ' + PLACE + ' home</p><ul>' +
       '<li><strong>' + ANSWERS[0] + ':</strong> the scholar’s father is ' + who[1] + '.</li>' +
       '<li><strong>' + ANSWERS[1] + ':</strong> the scholar’s father is not ' + who[1] + ', but their mother is.</li>' +
       '<li><strong>' + ANSWERS[2] + ':</strong> neither the scholar’s father nor mother is ' + who[1] + '.' + OTHERS + CHOICES + '</li></ul>' +
-      '<p>Your answer helps us organise the database. It does not decide anyone’s identity, land rights or place in their community.</p></div>';
+      '<p class="pp-info">Your answer helps us organise the database. It does not decide anyone’s identity, land rights or place in their community.</p></div>';
   })();
   function identity() { return select('indigenous', IDENTITY[COUNTRY] + ' <span class="pp-req">(Required)</span>', ANSWERS).replace('<select', '<select required'); }
   function title() { return select('salutation', 'Title/Salutation', ['Dr', 'Prof', 'Rev', 'Rev Dr', 'Mr', 'Mrs', 'Ms'], '(no title)').replace('<label', '<label class="pp-start"'); } // starts the name row
