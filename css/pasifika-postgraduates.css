@@ -278,5 +278,18 @@
 .pp .pp-home-list label { display: flex; min-height: 32px; }
 .pp .pp-home-list .is-ready label { color: #0b5a2b; font-weight: 700; }
 .pp .pp-home-list .is-later label { color: #000; }
-.pp-home small { display: block; margin-top: 6px; color: #333; }
+.pp-home-rule { margin: 4px 0 14px; padding: 14px 18px; border-radius: 8px; background: #0b3d5c; color: #fff; font-weight: 700; font-size: 1rem; line-height: 1.5; }
+.pp-group .pp-home-rule p { margin: 0 0 4px; max-width: none; color: #fff; font-size: 1.1rem; font-weight: 700; }
+.pp-home-rule ul { margin: 0; padding-left: 20px; }
+.pp-home-rule li { margin: 2px 0; color: #fff; }
+.pp-nth { flex: none; min-width: 38px; padding: 2px 8px; border-radius: 999px; background: #7a1f3d; color: #fff; font-size: .85rem; font-weight: 700; line-height: 1.4; text-align: center; }
+.pp-nth[hidden] { display: none; }
+.pp-home-done { grid-column: 1 / -1; margin-top: 6px; }
+.pp-home-done button, .pp-home-picks button { min-height: 36px; padding: 6px 14px; border: 1px solid #005f6b; border-radius: 8px; background: #fff; color: #005f6b; font: 600 .95rem var(--font-body); cursor: pointer; }
+.pp-home-done button { background: #005f6b; color: #fff; }
+.pp-home-picks { list-style: none; max-width: 760px; margin: 8px 0 0; padding: 0; }
+.pp-home-picks li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0; padding: 7px 0; border-bottom: 1px solid #ccd6d8; color: #111; }
+.pp-home-picks span { flex: 1 1 200px; }
+.pp-home-picks .is-ready { color: #0b5a2b; font-weight: 700; }
+.pp-home-picks em { color: #7a1f3d; font-style: normal; font-weight: 700; }
 @media (max-width: 640px) { .pp-home-list { grid-template-columns: 1fr; } }

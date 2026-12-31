@@ -308,14 +308,14 @@
   var HOMES = ['American Samoa', 'Cook Islands', 'Federated States of Micronesia', 'Hawaiʻi', 'Kiribati', 'Marshall Islands', 'Naoero (Nauru)', 'New Zealand (Māori)', 'Palau', 'Papua New Guinea', 'Samoa', 'Solomon Islands', 'Tonga', 'Tuvalu', 'Vanuatu'];
   var LATER = ['French Polynesia', 'Guam', 'New Caledonia', 'Niue', 'Northern Mariana Islands', 'Pitcairn Islands', 'Rapa Nui (Easter Island)', 'Tokelau', 'Wallis and Futuna', 'West Papua'];
   function ethnic() {
-    var col = function (t, list, cls) { return '<div class="' + cls + '" role="group" aria-label="' + t + '"><p>' + t + '</p>' + list.map(function (n) { return '<label><input type="radio" name="pp-home" value="' + n + '">' + n + '</label>'; }).join('') + '</div>'; };
+    var col = function (t, list, cls) { return '<div class="' + cls + '" role="group" aria-label="' + t + '"><p>' + t + '</p>' + list.map(function (n) { return '<label><input type="checkbox" name="pp-home" value="' + n + '">' + n + '<b class="pp-nth" hidden></b></label>'; }).join('') + '</div>'; };
     return group('<bdi data-title></bdi>', '<span data-why></span>',
-      '<p class="pp-wide pp-home-note" data-mode="dad">Is the father Indigenous to another Pacific Island country? If yes, the scholar belongs in that country’s scholar database, not Fiji’s. This applies wherever the scholar lives and whatever their citizenship. Choose Yes below and choose the country, and we will move the details there.</p>' +
+      '<p class="pp-wide pp-home-note" data-mode="dad">Is the father Indigenous to another Pacific Island country? If yes, the scholar belongs in that country’s scholar database, not Fiji’s. This applies wherever the scholar lives and whatever their citizenship. Choose Yes below and choose the father’s country 1st, and we will move the details there.</p>' +
       select('father_pacific', 'Is the father Indigenous to another Pacific Island country?' + REQ, ['Yes', 'No', 'Don’t know', 'Prefer not to say']).replace('<label', '<label class="pp-wide pp-dad" data-mode="dad"') +
-      '<p class="pp-wide pp-home-note" data-mode="own">Indigenous to another Pacific Island country? Please register in that country’s scholar database, not Fiji’s. This applies wherever you live and whatever your citizenship. There is, or will be, a scholar database for each Pacific Island country. Tick “Other Pacific Islander” below and choose the country, and we will move the details there.</p>' +
+      '<p class="pp-wide pp-home-note" data-mode="own">Indigenous to another Pacific Island country? Please register in that country’s scholar database, not Fiji’s. This applies wherever you live and whatever your citizenship. There is, or will be, a scholar database for each Pacific Island country. Tick “Other Pacific Islander” below and choose one or more countries, and we will move the details to the country marked 1st.</p>' +
       '<div class="pp-wide pp-ethnic" data-mode="own" role="group" aria-labelledby="pp-eth-l"><span class="pp-lab" id="pp-eth-l">Ethnicity (choose all that apply)<span data-both>' + REQ + '</span></span>' + ETHNIC.map(function (n) { return '<label><input type="checkbox" data-eth value="' + n + '">' + n + '</label>'; }).join('') + '</div>' +
-      '<div class="pp-wide pp-home" data-home hidden><span class="pp-lab" id="pp-home-l"><span data-who></span>' + REQ + '</span><button type="button" class="pp-home-btn" data-home-open aria-expanded="false" aria-controls="pp-home-list" aria-labelledby="pp-home-l pp-home-v"><span id="pp-home-v">Choose a country</span></button><input type="hidden" data-f="pacific">' +
-      '<div class="pp-home-list" id="pp-home-list" role="radiogroup" aria-labelledby="pp-home-l" hidden>' + col('Has a scholar database', HOMES, 'is-ready') + col('No database yet', LATER, 'is-later') + '</div><small data-mode="own">If more than one, choose the one the scholar considers home.</small></div>' +
+      '<div class="pp-wide pp-home" data-home hidden><div class="pp-home-rule" id="pp-home-r" data-rule></div><span class="pp-lab" id="pp-home-l"><span data-who></span>' + REQ + '</span><button type="button" class="pp-home-btn" aria-describedby="pp-home-r" data-home-open aria-expanded="false" aria-controls="pp-home-list" aria-labelledby="pp-home-l pp-home-v"><span id="pp-home-v">Choose a country</span></button><input type="hidden" data-f="pacific"><input type="hidden" data-f="pacific_more">' +
+      '<div class="pp-home-list" id="pp-home-list" role="group" aria-labelledby="pp-home-l" hidden>' + col('Has a scholar database', HOMES, 'is-ready') + col('No database yet', LATER, 'is-later') + '<div class="pp-home-done"><button type="button" data-home-done>Done</button></div></div><ol class="pp-home-picks" data-picks></ol></div>' +
       input('ethnicity_other', 'Other ethnicity, in their own words') + select('citizen', 'Citizen of Fiji?<span data-both>' + REQ + '</span>', ['Yes', 'No', 'Don’t know', 'Prefer not to say']), 'pp-eth', '', 'scholar').replace('<fieldset', '<fieldset data-ethnic hidden');
   }
   function ethnicity() {
@@ -326,16 +326,31 @@
     $('[data-f="ethnicity_other"]', e).parentNode.hidden = father;
     $('[data-title]', e).textContent = father ? 'Father’s Pacific Island country' : 'Ethnicity and citizenship';
     $('[data-why]', e).textContent = father ? 'Shown because the mother is ' + mum + ' and the father is not iTaukei or Rotuman.' : 'Shown because neither parent is recorded as iTaukei or Rotuman.';
-    $('[data-who]', e).textContent = 'Which Pacific Island country is the ' + (father ? 'father' : 'scholar') + ' Indigenous to?';
-    var pac = father ? $('[data-f="father_pacific"]', e).value === 'Yes' : $('[value="Other Pacific Islander"]', e).checked, home = $('[data-f="pacific"]', e).value, v = $('#pp-home-v');
+    $('[data-who]', e).textContent = father ? 'Which Pacific Island country is the father Indigenous to? Add any others the scholar has links to.' : 'Which Pacific Island country or countries is the scholar Indigenous to, or has ancestral links to?';
+    $('[data-rule]', e).innerHTML = '<p>How to choose and rank countries</p><ul><li>Choose one or more. They are marked 1st, 2nd, 3rd in the order you choose them.</li><li>' + (father ? 'Choose the father’s country 1st. ' : '') + 'The country marked 1st is the scholar database the scholar will primarily be in.</li><li>The 2nd, 3rd and any others are also recorded, such as ' + (father ? 'other' : 'the other parent’s country or other') + ' ancestral links.</li><li>To change the order, choose Make 1st beside a country after you close the list.</li></ul>';
+    var pac = father ? $('[data-f="father_pacific"]', e).value === 'Yes' : $('[value="Other Pacific Islander"]', e).checked, list = homePicks(), v = $('#pp-home-v');
     e.querySelectorAll('[data-both]').forEach(function (x) { x.hidden = kin(dad, mum) !== 'Not iTaukei'; });
     $('[data-home]', e).hidden = !pac; $('[data-f="citizen"]', e).parentNode.hidden = pac || father;
-    v.textContent = home || 'Choose a country'; v.className = HOMES.indexOf(home) > -1 ? 'is-ready' : '';
+    v.textContent = !list.length ? 'Choose one or more countries' : list.length === 1 ? '1st: ' + list[0] : list.length + ' countries chosen. 1st: ' + list[0]; v.className = HOMES.indexOf(list[0]) > -1 ? 'is-ready' : '';
+    e.querySelectorAll('[name="pp-home"]').forEach(function (i) { var n = list.indexOf(i.value), b = i.parentNode.querySelector('.pp-nth'); i.checked = n > -1; b.hidden = n < 0; b.textContent = n < 0 ? '' : nth(n + 1); });
+    $('[data-picks]', e).innerHTML = list.map(function (c, n) {
+      var ready = HOMES.indexOf(c) > -1;
+      return '<li><b class="pp-nth">' + nth(n + 1) + '</b><span class="' + (ready ? 'is-ready' : '') + '">' + c + '</span>' + (n ? '<button type="button" data-first="' + c + '" aria-label="Make ' + c + ' 1st">Make 1st</button>' : '<em>' + (ready ? 'Primary database' : 'Primary country. No database yet') + '</em>') + '<button type="button" data-unpick="' + c + '" aria-label="Remove ' + c + '">Remove</button></li>';
+    }).join('');
   }
-  function homes(open) { var l = $('#pp-home-list'), b = $('[data-home-open]'); if (!l) return; l.hidden = !open; b.setAttribute('aria-expanded', open); if (open) ($('input:checked', l) || $('input', l)).focus(); }
+  /* Countries in the order chosen. The 1st ("pacific") decides the database; the others ("pacific_more") are kept with it. */
+  function nth(n) { return n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'); }
+  function homePicks(list) {
+    var a = $('[data-f="pacific"]'), b = $('[data-f="pacific_more"]');
+    if (list) { a.value = list[0] || ''; b.value = list.slice(1).join('; '); }
+    return a.value ? [a.value].concat(b.value ? b.value.split('; ') : []) : [];
+  }
+  function homePick(c, on, first) { var l = homePicks().filter(function (x) { return x !== c; }); if (on) l[first ? 'unshift' : 'push'](c); homePicks(l); ethnicity(); }
+  function homes(open) { var l = $('#pp-home-list'), b = $('[data-home-open]'); if (!l) return; l.hidden = !open; $('[data-picks]').hidden = open; b.setAttribute('aria-expanded', open); if (open) ($('input:checked', l) || $('input', l)).focus(); }
   $('#pp-form').addEventListener('click', function (e) {
     if (e.target.closest('[data-home-open]')) homes($('#pp-home-list').hidden);
-    else if (e.target.name === 'pp-home') { if (e.detail) { homes(false); $('[data-home-open]').focus(); } } // a mouse or a finger closes the list; arrow keys only move through it
+    else if (e.target.closest('[data-home-done]')) { homes(false); $('[data-home-open]').focus(); }
+    else if (e.target.dataset.first || e.target.dataset.unpick) { homePick(e.target.dataset.first || e.target.dataset.unpick, !!e.target.dataset.first, true); fail($('#f-err'), ''); $('[data-home-open]').focus(); }
     else if (!e.target.closest('[data-home]')) homes(false);
   });
   $('#pp-form').addEventListener('keydown', function (e) {
@@ -469,8 +484,8 @@
     fail($('#f-err'), '');
     if (e.target.dataset.topic) topics();
     if (FJI && /^(father|mother)$/.test(e.target.dataset.f)) { var at = e.target.dataset.f; vanua(); topics(); $('[data-f="' + at + '"]', this).focus(); }
-    if (e.target.name === 'pp-home') $('[data-f="pacific"]', this).value = e.target.value;
-    if (e.target.name === 'pp-home' || e.target.hasAttribute('data-eth') || e.target.dataset.f === 'father_pacific') ethnicity();
+    if (e.target.name === 'pp-home') homePick(e.target.value, e.target.checked);
+    if (e.target.hasAttribute('data-eth') || e.target.dataset.f === 'father_pacific') ethnicity();
     if (e.target.matches('[data-land]')) { var own = e.target.parentNode.nextElementSibling; own.hidden = e.target.value !== '+'; if (!own.hidden) $('input', own).focus(); }
     var lf = /^(retired|deceased)(_year)?$/.exec(e.target.dataset.f || '');
     if (lf) { var ans = $('[data-f="' + lf[1] + '"]', this), yr = $('[data-f="' + lf[1] + '_year"]', this); if (lf[2] && yr.value.trim() && !ans.value) ans.value = 'Yes'; yr.parentNode.hidden = ans.value === 'No'; }
@@ -503,7 +518,7 @@
       var miss = !fields.father ? ['Answer whether the scholar’s father is iTaukei or Rotuman. Choose Don’t know if you do not know.', '[data-f="father"]'] :
         !fields.mother ? ['Answer whether the scholar’s mother is iTaukei or Rotuman. Choose Don’t know if you do not know.', '[data-f="mother"]'] :
         fields.father === 'No' && /^(iTaukei|Rotuman)$/.test(fields.mother) && !fields.father_pacific ? ['Answer whether the father is Indigenous to another Pacific Island country. Choose Don’t know if you do not know.', '[data-f="father_pacific"]'] :
-        (eth.indexOf('Other Pacific Islander') > -1 || fields.father_pacific === 'Yes') && !fields.pacific ? ['Choose the Pacific Island country the ' + (fields.father_pacific ? 'father' : 'scholar') + ' is Indigenous to.', '[data-home-open]'] :
+        (eth.indexOf('Other Pacific Islander') > -1 || fields.father_pacific === 'Yes') && !fields.pacific ? ['Choose at least one Pacific Island country. The 1st one is ' + (fields.father_pacific ? 'the country the father is Indigenous to.' : 'the scholar database the scholar will primarily be in.'), '[data-home-open]'] :
         fields.indigenous === 'Not iTaukei' && !eth.length && !fields.ethnicity_other ? ['Choose the scholar’s ethnicity. Prefer not to say is one of the choices.', '[data-eth]'] :
         fields.indigenous === 'Not iTaukei' && !fields.citizen ? ['Answer whether the scholar is a citizen of Fiji. Choose Don’t know if you do not know.', '[data-f="citizen"]'] : null;
       if (miss) { fail(err, miss[0]); $(miss[1], f).focus(); return; }
