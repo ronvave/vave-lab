@@ -200,6 +200,7 @@
       '<div class="fb1-cards"><div>' + B.ribbon('Rotuma', '') + card('rotuma', ROTUMA, 'palm.webp', 'cap-teal.webp', data.done[ROTUMA], data.people.rotuma) + '</div><div>' + B.ribbon('Untagged', '') + card('untagged', 'Untagged', 'people.webp', 'cap-brown.webp', data.untagged, data.people.untagged) + '</div></div>' +
       B.ribbon('By Province', ' ') +
       '<div class="b2t-groups b2t-host fb1-prov" data-fb1-prov-table></div>' +
+      '<p class="fb1-star" data-fb1-star hidden><em style="font-style:italic">*' + ROTUMA + '</em> is not one of Fiji’s 14 provinces, but is included in this table alongside them.</p>' +
       '<div class="fb1-note" aria-live="polite"><b>Note:</b><span data-fb1-note></span></div></div>';
     var bar = host.querySelectorAll('.b1-ribbon')[3];
     bar.classList.add('fb1-bar');
@@ -225,6 +226,7 @@
       var posn = function (r) { return r[rank] ? ordinal(1 + new Set(rows.map(function (x) { return x[rank]; }).filter(function (v) { return v > r[rank]; })).size) : '–'; };
       q('[data-fb1-prov-table]').innerHTML = rows.length ? tables(rows, head('prov', 'Province', st.prov), function (r) { return rowHtml(r, posn(r)); }) : '';
       bar.querySelector('.b1-ribbon__info').textContent = (st.prov.dir === 'asc' ? 'Ascending' : 'Descending') + ' by ' + COLS[st.prov.key];
+      q('[data-fb1-star]').hidden = !st.sel.has(ROTUMA);
       q('[data-fb1-note]').textContent = noteText(rows);
       drawTitle(host);
     }

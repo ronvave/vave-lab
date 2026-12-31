@@ -246,3 +246,7 @@
   [data-panel="B2"] .db-world-panel-wide .fb1-prov .b2t__name-cell { font-size: .88rem; gap: 6px; padding-left: 2px; padding-right: 0; }
   .fb1-prov .fb1-posn { font-size: .88rem; }
 }
+
+/* Explains the asterisk on Rotuma; hidden when Rotuma is unticked. */
+.fb1-star { margin: 8px 4px 10px; font: 500 .95rem/1.4 var(--b1-font); color: #000; }
+.fb1-star[hidden] { display: none; }
