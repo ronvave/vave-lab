@@ -185,6 +185,16 @@
     return '';
   }
 
+  // Part iTaukei scholars (card label "Fijian Scholar") show the mother's side,
+  // marked "M: ", because their father's side has no Fiji village:
+  // 'M: Naduri vlg, Macuata Province.' Everyone else gets '' and stays strictly
+  // paternal. Display only: no province, confederacy or tally uses it.
+  function maternalGeoLine(p) {
+    if (!p || !p.cardLabel || _cleanGeoField(p.paternalProvince) || _cleanGeoField(p.paternalVillage)) return '';
+    const line = formatScholarGeography(p.maternalVillage, p.maternalIsland, p.maternalProvince);
+    return line ? 'M: ' + line : '';
+  }
+
   // Expose the formatter for tests / other modules (e.g. hover chips built
   // outside this IIFE). Attach to a namespaced global rather than the
   // window root so it's easy to grep for.
@@ -2421,7 +2431,7 @@
     const province = (profile.paternalProvince || '').trim();
     const slug     = (profile.slug || '').trim();
     let villageLine = '';
-    const geoLabel = formatScholarGeography(village, island, province);
+    const geoLabel = maternalGeoLine(profile) || formatScholarGeography(village, island, province);
     if (geoLabel) {
       const label = escapeHtml(geoLabel);
       villageLine = slug
@@ -3845,6 +3855,8 @@
   }
 
   function _workplaceVillageLine(p) {
+    const mothers = maternalGeoLine(p);
+    if (mothers) return { primary: mothers, maternal: '' };
     // Primary line: paternal-only identity geography.
     // See docs/PANELF-PATERNAL-GEOGRAPHY-2026-08-25.md.
     const village = (p.paternalVillage || '').trim();
@@ -3897,7 +3909,7 @@
       // If the profile has a province but no village, mark it as “not yet
       // added” and still show the province on a small suffix line so we
       // never lose the confederacy context.
-      const hasVillage = !!((p.village || '').trim());
+      const hasVillage = !!((p.village || '').trim()) || !!maternalGeoLine(p);
       let villageHtml;
       if (hasVillage) {
         villageHtml = `<div class="db-work-popup__village">${escapeHtml(vline.primary)}</div>`;
@@ -9005,8 +9017,9 @@
     const geoLine = rotDistrict
       ? [formatScholarGeography(village, '', ''), rotDistrict + ' District', 'Rotuma'].filter(Boolean).join(', ') + '.'
       : formatScholarGeography(village, rotuman ? '' : island, paternal);
-    const metaHtml = geoLine
-      ? escapeHtml(geoLine)
+    const shownGeo = maternalGeoLine(r) || geoLine;
+    const metaHtml = shownGeo
+      ? escapeHtml(shownGeo)
       : '<span class="db-scholar-card__meta--empty">Village not yet added</span>';
 
     // Institution: linked to r.institutionUrl (institution homepage) if present
@@ -12535,7 +12548,7 @@
       const village  = prof.paternalVillage  || '';
       const island   = prof.paternalIsland   || '';
       const province = prof.paternalProvince || '';
-      return formatScholarGeography(village, island, province);
+      return maternalGeoLine(prof) || formatScholarGeography(village, island, province);
     }
     // Track any active photo-rotation interval so we can clear it when the user
     // moves to a different citation. Multiple iTaukei co-authors rotate every 2s.

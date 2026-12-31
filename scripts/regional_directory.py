@@ -157,6 +157,10 @@ def geography(code, r):
         conf = FJI_CONF.get(fold(r.get('Paternal Confederacy')), '')
         v, p = tidy_place(r.get('Village Paternal')), ok(r.get('Province Paternal'))
         loc = 'Rotuma' if p == 'Rotuma' else conf  # Rotuma is neither a province nor in a confederacy
+        if ok(r.get('Card Label')) and not v and not p:  # Part iTaukei: the mother's side, marked "M: ", and no local label
+            v, p = tidy_place(r.get('Village Maternal')), ok(r.get('Province Maternal'))
+            line = ', '.join(x for x in (v, 'Rotuma' if p == 'Rotuma' else f'{p} Province' if p else '') if x)
+            return (f'M: {line}' if line else ''), ''
         d = ok(r.get('District Paternal')) if p == 'Rotuma' else ''
         parts = [v, f'{d} District' if d else '', 'Rotuma' if p == 'Rotuma' else f'{p} Province' if p else '']
     elif code == 'TON':
