@@ -203,12 +203,12 @@
 /* How to answer the Indigenous question. Ron's design, 31 Dec 2026: the artwork is cut from his picture. */
 .pp-why { margin-bottom: 14px; }
 .pp-why p { max-width: none; }
-.pp-why .pp-for { position: relative; display: flex; align-items: center; box-sizing: border-box; min-height: 74px; margin: 0 -18px 22px; padding: 11px 208px 12px 88px; border: 2px solid #e3712c; border-radius: 16px; background: url("../img/form-heads/band-left.webp") left top / auto 100% no-repeat, linear-gradient(#ffeee0, #fee6d6 12%, #fee6d6 86%, #fff0dd); box-shadow: 0 2px 7px rgba(227,113,44,.2); color: #5f0730; font-weight: 700; font-size: 1.16rem; line-height: 1.32; text-shadow: 0 0 3px #fff, 0 0 3px #fff; }
+.pp-why .pp-for { position: relative; display: flex; align-items: center; box-sizing: border-box; min-height: 74px; margin: 0 -18px 22px; padding: 11px 204px 12px 102px; border: 2px solid #e3712c; border-radius: 16px; background: url("../img/form-heads/band-left.webp") left top / auto 100% no-repeat, linear-gradient(#ffeee0, #fee6d6 12%, #fee6d6 86%, #fff0dd); box-shadow: 0 2px 7px rgba(227,113,44,.2); color: #5f0730; font: 900 1.2rem/1.32 'Noto Sans', var(--font-body); font-stretch: 87.5%; text-shadow: 0 0 3px #fff, 0 0 3px #fff; }
 .pp-why .pp-for::after { content: ""; position: absolute; right: 0; bottom: -18px; width: 197px; height: 73px; background: url("../img/form-heads/band-canoe.webp") center / contain no-repeat; }
 .pp-why ul { margin: 0 0 12px; padding-left: 38px; list-style: disc; }
 .pp-why li { margin: 0 0 4px; color: #111; font-size: .95rem; line-height: 1.5; }
 .pp-why li::marker { color: #7a1040; font-size: 1.25em; }
-.pp-why li strong { color: #14122e; font-weight: 700; }
+.pp-why li strong { color: #14122e; font-family: 'Noto Sans', var(--font-body); font-weight: 900; font-stretch: 87.5%; }
 .pp-why a, .pp-group .pp-lab a, .pp-group label a { color: #0b57c2; font-weight: 700; }
 .pp-group .pp-lab a { font-weight: inherit; }
 .pp-why .pp-info { position: relative; display: flex; align-items: center; min-height: 36px; margin: 0 0 14px; padding: 5px 160px 5px 48px; border: 1.5px solid #a9cee4; border-radius: 9px; background: url("../img/form-heads/note-wave.webp") right center / auto 100% no-repeat, #d6eaf7; color: #10203a; font-size: .95rem; font-style: italic; line-height: 1.4; }
