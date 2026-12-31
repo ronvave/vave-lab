@@ -90,7 +90,7 @@
   function rowHtml(r, posn) {
     return '<div class="b2t__row b2t__row--group" role="row">' +
       (posn == null ? '' : '<span class="fb1-posn">' + posn + '</span>') +
-      '<span class="b2t__name-cell b2t__group-name"><span class="b2t__swatch" aria-hidden="true" style="background:' + r.color + '"></span>' + esc(r.name) + '</span>' +
+      '<span class="b2t__name-cell b2t__group-name"><span class="b2t__swatch" aria-hidden="true" style="background:' + r.color + '"></span>' + (r.name === ROTUMA ? '<em style="font-style:italic">*' + ROTUMA + '</em>' : esc(r.name)) + '</span>' +   // Rotuma is not exactly a province
       '<span class="b2t__num">' + r.masters + '</span><span class="b2t__num">' + r.phd + '</span><span class="b2t__total">' + r.total + '</span></div>';
   }
   function tables(rows, headHtml, rowFn) {
