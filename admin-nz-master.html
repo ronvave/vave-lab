@@ -337,9 +337,17 @@
           <select id="filter-island-division">
             <option value="">All Regions</option>
             <option value="Te Tai Tokerau/Tāmaki-makaurau">Te Tai Tokerau/Tāmaki-makaurau</option>
-            <option value="Te Tai Tokerau/Tāmaki-makaurau">Te Tai Tokerau/Tāmaki-makaurau</option>
-            <option value="Te Tai Tokerau/Tāmaki-makaurau">Te Tai Tokerau/Tāmaki-makaurau</option>
-            <option value="Te Tai Tokerau/Tāmaki-makaurau">Te Tai Tokerau/Tāmaki-makaurau</option>
+            <option value="Hauraki">Hauraki</option>
+            <option value="Waikato/Te Rohe Pōtae">Waikato/Te Rohe Pōtae</option>
+            <option value="Te Arawa/Taupō">Te Arawa/Taupō</option>
+            <option value="Tauranga Moana/Mātaatua">Tauranga Moana/Mātaatua</option>
+            <option value="Te Tai Rāwhiti">Te Tai Rāwhiti</option>
+            <option value="Te Matau-a-Māui/Wairarapa">Te Matau-a-Māui/Wairarapa</option>
+            <option value="Taranaki">Taranaki</option>
+            <option value="Whanganui/Rangitīkei">Whanganui/Rangitīkei</option>
+            <option value="Manawatū/Horowhenua/Te Whanganui-a-Tara">Manawatū/Horowhenua/Te Whanganui-a-Tara</option>
+            <option value="Te Waipounamu/Wharekauri">Te Waipounamu/Wharekauri</option>
+            <option value="Unclassified">Unclassified</option>
           </select>
           <label class="filter-chip" data-chip="has-photo">Has photo <span class="count" data-chip-count="has-photo">0</span></label>
           <label class="filter-chip" data-chip="missing-photo">Missing photo <span class="count" data-chip-count="missing-photo">0</span></label>
@@ -637,20 +645,20 @@
       <fieldset class="fieldset section-border-blue">
         <legend>Master fields — Paternal geography <span class="master-tag">editable via write-back</span></legend>
         <div class="form-grid">
-          <div class="form-group"><label>Paternal Region</label><select id="me-div-paternal-derived" data-ws="Scholars" data-field="Paternal Island Division"><option value="">(select)</option><option>Te Tai Tokerau/Tāmaki-makaurau</option><option>Te Tai Tokerau/Tāmaki-makaurau</option><option>Te Tai Tokerau/Tāmaki-makaurau</option><option>Te Tai Tokerau/Tāmaki-makaurau</option></select></div>
+          <div class="form-group"><label>Paternal Region</label><select id="me-div-paternal-derived" data-ws="Scholars" data-field="Paternal Island Division"><option value="">(select)</option><option>Te Tai Tokerau/Tāmaki-makaurau</option><option>Hauraki</option><option>Waikato/Te Rohe Pōtae</option><option>Te Arawa/Taupō</option><option>Tauranga Moana/Mātaatua</option><option>Te Tai Rāwhiti</option><option>Te Matau-a-Māui/Wairarapa</option><option>Taranaki</option><option>Whanganui/Rangitīkei</option><option>Manawatū/Horowhenua/Te Whanganui-a-Tara</option><option>Te Waipounamu/Wharekauri</option><option>Unclassified</option></select></div>
           <div class="form-group"><label>Paternal iwi</label><input type="text" id="me-prov-paternal" data-ws="Scholars" data-field="District Paternal" /></div>
-          <div class="form-group"><label>Lineage</label><select id="me-clan-paternal" data-ws="Scholars" data-field="Clan Paternal"><option value="">(unset)</option></select></div>
-          <div class="form-group"><label>Paternal village/town (Village)</label><input type="text" id="me-vil-paternal" data-ws="Scholars" data-field="Village/Town Paternal (Kolo)" /></div>
+          <div class="form-group" hidden><label>Lineage</label><select id="me-clan-paternal" data-ws="Scholars" data-field="Clan Paternal"><option value="">(unset)</option></select></div>
+          <div class="form-group" style="grid-column: span 2;"><label>Paternal village/town (Village)</label><input type="text" id="me-vil-paternal" data-ws="Scholars" data-field="Village/Town Paternal (Kolo)" /></div>
         </div>
       </fieldset>
 
       <fieldset class="fieldset section-border-black">
         <legend>Master fields — Maternal geography <span class="master-tag">editable via write-back</span></legend>
         <div class="form-grid">
-          <div class="form-group"><label>Maternal Region</label><select id="me-div-maternal-derived" data-ws="Scholars" data-field="Maternal Island Division"><option value="">(select)</option><option>Te Tai Tokerau/Tāmaki-makaurau</option><option>Te Tai Tokerau/Tāmaki-makaurau</option><option>Te Tai Tokerau/Tāmaki-makaurau</option><option>Te Tai Tokerau/Tāmaki-makaurau</option></select></div>
+          <div class="form-group"><label>Maternal Region</label><select id="me-div-maternal-derived" data-ws="Scholars" data-field="Maternal Island Division"><option value="">(select)</option><option>Te Tai Tokerau/Tāmaki-makaurau</option><option>Hauraki</option><option>Waikato/Te Rohe Pōtae</option><option>Te Arawa/Taupō</option><option>Tauranga Moana/Mātaatua</option><option>Te Tai Rāwhiti</option><option>Te Matau-a-Māui/Wairarapa</option><option>Taranaki</option><option>Whanganui/Rangitīkei</option><option>Manawatū/Horowhenua/Te Whanganui-a-Tara</option><option>Te Waipounamu/Wharekauri</option><option>Unclassified</option></select></div>
           <div class="form-group"><label>Maternal iwi</label><input type="text" id="me-prov-maternal" data-ws="Scholars" data-field="District Maternal" /></div>
-          <div class="form-group"><label>Lineage</label><select id="me-clan-maternal" data-ws="Scholars" data-field="Clan Maternal"><option value="">(unset)</option></select></div>
-          <div class="form-group"><label>Maternal village/town (Village)</label><input type="text" id="me-vil-maternal" data-ws="Scholars" data-field="Village/Town Maternal (Kolo)" /></div>
+          <div class="form-group" hidden><label>Lineage</label><select id="me-clan-maternal" data-ws="Scholars" data-field="Clan Maternal"><option value="">(unset)</option></select></div>
+          <div class="form-group" style="grid-column: span 2;"><label>Maternal village/town (Village)</label><input type="text" id="me-vil-maternal" data-ws="Scholars" data-field="Village/Town Maternal (Kolo)" /></div>
         </div>
       </fieldset>
 
