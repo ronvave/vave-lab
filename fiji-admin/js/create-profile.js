@@ -71,9 +71,9 @@
     var spare = []; clean.forEach(function (u, i) { var D = degrees[0], k = D && [1, 2].map(function (n) { return 'Evidence URL ' + n; }).find(function (n) { return !D[n] || D[n] === u; }); if (k) { D[k] = u; tags['0:' + k] = u === ev[i] ? 'form' : 'calc'; } else spare.push(u); });
     if (spare.length) notes.push('More evidence links were sent: ' + spare.join(' '));
     var main = degrees.length && degrees[degrees.length - 1]['Field / Discipline']; if (main) put(S, 's:', 'Primary Discipline / Field', main, 'calc');
-    if (f.indigenous === 'Part iTaukei') { // a father's village sent with "Don't know" is shown, never filled in
+    if (/^Part /.test(f.indigenous)) { // a father's village sent with "Don't know" is shown, never filled in
       var dadAt = ['Village', 'District', 'Island', 'Province'].map(function (n) { var k = n + ' Paternal', v = S[k]; delete S[k]; delete tags['s:' + k]; return v; }).filter(Boolean).join(', ');
-      if (dadAt) notes.push('Father’s side was sent as “' + dadAt + '”, but the father was not confirmed as iTaukei, so it is left out.');
+      if (dadAt) notes.push('Father’s side was sent as “' + dadAt + '”, but the father was not confirmed as iTaukei' + (f.indigenous === 'Part Rotuman' ? ' or Rotuman' : '') + ', so it is left out.');
     }
     if (f.indigenous === 'Part iTaukei') notes.push('Marked Part iTaukei: leave the father’s province blank, so no confederacy is counted.');
     if (Object.keys(f).some(function (k) { return /^pos\d_/.test(k); })) notes.push('Positions were sent. They are not added here. Add them in the full profile after you approve.');
@@ -92,10 +92,12 @@
     return '<div class="cp-f' + (x[4] ? ' cp-w' : '') + '" data-box="' + esc(k) + '"' + (x[5] ? ' data-need' : '') + '><label for="' + id + '">' + esc(x[1]) + '<i></i></label>' + h + '<p></p></div>';
   }
   var sec = function (t, c, pre, list, extra) { return '<section class="cp-sec" style="--h:' + c + '"><h4>' + t + (extra || '') + '</h4><div class="cp-g">' + list.map(function (x) { return box(pre, x); }).join('') + '</div></section>'; };
-  var kin = function (r) { var a = r.fields.indigenous; return a === 'Rotuman' ? 'Rotuman' : a === 'Part iTaukei' ? 'part iTaukei' : 'iTaukei'; };
+  var kin = function (r) { var a = r.fields.indigenous; return a === 'Rotuman' ? 'Rotuman' : a === 'Part iTaukei' ? 'part iTaukei' : a === 'Part Rotuman' ? 'part Rotuman' : 'iTaukei'; };
   // Part iTaukei only: Ron decides, person by person, whether the scholar is hidden or shown like Dr Aporosa.
-  var part = function () { return cur.r.fields.indigenous === 'Part iTaukei'; }, off = function () { return part() && cur.d.display === 'hide'; };
+  // Part Rotuman is always hidden for now: no card label or tally has been chosen for them, and the card would say iTaukei Scholar.
+  var rotu = function () { return cur.r.fields.indigenous === 'Part Rotuman'; }, part = function () { return cur.r.fields.indigenous === 'Part iTaukei' || rotu(); }, off = function () { return part() && (rotu() || cur.d.display === 'hide'); };
   function choice() {
+    if (rotu()) return '<section class="cp-sec cp-show" style="--h:#5b2a9d" data-part><h4>Part Rotuman: saved as hidden</h4><div style="display:block"><strong>Kept in the database only.</strong> Not on the dashboard, not in the public search, and not in any total.</div></section>';
     var o = function (v, t, s) { return '<label><input type="radio" name="cp-display" value="' + v + '"' + (cur.d.display === v ? ' checked' : '') + '><span><strong>' + t + '</strong>' + s + '</span></label>'; };
     return '<section class="cp-sec cp-show" style="--h:#0e7490" data-part><h4>Part iTaukei: hide or show this scholar?</h4><div role="radiogroup" aria-label="Hide or show this scholar">' +
       o('hide', 'Hide for now', 'Kept in the database only. Not on the dashboard, and not in the public search.') + o('show', 'Show, like Dr Aporosa', 'On the dashboard with the iTaukei Scholar label. Not counted under any province or confederacy.') + '<p></p></div></section>';
@@ -123,11 +125,11 @@
       b.classList.toggle('is-bad', miss || !!e); t.className = miss ? 'need' : d.tags[k] || ''; t.textContent = miss ? 'Needs you' : v ? { form: 'From the form', calc: 'Filled in for you', mine: 'Your edit' }[d.tags[k]] || '' : '';
       b.querySelector('p').textContent = e && v ? e : '';
     });
-    if (part()) { var miss = !d.display, w = cur.el.querySelector('[data-part]'); if (miss) need++; w.classList.toggle('is-bad', miss); w.querySelector('p').textContent = miss ? 'Choose one before you approve.' : ''; }
+    if (part() && !rotu()) { var miss = !d.display, w = cur.el.querySelector('[data-part]'); if (miss) need++; w.classList.toggle('is-bad', miss); w.querySelector('p').textContent = miss ? 'Choose one before you approve.' : ''; }
     if (cur.el.querySelector('[data-mailrow]')) { cur.el.querySelector('[data-mailrow]').classList.toggle('cp-hide', off()); cur.el.querySelector('[data-nomail]').classList.toggle('cp-hide', !off()); }
     cur.el.querySelector('.cp-card h4').textContent = off() ? 'Hidden: no card on the dashboard' : 'How the card will look';
     var look, S = d.fields, nm = [S['Given Names'], S['Family Name']].filter(Boolean).join(' '), ini = [S['Given Names'], S['Family Name']].map(function (w) { return (w || '')[0] || ''; }).join('').toUpperCase();
-    cur.el.querySelector('[data-face]').innerHTML = '<div style="' + (look = S['Province Paternal'] === 'Rotuma' ? 'background:#5b2a9d' : !opts.confed || !opts.confed[S['Province Paternal']] ? 'background:#0e7490' : 'background:#f1ece2;color:#111') + ';' + (look.indexOf('color:#111') < 0 ? 'color:#fff;' : '') + 'padding:6px 12px;border-radius:8px;margin:0 0 12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;font-size:.9rem">' + (S['Province Paternal'] === 'Rotuma' ? 'Rotuman Scholar' : opts.confed && opts.confed[S['Province Paternal']] ? opts.confed[S['Province Paternal']] + ' Confederacy' : 'iTaukei Scholar') + '</div><div class="cp-face"><div class="cp-av">' + esc(ini) + '</div><div><div class="cp-nm">' + esc(nm || 'No name yet') + '</div>' + [S['Current Title / Role'], S['Current Institution']].filter(Boolean).map(function (t) { return '<div>' + esc(t) + '</div>'; }).join('') +
+    cur.el.querySelector('[data-face]').innerHTML = '<div style="' + (look = S['Province Paternal'] === 'Rotuma' ? 'background:#5b2a9d' : !opts.confed || !opts.confed[S['Province Paternal']] ? 'background:#0e7490' : 'background:#f1ece2;color:#111') + ';' + (look.indexOf('color:#111') < 0 ? 'color:#fff;' : '') + 'padding:6px 12px;border-radius:8px;margin:0 0 12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;font-size:.9rem">' + (S['Province Paternal'] === 'Rotuma' ? 'Rotuman Scholar' : opts.confed && opts.confed[S['Province Paternal']] ? opts.confed[S['Province Paternal']] + ' Confederacy' : rotu() ? 'Part Rotuman' : 'iTaukei Scholar') + '</div><div class="cp-face"><div class="cp-av">' + esc(ini) + '</div><div><div class="cp-nm">' + esc(nm || 'No name yet') + '</div>' + [S['Current Title / Role'], S['Current Institution']].filter(Boolean).map(function (t) { return '<div>' + esc(t) + '</div>'; }).join('') +
       d.degrees.map(function (g) { var m = g['Degree Stage'] === "Master's", y = g['Completion Status'] === 'In progress' ? 'in progress' : g['Completion Status'] === 'Completed' ? g['Year / Status'] || '' : ''; return '<div><span class="cp-pill' + (m ? ' is-m' : '') + '">' + (m ? 'Master’s ' : 'PhD ') + esc(y) + '</span></div><div>' + esc([g['O_Uni name'], g.Country].filter(Boolean).join(', ')) + '</div>'; }).join('') +
       '<div>' + esc([S['Village Paternal'], S['Province Paternal'] === 'Rotuma' && S['District Paternal'], S['Province Paternal']].filter(Boolean).join(', ')) + '</div></div></div>';
     var li = [], add = function (c, h) { li.push('<li class="' + c + '">' + h + '</li>'); }, dups = (x && x.duplicates) || [];
@@ -258,8 +260,8 @@
       if (r.contributor_email) { var l = document.createElement('label'); l.className = 'cp-tick'; l.style.margin = '0 0 10px'; l.innerHTML = '<input type="checkbox" data-thanks checked>Send a thank-you email when I save this as Added'; decide.before(l); l.dataset.cpMail = '1'; }
       if (r.scholar_id) { if (window.UpdateProfile) window.UpdateProfile.dress(art, r, again); return; } // already in the database: update-profile.js
       if (!/^(new|possible)$/.test(r.kind)) return;
-      var bar = document.createElement('div'), ok = ['iTaukei', 'Yes', 'Part iTaukei', 'Rotuman'].indexOf(f.indigenous) >= 0; bar.className = 'cp-bar';
-      if (f.pacific || f.indigenous === 'Not iTaukei' || f.indigenous === 'Part Rotuman') return; // the note above the details says where this one goes
+      var bar = document.createElement('div'), ok = ['iTaukei', 'Yes', 'Part iTaukei', 'Rotuman', 'Part Rotuman'].indexOf(f.indigenous) >= 0; bar.className = 'cp-bar';
+      if (f.pacific || f.indigenous === 'Not iTaukei') return; // the note above the details says where this one goes
       if (!ok) { bar.innerHTML = '<span><strong>Create profile is not available:</strong> this person is marked “' + esc(f.indigenous || 'not answered') + '”. Only iTaukei, part iTaukei and Rotuman scholars are added to the Fiji database.</span>'; first.before(bar); return; }
       var deg = [['m'], ['m2'], ['m3'], ['m4'], ['d'], ['d2'], ['d3'], ['d4'], ['ip']].map(function (x) { var n = f[x[0] + '_degree']; return [fold(n) === fold(r.given_names + ' ' + r.surname) ? '' : n, f[x[0] + '_uni'], f[x[0] + '_year']].filter(Boolean).join(', '); }).filter(Boolean).join(' · ');
       var sum = document.createElement('p'); sum.className = 'meta'; sum.textContent = [f.indigenous === 'Yes' ? 'iTaukei' : f.indigenous, deg].filter(Boolean).join(' · ') + (r.draft_at ? ' · Draft saved ' + AdminTime.format(r.draft_at) : '');

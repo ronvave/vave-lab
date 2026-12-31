@@ -41,9 +41,9 @@
     // who they are
     var said = g('indigenous') === 'Yes' ? 'iTaukei' : g('indigenous'), father = g('p0'), rot = said === 'Rotuman', old = S['Province Paternal'] || '';
     if (rot && !father) father = 'Rotuma';
-    if (['iTaukei', 'Rotuman', 'Part iTaukei'].indexOf(said) >= 0) {
-      if (said === D.kin) same.push('Identity');
-      else {
+    if (said && said === D.kin) same.push('Identity');
+    else if (['iTaukei', 'Rotuman', 'Part iTaukei'].indexOf(said) >= 0) {
+      {
         var sure = self && rot && blank(old), k = line('who', { key: 'kin', label: 'Identity', now: D.kin, sent: said, kin: said, on: sure, why: sure ? '' : 'Identity changes how this scholar is counted, so this is not ticked. Tick it only if you are sure.' });
         var from = rot ? ', with ' + (self ? 'their' : 'the') + ' father from Rotuma' : '';
         k.warn = 'your record says ' + D.kin + '. ' + who + ' says ' + said + from + '.';
@@ -77,7 +77,7 @@
       ['Province', 'District', 'Village', 'Island'].forEach(function (n, i) {
         var v = s[0] === 'p' && !i ? father : g(s[0] + i), key = s[0] + i, label = s[1] + n.toLowerCase(), why = '', bad = ''; if (!v) return;
         if (!i) { var hit = D.provinces.find(function (p) { return fold(p) === fold(v); }); if (hit) v = hit; else why = bad = 'This is not in the province list. Choose it in the full profile.'; }
-        if (said === 'Part iTaukei' && s[0] === 'p') why = i ? 'The father was not confirmed as iTaukei.' : 'A part iTaukei scholar has no father’s province.';
+        if (/^Part /.test(said) && s[0] === 'p') why = i ? 'The father was not confirmed as iTaukei' + (said === 'Part Rotuman' ? ' or Rotuman.' : '.') : 'A ' + said.replace('Part', 'part') + ' scholar has no father’s province.';
         var x = plain('vanua', key, label, v, n + ' ' + s[2], { why: why, fixed: !!bad });
         var kin = secs.length && secs[0].rows.find(function (y) { return y.key === 'kin'; });
         if (x && s[0] === 'p' && kin && said !== 'Part iTaukei' && ((x.on && !x.mine) || (!i && !why))) { x.withKin = true; if (kin.on) { x.on = true; x.use = !!x.mine; } else if (!x.mine) { x.on = false; x.why = 'This goes with Identity, so tick both or neither.'; } }
