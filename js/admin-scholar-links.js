@@ -5,7 +5,7 @@
   'use strict';
   var CODE = document.currentScript.dataset.country, API = 'https://jifqtyorvvoyotqvlphh.supabase.co/functions/v1/scholar-links', GH = 'https://api.github.com/repos/ronvave/vave-lab/actions/workflows/';
   var PLACES = { WSM: ['Samoa', 'wsm'], TUV: ['Tuvalu', 'tuv'], KIR: ['Kiribati', 'kir'], FJI: ['Fiji', 'fji'], TON: ['Tonga', 'ton'], SLB: ['Solomon Islands', 'slb'], VUT: ['Vanuatu', 'vut'], PNG: ['Papua New Guinea', 'png'], COK: ['Cook Islands', 'cok'], FSM: ['Federated States of Micronesia', 'fsm'], MHL: ['Marshall Islands', 'mhl'], PLW: ['Palau', 'plw'], NRO: ['Naoero', 'nro'], ASM: ['American Samoa', 'asm'], HAW: ['Hawaiʻi', 'haw'], NZL: ['New Zealand', 'nzl'],
-    NIU: ['Niue'], TKL: ['Tokelau'], GUM: ['Guam'], MNP: ['Northern Mariana Islands'], PYF: ['French Polynesia'], NCL: ['New Caledonia'], WLF: ['Wallis and Futuna'], RAP: ['Rapa Nui'], PCN: ['Pitcairn Islands'], TLS: ['Timor-Leste'] };
+    NIU: ['Niue'], TKL: ['Tokelau'], GUM: ['Guam'], MNP: ['Northern Mariana Islands'], PYF: ['French Polynesia'], NCL: ['New Caledonia'], WLF: ['Wallis and Futuna'], RAP: ['Rapa Nui'], PCN: ['Pitcairn Islands'], TLS: ['Timor-Leste'], WPA: ['West Papua'] };
   var OURS = { KIR: ['kirlab_gh_token', 'KirSubmissionAdmin', 'refresh-kir-master-file.yml'], TUV: ['tuvlab_gh_token', 'TuvSubmissionAdmin', 'refresh-tuv-master-file.yml'], WSM: ['samoalab_gh_token', 'SamoaSubmissionAdmin', 'refresh-samoa-master-file.yml'],
     FJI: ['vavelab_gh_token', '', 'refresh-master-file.yml'],
     TON: ['tonganlab_gh_token', 'TongaSubmissionAdmin', 'refresh-tongan-master-file.yml'],

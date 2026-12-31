@@ -504,6 +504,9 @@ begin
     begin perform scholar_links.begin_work(array[code],actor); return scholar_links.bring_back((q->>'key')::uuid,code,actor); exception when sqlstate 'P0001' then return jsonb_build_object('status','bad_request','reason',sqlerrm); end;
   end if;
   me := scholar_links.card(code,sid); if me is null then return jsonb_build_object('status','bad_request','reason','This scholar is not in the database. Refresh the page.'); end if;
+  -- A scholar added after the form submission was marked Added gets the form's countries when the record is first opened.
+  if act='read' then perform scholar_links.from_form(f.id) from community.submission f where f.country=code and f.status='Added' and f.fields ? 'pacific_more' and not exists(select 1 from scholar_links.from_form z where z.submission_id=f.id)
+    and (f.scholar_id=sid or (f.scholar_id is null and me->>'name' is not null and scholar_links.fold(f.given_names||' '||f.surname)=scholar_links.fold(me->>'name'))); end if;
   select person_id into pid from scholar_links.record where country=code and scholar_id=sid;
 
   if act='read' then
@@ -521,7 +524,7 @@ begin
     places := coalesce(q->'places','[]'); i := 0;
     if jsonb_typeof(places)<>'array' or jsonb_array_length(places)>15 then return jsonb_build_object('status','bad_request','reason','Too many countries.'); end if;
     for x in select jsonb_array_elements(places) loop
-      if coalesce(x->>'place','') not in ('FJI','TON','COK','WSM','ASM','SLB','VUT','PNG','FSM','HAW','NZL','KIR','MHL','NRO','PLW','TUV','NIU','TKL','GUM','MNP','PYF','NCL','WLF','RAP','PCN','TLS') then return jsonb_build_object('status','bad_request','reason','Choose a country in every row.'); end if;
+      if coalesce(x->>'place','') not in ('FJI','TON','COK','WSM','ASM','SLB','VUT','PNG','FSM','HAW','NZL','KIR','MHL','NRO','PLW','TUV','NIU','TKL','GUM','MNP','PYF','NCL','WLF','RAP','PCN','TLS','WPA') then return jsonb_build_object('status','bad_request','reason','Choose a country in every row.'); end if;
       if coalesce(x->>'kind','') not in ('Heritage','Born or raised there','Worked or studied there','Other') then return jsonb_build_object('status','bad_request','reason','Choose the connection in every row.'); end if;
       if coalesce(x->>'source','')<>'' and (x->>'source' !~ '^https?://[^\s@]+\.[^\s@]+$' or length(x->>'source')>700) then return jsonb_build_object('status','bad_request','reason','A source link is not a full web address starting with https://'); end if;
     end loop;
@@ -589,3 +592,59 @@ do $$ declare d text := pg_get_functiondef('cook_app.export'::regproc); begin
  if position('recently_removed' in d)=0 then
   if position('''counts'', jsonb_build_object(' in d)=0 then raise exception 'cook export changed'; end if;
   execute replace(d,'''counts'', jsonb_build_object(','''removed'', scholar_links.recently_removed(''COK''), ''counts'', jsonb_build_object('); end if; end $$;
+
+-- Countries ranked on the Find postgraduates form, copied once to Pacific connections when the submission is marked Added.
+create table if not exists scholar_links.from_form(submission_id uuid primary key, country text not null, scholar_id text not null, applied_at timestamptz not null default now());
+alter table scholar_links.from_form enable row level security;
+revoke all on scholar_links.from_form from public, anon, authenticated;
+CREATE OR REPLACE FUNCTION scholar_links.from_form(p_id uuid)
+ RETURNS text
+ LANGUAGE plpgsql
+ SET search_path TO ''
+AS $function$
+declare s community.submission; w text; sid text; n int; pid uuid; top int; added int;
+begin
+  select * into s from community.submission where id = p_id;
+  if not found or s.status <> 'Added' or not (s.fields ? 'pacific' and s.fields ? 'pacific_more') then return 'none'; end if;
+  perform pg_advisory_xact_lock(20261260);
+  select scholar_id into sid from scholar_links.from_form where submission_id = p_id;
+  if found then return 'saved:' || sid; end if;
+  w := scholar_links.word_of(s.country); if w is null then return 'none'; end if;
+  if s.scholar_id is not null then execute format('select count(*), max(scholar_id) from %I.scholar where scholar_id = $1', w) into n, sid using s.scholar_id;
+  else execute format('select count(*), max(scholar_id) from %I.scholar where scholar_links.fold(family_name) = scholar_links.fold($1) and scholar_links.fold(given_names) = scholar_links.fold($2)', w) into n, sid using s.surname, s.given_names; end if;
+  if n <> 1 then return 'no_match'; end if;
+  select person_id into pid from scholar_links.record where country = s.country and scholar_id = sid;
+  if pid is null then
+    insert into scholar_links.person(name, updated_by) values (scholar_links.card(s.country, sid)->>'name', 'Find postgraduates form') returning person_id into pid;
+    insert into scholar_links.record values (s.country, sid, pid);
+  end if;
+  select coalesce(max(rank), 0) into top from scholar_links.connection where person_id = pid;
+  insert into scholar_links.connection(person_id, rank, place, kind, source_url, note)
+    select pid, top + row_number() over (order by o), c, 'Heritage', null, 'Find postgraduates form'
+    from (select scholar_links.place_code(x) c, min(o) o from unnest(array[s.fields->>'pacific'] || string_to_array(s.fields->>'pacific_more', '; ')) with ordinality t(x, o) group by 1) z
+    where c is not null and not exists (select 1 from scholar_links.connection k where k.person_id = pid and k.place = c) order by o limit greatest(15 - top, 0);
+  get diagnostics added = row_count;
+  if added > 0 then update scholar_links.person set updated_at = now(), updated_by = 'Find postgraduates form' where person_id = pid; perform scholar_links.log(s.country, sid, 'Pacific connections', 'filled in', 'From the Find postgraduates form', 'Find postgraduates form'); end if;
+  insert into scholar_links.from_form(submission_id, country, scholar_id) values (p_id, s.country, sid);
+  return 'saved:' || sid;
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION scholar_links.place_code(n text)
+ RETURNS text
+ LANGUAGE sql
+ IMMUTABLE
+ SET search_path TO ''
+AS $function$
+  select ('{"Fiji":"FJI","American Samoa":"ASM","Cook Islands":"COK","Federated States of Micronesia":"FSM","Hawaiʻi":"HAW","Kiribati":"KIR","Marshall Islands":"MHL","Naoero (Nauru)":"NRO","New Zealand (Māori)":"NZL","Palau":"PLW","Papua New Guinea":"PNG","Samoa":"WSM","Solomon Islands":"SLB","Tonga":"TON","Tuvalu":"TUV","Vanuatu":"VUT","French Polynesia":"PYF","Guam":"GUM","New Caledonia":"NCL","Niue":"NIU","Northern Mariana Islands":"MNP","Pitcairn Islands":"PCN","Rapa Nui (Easter Island)":"RAP","Tokelau":"TKL","Wallis and Futuna":"WLF","West Papua":"WPA"}'::jsonb)->>n $function$
+;
+
+CREATE OR REPLACE FUNCTION community.form_links(p_id uuid)
+ RETURNS text
+ LANGUAGE sql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$ select scholar_links.from_form(p_id) $function$
+;
+revoke all on function scholar_links.from_form(uuid), scholar_links.place_code(text), community.form_links(uuid) from public, anon, authenticated;
+grant execute on function community.form_links(uuid) to fiji_admin_editor;
