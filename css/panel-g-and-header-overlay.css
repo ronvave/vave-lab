@@ -29,7 +29,7 @@
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b2f63' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 9 7 7 7-7'/%3E%3C/svg%3E") right 15px center / 20px no-repeat, linear-gradient(#fff, #eef5fc) !important;
 }
 .db-items.has-panel-badge .db-filter[data-db-filter="discipline"] { width: 220px; }
-.db-items.has-panel-badge .db-filter[data-db-filter="type"] { width: 200px; }
+.db-items.has-panel-badge .db-filter[data-db-filter="itemType"] { width: 200px; }
 .db-items.has-panel-badge .db-clear-btn { height: 50px; border: 2px solid #7fa5cb; border-radius: 14px; background: #fff; color: #0b1540; font-weight: 600; }
 .db-items.has-panel-badge .db-filter:hover, .db-items.has-panel-badge .db-search:hover { border-color: #0b7a8c !important; }
 .db-items.has-panel-badge .db-chips-row { margin-left: 12px; margin-right: 12px; }
