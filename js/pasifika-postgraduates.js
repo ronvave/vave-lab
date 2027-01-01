@@ -282,6 +282,9 @@
     VUT: ['ni-Vanuatu', 'Part ni-Vanuatu'], NZL: ['Māori', 'Part Māori'], HAW: ['Native Hawaiian', 'Part Native Hawaiian'], KIR: ['I-Kiribati', 'Part I-Kiribati'], NRO: ['dei-Naoero', 'Part dei-Naoero'],
     FSM: ['Indigenous to FSM', 'Part Indigenous to FSM']
   }[COUNTRY] || [IDENTITY[COUNTRY].slice(0, -1), IDENTITY[COUNTRY].slice(0, -1).replace('Indigenous', 'Part')]).concat('Neither of the above'), NONE = ANSWERS[ANSWERS.length - 1];
+  // None or Neither of the above, and the other ethnicities that open with it, are hidden on every form at the owner's request (1 Jan 2027).
+  // Set this to true to show them again, with their explanation.
+  var SHOW_NONE = false;
   var PLACE = { FJI: 'Fiji', TON: 'Tonga', SLB: 'Solomon Islands', WSM: 'Samoa', VUT: 'Vanuatu', COK: 'the Cook Islands', FSM: 'the Federated States of Micronesia', ASM: 'American Samoa', PNG: 'Papua New Guinea', NZL: 'New Zealand', HAW: 'Hawaiʻi', TUV: 'Tuvalu', KIR: 'Kiribati', PLW: 'Palau', MHL: 'the Marshall Islands', NRO: 'Naoero' }[COUNTRY];
   /* Ethnicities for someone who is not Indigenous here: the groups from outside the Pacific in each country's own census.
      Samoa and Papua New Guinea have no census ethnicity question, and Tuvalu's names no group from outside the Pacific. */
@@ -312,19 +315,19 @@
   var OTHERS = ' This includes permanent residents of ' + PLACE + ' who are of another ethnicity, and anyone from another Pacific Island country.';
   // Shown above the question. Each reason follows that page's own introduction.
   var WHY = (function () {
-    if (COUNTRY === 'FJI') return '<div class="pp-why"><p class="pp-for">This database is primarily for iTaukei or Indigenous Fijians, and Rotumans, but can accommodate others who call Fiji home</p><ul>' +
-      ['the scholar’s father is iTaukei.', 'the scholar’s mother is iTaukei, but their father is not iTaukei or Rotuman, or is not known.', 'the scholar’s father is Rotuman.', 'the scholar’s mother is Rotuman, but their father is not iTaukei or Rotuman, or is not known.', 'neither the scholar’s father nor mother is iTaukei or Rotuman.' + OTHERS + CHOICES].map(function (t, i) { return '<li><strong>' + ANSWERS[i] + ':</strong> ' + t + '</li>'; }).join('') +
+    if (COUNTRY === 'FJI') return '<div class="pp-why"><p class="pp-for">This database is ' + (SHOW_NONE ? 'primarily ' : '') + 'for iTaukei or Indigenous Fijians, and Rotumans' + (SHOW_NONE ? ', but can accommodate others who call Fiji home' : '') + '</p><ul>' +
+      ['the scholar’s father is iTaukei.', 'the scholar’s mother is iTaukei, but their father is not iTaukei or Rotuman, or is not known.', 'the scholar’s father is Rotuman.', 'the scholar’s mother is Rotuman, but their father is not iTaukei or Rotuman, or is not known.', 'neither the scholar’s father nor mother is iTaukei or Rotuman.' + OTHERS + CHOICES].slice(0, SHOW_NONE ? 5 : 4).map(function (t, i) { return '<li><strong>' + ANSWERS[i] + ':</strong> ' + t + '</li>'; }).join('') +
       '</ul><p class="pp-info">Your answer helps us organise the database. It does not decide anyone’s identity, land rights or place in their vanua.</p></div>';
     var both = function (n) { return [(/-/.test(n) ? n : 'Indigenous ' + n + (/ese$/.test(n) ? '' : 's')), (/Islander$/.test(n) ? 'a ' : '') + n]; };
     var who = { TON: both('Tongan'), SLB: both('Solomon Islander'), WSM: both('Samoan'), VUT: both('ni-Vanuatu'), COK: both('Cook Islander'), ASM: both('American Samoan'), PNG: both('Papua New Guinean'), TUV: both('Tuvaluan'), KIR: both('I-Kiribati'), PLW: both('Palauan'), MHL: both('Marshallese'), NRO: both('dei-Naoero'),
       FSM: ['scholars Indigenous to the Federated States of Micronesia (Yap, Chuuk, Pohnpei and Kosrae)', 'Indigenous to the Federated States of Micronesia'], NZL: ['Māori', 'Māori'], HAW: ['Native Hawaiians', 'Native Hawaiian'] }[COUNTRY];
-    return '<div class="pp-why"><p class="pp-for">This database is primarily for ' + who[0] + ', but can accommodate others who call ' + PLACE + ' home</p><ul>' +
+    return '<div class="pp-why"><p class="pp-for">This database is ' + (SHOW_NONE ? 'primarily ' : '') + 'for ' + who[0] + (SHOW_NONE ? ', but can accommodate others who call ' + PLACE + ' home' : '') + '</p><ul>' +
       '<li><strong>' + ANSWERS[0] + ':</strong> the scholar’s father is ' + who[1] + '.</li>' +
       '<li><strong>' + ANSWERS[1] + ':</strong> the scholar’s father is not ' + who[1] + ', but their mother is.</li>' +
-      '<li><strong>' + ANSWERS[2] + ':</strong> neither the scholar’s father nor mother is ' + who[1] + '.' + OTHERS + CHOICES + '</li></ul>' +
+      (SHOW_NONE ? '<li><strong>' + ANSWERS[2] + ':</strong> neither the scholar’s father nor mother is ' + who[1] + '.' + OTHERS + CHOICES + '</li>' : '') + '</ul>' +
       '<p class="pp-info">Your answer helps us organise the database. It does not decide anyone’s identity, land rights or place in their community.</p></div>';
   })();
-  function identity() { return select('indigenous', IDENTITY[COUNTRY] + ' <span class="pp-req">(Required)</span>', ANSWERS).replace('<select', '<select required'); }
+  function identity() { return select('indigenous', IDENTITY[COUNTRY] + ' <span class="pp-req">(Required)</span>', SHOW_NONE ? ANSWERS : ANSWERS.slice(0, -1)).replace('<select', '<select required'); }
   function title() { return select('salutation', 'Title/Salutation', ['Dr', 'Prof', 'Rev', 'Rev Dr', 'Mr', 'Mrs', 'Ms'], '(no title)').replace('<label', '<label class="pp-start"'); } // starts the name row
   /* Retired and Deceased, each with an optional year. Typing a year answers Yes; No puts the year box away. */
   var LIFE = { retired: 'Year retired', deceased: 'Year of passing' };
