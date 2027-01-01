@@ -69,6 +69,7 @@
   function build(kind) {
     var form = el('div', 'ar-form'), n = 0; form.id = 'ar-' + kind; form.hidden = kind !== now;
     var inputs = el('div'); inputs.id = 'ar-in-' + kind; form.appendChild(inputs);
+    if (kind === 'publication' && window.DoiFill) inputs.appendChild(DoiFill.section({ fields: { type: 'Publication Type', title: 'Title', year: 'Year', journal: 'Journal / Book Title', publisher: 'Publisher / Institution / School', volume: 'Volume', issue: 'Issue', pages: 'Pages', isbn: 'Handle / ISBN', doi: 'DOI', url: 'URL', source: 'Record Source' }, get: function (f) { return get(kind, f); }, roster: function () { return VaveLabAdminRoster().map(function (s) { return { id: s.id, name: s.name, full: s.full, alt: s.alt }; }); }, authors: function () { return authors; }, setAuthors: function (a) { authors = a; drawAuthors(); }, lock: lock, after: function () { layout(kind); touched(kind); errors(kind, {}); } }));
     FORMS[kind].sections.forEach(function (s, si) {
       var sec = el('section', 'pf2-sec'); sec.appendChild(el('h3', '', (si + 1) + '. ' + s[0])); if (s[1]) sec.appendChild(el('p', 'ar-note', s[1]));
       if (s[2] === 'person') { sec.classList.add('is-who'); sec.appendChild(picker('ar-person-q', 'Type a first, middle or last name', function (p) { setPerson(p); touched('degree'); })); var w = el('p', 'ar-chosen', 'No scholar chosen yet.'); w.id = 'ar-person'; w.setAttribute('role', 'status'); sec.append(w, errLine('Scholar')); }
@@ -147,7 +148,7 @@
     document.querySelectorAll('#ar-in-' + kind + ' input[type=search], #ar-in-' + kind + ' #ar-other').forEach(function (n) { n.value = ''; });
     document.querySelectorAll('#ar-in-' + kind + ' .ar-hits').forEach(function (n) { n.hidden = true; });
     if (kind === 'degree') setPerson(null);
-    if (kind === 'publication') { authors = []; degreeId = ''; drawAuthors(); document.querySelectorAll('#ar-provs input').forEach(function (x) { x.checked = false; x.disabled = false; }); }
+    if (kind === 'publication') { authors = []; degreeId = ''; drawAuthors(); if ($('ar-doi')) $('ar-doi').clear(); document.querySelectorAll('#ar-provs input').forEach(function (x) { x.checked = false; x.disabled = false; }); }
     state[kind].result = null; state[kind].v++; $('ar-out-' + kind).textContent = ''; $('ar-save-' + kind).disabled = true; errors(kind, {}); layout(kind);
   }
   function lock(on) { busy = on; document.querySelectorAll('#ar-root .ar-form, #ar-pick').forEach(function (n) { n.inert = on; }); }
