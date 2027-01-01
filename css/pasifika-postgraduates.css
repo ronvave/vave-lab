@@ -302,14 +302,15 @@
 .pp-sent { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 26px; margin-top: 16px; padding: 13px 20px; border: 1.5px solid #0b3a66; border-radius: 10px; background: #fff; color: #1c2b3a; font: 400 .95rem/1.35 Arial, Helvetica, sans-serif; }
 .pp-sent > strong { flex: 1 1 210px; color: #0b3a66; font-size: 1rem; }
 .pp-sent b { margin-right: 3px; color: #0b3a66; font-size: 1.45rem; font-weight: 800; vertical-align: -2px; }
-/* Fiji: what people have sent in, on Ron's blue sea banner */
+/* What people have sent in, on Ron's blue sea banner */
 .pp-sent--sea { flex-wrap: nowrap; gap: 0; box-sizing: border-box; aspect-ratio: 1882 / 170; padding: 0 12% 1.8% 2.4%; border: 3px solid #fff; border-radius: 28px; background: #013e70 url("../img/form-heads/tally-sent.webp") center / calc(100% + 4px) calc(100% + 4px) no-repeat; box-shadow: 0 2px 7px rgba(40,30,10,.28); color: #fff; font: 700 1rem/1.2 'Noto Sans', var(--font-body); font-stretch: 87.5%; }
 .pp-sent--sea::before { content: ""; flex: none; align-self: center; width: 46px; height: 46px; background: url("../img/form-heads/tally-sent-icon.webp") center / contain no-repeat; }
 .pp-sent--sea > strong { flex: 1.5 1 0; margin-left: 14px; padding: 2px 0 2px 16px; border-left: 2px solid #fff; color: #fff; font-size: 1.12rem; font-weight: 800; line-height: 1.3; }
 .pp-sent--sea > span { flex: 1 1 0; padding: 1px 6px; border-left: 2px solid #fff; text-align: center; }
 .pp-sent--sea b { display: block; margin: 0; color: #ffd51a; font-size: 1.7rem; font-weight: 900; line-height: 1.05; }
+.pp-sent--sea > span:only-of-type { flex: 2 1 0; padding: 12px 6px; color: #ffd51a; font-size: 1.2rem; font-weight: 800; }
 @media (max-width: 1100px) { .pp-sent--sea { aspect-ratio: auto; min-height: 104px; padding: 10px 11% 24px 2.4%; } }
-@media (max-width: 640px) { .pp-sent--sea { flex-wrap: wrap; gap: 10px 0; padding: 14px 12px 62px; background: url("../img/form-heads/tally-sent.webp") right bottom / auto 62px no-repeat, #014476; } .pp-sent--sea > strong { flex: 1 1 60%; } .pp-sent--sea > span { flex: 1 1 28%; } .pp-sent--sea > strong + span { border-left: 0; } }
+@media (max-width: 640px) { .pp-sent--sea { flex-wrap: wrap; gap: 10px 0; padding: 14px 12px 62px; background: url("../img/form-heads/tally-sent.webp") right bottom / auto 62px no-repeat, #014476; } .pp-sent--sea > strong { flex: 1 1 60%; } .pp-sent--sea > span { flex: 1 1 28%; } .pp-sent--sea > strong + span { border-left: 0; } .pp-sent--sea > span:only-of-type { flex: 1 1 100%; padding: 2px 0; font-size: 1.05rem; } }
 /* Pictures that reach further left: keep the line below them */
 @media (min-width: 641px) { :is([data-country="WSM"], [data-country="VUT"], [data-country="MHL"]) .pp .tph-hero:has(.pp-status) .tph-art, :is([data-country="WSM"], [data-country="VUT"], [data-country="MHL"]).pp .tph-hero:has(.pp-status) .tph-art { bottom: 48px; } }
 /* A parent's section switched off, and scholars who belong in another Pacific Island country's database */
