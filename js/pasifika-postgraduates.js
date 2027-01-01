@@ -83,8 +83,13 @@
     });
     rows2.forEach(function (x) { x.hidden = false; });
   }
+  // Degrees in progress: Master's, PhDs; then the same two for iTaukei and for Rotumans on Fiji's page
+  var GOING = ['masters', 'phd', 'i-masters', 'i-phd', 'r-masters', 'r-phd'];
+  function showGoing(now) {
+    GOING.forEach(function (k, i) { var el = $('[data-k="' + k + '-go"]'); if (el && now && now[i] != null) el.textContent = now[i].toLocaleString(); });
+  }
   /* ---- change since the survey started, and what people have sent that was added ---- */
-  function showSince(r, p) {
+  function showSince(r, p, go) {
     if (!r) return;
     var KEYS = ['scholars', 'masters', 'phd', 'works', 'led'], day = +p.start.slice(8) + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][p.start.slice(5, 7) - 1];
     function put(key, now, then, home) {
@@ -92,14 +97,15 @@
       if (!el || now == null || then == null) return;
       var x = document.createElement('span'), n = now - then;
       x.className = 'pp-since';
-      x.innerHTML = (n ? '<strong>' + (n > 0 ? '+' : '−') + Math.abs(n).toLocaleString() + '</strong>' : 'No change') + ' since ' + day;
-      el.closest(home).appendChild(x);
+      x.innerHTML = (n ? '<i class="' + (n > 0 ? 'up' : 'down') + '"></i><strong>' + (n > 0 ? '+' : '−') + Math.abs(n).toLocaleString() + '</strong>' : 'No change') + ' since ' + day;
+      (el.parentNode.querySelector('.pp-two-t') || el.closest(home)).appendChild(x);
     }
     KEYS.forEach(function (k, i) { put(k, r[i + 1], p.base[i], '.db-kpi'); });
     var a = r[6], b = p.base[5];
     if (a && b) ['i', 'r'].forEach(function (g, n) {
       KEYS.forEach(function (k, i) { var s = i < 3 ? 0 : 1, at = s ? n * 2 + i - 3 : n * 3 + i; put(g + '-' + k, a[s] && a[s][at], b[s] && b[s][at], '.pp-split-row > div'); });
     });
+    if (go && go[0] && go[1]) GOING.forEach(function (k, i) { put(k + '-go', go[0][i], go[1][i], 'div'); });
     var box = $('#pp-sent'), s = p.sent || [0, 0, 0];
     function num(n, one, many) { return '<span><b>' + n.toLocaleString() + '</b> ' + (n === 1 ? one : many) + '</span>'; }
     box.innerHTML = '<strong>Sent in through this form<br>and added so far</strong>' + (s[0] ? num(s[0], 'submission', 'submissions') + num(s[1], 'new scholar', 'new scholars') + num(s[2], 'profile updated', 'profiles updated') : '<span>None yet. Yours could be the first.</span>');
@@ -108,8 +114,9 @@
   function live(ok) { var p = $('#pp-live'); p.classList.toggle('is-stale', !ok); p.lastElementChild.textContent = ok ? 'Survey is open' : 'Survey is unavailable'; }
   call({ action: 'stats' }).then(function (r) {
     if (r.status !== 'ok' || !r.countries.length) return live(false);
-    live(true); showStats(r.countries);
-    if (r.progress && r.progress[COUNTRY]) showSince(r.countries.find(function (x) { return x[0] === COUNTRY; }), r.progress[COUNTRY]);
+    var go = r.going && r.going[COUNTRY];
+    live(true); showStats(r.countries); showGoing(go && go[0]);
+    if (r.progress && r.progress[COUNTRY]) showSince(r.countries.find(function (x) { return x[0] === COUNTRY; }), r.progress[COUNTRY], go);
     // The most recent update, in the visitor's own date and time
     var d = new Date(r.updated), n = d.getDate(), h = d.getHours(), u = $('#pp-updated');
     u.textContent = 'Last updated: ' + d.toLocaleDateString('en-US', { weekday: 'short' }) + ', ' + n + (n > 10 && n < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th') + ' ' + d.toLocaleDateString('en-US', { month: 'short' }) + ' ' + d.getFullYear() + ', ' + (h % 12 || 12) + '.' + String(d.getMinutes()).padStart(2, '0') + (h < 12 ? 'am' : 'pm');

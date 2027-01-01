@@ -184,22 +184,55 @@
 .site-header.pp-bar--away.pp-bar--peek { transform: none; box-shadow: var(--shadow-sm); }
 @media (prefers-reduced-motion: reduce) { .site-header.pp-bar { transition: none; } }
 
-/* five progress tallies in one row */
-.pp .pp-five { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
-@media (max-width: 1100px) { .pp .pp-five { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 640px) { .pp .pp-five { grid-template-columns: 1fr; } }
-/* Fiji: the same tallies for iTaukei, then for Rotumans */
-.pp-split { --g: #0b4f5a; margin-top: 22px; }
-.pp-split--r { --g: #4a1f8f; margin-top: 16px; }
-.pp-split h3 { display: flex; align-items: center; gap: 12px; margin: 0 0 8px; font: 700 1.02rem Arial, Helvetica, sans-serif; color: var(--g); }
-.pp-split h3::after { content: ""; flex: 1; height: 2px; background: var(--g); opacity: .35; }
-.pp-split-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
-.pp-split-row > div { --c: #0b7479; padding: 10px 12px 11px 14px; border: 1px solid color-mix(in srgb, var(--c) 45%, #fff); border-left: 6px solid var(--c); border-radius: 10px; background: #fff; box-shadow: 0 2px 5px rgba(10,30,60,.12); font-family: Arial, Helvetica, sans-serif; }
-.pp-split-row > :nth-child(2) { --c: #a84300; } .pp-split-row > :nth-child(3) { --c: #0f4a9e; } .pp-split-row > :nth-child(4) { --c: #a01f24; } .pp-split-row > :nth-child(5) { --c: #44611f; }
-.pp-split-row b { display: block; font-size: 1.5rem; font-weight: 800; line-height: 1.1; color: var(--c); }
-.pp-split-row span { display: block; margin-top: 2px; font-size: .92rem; line-height: 1.25; color: #24333f; }
-@media (max-width: 1100px) { .pp-split-row { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 640px) { .pp-split-row { grid-template-columns: 1fr; } }
+/* five progress tallies in one row; Master's and PhDs are split into Completed and In progress */
+.pp .pp-five { grid-template-columns: 1fr 1.32fr 1.32fr 1fr 1fr; gap: 12px; }
+.pp .pp-five .pp-two { flex-direction: column; align-items: stretch; gap: 0; padding: 0; overflow: hidden; }
+.pp-two-h { display: flex; align-items: center; gap: 9px; padding: 9px 12px 5px; font: 700 1.02rem/1.2 'Noto Sans', var(--font-body); font-stretch: 87.5%; }
+.pp-five .pp-two-h { color: #fff; }
+.tph-panel .pp-five .pp-two-h .db-kpi__icon { width: 34px; height: 34px; } .tph-panel .pp-five .pp-two-h .db-kpi__icon svg { width: 21px; height: 21px; }
+.pp-two-r { flex: 1; display: flex; align-items: center; gap: 9px; padding: 5px 8px 6px 12px; }
+.pp-two-r > :first-child { flex: none; min-width: 42px; }
+.pp-five .pp-two-r > :first-child { min-width: 48px; }
+.pp-two-t { display: flex; flex-direction: column; min-width: 0; font: 500 .84rem/1.3 'Noto Sans', var(--font-body); font-stretch: 87.5%; }
+.pp-two-t > strong { font-size: .96rem; font-weight: 700; }
+.pp-five .pp-two-t { color: #fff; }
+.pp-five .pp-two-r--go { background: rgba(0,0,0,.28); }
+.pp-since i { display: none; }
+.pp-two .pp-since i, .pp-split .pp-since i { display: inline-block; margin-right: 4px; border: 5px solid transparent; border-top: 0; border-bottom: 9px solid var(--d, #fff); }
+.pp-two .pp-since i.down, .pp-split .pp-since i.down { border-bottom: 0; border-top: 9px solid var(--d, #fff); }
+/* Fiji: the same tallies for iTaukei, then for Rotumans. Ron's design, 31 Dec 2026: the artwork is cut from his picture. */
+.pp-split { --g: #01647a; --art: url("../img/form-heads/tally-i-pattern.webp"); display: grid; grid-template-columns: 124px minmax(0, 1fr); margin-top: 20px; padding: 3px; border: 3px solid #fff; border-radius: 26px; background: var(--art) 3px center / auto calc(100% - 8px) no-repeat, var(--g); box-shadow: 0 2px 7px rgba(40,30,10,.28); font-family: 'Noto Sans', var(--font-body); font-stretch: 87.5%; }
+.pp-split--r { --g: #6c276f; --art: url("../img/form-heads/tally-r-pattern.webp"); margin-top: 14px; }
+.pp-split h3 { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; margin: 0; padding: 0 8px 0 26px; color: #fff; font: 900 1.28rem/1.2 'Noto Sans', var(--font-body); font-stretch: 87.5%; }
+.pp-split h3 img { display: block; height: 52px; width: auto; }
+.pp-split-row { display: grid; grid-template-columns: 1fr 1.42fr 1.42fr 1.12fr 1.08fr; gap: 6px; padding: 6px; border-radius: 20px; background: #fff; }
+.pp-c { --k: #0b6b7a; --d: #0b7479; --t: #e0f0f1; --l: #a9d3d6; --b: #f8fcfc; display: flex; flex-wrap: wrap; align-content: space-between; box-sizing: border-box; min-width: 0; min-height: 132px; border: 1.5px solid var(--l); border-radius: 14px; background: var(--b); color: #14202e; overflow: hidden; }
+.pp-split--r .pp-c { --k: #6a1f7a; --d: #6a1f7a; --t: #ebdff0; --l: #d3b6dd; --b: #fdfafe; }
+.pp-split .pp-c--m { --k: #b86200; --d: #b05c00; --t: #fff0d3; --l: #eebd76; --b: #fffbf4; }
+.pp-split .pp-c--p { --k: #0b57b0; --d: #0b4fa3; --t: #dde9f8; --l: #8fb6e4; --b: #f5f9fe; }
+.pp-split .pp-c--w { --k: #b0172b; --d: #b0172b; --t: #fde1e1; --l: #eda5a5; --b: #fffafa; }
+.pp-split .pp-c--l { --k: #44700f; --d: #44700f; --t: #e9f1dd; --l: #b5d193; --b: #fbfdf8; }
+.pp-c img { flex: none; align-self: flex-start; height: auto; border-radius: 9px; }
+.pp-c > img { margin: 9px 0 0 9px; }
+.pp-c-b { flex: 1 1 0; min-width: 0; padding: 7px 4px 6px 8px; }
+.pp-c b { display: block; color: var(--k); font-size: 1.6rem; font-weight: 900; line-height: 1.15; }
+.pp-c-b span { display: block; margin-top: 2px; font-size: .92rem; font-weight: 500; line-height: 1.25; }
+.pp-c > .pp-since { flex: 0 0 100%; padding: 6px 4px; background: var(--t); font-size: .9rem; font-weight: 500; line-height: 1.3; text-align: center; white-space: nowrap; }
+.pp-c .pp-since strong { color: var(--d); font-weight: 900; }
+.pp-c.pp-two { flex-direction: column; flex-wrap: nowrap; }
+.pp-c .pp-two-h { gap: 8px; padding: 7px 8px 2px 9px; }
+.pp-c .pp-two-r { gap: 7px; padding: 3px 3px 4px 9px; } .pp-c .pp-two-t { font-size: .82rem; }
+.pp-c .pp-two-r--go { border-top: 1.5px solid var(--l); background: var(--t); }
+.pp-two .pp-since { white-space: nowrap; }
+@media (max-width: 1100px) {
+  .pp .pp-five, .pp-split-row { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .pp-five > *, .pp-split-row > * { grid-column: span 2; } .pp-five > .pp-two, .pp-split-row > .pp-two { grid-column: span 3; order: -1; }
+}
+@media (max-width: 640px) {
+  .pp .pp-five, .pp-split-row { grid-template-columns: minmax(0, 1fr); }
+  .pp-five > *, .pp-split-row > *, .pp-five > .pp-two, .pp-split-row > .pp-two { grid-column: auto; order: 0; }
+  .pp-split { grid-template-columns: minmax(0, 1fr); background: var(--art) 3px 3px / 46px auto no-repeat, var(--g); } .pp-split h3 { flex-direction: row; gap: 12px; padding: 8px; } .pp-split h3 img { height: 42px; } .pp-c { min-height: 0; }
+}
 /* How to answer the Indigenous question. Ron's design, 31 Dec 2026: the artwork is cut from his picture. */
 .pp-why { margin-bottom: 14px; }
 .pp-why p { max-width: none; }
@@ -262,17 +295,21 @@
 @media (min-width: 641px) and (max-width: 1300px) { .pp .tph-hero:has(.pp-status) .tph-art { bottom: 48px; } .pp-status { margin-right: -300px; } }
 @media (max-width: 640px) { .pp-st { font-size: .8rem; } .pp-status { margin-right: -44px; } }
 /* A1: change since the survey started, along the foot of each card */
-.pp .pp-five .db-kpi:has(.pp-since) { flex-wrap: wrap; align-content: space-between; padding-bottom: 0; overflow: hidden; }
+.pp .pp-five .db-kpi:not(.pp-two):has(.pp-since) { flex-wrap: wrap; align-content: space-between; padding-bottom: 0; overflow: hidden; }
 .pp .pp-five .db-kpi:has(.pp-since) .db-kpi__body { flex: 1 1 0; }
-.pp-five .pp-since { flex: 0 0 calc(100% + 40px); margin: 10px -20px 0; padding: 7px 6px; background: rgba(0,0,0,.32); color: #fff; font: 400 .875rem/1.3 Arial, Helvetica, sans-serif; text-align: center; }
-.pp-five .pp-since strong { font-size: 1.06rem; font-weight: 800; }
-.pp-split-row > div:has(.pp-since) { display: flex; flex-direction: column; padding-bottom: 0; overflow: hidden; }
-.pp-split-row span.pp-since { margin: auto -12px 0 -14px; padding: 5px 12px 5px 14px; background: #eef2f5; color: #1c2b3a; font: 400 .85rem/1.3 Arial, Helvetica, sans-serif; }
-.pp-split-row span:not(.pp-since) { padding-bottom: 9px; }
-.pp-split-row .pp-since strong { font-size: .95rem; font-weight: 800; }
+.pp-five .db-kpi:not(.pp-two) .pp-since { flex: 0 0 calc(100% + 40px); margin: 10px -20px 0; padding: 7px 6px; background: rgba(0,0,0,.32); color: #fff; font: 400 .875rem/1.3 Arial, Helvetica, sans-serif; text-align: center; }
+.pp-five .db-kpi:not(.pp-two) .pp-since strong { font-size: 1.06rem; font-weight: 800; }
 .pp-sent { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 26px; margin-top: 16px; padding: 13px 20px; border: 1.5px solid #0b3a66; border-radius: 10px; background: #fff; color: #1c2b3a; font: 400 .95rem/1.35 Arial, Helvetica, sans-serif; }
 .pp-sent > strong { flex: 1 1 210px; color: #0b3a66; font-size: 1rem; }
 .pp-sent b { margin-right: 3px; color: #0b3a66; font-size: 1.45rem; font-weight: 800; vertical-align: -2px; }
+/* Fiji: what people have sent in, on Ron's blue sea banner */
+.pp-sent--sea { flex-wrap: nowrap; gap: 0; box-sizing: border-box; aspect-ratio: 1882 / 170; padding: 0 12% 1.8% 2.4%; border: 3px solid #fff; border-radius: 28px; background: #013e70 url("../img/form-heads/tally-sent.webp") center / calc(100% + 4px) calc(100% + 4px) no-repeat; box-shadow: 0 2px 7px rgba(40,30,10,.28); color: #fff; font: 700 1rem/1.2 'Noto Sans', var(--font-body); font-stretch: 87.5%; }
+.pp-sent--sea::before { content: ""; flex: none; align-self: center; width: 46px; height: 46px; background: url("../img/form-heads/tally-sent-icon.webp") center / contain no-repeat; }
+.pp-sent--sea > strong { flex: 1.5 1 0; margin-left: 14px; padding: 2px 0 2px 16px; border-left: 2px solid #fff; color: #fff; font-size: 1.12rem; font-weight: 800; line-height: 1.3; }
+.pp-sent--sea > span { flex: 1 1 0; padding: 1px 6px; border-left: 2px solid #fff; text-align: center; }
+.pp-sent--sea b { display: block; margin: 0; color: #ffd51a; font-size: 1.7rem; font-weight: 900; line-height: 1.05; }
+@media (max-width: 1100px) { .pp-sent--sea { aspect-ratio: auto; min-height: 104px; padding: 10px 11% 24px 2.4%; } }
+@media (max-width: 640px) { .pp-sent--sea { flex-wrap: wrap; gap: 10px 0; padding: 14px 12px 62px; background: url("../img/form-heads/tally-sent.webp") right bottom / auto 62px no-repeat, #014476; } .pp-sent--sea > strong { flex: 1 1 60%; } .pp-sent--sea > span { flex: 1 1 28%; } .pp-sent--sea > strong + span { border-left: 0; } }
 /* Pictures that reach further left: keep the line below them */
 @media (min-width: 641px) { :is([data-country="WSM"], [data-country="VUT"], [data-country="MHL"]) .pp .tph-hero:has(.pp-status) .tph-art, :is([data-country="WSM"], [data-country="VUT"], [data-country="MHL"]).pp .tph-hero:has(.pp-status) .tph-art { bottom: 48px; } }
 /* A parent's section switched off, and scholars who belong in another Pacific Island country's database */
