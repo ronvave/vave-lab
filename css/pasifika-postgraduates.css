@@ -358,3 +358,5 @@
 .pp-ronphoto figcaption{margin-top:4px;font-size:.85rem;line-height:1.3;color:#111}
 [data-theme="dark"] .pp-ronphoto figcaption{color:#f3f4f6}
 @media(max-width:640px){.pp-ronphoto{float:none;width:100%;margin-left:0}}
+.pp-ronphoto figcaption a{color:#0000FF;text-decoration:underline;text-underline-offset:2px}
+[data-theme="dark"] .pp-ronphoto figcaption a{color:#8ec5ff}
