@@ -1619,6 +1619,16 @@
     host.innerHTML = parts.join('');
   }
 
+  // Why the country and region tables add up to fewer degrees than the tally cards.
+  function unplacedNote() {
+    const u = state._b1Unplaced;
+    if (!u) return '';
+    const parts = [];
+    if (u.masters) parts.push(`${u.masters} of the ${u.allMasters} Master’s`);
+    if (u.phd) parts.push(`${u.phd} of the ${u.allPhd} PhDs`);
+    return parts.length ? ` Note: ${parts.join(' and ')} ${u.masters + u.phd === 1 ? 'is' : 'are'} not shown on the map or in this table, mostly because the university is not yet known.` : '';
+  }
+
   function applyWorldListView() {
     const view = state.worldListView || 'country';
     const listView = document.querySelector('[data-world-list-view]');
@@ -1639,7 +1649,7 @@
       const titleR = listView.querySelector('[data-world-list-title]');
       const explainR = listView.querySelector('[data-world-list-explain]');
       if (titleR) titleR.textContent = 'Regions of iTaukei graduate study';
-      if (explainR) explainR.textContent = 'Completed Masters and PhD degrees grouped by world region. Click a region to list its countries, then click a country to zoom the map and filter Panels F and G.';
+      if (explainR) explainR.textContent = 'Completed Masters and PhD degrees grouped by world region. Click a region to list its countries, then click a country to zoom the map and filter Panels F and G.' + unplacedNote();
       if (regionHost) window.B2StudyTable.renderRegions(regionHost, state._b2Countries || [], state._b2Points || [], { selected: state.worldSelectedCountry, onSelect: name => selectWorldCountry(name) });
       return;
     }
@@ -1660,7 +1670,7 @@
       ? 'Countries of iTaukei graduate study'
       : 'iTaukei graduates by Confederacy · Province';
     if (explainEl) explainEl.textContent = showCountry
-      ? 'Click a country to zoom the map and filter the scholar and publication lists (Panels F and G) to just that country. Then click a university to narrow further.'
+      ? 'Click a country to zoom the map and filter the scholar and publication lists (Panels F and G) to just that country. Then click a university to narrow further.' + unplacedNote()
       : 'Masters and PhD theses grouped by the scholar’s chiefly Confederacy (Tovata, Kubuna, Burebasaga), then broken down by home Province in descending order by total.';
     if (!showCountry && confHost) renderWorldPanelConfederacyView(confHost);
   }
@@ -1939,11 +1949,16 @@
       ? Number(sourceTotals.scholars)
       : scholarNames.size;
 
-    const completedMasters = Number.isFinite(Number(sourceTotals.masters)) ? Number(sourceTotals.masters) : totM;
-    const completedPhd = Number.isFinite(Number(sourceTotals.phd)) ? Number(sourceTotals.phd) : totP;
+    // Completed degrees the map leaves out (no known university yet, or kept off
+    // it) still count in the totals, as on the Find postgraduate page.
+    const unplaced = (state.master && state.master.masterWorldPoints && state.master.masterWorldPoints.unplaced) || [];
+    const unplacedOf = stage => unplaced.filter(d => d.stage === stage).length;
+    const completedMasters = (Number.isFinite(Number(sourceTotals.masters)) ? Number(sourceTotals.masters) : totM) + unplacedOf('Masters');
+    const completedPhd = (Number.isFinite(Number(sourceTotals.phd)) ? Number(sourceTotals.phd) : totP) + unplacedOf('PhD');
+    state._b1Unplaced = { masters: unplacedOf('Masters'), phd: unplacedOf('PhD'), allMasters: completedMasters, allPhd: completedPhd };
 
     const kpiPairs = [
-      ['theses',    totalTheses],
+      ['theses',    totalTheses + unplaced.length],
       ['scholars',  totalScholars],
       ['masters',   completedMasters],
       ['phd',       completedPhd],

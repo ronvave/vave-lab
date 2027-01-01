@@ -4,9 +4,10 @@
    both). The dropdowns change only the By Province table and the note.
 
    Scholars are matched to their province by Scholar ID, never by name.
-   Completed degrees are the same rows as the B1 map and tally cards
-   (itaukei-master-worldpoints.json); in-progress ones come from the
-   Graduate Degrees rows. */
+   Completed degrees are every one in the database: those on the B1 map
+   (itaukei-master-worldpoints.json) plus its `unplaced` list, which has no
+   known university yet or is kept off the map. In-progress ones come from
+   the Graduate Degrees rows. */
 (function () {
   'use strict';
 
@@ -53,7 +54,7 @@
       else if (!CONF_OF[p]) out.people.untagged += 1;
     });
     AREAS.forEach(function (a) { out.done[a] = blank(); out.prog[a] = blank(); });
-    points.forEach(function (p) {
+    points.concat({ degrees: master.masterWorldPoints.unplaced }).forEach(function (p) {
       (p.degrees || []).forEach(function (d) {
         var stage = stageOf(d.stage);
         if (!stage) return;

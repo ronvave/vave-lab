@@ -624,8 +624,25 @@ def write_worldpoints(
     grad_degrees: list[dict], repo: Path, out_path: Path,
     excluded_md_path: Path | None = None,
     extra_coords: dict[str, dict[str, Any]] | None = None,
+    hidden_degrees: list[dict] | None = None,
 ) -> dict:
+    """`hidden_degrees` (Fiji): completed degrees kept off the map and lists.
+    When given, the payload gains `unplaced`: every completed degree that is
+    counted in Panel B1's totals but not shown at a university."""
     payload, excluded = build_worldpoints(grad_degrees, repo, extra_coords)
+    if hidden_degrees is not None:
+        payload["unplaced"] = [
+            {"degreeId": e["degreeId"], "scholarId": e["scholarId"],
+             "stage": e["stage"], "why": "university"} for e in excluded
+        ] + [
+            {"degreeId": (r.get("Degree ID") or "").strip(),
+             "scholarId": (r.get("Scholar ID") or "").strip(),
+             "stage": normalize_stage((r.get("Degree Stage") or "").strip()),
+             "why": "hidden"}
+            for r in hidden_degrees
+            if normalize_stage((r.get("Degree Stage") or "").strip())
+            and is_completed((r.get("Completion Status") or "").strip())
+        ]
     out_path.write_text(
         json.dumps(payload, ensure_ascii=False, indent=2),
         encoding="utf-8",

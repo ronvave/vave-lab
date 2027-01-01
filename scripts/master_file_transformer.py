@@ -784,6 +784,7 @@ def run(
 
     _grad_by_key: dict[tuple, dict] = {}
     _grad_dupe_log: list[dict] = []
+    _grad_dupe_rows: list[dict] = []  # still counted in Panel B1's tallies
     for g in grad_degrees:
         k = _grad_dedup_key(g)
         # Skip incomplete keys (missing Scholar ID or Uni) — leave as-is.
@@ -796,6 +797,7 @@ def run(
         else:
             keep, drop = (g, prev) if _grad_row_rank(g) < _grad_row_rank(prev) else (prev, g)
             _grad_by_key[k] = keep
+            _grad_dupe_rows.append(drop)
             _grad_dupe_log.append({
                 "scholar": drop.get("Scholar Name"),
                 "kept":    keep.get("Degree ID"),
@@ -949,6 +951,7 @@ def run(
         out_path=out_dir / "itaukei-master-worldpoints.json",
         excluded_md_path=excluded_md,
         extra_coords=lookup_coords,
+        hidden_degrees=_grad_dupe_rows,
     )
     b2_totals = b2_payload["totals"]
     log(
