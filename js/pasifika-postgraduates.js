@@ -112,12 +112,12 @@
     box.hidden = false;
   }
   // The visitor's own time zone, such as HST. Browsers show most Pacific zones only as GMT+12, so those are named here.
-  var ZONES = { Fiji: 'FJT', Tongatapu: 'TOT', Apia: 'WST', Port_Moresby: 'PGT', Guadalcanal: 'SBT', Efate: 'VUT', Tarawa: 'GILT', Kiritimati: 'LINT', Funafuti: 'TVT', Nauru: 'NRT', Palau: 'PWT', Majuro: 'MHT', Kwajalein: 'MHT', Chuuk: 'CHUT', Truk: 'CHUT', Pohnpei: 'PONT', Ponape: 'PONT', Kosrae: 'KOST', Rarotonga: 'CKT', Tahiti: 'TAHT', Noumea: 'NCT' };
+  var ZONES = { Fiji: 'FJT', Tongatapu: 'TOT', Apia: 'WST', Port_Moresby: 'PGT', Guadalcanal: 'SBT', Efate: 'VUT', Tarawa: 'GILT', Kiritimati: 'LINT', Funafuti: 'TVT', Nauru: 'NRT', Palau: 'PWT', Majuro: 'MHT', Kwajalein: 'MHT', Chuuk: 'CHUT', Truk: 'CHUT', Pohnpei: 'PONT', Ponape: 'PONT', Kosrae: 'KOST', Rarotonga: 'CKT', Tahiti: 'TAHT', Noumea: 'NCT', Pago_Pago: 'SST', Guam: 'ChST', Saipan: 'ChST' };
   function zone(d) {
     try {
       var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '', own = tz.indexOf('Pacific/') === 0 && ZONES[tz.slice(8)];
       var name = function (style) { return new Intl.DateTimeFormat('en-US', { timeZoneName: style }).formatToParts(d).find(function (x) { return x.type === 'timeZoneName'; }).value; };
-      return ' ' + (own || (/^(Australia\/|Pacific\/Auckland)/.test(tz) ? name('long').split(' ').map(function (w) { return w[0]; }).join('') : name('short')));
+      return ' ' + (own || (/^(Australia\/|Pacific\/Auckland)/.test(tz) ? name('long').split(' ').map(function (w) { return w[0]; }).join('') : name('short').replace('GMT+0', 'GMT')));
     } catch (e) { return ''; }
   }
   function live(ok) { var p = $('#pp-live'); p.classList.toggle('is-stale', !ok); p.lastElementChild.textContent = ok ? 'Survey is open' : 'Survey is unavailable'; }
