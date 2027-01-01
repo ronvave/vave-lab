@@ -9541,8 +9541,8 @@
     const primaryLink = doiUrl || it.url || null;
 
     const metaParts = [];
-    if (it.year) metaParts.push(String(it.year));
-    if (it.publicationTitle) metaParts.push(`<em>${escapeHtml(it.publicationTitle)}</em>`);
+    if (it.year) metaParts.push(`<span class="db-item__year">${escapeHtml(String(it.year))}</span>`);
+    if (it.publicationTitle) metaParts.push(`<em${it.itemType === 'journalArticle' ? ' class="db-item__journal"' : ''}>${escapeHtml(it.publicationTitle)}</em>`);
     if (it.university) metaParts.push(escapeHtml(it.university));
     if (it.thesisType && !it.publicationTitle) metaParts.push(escapeHtml(it.thesisType));
 
@@ -9565,7 +9565,7 @@
     // Authors
     if (authorList) li.appendChild(el('p', { className: 'db-item__authors' }, authorList));
     // Meta
-    if (metaParts.length) li.appendChild(el('p', { className: 'db-item__meta', html: metaParts.join(' · ') }));
+    if (metaParts.length) li.appendChild(el('p', { className: 'db-item__meta', html: metaParts.join('<span class="db-item__sep"> · </span>') }));
 
     // Tag chips: provinces + disciplines (clickable to filter)
     const tags = document.createElement('div');
@@ -9611,6 +9611,7 @@
               afterFilterChange();
             }
           }, topic);
+          chip.dataset.topic = topic;
           tags.appendChild(chip);
         });
       });

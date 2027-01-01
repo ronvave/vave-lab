@@ -849,7 +849,10 @@
 
       // Publication metadata for browser (Panel G) and card views.
       var year = Number(p['Year']) || null;
-      var publicationTitle = p['Journal / Book Title'] || '';
+      // The Vanuatu record names this field 'Container / Journal'. Books and theses
+      // repeat their publisher there, so only articles, chapters and papers use it.
+      var publicationTitle = p['Journal / Book Title'] ||
+        (/^(journalArticle|bookSection|conferencePaper)$/.test(itemType) ? p['Container / Journal'] : '') || '';
       var university = '';
       var thesisType = '';
       var thesisLevel = thesisLevelFor(p['Publication Type']);

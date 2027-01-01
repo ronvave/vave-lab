@@ -1,0 +1,99 @@
+/* Shared by all 16 country dashboards (load after css/<country>-panel-hero.css).
+   1. Partly transparent tapa overlay on every panel header.
+   2. Panel G (All items) publication cards.
+   Header pictures, colours and flags stay in each country's own hero file. */
+
+/* 1. Header overlay: sits above the header picture and behind the text. */
+.tph-hero::after {
+  content: ""; position: absolute; z-index: 0; pointer-events: none;
+  top: 0; left: 37%; height: 70px; aspect-ratio: 1194 / 228;
+  background: url("../img/shared/panel-header-tapa-overlay.webp") left top / 100% 100% no-repeat;
+  opacity: .2;
+}
+
+/* 2. Panel G */
+.db-items.has-panel-badge { font-family: "Noto Sans", Arial, sans-serif; }
+.db-items.has-panel-badge .tph-hero h3 { font-family: "Noto Sans", Arial, sans-serif !important; font-weight: 800 !important; font-size: 2.2rem !important; }
+.db-items.has-panel-badge .db-items-header { padding: 6px 12px 0; margin-bottom: 14px; }
+.db-items.has-panel-badge .db-items-tools { flex: 1 1 100%; width: 100%; margin: 0; gap: 14px; }
+.db-items.has-panel-badge .db-search,
+.db-items.has-panel-badge .db-filter {
+  height: 50px; box-sizing: border-box; border: 2px solid #7fa5cb !important; border-radius: 14px;
+  box-shadow: 0 2px 4px rgba(20,50,90,.25);
+  font-family: "Noto Sans", Arial, sans-serif; font-weight: 600; font-size: 1.02rem; color: #0b1540;
+}
+.db-items.has-panel-badge .db-search { flex: 1 1 200px; min-width: 200px; padding: 0 16px 0 54px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b4f8f' stroke-width='3' stroke-linecap='round'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='m15.5 15.5 6 6'/%3E%3C/svg%3E") 15px center / 26px no-repeat !important; }
+.db-items.has-panel-badge .db-search::placeholder { color: #33415c; opacity: 1; }
+.db-items.has-panel-badge .db-filter {
+  flex: 0 0 auto; width: 170px; padding: 0 42px 0 16px; text-overflow: ellipsis; -webkit-appearance: none; appearance: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b2f63' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 9 7 7 7-7'/%3E%3C/svg%3E") right 15px center / 20px no-repeat, linear-gradient(#fff, #eef5fc) !important;
+}
+.db-items.has-panel-badge .db-filter[data-db-filter="discipline"] { width: 220px; }
+.db-items.has-panel-badge .db-filter[data-db-filter="type"] { width: 200px; }
+.db-items.has-panel-badge .db-clear-btn { height: 50px; border: 2px solid #7fa5cb; border-radius: 14px; background: #fff; color: #0b1540; font-weight: 600; }
+.db-items.has-panel-badge .db-filter:hover, .db-items.has-panel-badge .db-search:hover { border-color: #0b7a8c !important; }
+.db-items.has-panel-badge .db-chips-row { margin-left: 12px; margin-right: 12px; }
+.db-items.has-panel-badge .db-item-list { gap: 16px; padding: 0 12px 8px; }
+.db-items.has-panel-badge .db-item:not(.db-item__empty) {
+  --k: #0b7a8c;
+  background: #fff !important; overflow: hidden;
+  border: 1.5px solid #a9b2bf; border-left: 0; border-radius: 16px;
+  padding: 13px 190px 14px 50px; min-height: 142px; box-sizing: border-box;
+  box-shadow: 0 2px 5px rgba(20,40,70,.22);
+}
+.db-items.has-panel-badge .db-item:not(.db-item__empty)::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 17px; background: var(--k); }
+.db-items.has-panel-badge .db-item:not(.db-item__empty)::after {
+  content: ""; position: absolute; right: 8px; bottom: 8px; width: 142px; height: 126px; pointer-events: none;
+  background: url("../img/shared/publication-tapa-corner.webp") right bottom / 100% auto no-repeat;
+}
+.db-items.has-panel-badge .db-item > * { position: relative; z-index: 1; }
+.db-items.has-panel-badge .db-item[data-type="book"]            { --k: #8f1d2f; }
+.db-items.has-panel-badge .db-item[data-type="bookSection"]     { --k: #9c5a78; }
+.db-items.has-panel-badge .db-item[data-type="journalArticle"]  { --k: #c08a00; }
+.db-items.has-panel-badge .db-item[data-type="thesisMasters"]   { --k: #2e8b4b; }
+.db-items.has-panel-badge .db-item[data-type="thesisPhd"],
+.db-items.has-panel-badge .db-item[data-type="thesis"]          { --k: #17602f; }
+.db-items.has-panel-badge .db-item[data-type="thesisUnknown"]   { --k: #4caf50; }
+.db-items.has-panel-badge .db-item[data-type="report"]          { --k: #1e40af; }
+.db-items.has-panel-badge .db-item[data-type="conferencePaper"] { --k: #92400e; }
+.db-items.has-panel-badge .db-item[data-type="preprint"]        { --k: #4b5563; }
+.db-items.has-panel-badge .db-item__topline { gap: 10px; margin-bottom: 0; }
+.db-items.has-panel-badge .db-item__badge { height: 29px; box-sizing: border-box; padding: 0 15px; gap: 7px; font-size: .9rem; font-weight: 700; letter-spacing: 0; }
+.db-items.has-panel-badge .db-item__badge--type-book        { background: #7a1022; }
+.db-items.has-panel-badge .db-item__badge--type-thesis      { background: #7a3f16; }
+.db-items.has-panel-badge .db-item__badge--type-journalArticle { background: #b57f00; }
+.db-items.has-panel-badge .db-item__badge--type-bookSection { background: #b0607c; }
+.db-items.has-panel-badge .db-item__badge--doi     { background: #0a2c5c; }
+.db-items.has-panel-badge .db-item__badge--itaukei { background: #2f6b1c; }
+.db-items.has-panel-badge .db-item__badge--rotuman { background: #5b2394; }
+/* Pill icons */
+.db-items.has-panel-badge .db-item__topline > [class*="--type-"]::before,
+.db-items.has-panel-badge .db-item__topline > .db-item__badge--itaukei::before,
+.db-items.has-panel-badge .db-item__topline > .db-item__badge--rotuman::before,
+.db-items.has-panel-badge .db-item__year::before {
+  content: ""; flex: none; width: 16px; height: 16px; background: currentColor;
+  -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat;
+}
+.db-items.has-panel-badge [class*="--type-"] { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 3h13v18H6a3 3 0 0 1-3-3V4a1 1 0 0 1 1-1zm2.500 3.500v2h8v-2zm0 4v2h8v-2zm0 4v2h5v-2zM19 7h2v11a3 3 0 0 1-2 2.800z'/%3E%3C/svg%3E"); }
+.db-items.has-panel-badge .db-item__badge--type-book, .db-items.has-panel-badge .db-item__badge--type-bookSection { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 2h12a2 2 0 0 1 2 2v13H7a1.5 1.5 0 0 0 0 3h12v2H6a3 3 0 0 1-3-3V4a2 2 0 0 1 2-2zm3 4v2h7V6z'/%3E%3C/svg%3E"); }
+.db-items.has-panel-badge .db-item__badge--type-thesis { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3 1 9l11 6 9-4.9V17h2V9zM5 13.2V17c0 1.7 3.1 3.5 7 3.5s7-1.8 7-3.5v-3.8l-7 3.8z'/%3E%3C/svg%3E"); }
+.db-items.has-panel-badge .db-item__badge--itaukei, .db-items.has-panel-badge .db-item__badge--rotuman { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='7' r='3.600'/%3E%3Ccircle cx='4.500' cy='9' r='2.600'/%3E%3Ccircle cx='19.500' cy='9' r='2.600'/%3E%3Cpath d='M5.500 20v-3.500a6.500 5 0 0 1 13 0V20zM0 18v-2.500c0-2 2-3.200 4.700-3.100A7 7 0 0 0 3.700 18zm24 0v-2.500c0-2-2-3.200-4.700-3.100a7 7 0 0 1 1 5.600z'/%3E%3C/svg%3E"); }
+.db-items.has-panel-badge .db-item__year { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M7 1h2v3h6V1h2v3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h3zM4.500 9.500v10h15v-10zM6.500 11h3v2.700h-3zm4 0h3v2.700h-3zm4 0h3v2.700h-3zm-8 4h3v2.700h-3zm4 0h3v2.700h-3zm4 0h3v2.700h-3z'/%3E%3C/svg%3E"); display: inline-flex; align-items: center; gap: 10px; }
+.db-items.has-panel-badge .db-item__year::before { width: 19px; height: 19px; background: #0a2c5c; }
+.db-items.has-panel-badge .db-item__title { font-family: "Noto Sans", Arial, sans-serif !important; font-weight: 800 !important; font-size: 1.28rem; line-height: 1.28; margin: 7px 0 3px; color: #0a0f55; }
+.db-items.has-panel-badge .db-item__title a { color: #0a0f55; }
+.db-items.has-panel-badge .db-item__title a:hover { color: #0b7a8c; }
+.db-items.has-panel-badge .db-item__authors { font-size: 1.03rem; font-weight: 500; color: #0b1540; }
+.db-items.has-panel-badge .db-item__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 0; margin: 5px 0 0; font-size: 1rem; font-weight: 500; color: #0b1540; }
+/* Long journal and book names wrap beside the year, not below it. */
+.db-items.has-panel-badge .db-item__year + .db-item__sep + em { max-width: calc(100% - 115px); box-sizing: border-box; }
+.db-items.has-panel-badge .db-item__sep { width: 1.5px; height: 17px; margin: 0 16px; background: #7b8aa3; overflow: hidden; text-indent: 9px; flex: none; }
+/* Journal names only: one pill colour. Book titles stay in italics. */
+.db-items.has-panel-badge .db-item__meta .db-item__journal { background: #0b7a8c; color: #fff !important; font-style: normal; font-weight: 700; font-size: .9rem; line-height: 1.3; padding: 5px 15px; border-radius: 15px; }
+.db-items.has-panel-badge .db-item__tags { gap: 9px; margin-top: 9px; }
+.db-items.has-panel-badge .db-item__badge--tag { background: #fff; color: #0b1540; border: 1.7px solid #6f86ad; font-weight: 700; }
+.db-items.has-panel-badge .db-item__badge--tag[data-topic^="Earth"] { border-color: #5fa566; }
+.db-items.has-panel-badge .db-item__badge--tag[data-topic^="Ocean"] { border-color: #3a9db8; }
+.db-items.has-panel-badge .db-item > .db-item__actions { position: absolute; top: 14px; right: 16px; }
+.db-items.has-panel-badge .db-item__link { height: 38px; box-sizing: border-box; padding: 0 19px; border: 1.7px solid #3a9db8; border-radius: 20px; background: linear-gradient(#fff, #e8f4fa); color: #0a2c5c; font-weight: 800; font-size: 1.03rem; }
+.db-items.has-panel-badge .db-item__link:hover { background: #0b7a8c; border-color: #0b7a8c; color: #fff; }
