@@ -47,7 +47,7 @@
   var COUNTRY = document.body.dataset.country || 'FJI', SITE = SITES[COUNTRY], last = null;
   var ORIGINS = SITE.origins;
   var side = function (s) { return SITE.sides ? SITE.sides[s === 'p' ? 0 : 1] : s === 'p' ? 'Paternal origins (father’s side)' : 'Maternal origins (mother’s side)'; };
-  var GAP = { m_mode: 'Master’s pathway', m_uni: 'Master’s university', m_year: 'Master’s year', m_title: 'Master’s thesis title', m_link: 'Master’s thesis link', d_uni: 'PhD university', d_year: 'PhD year', d_title: 'PhD thesis title', d_link: 'PhD thesis link', degree: 'Master’s or PhD details', work: 'Current workplace', profile: 'Research profile links' };
+  var GAP = { m_mode: 'Master’s: by coursework or by thesis', m_uni: 'Master’s university', m_year: 'Master’s year', m_title: 'Master’s thesis title', m_link: 'Master’s thesis link or official evidence', m_proof: 'Official evidence that the Master’s was completed', d_uni: 'PhD university', d_year: 'PhD year', d_title: 'PhD thesis title', d_link: 'PhD thesis link or official evidence', degree: 'Master’s or PhD details', work: 'Current workplace', profile: 'Research profile links' };
   var PROVINCES = SITE.areas, FIRST = (SITE.sides ? 'State of community affiliation 1' : 'Paternal ' + SITE.area) + ', if known';
   var RELATION = ['I am the scholar', 'Family member or relative', SITE.near, 'Academic colleague', 'Former or current student', 'Friend or acquaintance', 'University or institutional representative', 'Other'];
 
@@ -313,11 +313,8 @@
   var CHOICES = ' If you choose this, a new section will open below where you can ' + (CENSUS[1] ? 'select their ethnicity, such as ' + CENSUS[1] + '.' : 'type their ethnicity.') +
     (!CENSUS[2] ? '' : CENSUS[1] ? ' The choices are based on the ' + (CENSUS[0] === USA ? 'race' : 'ethnic') + ' groups used in ' + source(CENSUS[2], CENSUS[3]) + '.' : ' There is no list to choose from because ' + source(CENSUS[2], CENSUS[3]) + ' does not name any ethnic group from outside the Pacific.');
   var OTHERS = ' This includes permanent residents of ' + PLACE + ' who are of another ethnicity, and anyone from another Pacific Island country.';
-  // Shown while that choice is hidden: scholars from elsewhere in the Pacific are sent to their own country's page.
-  var OWN_PAGE = SHOW_NONE ? '' : '<p class="pp-elsewhere"><strong>From another Pacific Island country?</strong> Please use that country’s own page, wherever the scholar lives: ' + [
-    ['ASM', 'American Samoa', 'asm'], ['COK', 'Cook Islands', 'cook'], ['FSM', 'Federated States of Micronesia', 'fsm'], ['FJI', 'Fiji', 'fijian'], ['HAW', 'Hawaiʻi', 'hawaii'], ['KIR', 'Kiribati', 'kiribati'], ['MHL', 'Marshall Islands', 'marshall-islands'], ['NRO', 'Naoero (Nauru)', 'naoero'],
-    ['NZL', 'New Zealand', 'nz'], ['PLW', 'Palau', 'palau'], ['PNG', 'Papua New Guinea', 'png'], ['WSM', 'Samoa', 'samoa'], ['SLB', 'Solomon Islands', 'solomon'], ['TON', 'Tonga', 'tonga'], ['TUV', 'Tuvalu', 'tuvalu'], ['VUT', 'Vanuatu', 'vanuatu']
-  ].filter(function (x) { return x[0] !== COUNTRY; }).map(function (x, i, l) { return (i && i === l.length - 1 ? 'or ' : '') + '<a href="' + x[2] + '-postgraduates.html" target="_blank" rel="noopener">' + x[1] + '</a>'; }).join(', ') + '.</p>';
+  // Shown while that choice is hidden. The other countries' pages are still changing, so people are asked to email for the form (1 Jan 2027).
+  var OWN_PAGE = SHOW_NONE ? '' : '<p class="pp-elsewhere"><strong>From another Pacific Island country?</strong> Please email Ron Vave at <a href="mailto:ronvave@hawaii.edu">ronvave@hawaii.edu</a> for your country’s survey form.</p>';
   // Shown above the question. Each reason follows that page's own introduction.
   var WHY = (function () {
     if (COUNTRY === 'FJI') return '<div class="pp-why"><p class="pp-for">This database is ' + (SHOW_NONE ? 'primarily ' : '') + 'for iTaukei or Indigenous Fijians, and Rotumans' + (SHOW_NONE ? ', but can accommodate others who call Fiji home' : '') + '</p><ul>' +
@@ -345,9 +342,11 @@
   var ROTUMA = ['Ituʻtiʻu', 'Ituʻmuta', 'Juju', 'Malhaʻa', 'Noaʻtau', 'Oinafa', 'Pepjei'];
   var PARENT = [['iTaukei', 'Yes, iTaukei'], ['Rotuman', 'Yes, Rotuman'], ['No', 'No'], ['Don’t know', 'Don’t know'], ['Prefer not to say', 'Prefer not to say']], kept = {};
   var REQ = ' <span class="pp-req">(Required)</span>';
+  // Fiji: the father's province is required for iTaukei and the mother's for Part iTaukei, unless the scholar's record already has it.
+  function needs(s) { return FJI && kin() === (s === 'p' ? 'iTaukei' : 'Part iTaukei') && (!!$('#f-given') || last.gaps.indexOf(s + '0') >= 0); }
   function places(s, who) {
     if (who === 'Rotuman') return '<input type="hidden" data-f="' + s + '0" value="Rotuma">' + select(s + '1', 'District', ROTUMA, 'Choose a district') + input(s + '2', 'Village');
-    return input(s + '2', 'Village (koro)') + input(s + '1', 'District (tikina)') + input(s + '3', 'Island') + select(s + '0', 'Province', PROVINCES, 'Choose a province');
+    return input(s + '2', 'Village (koro)') + input(s + '1', 'District (tikina)') + input(s + '3', 'Island') + select(s + '0', 'Province' + (needs(s) ? REQ : ''), PROVINCES, 'Choose a province');
   }
   function answer() { var i = $('#pp-form [data-f="indigenous"]'); return i ? i.value : ''; }
   // The answer as kept in the database, and what it says about each parent.
@@ -360,9 +359,10 @@
     box.innerHTML = [['p', 'Paternal info (father’s side)'], ['m', 'Maternal info (mother’s side)']].map(function (x, n) {
       var who = two[n], off = who === 'No', at = places(x[0], who).replace(/<label>/g, '<label data-sect="origins">');
       if (off) at = at.replace(/<label /g, '<label class="pp-off" ').replace(/<(input|select) /g, '<$1 disabled ');
-      return group(x[1], off ? offNote(n && own) : 'Fill in what you know. Share only if you are comfortable doing so.',
+      return group(x[1], off ? offNote(n && own) : needs(x[0]) ? 'The province is required. Fill in the rest if you know it.' : 'Fill in what you know. Share only if you are comfortable doing so.',
         (n && own ? '<label data-sect="origins">Is the mother iTaukei or Rotuman?<select data-f="mother"><option value="">Choose, if known</option>' + PARENT.map(function (o) { return '<option value="' + o[0] + '">' + o[1] + '</option>'; }).join('') + '</select></label>' : '') + at, 'pp-vanua', '', x[0] === 'p' ? 'p' : 'ma');
     }).join('');
+    var tick = $('[data-topic="origins"]'); if (tick && (needs('p') || needs('m'))) tick.checked = true;
     Object.keys(kept).forEach(function (k) { var i = $('[data-f="' + k + '"]:not([type=hidden]):not(:disabled)', box); if (i && kept[k]) { i.value = kept[k]; if (i.selectedIndex === -1) i.value = ''; } });
     ethnicity();
   }
@@ -514,7 +514,7 @@
   function degreeFields(t, done) {
     var m = t[0] === 'm';
     return EV_NOTE + (done ? '' : select(t + '_status', 'Status', STATES)) + input(t + '_degree', 'Degree name', { ph: m ? 'e.g. Master of Arts' : 'e.g. PhD in Education' }) + study(t) +
-      input(t + '_uni', 'University') + land(t + '_country') + select(t + '_month', 'Month completed', MONTHS) + input(t + '_year', 'Year completed', { num: 1 }) + select(t + '_mode', 'Pathway (coursework or thesis)', MODES) +
+      input(t + '_uni', 'University') + land(t + '_country') + select(t + '_month', 'Month completed', MONTHS) + input(t + '_year', 'Year completed', { num: 1 }) + select(t + '_mode', 'Pathway (coursework or thesis)<span class="pp-req" data-mode-req> (Required)</span>', MODES) +
       '<label class="pp-wide" hidden>Link to evidence<input data-f="' + t + '_proof" type="url" maxlength="500" autocomplete="off" placeholder="https://"><small>Graduation list, news article, or direct link to the graduation photo or video. Leave blank if you are attaching files below.</small></label>' +
       input(t + '_title', 'Thesis title', { wide: 1 }) + '<label class="pp-wide"><span data-lab>Thesis link or DOI</span><input data-f="' + t + '_link" type="url" maxlength="500" autocomplete="off" placeholder="https://"><small>' + LINK_HINT + '</small></label><label class="pp-wide">Notes/Comments<textarea data-f="' + t + '_note" maxlength="3000"></textarea></label>' + attach(t);
   }
@@ -565,12 +565,12 @@
   var TOPICS = [['life', 'Retired or deceased'], ['m', 'Completed Master’s'], ['d', 'Completed PhD'], ['ip', 'Master’s or PhD in progress'], ['origins', SITE.topic], ['work', 'Current work and profile link'], ['pos', 'University positions, past and present'], ['prof', 'ORCID and Google Scholar'], ['other', 'Something else']];
   function form(kind) {
     var f = $('#pp-form'), g = last.gaps, full = kind === 'new' || kind === 'possible', h = '';
-    var intro = { 'new': ['Add this scholar', 'Fill in what you know and leave the rest blank. For someone still studying, choose In progress.'], possible: ['Send what you know', 'We will check whether this scholar is already recorded.'], progress: ['Add a Master’s or PhD in progress', 'Fill in what you know and leave the rest blank.'], files: ['Send your CV or photo', 'You can also tick anything below that you would like to type in yourself.'] }[kind] || ['Add or correct information', 'Tick what you would like to add or correct. Fill in what you know and leave the rest blank.'];
+    var intro = { 'new': ['Add this scholar', 'Fill in what you know and leave the rest blank. For someone still studying, choose In progress.'], possible: ['Send what you know', 'We will check whether this scholar is already recorded.'], progress: ['Add a Master’s or PhD in progress', 'Fill in what you know and leave the rest blank.'], asked: ['We need a little more information', 'For each degree below, please tell us whether it was by coursework or by thesis, and add a link or official evidence that it was completed.'], files: ['Send your CV or photo', 'You can also tick anything below that you would like to type in yourself.'] }[kind] || ['Add or correct information', 'Tick what you would like to add or correct. Fill in what you know and leave the rest blank.'];
     h += '<h3 class="pp-form-title">' + intro[0] + '</h3><p class="pp-note" style="margin-top:0">' + intro[1] + '</p>';
     if (full) h += group('The scholar', WHY, identity() + gender().replace('Gender<select', 'Gender <span class="pp-req">(Required)</span><select required') + title() + '<label>First (and middle names if known) <span class="pp-req">(Required)</span><input id="f-given" required maxlength="120" value="' + esc(last.given) + '"></label><label>Surname <span class="pp-req">(Required)</span><input id="f-surname" required maxlength="120" value="' + esc(last.surname) + '"></label>', '', '', 'scholar') + ethnic() + (FJI ? '<div data-vanua></div>' : '') + life('') + origins() + degree('m') + degree('d') + work() + positions();
     else {
       var gap = function (re) { return g.some(function (x) { return re.test(x); }); }, og = gap(/^[pm]\d$/);
-      var on = kind === 'progress' ? { ip: 1 } : kind === 'files' ? {} : { m: gap(/^m_|^degree$/), d: gap(/^d_|^degree$/), origins: og, work: gap(/^(work|profile)$/), pos: 1, prof: gap(/^profile$/), other: !g.length };
+      var on = kind === 'progress' ? { ip: 1 } : /^(files|asked)$/.test(kind) ? {} : { m: gap(/^m_|^degree$/), d: gap(/^d_|^degree$/), origins: og, work: gap(/^(work|profile)$/), pos: 1, prof: gap(/^profile$/), other: !g.length };
       h += '<fieldset class="pp-topics"><legend>What would you like to add or correct?</legend>' + TOPICS.map(function (t) { return '<label class="pp-chip"><input type="checkbox" data-topic="' + t[0] + '"' + (on[t[0]] ? ' checked' : '') + '>' + t[1] + '</label>'; }).join('') + '</fieldset>';
       h += group('The scholar', WHY, identity() + gender(), '', '', 'scholar') + ethnic() + (FJI ? '<div data-vanua></div>' : '') + life('life') + degree('m', 1) + degree('d', 1) + progress() + origins(og ? g : null) +
         work() + positions() +
@@ -601,6 +601,7 @@
       var x = thesis(t); if (!x) return;
       if (x.proof) x.proof.parentNode.hidden = x.going || !/^(Coursework|Mixed|Unknown)/.test(x.mode.value);
       x.month.parentNode.hidden = x.going;
+      $('[data-mode-req]', x.mode.parentNode).hidden = !!x.status && x.status.value !== 'Completed';
       x.year.parentNode.firstChild.data = x.going ? 'Expected year of completion' : 'Year completed';
       x.title.parentNode.firstChild.data = x.going ? 'Thesis title or research topic, if known' : 'Thesis title';
       x.title.parentNode.hidden = x.cw; x.link.parentNode.hidden = x.going || x.cw;
@@ -662,7 +663,7 @@
     if (!full) SETS.forEach(function (t) { if (filed(t)) fields[t + '_status'] = 'Completed'; });
     if (last.extra.other && full) fields.alt_names = last.extra.other;
     if (last.extra.university && full) fields.evidence = [fields.evidence, 'University given in the search: ' + last.extra.university + (last.extra.year ? ', ' + last.extra.year : '')].filter(Boolean).join('\n');
-    var body = { action: 'submit', evidence: 1, kind: /^(progress|files)$/.test(f.dataset.kind) ? 'correction' : f.dataset.kind, files: files.map(function (x) { return { kind: x.kind, name: x.name, size: x.size }; }), ref: full ? null : last.ref, country: COUNTRY, given: full ? $('#f-given').value.trim() : last.given, surname: full ? $('#f-surname').value.trim() : last.surname, fields: fields, relationship: $('#f-rel').value, name: $('#f-name').value.trim(), email: $('#f-email').value.trim(), website: $('#f-web').value };
+    var body = { action: 'submit', evidence: 1, rules: 2, kind: /^(progress|files|asked)$/.test(f.dataset.kind) ? 'correction' : f.dataset.kind, files: files.map(function (x) { return { kind: x.kind, name: x.name, size: x.size }; }), ref: full ? null : last.ref, country: COUNTRY, given: full ? $('#f-given').value.trim() : last.given, surname: full ? $('#f-surname').value.trim() : last.surname, fields: fields, relationship: $('#f-rel').value, name: $('#f-name').value.trim(), email: $('#f-email').value.trim(), website: $('#f-web').value };
     fail(err, '');
     if (full && (!body.given || !body.surname)) { fail(err, 'Enter the scholar’s first name and surname.'); $(body.given ? '#f-surname' : '#f-given').focus(); return; }
     if (!fields.indigenous) { fail(err, 'Answer the first question: ' + IDENTITY[COUNTRY]); $('[data-f="indigenous"]', f).focus(); return; }
@@ -671,6 +672,11 @@
       none && !eth.length && !fields.ethnicity_other ? ['Choose the scholar’s ethnicity. Prefer not to say is one of the choices.', '[data-eth]'] :
       none && !fields.pacific && !fields.resident ? ['Answer whether the scholar is a ' + (COUNTRY === 'HAW' ? '' : 'citizen or ') + 'permanent resident of ' + PLACE + '. Choose Don’t know if you do not know.', '[data-f="resident"]'] : null;
     if (miss) { fail(err, miss[0]); $(miss[1], f).focus(); return; }
+    var side0 = needs('p') ? 'p' : needs('m') ? 'm' : '';
+    if (side0 && !fields[side0 + '0']) {
+      var tk = $('[data-topic="origins"]', f); if (tk) { tk.checked = true; topics(); }
+      fail(err, side0 === 'p' ? 'Choose the father’s province. It is required for an iTaukei scholar.' : 'Choose the mother’s province. It is required for a Part iTaukei scholar.'); $('[data-f="' + side0 + '0"]', f).focus(); return;
+    }
     if (full && !fields.gender) { fail(err, 'Choose the scholar’s gender.'); $('[data-f="gender"]', f).focus(); return; }
     for (var lk in LIFE) {
       var ly = fields[lk + '_year'];
@@ -690,6 +696,7 @@
       if (!x) continue;
       var deg = t[0] === 'm' ? 'Master’s' : 'PhD', att = $('[data-att="' + t + '"]', f);
       if (!fields[t + '_status'] && (filed(t) || Object.keys(fields).some(function (k) { return k.indexOf(t + '_') === 0; }))) { fail(err, 'Choose the status of the ' + deg + ', for example Completed or In progress.'); x.status.focus(); return; }
+      if (fields[t + '_status'] === 'Completed' && !fields[t + '_mode']) { fail(err, 'Choose whether the ' + deg + ' was by coursework or by thesis. Choose Unknown if you do not know.'); x.mode.focus(); return; }
       if (fields[t + '_status'] === 'Completed' && !v && !fields[t + '_proof'] && !filed(t)) { fail(err, 'Evidence is required for a completed ' + deg + '. Add a link to it, or attach at least one file.'); (x.link.closest('[hidden]') ? x.proof.closest('[hidden]') ? $('[data-ev]', att) : x.proof : x.link).focus(); return; }
       if (v && !LINK.test(v)) { fail(err, 'The thesis link should start with https:// or be a DOI.'); x.link.focus(); return; }
     }
@@ -763,6 +770,11 @@
   var q = new URLSearchParams(location.search);
   if (q.get('given') && q.get('surname')) {
     $('#q-given').value = q.get('given').slice(0, 120); $('#q-surname').value = q.get('surname').slice(0, 120);
-    search({}, $('#pp-search .pp-btn'));
+    var need = (q.get('need') || '').split(',').filter(function (t) { return t === 'm' || t === 'd'; });
+    search({}, $('#pp-search .pp-btn')).then(function () {
+      if (!need.length || !last.ref || last.people.length > 1) return;
+      form('asked'); need.forEach(function (t) { $('[data-topic="' + t + '"]').checked = true; }); topics();
+      $('#pp-form').scrollIntoView({ block: 'start' });
+    });
   }
 })();

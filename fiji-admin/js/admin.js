@@ -321,7 +321,7 @@
     var hid = $('#me-indigeneity'), prov = $('#me-prov-paternal'), v = hid.value, p = prov.value;
     if (!v || (v === hid.getAttribute('data-shown') && p === prov.getAttribute('data-shown'))) return '';
     if (p === 'Unclassified') p = '';
-    if (v === 'Part iTaukei' && p) return 'A part iTaukei scholar has no father’s province. Set Paternal Province to (unset), or choose another answer.';
+    if (/^Part /.test(v) && p) return 'A ' + v.replace('Part', 'part') + ' scholar has no father’s province. Set Paternal Province to (unset), or choose another answer.';
     if (v === 'Rotuman' && p !== 'Rotuma') return 'For a Rotuman scholar, choose Rotuma as the Paternal Province.';
     if (v !== 'Rotuman' && p === 'Rotuma') return 'The Paternal Province is Rotuma, so choose Rotuman, or change the province.';
     return '';

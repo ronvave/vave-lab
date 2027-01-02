@@ -167,6 +167,9 @@ def index_country(code, name, dump):
             if not y:
                 gaps.append(t + '_year')
             if t == 'm' and mode.startswith('coursework'):
+                # No thesis to link to, so official evidence of completion is asked for instead.
+                if not any(ok(v) for c, v in d.items() if re.search(r'evidence url|evidence link|source url', str(c), re.I)):
+                    gaps.append('m_proof')
                 continue
             link = ok(first(d, 'Thesis / Repository URL', 'Thesis URL / Handle', 'Repository URL', 'DOI/Handle'))
             if not title:

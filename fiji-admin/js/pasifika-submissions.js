@@ -150,6 +150,7 @@
     if (to === 'Declined' && window.CreateProfile && a.dataset.s !== 'Declined') return window.CreateProfile.decline(rows.find(function (x) { return x.id === a.dataset.id; }));
     e.target.disabled = true; say.textContent = 'Saving';
     try {
+      if (to === 'Added' && a.dataset.s !== 'Added' && window.AskSender && a.cpAsk) await window.AskSender.save(rows.find(function (x) { return x.id === a.dataset.id; }), mail && mail.checked ? window.AskSender.read(a.querySelector('[data-plain-ask]'), a.cpAsk) : []);
       var r = await window.adminWriteback.pasifika({ action: 'decide', id: a.dataset.id, to: to, note: note, email: to === 'Added' && !!mail && mail.checked });
       if (r.status !== 'ok') throw new Error(r.reason || 'Not saved.');
       var row = rows.find(function (x) { return x.id === a.dataset.id; }); row.status = to; row.review_note = note; mark(rows); a.dataset.s = to; if (r.files) row.files = r.files; say.textContent = 'Saved' + (r.thanks === 'queued' ? '. The thank-you email will be sent once the scholar card is up to date on the form.' : '') + (/^saved:/.test(r.links) ? '. All the countries are now under Pacific connections on record ' + r.links.slice(6) + '.' : r.links === 'no_match' ? '. No single scholar record has exactly this name yet, so the other Pacific countries are not on a record. They fill in by themselves when you open a record with this name. Otherwise add them under Pacific connections.' : r.links === 'failed' ? '. The other Pacific countries were not copied yet. Open the scholar’s record to try again.' : '');

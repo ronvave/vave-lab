@@ -42,13 +42,14 @@
     var said = g('indigenous') === 'Yes' ? 'iTaukei' : g('indigenous'), father = g('p0'), rot = said === 'Rotuman', old = S['Province Paternal'] || '';
     if (rot && !father) father = 'Rotuma';
     if (said && said === D.kin) same.push('Identity');
-    else if (['iTaukei', 'Rotuman', 'Part iTaukei'].indexOf(said) >= 0) {
+    else if (['iTaukei', 'Rotuman', 'Part iTaukei', 'Part Rotuman'].indexOf(said) >= 0) {
       {
         var sure = self && rot && blank(old), k = line('who', { key: 'kin', label: 'Identity', now: D.kin, sent: said, kin: said, on: sure, why: sure ? '' : 'Identity changes how this scholar is counted, so this is not ticked. Tick it only if you are sure.' });
         var from = rot ? ', with ' + (self ? 'their' : 'the') + ' father from Rotuma' : '';
         k.warn = 'your record says ' + D.kin + '. ' + who + ' says ' + said + from + '.';
-        var sp = D.split; if (sp && !D.hidden && D.kin !== 'Part iTaukei' && said !== 'Part iTaukei') k.warn += ' If you approve, this scholar moves from the ' + D.kin + ' row to the ' + said + ' row (' + (rot ? (sp[0] - 1) + ' iTaukei, ' + (sp[3] + 1) : (sp[0] + 1) + ' iTaukei, ' + (sp[3] - 1)) + ' Rotuman).';
+        var sp = D.split; if (sp && !D.hidden && !/^Part /.test(D.kin) && !/^Part /.test(said)) k.warn += ' If you approve, this scholar moves from the ' + D.kin + ' row to the ' + said + ' row (' + (rot ? (sp[0] - 1) + ' iTaukei, ' + (sp[3] + 1) : (sp[0] + 1) + ' iTaukei, ' + (sp[3] - 1)) + ' Rotuman).';
         if (said === 'Part iTaukei') k.warn += ' Approving this keeps the scholar on the dashboard, counted under no province.';
+        if (said === 'Part Rotuman') k.warn += ' Approving this hides the scholar for now: not on the dashboard, in its totals or in the public search. No email is then sent.';
       }
     } else if (said) warn.push('the form’s answer to indigeneity was “' + said + '”. Nothing here changes the identity on the record.');
     plain('who', 'salutation', 'Title', g('salutation'), 'Title / Salutation');
@@ -80,7 +81,7 @@
         if (/^Part /.test(said) && s[0] === 'p') why = i ? 'The father was not confirmed as iTaukei' + (said === 'Part Rotuman' ? ' or Rotuman.' : '.') : 'A ' + said.replace('Part', 'part') + ' scholar has no father’s province.';
         var x = plain('vanua', key, label, v, n + ' ' + s[2], { why: why, fixed: !!bad });
         var kin = secs.length && secs[0].rows.find(function (y) { return y.key === 'kin'; });
-        if (x && s[0] === 'p' && kin && said !== 'Part iTaukei' && ((x.on && !x.mine) || (!i && !why))) { x.withKin = true; if (kin.on) { x.on = true; x.use = !!x.mine; } else if (!x.mine) { x.on = false; x.why = 'This goes with Identity, so tick both or neither.'; } }
+        if (x && s[0] === 'p' && kin && !/^Part /.test(said) && ((x.on && !x.mine) || (!i && !why))) { x.withKin = true; if (kin.on) { x.on = true; x.use = !!x.mine; } else if (!x.mine) { x.on = false; x.why = 'This goes with Identity, so tick both or neither.'; } }
       });
     });
     // degrees
@@ -179,9 +180,9 @@
       (rows().length ? '' : '<p><strong>There is nothing to tick.</strong> Everything sent is already in the record, or needs you to change it in the full profile. Approve marks the submission Added and changes nothing in the record.</p>') +
       (c.same.length ? '<p class="up-same"><strong>Already the same:</strong> ' + esc(c.same.join('; ')) + '.</p>' : '') + '</div><div class="cp-ft">' +
       (r.files && r.files.indexOf('cv') >= 0 ? '<p><strong>The CV is deleted when you approve or decline.</strong> Download it first, at the top of this panel, if you still need it.</p>' : '') +
-      (D.hidden ? '<p>No thank-you email will be sent, because this scholar is hidden and has no card to look at.</p>' : r.contributor_email ? '<p><label class="cp-tick"><input type="checkbox" data-up-mail' + (cur.mail ? ' checked' : '') + '>Send a thank-you email to ' + esc((r.contributor_name ? r.contributor_name + ', ' : '') + r.contributor_email) + ' once the updated card can be found on the form</label></p>' : '<p>No email address was given, so no thank-you email can be sent.</p>') +
+      (D.hidden ? '<p>No thank-you email will be sent, because this scholar is hidden and has no card to look at.</p>' : r.contributor_email ? '<p><label class="cp-tick"><input type="checkbox" data-up-mail' + (cur.mail ? ' checked' : '') + '>Send a thank-you email to ' + esc((r.contributor_name ? r.contributor_name + ', ' : '') + r.contributor_email) + ' once the updated card can be found on the form</label></p>' : '<p>No email address was given, so no thank-you email can be sent.</p>') + (D.hidden ? '' : window.AskSender.html(r, cur.ask)) +
       '<div class="cp-bar"><button type="button" class="cp-go" data-up="approve" disabled>Approve ticked rows</button><button type="button" class="cp-quiet" data-up="save">Save draft for later</button><button type="button" class="cp-quiet" data-up="close">Close</button><span role="status" data-up-say></span></div></div>';
-    face(); paint();
+    window.AskSender.on(cur.el, cur.mail); face(); paint();
   }
   // The CV and photo always have a place at the top of the panel, sent or not. The Download buttons are run by pasifika-submissions.js.
   function sentFiles(r) {
@@ -243,6 +244,7 @@
       if (!got[0].open) throw new Error('This submission has already been decided. Refresh the list.');
       cur.D = got[0]; cur.c = compare(r, cur.D); var d = got[1].draft;
       if (d && d.ticks) { rows().forEach(function (x) { if (x.key in d.ticks) { x.on = !!d.ticks[x.key]; x.use = !!(x.mine && d.use && d.use[x.key]); } }); if (d.mail === false) cur.mail = false; }
+      cur.ask = d && d.ask || window.AskSender.lines(r, cur.D.degrees);
       draw(); el.scrollIntoView({ block: 'start', behavior: 'smooth' }); if (rows().some(function (x) { return x.photo; })) photo(me); check();
     } catch (e) { if (cur === me) { shut(); FT.alert('The comparison could not be opened: ' + e.message); } }
   }
@@ -251,19 +253,22 @@
     var r = cur.r, name = r.given_names + ' ' + r.surname, n = picked().length, me = cur, x, sum = tally(), keep = sum.keep ? ' ' + (sum.keep === 1 ? 'One detail' : sum.keep + ' details') + ' you already have will be kept.' : '';
     if (!await FT.confirm((n ? 'Save ' + (n === 1 ? 'one change' : n + ' changes') + ' to ' + name + ' (' + cur.D.id + ')?' + (sum.swap ? ' This replaces ' + (sum.swap === 1 ? 'one detail' : sum.swap + ' details') + ' already in the record.' : '') : 'Approve the submission for ' + name + ' (' + cur.D.id + ')? Nothing in the record will change.') + keep + ' The submission will be marked Added.') || cur !== me) return;
     cur.busy = true; paint('Saving');
+    var ask = cur.mail && !cur.D.hidden && !picked().some(function (y) { return y.kin === 'Part Rotuman'; }) ? window.AskSender.read(cur.el, cur.ask) : [];
+    try { await window.AskSender.save(r, ask); } catch (e) { cur.busy = false; paint(e.message); return; }
     try { x = await FT.call(request(false)); } catch (e) { x = { status: 'error', reason: e.message + ' Refresh the list to see whether it was saved before trying again.' }; }
     if (cur !== me) return; cur.busy = false;
     if (!x.saved) { take(x); paint(); return; }
     var t = n ? '<p><strong>' + esc(name) + ' (' + esc(x.id) + ') is updated.</strong> ' + (n === 1 ? 'One change was' : n + ' changes were') + ' saved, and the submission is marked Added.' + esc(keep.replace('will be', sum.keep === 1 ? 'was' : 'were')) + '</p>' : '<p><strong>The submission for ' + esc(name) + ' (' + esc(x.id) + ') is approved.</strong> It is marked Added, and nothing in the record changed.</p>', cv = '';
     try { var c = await window.adminWriteback.pasifika({ action: 'decide', id: r.id, to: 'Added', note: r.review_note || '' }); if (c.status !== 'ok') cv = c.reason || 'The CV could not be deleted.'; } catch (_) { cv = 'The CV could not be deleted. Use the Delete button.'; }
-    t += '<p>' + (x.thanks === 'queued' ? 'The thank-you email will go out by itself once the updated card can be found on the form. This can take a few hours.' : 'No thank-you email will be sent.') + '</p>' + (cv && r.files && r.files.indexOf('cv') >= 0 ? '<p>' + esc(cv) + '</p>' : '');
+    t += '<p>' + (x.thanks === 'queued' ? 'The thank-you email will go out by itself once the updated card can be found on the form. This can take a few hours.' : 'No thank-you email will be sent.') + (x.thanks === 'queued' && ask.length ? ' It asks for: ' + esc(window.AskSender.said(ask)) + '.' : '') + '</p>' + (cv && r.files && r.files.indexOf('cv') >= 0 ? '<p>' + esc(cv) + '</p>' : '');
     shut(); try { await window.VaveLabAdminReload(); } catch (_) { t += '<p>Refresh the Admin to see the change in the list.</p>'; }
     await reload(); window.CreateProfile.done(t, x.id);
   }
   async function save() {
     var me = cur, ticks = {}, use = {}; rows().forEach(function (x) { ticks[x.key] = x.on; if (x.use) use[x.key] = true; });
+    window.AskSender.read(cur.el, cur.ask);
     if (cur.own && !await FT.confirm('A draft cannot hold your cropped photo, so you will need to add it again when you continue. Save the draft?') || cur !== me) return; say('Saving the draft');
-    try { var x = await FT.call({ action: 'saveProfileDraft', submissionId: cur.r.id, draft: { update: true, ticks: ticks, use: use, mail: cur.mail } }); if (x.status !== 'ok') throw new Error(x.reason || x.status); if (cur !== me) return; shut(); await reload(); window.CreateProfile.done('<p><strong>The draft is saved.</strong> The submission is marked Checking. Click Continue update to carry on.</p>'); }
+    try { var x = await FT.call({ action: 'saveProfileDraft', submissionId: cur.r.id, draft: { update: true, ticks: ticks, use: use, mail: cur.mail, ask: cur.ask } }); if (x.status !== 'ok') throw new Error(x.reason || x.status); if (cur !== me) return; shut(); await reload(); window.CreateProfile.done('<p><strong>The draft is saved.</strong> The submission is marked Checking. Click Continue update to carry on.</p>'); }
     catch (e) { if (cur === me) say('Not saved. ' + e.message); }
   }
   // identity and the father's line go together, because the father's line decides both
@@ -273,7 +278,7 @@
   }
   root.addEventListener('change', function (e) {
     if (!cur || !cur.el.contains(e.target)) return; var t = e.target; cur.touched = true;
-    if (t.matches('[data-up-mail]')) cur.mail = t.checked;
+    if (t.matches('[data-up-mail]')) { cur.mail = t.checked; window.AskSender.on(cur.el, cur.mail); }
     if (t.matches('[data-own]')) { if (t.files[0]) own(t.files[0]); return; }
     if (!t.dataset.use) return; var x = rows().find(function (y) { return y.key === t.dataset.use; }); x.on = t.checked; if (!x.on) x.use = false;
     pair(x); check();
