@@ -49,7 +49,7 @@
         k.warn = 'your record says ' + D.kin + '. ' + who + ' says ' + said + from + '.';
         var sp = D.split; if (sp && !D.hidden && !/^Part /.test(D.kin) && !/^Part /.test(said)) k.warn += ' If you approve, this scholar moves from the ' + D.kin + ' row to the ' + said + ' row (' + (rot ? (sp[0] - 1) + ' iTaukei, ' + (sp[3] + 1) : (sp[0] + 1) + ' iTaukei, ' + (sp[3] - 1)) + ' Rotuman).';
         if (said === 'Part iTaukei') k.warn += ' Approving this keeps the scholar on the dashboard, counted under no province.';
-        if (said === 'Part Rotuman') k.warn += ' Approving this labels the scholar Part Rotuman and counts them in the Rotuman total.';
+        if (said === 'Part Rotuman') k.warn += ' Approving this shows the scholar as Rotuman Scholar with the mother’s side only, and counts them in the Rotuman total.';
       }
     } else if (said) warn.push('the form’s answer to indigeneity was “' + said + '”. Nothing here changes the identity on the record.');
     plain('who', 'salutation', 'Title', g('salutation'), 'Title / Salutation');

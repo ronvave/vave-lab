@@ -61,7 +61,7 @@
   const DARK = ['#c93e50', '#0891b2', '#f7b500', '#2f9e5c', '#7c4dbd', '#c9701f', '#1f8fbf', '#8e3fae', '#15703c'];
   const g = i => [PAL[i], DARK[i]];
   const LOCAL = {
-    FJI: { src: 'iTaukei dashboard', field: 'Paternal Province → confederacy', fmt: v => v === 'Rotuma' ? 'Rotuman Scholar' : v === 'Part Rotuma' ? 'Part Rotuman Scholar' : `${v} Confederacy`, ink: '#111', map: { Rotuma: ['#7E57C2', '#4a1f8f', '#fff'], 'Part Rotuma': ['#7E57C2', '#4a1f8f', '#fff'], Burebasaga: ['#FF5A6E', '#c93e50'], Kubuna: ['#4ECDE6', '#0891b2'], Tovata: ['#FFD84A', '#f7b500'] } },
+    FJI: { src: 'iTaukei dashboard', field: 'Paternal Province → confederacy', fmt: v => v === 'Rotuma' ? 'Rotuman Scholar' : `${v} Confederacy`, ink: '#111', map: { Rotuma: ['#7E57C2', '#4a1f8f', '#fff'], Burebasaga: ['#FF5A6E', '#c93e50'], Kubuna: ['#4ECDE6', '#0891b2'], Tovata: ['#FFD84A', '#f7b500'] } },
     TON: { src: 'Tonga dashboard', field: 'Paternal island division', fmt: v => v, ink: '#111', map: { Tongatapu: ['#FF5A6E', '#c93e50'], "Vava'u": ['#4ECDE6', '#0891b2'], "Ha'apai": ['#FFD84A', '#f7b500'], "'Eua": ['#6FCF97', '#2f9e5c'], 'Ongo Niua': ['#B48CE6', '#7c4dbd'] } },
     SLB: { src: 'Solomon Islands dashboard', field: 'Paternal Province', fmt: v => `${v} Province`, ink: '#111', map: { Central: g(0), Choiseul: g(1), Guadalcanal: g(2), Isabel: g(3), 'Makira-Ulawa': g(4), Malaita: g(5), 'Rennell-Bellona': g(6), Temotu: g(7), Western: g(8) } },
     VUT: { src: 'Vanuatu dashboard', field: 'Paternal Province', fmt: v => v, ink: '#fff', map: { Torba: ['#496a9c', '#496a9c'], Sanma: ['#007d83', '#007d83'], Penama: ['#80703a', '#80703a'], Malampa: ['#a0543c', '#a0543c'], Shefa: ['#87639d', '#87639d'], Tafea: ['#486c49', '#486c49'] } }
