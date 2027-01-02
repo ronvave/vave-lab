@@ -126,6 +126,12 @@ def worksheets(c, data):
             raise SystemExit(f"Stopped: the {tab} worksheet came back empty.")
     if c == "tonga":
         tonga_lists(data, out)
+    if c == "asm":  # the record says Male and Female; its dashboard counts Tāne and Fafine
+        named = {"Male": "Tāne", "Female": "Fafine"}
+        col = out["Scholars"][first["Scholars"] - 1].index("Gender")
+        for r in out["Scholars"][first["Scholars"]:]:
+            if len(r) > col:
+                r[col] = named.get(r[col], r[col])
     return out, first
 
 
