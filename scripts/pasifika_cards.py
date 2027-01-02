@@ -34,7 +34,7 @@ COUNTRY = {
     'VUT': ('vanuatu-research-database-master.html', 'vanuatu-database-master.js', 'VAN-S', 80, 60, 'village'),
     'COK': ('cook-research-database-master.html', 'cook-database-master.js', 'COK-S', 47, 40, 'village'),
     'FSM': ('fsm-research-database-master.html', 'fsm-database-master.js', 'FSM-S', 65, 45, 'none'),
-    'ASM': ('asm-research-database-master.html', 'asm-database-master.js', 'ASM-S', 120, 90, 'village'),
+    'ASM': ('asm-research-database-master.html', 'asm-database-master.js', 'ASM-S', 45, 30, 'village'),
     'PNG': ('png-research-database-master.html', 'png-database-master.js', 'PNG-S', 73, 55, 'village'),
     'NZL': ('nz-research-database-master.html', 'nz-database-master.js', 'NZ-S-', 105, 75, 'none'),
     'HAW': ('hawaii-research-database-master.html', 'hawaii-database-master.js', 'HAW-S', 80, 60, 'none'),
