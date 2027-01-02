@@ -463,7 +463,47 @@
   var LINK_HINT = 'A library or repository page for the thesis is fine. Please do not use a staff or student profile page.';
   // Field of study, coursework evidence, and more than one Master's or PhD (kept as m_, m2_, m3_, m4_ and d_, d2_ ...).
   var FJI = COUNTRY === 'FJI', MORE = 4, SETS = ['m', 'd'].reduce(function (a, t) { for (var n = 1; n <= MORE; n++) a.push(t + (n > 1 ? n : '')); return a; }, []);
-  var GRADS = '<small>Example: <a href="https://www.usp.ac.fj/wp-content/uploads/sites/165/2023/09/USP-Graduation-Booklet-31-Aug-to-1-Sept-2023.pdf" target="_blank" rel="noopener noreferrer">USP Graduation list 2023</a></small>';
+  // Evidence (asked for by Ron, 1 Jan 2027): a completed degree needs a link or an attachment. Files are kept as m_a1, m_a2 ... d2_a1, ip_a1.
+  var EV_MOST = 5, EV_MAX = 25 * 1048576, EV_TYPES = /\.(pdf|jpe?g|png)$/i;
+  var EV_NOTE = '<div class="pp-ev-note"><p class="pp-ev-h">Evidence is required for every completed Master’s or PhD</p>' +
+    '<p><strong>By research (Master’s or PhD):</strong> preferably a direct link to the thesis or dissertation in the university’s theses repository.</p>' +
+    '<p><strong>Master’s by coursework:</strong> one or more of the following:</p><ul><li>an official university graduation list, for example <a href="https://www.usp.ac.fj/sas/wp-content/uploads/sites/165/2026/09/2026-Graduation-Booklet-September.pdf" target="_blank" rel="noopener noreferrer">USP, September 2026</a></li>' +
+    '<li>a news article on the graduation</li><li>a university graduation photo or video (please give the direct link to your photo or video)</li><li>the official degree certificate</li></ul>' +
+    '<p><strong>Still in progress?</strong> Evidence is optional. An enrolment or offer letter is welcome.</p>' +
+    '<p><strong>None of the evidence documents you provide will be shared, except the thesis link.</strong></p></div>';
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  function evRow(t, n) { return '<div class="pp-att-row"><label><span>Attachment ' + n + '</span><input type="file" data-ev="' + t + '_a' + n + '" accept=".pdf,.jpg,.jpeg,.png"></label><p data-ev-as></p></div>'; }
+  function attach(t) {
+    return '<div class="pp-att" data-att="' + t + '"><p class="pp-ev-h">Attach your evidence' + (t === 'ip' ? ' (optional)' : '') + '</p><p>' + (t === 'ip' ? 'For example an enrolment or offer letter. It will not be shared.' : 'Only if you are attaching files.') + ' PDF, JPG or PNG, up to 25 MB each. Files are renamed for you from the details above.</p>' +
+      '<label class="pp-att-n">Number of attachments (up to ' + EV_MOST + ')<input type="number" data-att-n min="1" max="' + EV_MOST + '" step="1" value="1" inputmode="numeric"></label><div data-att-rows>' + evRow(t, 1) + '</div></div>';
+  }
+  // As many file boxes as the number typed. Files already chosen in the boxes that stay are kept.
+  function attCount(i, done) {
+    var n = parseInt(i.value, 10), box = i.closest('.pp-att'), rows = $('[data-att-rows]', box);
+    if (!(n >= 1)) { if (!done) return; n = 1; }
+    n = Math.min(n, EV_MOST); if (done || +i.value > EV_MOST) i.value = n;
+    while (rows.children.length > n) rows.lastElementChild.remove();
+    while (rows.children.length < n) rows.insertAdjacentHTML('beforeend', evRow(box.dataset.att, rows.children.length + 1));
+    evNames();
+  }
+  // "Master of Science" gives MS, "MSc" stays MSc, anything else Masters, PhD or Doctorate.
+  function shortDegree(name, phd) {
+    var d = name.replace(/\./g, '').trim(), first = d.split(/[\s(,]+/)[0];
+    if (/^[A-Z][A-Za-z]{0,6}$/.test(first) && (first.match(/[A-Z]/g) || []).length > 1) return first;
+    var k = [[/^masters?( degree)? (of|in) business admin/i, 'MBA'], [/^masters? of science/i, 'MS'], [/^masters? of arts/i, 'MA'], [/^masters? of education/i, 'MEd'], [/^masters? of philosophy/i, 'MPhil'], [/^masters? of public health/i, 'MPH'], [/^masters? of laws?/i, 'LLM'], [/^masters? of commerce/i, 'MCom'], [/^masters? of engineering/i, 'MEng'], [/^masters? of social work/i, 'MSW'], [/^masters? of fine arts/i, 'MFA'], [/^masters? of public admin/i, 'MPA'], [/^masters? of public policy/i, 'MPP'], [/^doctor(ate)? (of|in) philosophy/i, 'PhD'], [/^doctor(ate)? (of|in) education/i, 'EdD']].find(function (x) { return x[0].test(d); });
+    return k ? k[1] : !phd ? 'Masters' : /^doctor/i.test(d) ? 'Doctorate' : 'PhD';
+  }
+  // ron vave_MS-Dec2005.pdf, with _1, _2 and so on when there is more than one file for the degree.
+  function evName(i) {
+    var f = $('#pp-form'), t = i.dataset.ev.split('_')[0], q = function (k) { var x = $('[data-f="' + t + '_' + k + '"]', f); return x && !x.closest('label[hidden]') ? x.value.trim() : ''; };
+    var full = $('#f-given'), who = (full ? full.value : last.given).trim().split(/\s+/)[0] + ' ' + (full ? $('#f-surname').value : last.surname).trim();
+    var phd = t[0] === 'd' || /^PhD/.test(q('level')), when = (q('month') && q('year') ? q('month').slice(0, 3) : '') + q('year').replace(/\D/g, '').slice(0, 4);
+    var many = [].filter.call(i.closest('.pp-att').querySelectorAll('[data-ev]'), function (x) { return x.files[0]; }).length > 1;
+    return (who.toLowerCase() + '_' + shortDegree(q('degree'), phd) + (when ? '-' + when : '')).replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, ' ').slice(0, 120) + (many ? '_' + i.dataset.ev.slice(-1) : '') + i.files[0].name.match(/\.[a-z]+$/i)[0].toLowerCase();
+  }
+  function evNames() {
+    $('#pp-form').querySelectorAll('[data-ev]').forEach(function (i) { var as = $('[data-ev-as]', i.closest('.pp-att-row')); as.innerHTML = i.files[0] ? 'Will be saved as <strong>' + esc(evName(i)) + '</strong>' : ''; });
+  }
   function study(k) { return input(k + '_field', 'Major or field of study', { ph: 'e.g. International Affairs' }); }
   // done: a completed degree, added to or corrected on an existing record. Otherwise the scholar form, with a status.
   function degree(t, done) {
@@ -473,17 +513,17 @@
   }
   function degreeFields(t, done) {
     var m = t[0] === 'm';
-    return (done ? '' : select(t + '_status', 'Status', STATES)) + input(t + '_degree', 'Degree name', { ph: m ? 'e.g. Master of Arts' : 'e.g. PhD in Education' }) + study(t) +
-      input(t + '_uni', 'University') + land(t + '_country') + input(t + '_year', 'Year completed', { num: 1 }) + select(t + '_mode', 'Pathway (coursework or thesis)', MODES) +
-      (m ? '<label class="pp-wide" hidden>Institutional evidence<input data-f="' + t + '_proof" type="url" maxlength="500" autocomplete="off" placeholder="weblink to university list of graduates">' + GRADS + '</label>' : '') +
-      input(t + '_title', 'Thesis title', { wide: 1 }) + '<label class="pp-wide"><span data-lab>Thesis link or DOI</span><input data-f="' + t + '_link" type="url" maxlength="500" autocomplete="off" placeholder="https://"><small>' + LINK_HINT + '</small></label><label class="pp-wide">Notes/Comments<textarea data-f="' + t + '_note" maxlength="3000"></textarea></label>';
+    return EV_NOTE + (done ? '' : select(t + '_status', 'Status', STATES)) + input(t + '_degree', 'Degree name', { ph: m ? 'e.g. Master of Arts' : 'e.g. PhD in Education' }) + study(t) +
+      input(t + '_uni', 'University') + land(t + '_country') + select(t + '_month', 'Month completed', MONTHS) + input(t + '_year', 'Year completed', { num: 1 }) + select(t + '_mode', 'Pathway (coursework or thesis)', MODES) +
+      '<label class="pp-wide" hidden>Link to evidence<input data-f="' + t + '_proof" type="url" maxlength="500" autocomplete="off" placeholder="https://"><small>Graduation list, news article, or direct link to the graduation photo or video. Leave blank if you are attaching files below.</small></label>' +
+      input(t + '_title', 'Thesis title', { wide: 1 }) + '<label class="pp-wide"><span data-lab>Thesis link or DOI</span><input data-f="' + t + '_link" type="url" maxlength="500" autocomplete="off" placeholder="https://"><small>' + LINK_HINT + '</small></label><label class="pp-wide">Notes/Comments<textarea data-f="' + t + '_note" maxlength="3000"></textarea></label>' + attach(t);
   }
   function moreDegree(t, n, done) {
     return '<div class="pp-pos pp-deg" data-deg="' + t + n + '"><div class="pp-pos-top"><span>' + (t === 'm' ? 'Master’s ' : 'PhD or doctorate ') + n + '</span><button type="button" data-deg-remove>Remove</button></div><div class="pp-row">' + degreeFields(t + n, done) + '</div></div>';
   }
   // A degree the scholar is studying for now, kept apart from the degrees already recorded.
   function progress() {
-    return group('Master’s or PhD in progress', 'For a scholar who is still studying. Leave this blank if it does not apply.', select('ip_level', 'Degree in progress', ['Master’s', 'PhD or doctorate']) + input('ip_degree', 'Degree name', { ph: 'e.g. PhD in Education' }) + study('ip') + input('ip_uni', 'University') + land('ip_country') + input('ip_year', 'Expected year of completion', { num: 1 }) + input('ip_title', 'Thesis title or research topic, if known', { wide: 1 }), '', 'ip');
+    return group('Master’s or PhD in progress', 'For a scholar who is still studying. Leave this blank if it does not apply.', select('ip_level', 'Degree in progress', ['Master’s', 'PhD or doctorate']) + input('ip_degree', 'Degree name', { ph: 'e.g. PhD in Education' }) + study('ip') + input('ip_uni', 'University') + land('ip_country') + input('ip_year', 'Expected year of completion', { num: 1 }) + input('ip_title', 'Thesis title or research topic, if known', { wide: 1 }) + attach('ip'), '', 'ip');
   }
   function work() {
     return group('Current work', '', input('work_place', 'Current institution or employer') + input('work_role', 'Position') +
@@ -549,22 +589,24 @@
   function upload(k, label, note, accept) { return '<label class="pp-file">' + label + '<input type="file" data-file="' + k + '" accept="' + accept + '"><small>' + note + '</small></label>'; }
   function topics() { $('#pp-form').querySelectorAll('[data-topic]').forEach(function (c) { $('#pp-form').querySelectorAll('[data-sect="' + c.dataset.topic + '"]').forEach(function (s) { s.hidden = !c.checked; }); }); }
   /* Coursework has no thesis; a degree in progress has an expected year and no link yet;
-     a completed degree by thesis research needs the thesis link. */
+     a completed degree needs a link or an attachment, for a thesis preferably its link. */
   function thesis(t) {
     var f = $('#pp-form'), q = function (k) { return $('[data-f="' + t + '_' + k + '"]', f); }, st = q('status'), l = q('link');
     if (!l) return null;
     var going = !!st && st.value === 'In progress', cw = q('mode').value === 'Coursework', need = q('mode').value === 'Research (thesis)' && (!st || st.value === 'Completed');
-    return { year: q('year'), title: q('title'), link: l, proof: q('proof'), going: going, cw: cw, need: need };
+    return { year: q('year'), month: q('month'), status: st, mode: q('mode'),  title: q('title'), link: l, proof: q('proof'), going: going, cw: cw, need: need };
   }
   function degrees() {
     SETS.forEach(function (t) {
       var x = thesis(t); if (!x) return;
-      if (x.proof) x.proof.parentNode.hidden = !x.cw || x.going;
+      if (x.proof) x.proof.parentNode.hidden = x.going || !/^(Coursework|Mixed|Unknown)/.test(x.mode.value);
+      x.month.parentNode.hidden = x.going;
       x.year.parentNode.firstChild.data = x.going ? 'Expected year of completion' : 'Year completed';
       x.title.parentNode.firstChild.data = x.going ? 'Thesis title or research topic, if known' : 'Thesis title';
-      x.title.parentNode.hidden = x.cw; x.link.parentNode.hidden = x.going || x.cw; x.link.required = x.need;
-      $('[data-lab]', x.link.parentNode).textContent = 'Thesis link or DOI' + (x.need ? ' (required for a thesis)' : '');
+      x.title.parentNode.hidden = x.cw; x.link.parentNode.hidden = x.going || x.cw;
+      $('[data-lab]', x.link.parentNode).textContent = 'Thesis link or DOI' + (x.need ? ' (or attach evidence below)' : '');
     });
+    evNames();
   }
   var MAX = 100 * 1048576, TYPES = { cv: /\.(pdf|docx?)$/i, photo: /\.(jpe?g|png|webp)$/i };
   function fileFault(i) {
@@ -574,7 +616,16 @@
     if (!x.size) return 'The ' + n + ' file is empty. Please choose another file.';
     return TYPES[i.dataset.file].test(x.name) ? '' : i.dataset.file === 'cv' ? 'The CV must be a PDF or Word file.' : 'The photo must be a JPG, PNG or WebP image.';
   }
+  function evFault(x) { return !x ? '' : !EV_TYPES.test(x.name) ? 'Evidence must be a PDF, JPG or PNG file.' : x.size > EV_MAX ? 'This file is larger than 25 MB, so it was not accepted. Please choose a smaller file.' : x.size ? '' : 'This file is empty. Please choose another file.'; }
+  $('#pp-form').addEventListener('input', function (e) { if (e.target.matches('[data-att-n]')) attCount(e.target); else if (/^(f-given|f-surname)$/.test(e.target.id) || /_(degree|year)$/.test(e.target.dataset.f || '')) evNames(); });
   $('#pp-form').addEventListener('change', function (e) {
+    if (e.target.matches('[data-att-n]')) attCount(e.target, true);
+    if (/_(month|level)$/.test(e.target.dataset.f || '')) evNames();
+    if (e.target.dataset.ev) {
+      var evBad = evFault(e.target.files[0]), evOld = $('.pp-file-err', e.target.closest('.pp-att-row')); if (evOld) evOld.remove();
+      if (evBad) { e.target.value = ''; e.target.insertAdjacentHTML('afterend', '<span class="pp-file-err" role="alert">' + evBad + '</span>'); }
+      evNames();
+    }
     fail($('#f-err'), '');
     if (e.target.dataset.topic) topics();
     if (!FJI && e.target.dataset.f === 'indigenous') sides();
@@ -606,9 +657,12 @@
     if (fields.pacific) fields.indigenous = 'Other Pacific Islander';
     if (!full) SETS.forEach(function (t) { if (Object.keys(fields).some(function (k) { return k.indexOf(t + '_') === 0; })) fields[t + '_status'] = 'Completed'; });
     var files = [].map.call(f.querySelectorAll('[data-file]'), function (i) { return i.files[0] && { kind: i.dataset.file, name: i.files[0].name, size: i.files[0].size, blob: i.files[0] }; }).filter(Boolean);
+    var proofs = [].filter.call(f.querySelectorAll('[data-ev]'), function (i) { return i.files[0] && !i.closest('[hidden]'); }).map(function (i) { return { kind: i.dataset.ev, name: evName(i), size: i.files[0].size, blob: i.files[0] }; }), filed = function (t) { return proofs.some(function (x) { return x.kind.split('_')[0] === t; }); };
+    files = files.concat(proofs);
+    if (!full) SETS.forEach(function (t) { if (filed(t)) fields[t + '_status'] = 'Completed'; });
     if (last.extra.other && full) fields.alt_names = last.extra.other;
     if (last.extra.university && full) fields.evidence = [fields.evidence, 'University given in the search: ' + last.extra.university + (last.extra.year ? ', ' + last.extra.year : '')].filter(Boolean).join('\n');
-    var body = { action: 'submit', kind: /^(progress|files)$/.test(f.dataset.kind) ? 'correction' : f.dataset.kind, files: files.map(function (x) { return { kind: x.kind, name: x.name, size: x.size }; }), ref: full ? null : last.ref, country: COUNTRY, given: full ? $('#f-given').value.trim() : last.given, surname: full ? $('#f-surname').value.trim() : last.surname, fields: fields, relationship: $('#f-rel').value, name: $('#f-name').value.trim(), email: $('#f-email').value.trim(), website: $('#f-web').value };
+    var body = { action: 'submit', evidence: 1, kind: /^(progress|files)$/.test(f.dataset.kind) ? 'correction' : f.dataset.kind, files: files.map(function (x) { return { kind: x.kind, name: x.name, size: x.size }; }), ref: full ? null : last.ref, country: COUNTRY, given: full ? $('#f-given').value.trim() : last.given, surname: full ? $('#f-surname').value.trim() : last.surname, fields: fields, relationship: $('#f-rel').value, name: $('#f-name').value.trim(), email: $('#f-email').value.trim(), website: $('#f-web').value };
     fail(err, '');
     if (full && (!body.given || !body.surname)) { fail(err, 'Enter the scholar’s first name and surname.'); $(body.given ? '#f-surname' : '#f-given').focus(); return; }
     if (!fields.indigenous) { fail(err, 'Answer the first question: ' + IDENTITY[COUNTRY]); $('[data-f="indigenous"]', f).focus(); return; }
@@ -632,9 +686,11 @@
     var LINK = /^(https?:\/\/\S+\.\S+|(doi\.org\/|doi:\s*)?10\.\d{4,}\/\S+)$/i;
     for (var t of SETS) {
       var x = thesis(t), v = fields[t + '_link'];
-      if (x && x.proof && fields[t + '_proof'] && !LINK.test(fields[t + '_proof'])) { fail(err, 'The institutional evidence should be a web link that starts with https://'); x.proof.focus(); return; }
-      if (!x || x.link.closest('[hidden]')) continue;
-      if (x.need && !v) { fail(err, 'Add the ' + (t[0] === 'm' ? 'Master’s' : 'PhD') + ' thesis link. It is needed when the pathway is thesis research.'); x.link.focus(); return; }
+      if (x && x.proof && fields[t + '_proof'] && !LINK.test(fields[t + '_proof'])) { fail(err, 'The link to evidence should start with https://'); x.proof.focus(); return; }
+      if (!x) continue;
+      var deg = t[0] === 'm' ? 'Master’s' : 'PhD', att = $('[data-att="' + t + '"]', f);
+      if (!fields[t + '_status'] && (filed(t) || Object.keys(fields).some(function (k) { return k.indexOf(t + '_') === 0; }))) { fail(err, 'Choose the status of the ' + deg + ', for example Completed or In progress.'); x.status.focus(); return; }
+      if (fields[t + '_status'] === 'Completed' && !v && !fields[t + '_proof'] && !filed(t)) { fail(err, 'Evidence is required for a completed ' + deg + '. Add a link to it, or attach at least one file.'); (x.link.closest('[hidden]') ? x.proof.closest('[hidden]') ? $('[data-ev]', att) : x.proof : x.link).focus(); return; }
       if (v && !LINK.test(v)) { fail(err, 'The thesis link should start with https:// or be a DOI.'); x.link.focus(); return; }
     }
     if (!body.relationship) { fail(err, 'Choose your relationship to this postgraduate.'); $('#f-rel').focus(); return; }
@@ -663,7 +719,7 @@
     });
   }
   async function sendFiles(r, files, el) {
-    var NAME = { cv: 'CV', photo: 'Photo' }, parts = [], total = 0;
+    var NAME = new Proxy({ cv: 'CV', photo: 'Photo' }, { get: function (o, k) { return o[k] || 'Evidence'; } }), parts = [], total = 0;
     (r.uploads || []).forEach(function (u) {
       var file = files.find(function (x) { return x.kind === u.kind; }); total += file.size;
       u.urls.forEach(function (url, i) { parts.push({ url: url, type: u.type, blob: file.blob.slice(i * r.part, (i + 1) * r.part, u.type) }); });

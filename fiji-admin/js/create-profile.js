@@ -53,7 +53,10 @@
     var me = fold(r.given_names + ' ' + r.surname).split(' ');
     [['m', "Master's"], ['m2', "Master's"], ['m3', "Master's"], ['m4', "Master's"], ['d', 'PhD/Doctorate'], ['d2', 'PhD/Doctorate'], ['d3', 'PhD/Doctorate'], ['d4', 'PhD/Doctorate'], ['ip', /phd|doctor/i.test(f.ip_level || '') ? 'PhD/Doctorate' : "Master's"]].forEach(function (x) {
       var p = x[0], g = function (k) { return String(f[p + '_' + k] || '').trim(); }, word = x[1] === "Master's" ? 'Master’s' : 'PhD', name = g('degree'), w = fold(name).split(' ').filter(Boolean);
+      var sent = Object.keys(f).filter(function (k) { return k.indexOf('file_' + p + '_a') === 0; }).length; // evidence files stay private, with the submission
+      if (sent) notes.push((sent === 1 ? 'An evidence file was' : sent + ' evidence files were') + ' sent for the ' + word + (name ? ' (' + name + ')' : '') + '. Download ' + (sent === 1 ? 'it' : 'them') + ' from the full submission to check.');
       if (!Object.keys(f).some(function (k) { return k.indexOf(p + '_') === 0; })) return;
+      if (g('month')) notes.push('OK:The ' + word + ' was completed in ' + g('month') + (g('year') ? ' ' + g('year') : '') + '. The database keeps only the year.');
       if (g('note')) notes.push('Note sent with the ' + word + (name ? ' (' + name + ')' : '') + ': “' + g('note') + '”. It is not saved to the record.');
       if (w.length > 1 && w.every(function (y) { return me.indexOf(y) >= 0; })) { notes.push('The ' + word + ' degree box contains the scholar’s own name' + (g('uni') || g('year') ? ', so the degree name was left out.' : ', so no ' + word + ' was added.')); name = ''; }
       if (/\b(mbbs|mb\s?chb|bachelor of medicine)\b/i.test(name)) { S['Medical Doctor'] = 'TRUE'; S['Record Notes'] = [S['Record Notes'], [name, g('uni'), g('year')].filter(Boolean).join(', ')].filter(Boolean).join(' '); tags['s:Record Notes'] = 'form'; notes.push('“' + name + '” is a bachelor’s medical degree. The scholar is marked as a medical doctor and the degree is in Record notes.'); return; }

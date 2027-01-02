@@ -362,3 +362,21 @@
 @media(max-width:640px){.pp-ronphoto{float:none;width:100%;margin-left:0}}
 .pp-ronphoto figcaption a{color:#0000FF;text-decoration:underline;text-underline-offset:2px}
 [data-theme="dark"] .pp-ronphoto figcaption a{color:#8ec5ff}
+
+/* evidence for each degree: the note above Status, and the attachments at the end */
+.pp-ev-note { grid-column: 1 / -1; margin: 2px 0 8px; padding: 16px 20px; border: 2px solid #b45309; border-left-width: 10px; border-radius: 10px; background: #fff6e5; color: #111; font-size: 1rem; font-weight: 500; line-height: 1.55; }
+.pp-ev-note p { margin: 0 0 8px; max-width: none; color: #111; } .pp-ev-note p:last-child { margin: 0; } .pp-ev-note strong { font-weight: 800; }
+.pp-ev-note ul { margin: 0 0 10px; padding-left: 22px; list-style: disc; } .pp-ev-note li { margin: 2px 0; max-width: none; }
+.pp-ev-note a { color: #0b4fb3; font-weight: 700; text-decoration: underline; }
+.pp-ev-note .pp-ev-h { font: 800 1.3rem/1.35 "Open Sans", "Noto Sans", Arial, sans-serif; color: #8a2c0d; }
+.pp-att { grid-column: 1 / -1; padding: 16px 18px; border: 1.5px solid #00697c; border-radius: 10px; background: #f2fafb; }
+.pp-att p { margin: 0 0 12px; max-width: none; color: #111; font-size: .95rem; }
+.pp-att .pp-ev-h { margin-bottom: 4px; font: 800 1.08rem/1.35 "Open Sans", "Noto Sans", Arial, sans-serif; color: #00566a; }
+.pp .pp-att-n input { display: block; width: 110px; }
+.pp-att-row { margin-top: 12px; padding-top: 12px; border-top: 1px solid #b9d8dd; }
+.pp .pp-att-row label { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 4px 14px; align-items: center; margin: 0; }
+.pp .pp-att-row input { margin: 0; padding: 0; border: 0; background: none; min-height: 0; }
+.pp-att-row input::file-selector-button { margin-right: 12px; padding: 8px 14px; border: 1.5px solid #00697c; border-radius: 7px; background: #fff; color: #00566a; font: inherit; font-weight: 700; cursor: pointer; }
+.pp-att-row .pp-file-err { grid-column: 2; }
+.pp-att-row p { margin: 6px 0 0 144px; overflow-wrap: anywhere; } .pp-att-row p:empty { display: none; }
+@media (max-width: 640px) { .pp-ev-note { padding: 13px 14px; } .pp .pp-att-row label { grid-template-columns: 1fr; } .pp-att-row .pp-file-err { grid-column: 1; } .pp-att-row p { margin-left: 0; } }
