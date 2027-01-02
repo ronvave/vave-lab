@@ -21,6 +21,7 @@ import re
 import sys
 import urllib.error
 import urllib.request
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from university_locations import locate
@@ -45,6 +46,71 @@ def fetch(c):
         return json.load(urllib.request.urlopen(ask, timeout=100))
     except urllib.error.HTTPError as e:
         raise SystemExit(f"Stopped: Supabase refused the request ({e.code}).")
+
+
+def leave_out_hidden(data):
+    """Drop scholars whose Review Status starts with "Hidden", and everything that is only theirs.
+
+    Their records stay in Supabase and in the Admin. Done here, before anything is read,
+    so no card, list, map, news story, profile link or total on any page includes them.
+    A publication stays when a scholar who is shown also wrote it, or when none was linked.
+    """
+    def table(tab):
+        sheet = data["tabs"].get(tab)
+        return (sheet["head"][-1], sheet["rows"]) if sheet else ([], {})
+
+    def cell(head, row, name):
+        i = head.index(name) if name in head else -1
+        return str(row[i] or "").strip() if 0 <= i < len(row) else ""
+
+    def ids(text):
+        return [x for x in re.split(r"[\s,;|]+", text) if x]
+
+    head, people = table("Scholars")
+    hidden = {cell(head, r, "Scholar ID"): cell(head, r, "Updated At") for r in people.values()
+              if cell(head, r, "Review Status").lower().startswith("hidden")}
+    if not hidden:
+        return
+    before = dict(data["counts"])
+    lost, kept = set(), {}
+    ahead, links = table("Authorship")
+    key = "Publication ID / BibTeX Key"
+    for r in links.values():
+        pid, sid = cell(ahead, r, key), cell(ahead, r, "Scholar ID")
+        lost.add(pid) if sid in hidden else kept.setdefault(pid, set()).add(sid)
+    phead, pubs = table("Publications")
+    multi = [h for h in phead if re.search(r"Scholar IDs?$", h)]
+    for r in pubs.values():
+        pid, named = cell(phead, r, key), {x for h in multi for x in ids(cell(phead, r, h))}
+        if named & set(hidden):
+            lost.add(pid)
+        if named - set(hidden):
+            kept.setdefault(pid, set()).update(named - set(hidden))
+    gone = {p for p in lost if p and p not in kept}
+    for tab in data["tabs"]:
+        head, rows = table(tab)
+        who = [h for h in head if re.match(r"Scholar IDs?\b", h)]
+        for n, r in list(rows.items()):
+            named = [x for h in who for x in ids(cell(head, r, h))]
+            if (named and not set(named) - set(hidden)) or cell(head, r, key) in gone:
+                del rows[n]
+                continue
+            for h in who + (multi if tab == "Publications" else []):
+                if set(ids(cell(head, r, h))) & set(hidden):
+                    r[head.index(h)] = ", ".join(x for x in ids(cell(head, r, h)) if x not in hidden)
+            if tab == "Publications" and cell(head, r, key) in lost:
+                for h in head:
+                    if re.fullmatch(r"Linked .*Scholar Count", h):
+                        r[head.index(h)] = str(len(kept[cell(head, r, key)]))
+    for what, tab in (("scholars", "Scholars"), ("degrees", "Graduate Degrees"), ("publications", "Publications"), ("authorship", "Authorship")):
+        data["counts"][what] = len(table(tab)[1])
+    # Like a scholar moved out in the Admin, a hidden one is an expected loss for a week.
+    week = (datetime.now(timezone.utc) - timedelta(days=7)).strftime("%Y-%m-%d")
+    if max(hidden.values()) >= week:
+        removed = data["removed"] = dict(data.get("removed") or {})
+        for what in PREVIOUS:
+            removed[what] = int(removed.get(what) or 0) + before[what] - data["counts"][what]
+    print(f"Left out as hidden: {len(hidden)} scholars, {len(gone)} publications that are only theirs.")
 
 
 def worksheets(c, data):
@@ -151,6 +217,7 @@ def main():
     a = ap.parse_args()
     c = a.country
     data = json.loads(Path(a.from_file).read_text()) if a.from_file else fetch(c)
+    leave_out_hidden(data)
     rows, top = worksheets(c, data)
     if a.previous:
         check_totals(c, data, a.previous)
