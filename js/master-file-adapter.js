@@ -730,8 +730,10 @@
       // paternal province collection (never the maternal one) so Panel B
       // "paternal province" filter works.
       // The same lookup flags works by scholars tagged Rotuman (father from
-      // Rotuma) for the "Rotuman author" publication-card label.
+      // Rotuma) for the "Rotuman author" publication-card label. Part Rotuman
+      // scholars are counted with them but get "Part Rotuman author".
       var hasRotumanAuthor = false;
+      var hasPartRotumanAuthor = false;
       var hasNonRotumanAuthor = false;
       authRows.forEach(function (a) {
         var sid = a['Scholar ID'];
@@ -739,7 +741,8 @@
         var scholar = master.scholars.find(function (s) { return s['Scholar ID'] === sid; });
         if (!scholar) return;
         var prov = (scholar['Province Paternal'] || '').trim();
-        if (prov === 'Rotuma') hasRotumanAuthor = true;
+        if (/^Part Rotuman/.test(String(scholar['Card Label'] || ''))) hasPartRotumanAuthor = true;
+        else if (prov === 'Rotuma') hasRotumanAuthor = true;
         else hasNonRotumanAuthor = true;
         if (prov && provPaternalKeyByName[prov]) collections.push(provPaternalKeyByName[prov]);
       });
@@ -818,6 +821,7 @@
         _masterITaukei:     p._is_itaukei_associated === true,
         _masterAuthorship:  masterAuthorship,
         _hasRotumanAuthor:  hasRotumanAuthor,
+        _hasPartRotumanAuthor: hasPartRotumanAuthor,
         _hasNonRotumanAuthor: hasNonRotumanAuthor,
         _masterPublicationId: pid,
         // Bibliographic authorship (from BibTeX/Zotero, not the Authorship
@@ -1043,7 +1047,8 @@
         // Retired checkbox in the Master Scholars tab (2026-10-25). A
         // deceased scholar shows the memorial band instead.
         retired:          !isDeceased && /^(true|yes|y|1|x|retired)$/i.test(String(s['Retired'] == null ? '' : s['Retired']).trim()),
-        // "Fijian Scholar" for a scholar tagged Part iTaukei in Fiji Admin; blank for everyone else.
+        // "Fijian Scholar" for a scholar tagged Part iTaukei in Fiji Admin, "Part Rotuman Scholar"
+        // for one tagged Part Rotuman; blank for everyone else.
         cardLabel:        String(s['Card Label'] || '').trim(),
         // Medical Doctor tick box (Master Scholars tab): doctor icon on the card.
         medicalDoctor:    /^(true|yes|y|1|x)$/i.test(String(s['Medical Doctor'] == null ? '' : s['Medical Doctor']).trim())

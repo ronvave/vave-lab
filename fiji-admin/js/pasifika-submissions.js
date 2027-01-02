@@ -49,18 +49,17 @@
      page is looked at again and every two minutes, so a new one shows without opening the tab. */
   var badge = document.getElementById('pp-badge'), fresh = false, counted = 0;
   // Every form: a scholar Indigenous to another Pacific Island country is moved to that country's Admin. One whose country has no
-  // database yet, someone of another ethnicity, and a scholar with only a Rotuman mother (Ron decides) are held: kept here, outside the waiting number and the database.
+  // database yet, and someone of another ethnicity, are held: kept here, outside the waiting number and the database.
   var HOME = { 'American Samoa': 'ASM', 'Cook Islands': 'COK', 'Federated States of Micronesia': 'FSM', 'Fiji (iTaukei)': 'FJI', 'Fiji (Rotuman)': 'FJI', 'Hawaiʻi': 'HAW', 'Kiribati': 'KIR', 'Marshall Islands': 'MHL', 'Naoero (Nauru)': 'NRO', 'New Zealand (Māori)': 'NZL', 'Palau': 'PLW', 'Papua New Guinea': 'PNG', 'Samoa': 'WSM', 'Solomon Islands': 'SLB', 'Tonga': 'TON', 'Tuvalu': 'TUV', 'Vanuatu': 'VUT' };
   var HERE = COUNTRY === 'FJI' ? 'Fiji' : Object.keys(HOME).find(function (n) { return HOME[n] === COUNTRY; });
   // The home country when it is not this one. A submission already moved here keeps its 1st country, which is then this one.
   var away = function (r) { var p = r.fields.pacific; return p && HOME[p] !== COUNTRY ? p : ''; };
   var undecided = function (r) { return r.status === 'New' || r.status === 'Checking'; };
-  var held = function (r) { return undecided(r) && !r.scholar_id && (away(r) ? !HOME[away(r)] : /^(Not iTaukei|Part Rotuman|Neither of (the )?above)$/.test(r.fields.indigenous)); };
+  var held = function (r) { return undecided(r) && !r.scholar_id && (away(r) ? !HOME[away(r)] : /^(Not iTaukei|Neither of (the )?above)$/.test(r.fields.indigenous)); };
   var open = function (r) { return undecided(r) && !held(r); };
   function route(r) {
     if (!undecided(r) || r.scholar_id) return '';
     var p = away(r), dad = r.fields.father_pacific === 'Yes' ? ' The father is Indigenous to ' + esc(p) + ' and the mother is ' + esc(r.fields.mother) + '.' : '', say = p ? (HOME[p] ? '<strong>For ' + esc(p) + ', not ' + esc(HERE) + '.</strong>' + dad + ' Move it when you are ready. It then shows in the ' + esc(p.replace(/^Fiji .*/, 'Fiji')) + ' Admin, under Find postgraduate, and leaves this list.' : '<strong>For ' + esc(p) + ', not ' + esc(HERE) + '.</strong>' + dad + ' Held here until ' + esc(p) + ' has a database.') :
-      held(r) && r.fields.indigenous === 'Part Rotuman' ? '<strong>Held for your decision: Part Rotuman.</strong> The mother is Rotuman and the father is not confirmed as iTaukei or Rotuman. Not in the Fiji database or its totals. If you decide to add this scholar, choose Create profile.' :
       held(r) ? '<strong>Held: ' + (COUNTRY === 'FJI' ? 'neither parent is iTaukei or Rotuman' : 'neither parent is Indigenous here') + '.</strong> Not in the ' + esc(HERE) + ' database or its totals.' : '';
     if (p && r.fields.pacific_more) say += ' <strong>Also linked to:</strong> ' + r.fields.pacific_more.split('; ').map(function (c, i) { return esc(c) + ' (' + (i + 2) + (['nd', 'rd'][i] || 'th') + ')'; }).join(', ') + '.';
     return say && '<div class="ppq-route"><p>' + say + '</p>' + (p && HOME[p] ? '<button type="button" data-move="' + HOME[p] + '">Move to ' + esc(p) + '</button> <span role="status"></span>' : '') + '</div>';

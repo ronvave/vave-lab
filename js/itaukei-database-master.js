@@ -189,7 +189,14 @@
   // marked "M: ", because their father's side has no Fiji village:
   // 'M: Naduri vlg, Macuata Province.' Everyone else gets '' and stays strictly
   // paternal. Display only: no province, confederacy or tally uses it.
+  // Part Rotuman scholars are counted under Rotuma and show the mother's side too:
+  // 'M: Losa vlg, Ituʻtiʻu District, Rotuma.'
+  function isPartRotuman(p) { return /^Part Rotuman/.test((p && p.cardLabel) || ''); }
   function maternalGeoLine(p) {
+    if (isPartRotuman(p)) {
+      const d = _cleanGeoField(p.maternalDistrict);
+      return 'M: ' + [formatScholarGeography(p.maternalVillage, '', ''), d && d + ' District', 'Rotuma'].filter(Boolean).join(', ') + '.';
+    }
     if (!p || !p.cardLabel || _cleanGeoField(p.paternalProvince) || _cleanGeoField(p.paternalVillage)) return '';
     const line = formatScholarGeography(p.maternalVillage, p.maternalIsland, p.maternalProvince);
     return line ? 'M: ' + line : '';
@@ -835,7 +842,7 @@
   // Such a work keeps the "iTaukei author" label only when another linked
   // scholar is not Rotuman.
   function showsItaukeiAuthorBadge(item) {
-    return item._hasRotumanAuthor ? !!item._hasNonRotumanAuthor : isItaukei(item);
+    return item._hasRotumanAuthor || item._hasPartRotumanAuthor ? !!item._hasNonRotumanAuthor : isItaukei(item);
   }
 
   // ============ URL SYNC ============
@@ -9012,7 +9019,7 @@
     const confederacy = provinceToConfederacy(paternal);
     const rotuman = paternal === 'Rotuma';
     const gradient = rotuman ? ROTUMAN_GRADIENT : (confederacy && CONF_GRADIENT[confederacy]) || NEUTRAL_GRADIENT;
-    const bannerLabel = rotuman ? 'Rotuman Scholar' : confederacy ? `${confederacy} Confederacy` : (r.cardLabel || 'iTaukei Scholar');
+    const bannerLabel = isPartRotuman(r) ? r.cardLabel : rotuman ? 'Rotuman Scholar' : confederacy ? `${confederacy} Confederacy` : (r.cardLabel || 'iTaukei Scholar');
     const institution = r.institution || '';
     const title = r.title || '';
     const lastUpdate = formatLastUpdate(r.lastUpdate);
@@ -9984,6 +9991,7 @@
       ${isOpenAccess(it) ? `<span class="db-item__badge db-item__badge--oa" title="Open-access or freely available online">OA</span>` : ''}
       ${showsItaukeiAuthorBadge(it) ? `<span class="db-item__badge db-item__badge--itaukei">iTaukei author</span>` : ''}
       ${it._hasRotumanAuthor ? `<span class="db-item__badge db-item__badge--rotuman">Rotuman author</span>` : ''}
+      ${it._hasPartRotumanAuthor ? `<span class="db-item__badge db-item__badge--rotuman">Part Rotuman author</span>` : ''}
     `;
     li.appendChild(topline);
 

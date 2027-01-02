@@ -239,14 +239,22 @@ def add_card_label(cur, tab_rows):
     """A scholar tagged Part iTaukei in Fiji Admin shows "Fijian Scholar" on the card.
 
     Only that wording goes to the dashboard. The tag itself (Review Status) stays
-    private, and it changes no total. Everyone else keeps the usual label."""
-    part = {i for i, status in cur.execute("SELECT scholar_id, review_status FROM fiji.scholar WHERE roster = 'core'") if re.search(r"part.?itaukei", status or "", re.I)}
-    key = tab_rows[HEADER_ROW - 1].index("Scholar ID")
+    private, and it changes no total. Everyone else keeps the usual label.
+
+    A scholar tagged Part Rotuman shows "Part Rotuman Scholar" and is counted with the
+    Rotumans, and so in the Fiji total (Ron, 1 Jan 2027). Every dashboard total reads
+    Province Paternal, so these rows carry Rotuma there. The database keeps no
+    father's province for them, and the card shows the mother's side."""
+    label = {i: "Part Rotuman Scholar" if re.search(r"part.?rotuman", status or "", re.I) else "Fijian Scholar"
+             for i, status in cur.execute("SELECT scholar_id, review_status FROM fiji.scholar WHERE roster = 'core'") if re.search(r"part.?(itaukei|rotuman)", status or "", re.I)}
+    key, father = (tab_rows[HEADER_ROW - 1].index(h) for h in ("Scholar ID", "Province Paternal"))
     out = [list(r) for r in tab_rows]
     width = max(map(len, out))
     for number, row in enumerate(out, 1):
         row.extend([""] * (width - len(row)))
-        row.append("Card Label" if number == HEADER_ROW else "Fijian Scholar" if number > HEADER_ROW and row[key] in part else "")
+        row.append("Card Label" if number == HEADER_ROW else label.get(row[key], "") if number > HEADER_ROW else "")
+        if row[-1] == "Part Rotuman Scholar":
+            row[father] = "Rotuma"
     return out
 
 

@@ -119,7 +119,7 @@
 
   // Rotuma is not a confederacy, but its scholars get their own label in this column.
   function confedLabel (s) {
-    return String(s['Province Paternal'] || s['Paternal Province'] || '').trim() === 'Rotuma' ? 'Rotuma' : String(s['Confederacy'] || '').trim();
+    return s['Indigeneity'] === 'Part Rotuman' || String(s['Province Paternal'] || s['Paternal Province'] || '').trim() === 'Rotuma' ? 'Rotuma' : String(s['Confederacy'] || '').trim();
   }
 
   function scholarRowHtml (s) {

@@ -49,7 +49,7 @@
         k.warn = 'your record says ' + D.kin + '. ' + who + ' says ' + said + from + '.';
         var sp = D.split; if (sp && !D.hidden && !/^Part /.test(D.kin) && !/^Part /.test(said)) k.warn += ' If you approve, this scholar moves from the ' + D.kin + ' row to the ' + said + ' row (' + (rot ? (sp[0] - 1) + ' iTaukei, ' + (sp[3] + 1) : (sp[0] + 1) + ' iTaukei, ' + (sp[3] - 1)) + ' Rotuman).';
         if (said === 'Part iTaukei') k.warn += ' Approving this keeps the scholar on the dashboard, counted under no province.';
-        if (said === 'Part Rotuman') k.warn += ' Approving this hides the scholar for now: not on the dashboard, in its totals or in the public search. No email is then sent.';
+        if (said === 'Part Rotuman') k.warn += ' Approving this labels the scholar Part Rotuman and counts them in the Rotuman total.';
       }
     } else if (said) warn.push('the form’s answer to indigeneity was “' + said + '”. Nothing here changes the identity on the record.');
     plain('who', 'salutation', 'Title', g('salutation'), 'Title / Salutation');
@@ -253,7 +253,7 @@
     var r = cur.r, name = r.given_names + ' ' + r.surname, n = picked().length, me = cur, x, sum = tally(), keep = sum.keep ? ' ' + (sum.keep === 1 ? 'One detail' : sum.keep + ' details') + ' you already have will be kept.' : '';
     if (!await FT.confirm((n ? 'Save ' + (n === 1 ? 'one change' : n + ' changes') + ' to ' + name + ' (' + cur.D.id + ')?' + (sum.swap ? ' This replaces ' + (sum.swap === 1 ? 'one detail' : sum.swap + ' details') + ' already in the record.' : '') : 'Approve the submission for ' + name + ' (' + cur.D.id + ')? Nothing in the record will change.') + keep + ' The submission will be marked Added.') || cur !== me) return;
     cur.busy = true; paint('Saving');
-    var ask = cur.mail && !cur.D.hidden && !picked().some(function (y) { return y.kin === 'Part Rotuman'; }) ? window.AskSender.read(cur.el, cur.ask) : [];
+    var ask = cur.mail && !cur.D.hidden ? window.AskSender.read(cur.el, cur.ask) : [];
     try { await window.AskSender.save(r, ask); } catch (e) { cur.busy = false; paint(e.message); return; }
     try { x = await FT.call(request(false)); } catch (e) { x = { status: 'error', reason: e.message + ' Refresh the list to see whether it was saved before trying again.' }; }
     if (cur !== me) return; cur.busy = false;
