@@ -463,18 +463,18 @@
   var LINK_HINT = 'A library or repository page for the thesis is fine. Please do not use a staff or student profile page.';
   // Field of study, coursework evidence, and more than one Master's or PhD (kept as m_, m2_, m3_, m4_ and d_, d2_ ...).
   var FJI = COUNTRY === 'FJI', MORE = 4, SETS = ['m', 'd'].reduce(function (a, t) { for (var n = 1; n <= MORE; n++) a.push(t + (n > 1 ? n : '')); return a; }, []);
-  // Evidence (asked for by Ron, 1 Jan 2027): a completed degree needs a link or an attachment. Files are kept as m_a1, m_a2 ... d2_a1, ip_a1.
+  // Evidence (asked for by Ron, 1 Jan 2027): a completed degree needs a link or an attachment. Files are kept as m_a1, m_a2 ... d2_a1.
   var EV_MOST = 5, EV_MAX = 25 * 1048576, EV_TYPES = /\.(pdf|jpe?g|png)$/i;
   var EV_NOTE = '<div class="pp-ev-note"><p class="pp-ev-h">Evidence is required for every completed Master’s or PhD</p>' +
     '<p><strong>By research (Master’s or PhD):</strong> preferably a direct link to the thesis or dissertation in the university’s theses repository.</p>' +
     '<p><strong>Master’s by coursework:</strong> one or more of the following:</p><ul><li>an official university graduation list, for example <a href="https://www.usp.ac.fj/sas/wp-content/uploads/sites/165/2026/09/2026-Graduation-Booklet-September.pdf" target="_blank" rel="noopener noreferrer">USP, September 2026</a></li>' +
     '<li>a news article on the graduation</li><li>a university graduation photo or video (please give the direct link to your photo or video)</li><li>the official degree certificate</li></ul>' +
-    '<p><strong>Still in progress?</strong> Evidence is optional. An enrolment or offer letter is welcome.</p>' +
+    '<p><strong>Still in progress?</strong> No evidence is needed.</p>' +
     '<p><strong>None of the evidence documents you provide will be shared, except the thesis link.</strong></p></div>';
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   function evRow(t, n) { return '<div class="pp-att-row"><label><span>Attachment ' + n + '</span><input type="file" data-ev="' + t + '_a' + n + '" accept=".pdf,.jpg,.jpeg,.png"></label><p data-ev-as></p></div>'; }
   function attach(t) {
-    return '<div class="pp-att" data-att="' + t + '"><p class="pp-ev-h">Attach your evidence' + (t === 'ip' ? ' (optional)' : '') + '</p><p>' + (t === 'ip' ? 'For example an enrolment or offer letter. It will not be shared.' : 'Only if you are attaching files.') + ' PDF, JPG or PNG, up to 25 MB each. Files are renamed for you from the details above.</p>' +
+    return '<div class="pp-att" data-att="' + t + '"><p class="pp-ev-h">Attach your evidence</p><p>Only if you are attaching files. PDF, JPG or PNG, up to 25 MB each. Files are renamed for you from the details above.</p>' +
       '<label class="pp-att-n">Number of attachments (up to ' + EV_MOST + ')<input type="number" data-att-n min="1" max="' + EV_MOST + '" step="1" value="1" inputmode="numeric"></label><div data-att-rows>' + evRow(t, 1) + '</div></div>';
   }
   // As many file boxes as the number typed. Files already chosen in the boxes that stay are kept.
@@ -523,7 +523,7 @@
   }
   // A degree the scholar is studying for now, kept apart from the degrees already recorded.
   function progress() {
-    return group('Master’s or PhD in progress', 'For a scholar who is still studying. Leave this blank if it does not apply.', select('ip_level', 'Degree in progress', ['Master’s', 'PhD or doctorate']) + input('ip_degree', 'Degree name', { ph: 'e.g. PhD in Education' }) + study('ip') + input('ip_uni', 'University') + land('ip_country') + input('ip_year', 'Expected year of completion', { num: 1 }) + input('ip_title', 'Thesis title or research topic, if known', { wide: 1 }) + attach('ip'), '', 'ip');
+    return group('Master’s or PhD in progress', 'For a scholar who is still studying. Leave this blank if it does not apply.', select('ip_level', 'Degree in progress', ['Master’s', 'PhD or doctorate']) + input('ip_degree', 'Degree name', { ph: 'e.g. PhD in Education' }) + study('ip') + input('ip_uni', 'University') + land('ip_country') + input('ip_year', 'Expected year of completion', { num: 1 }) + input('ip_title', 'Thesis title or research topic, if known', { wide: 1 }), '', 'ip');
   }
   function work() {
     return group('Current work', '', input('work_place', 'Current institution or employer') + input('work_role', 'Position') +
@@ -589,7 +589,8 @@
   function upload(k, label, note, accept) { return '<label class="pp-file">' + label + '<input type="file" data-file="' + k + '" accept="' + accept + '"><small>' + note + '</small></label>'; }
   function topics() { $('#pp-form').querySelectorAll('[data-topic]').forEach(function (c) { $('#pp-form').querySelectorAll('[data-sect="' + c.dataset.topic + '"]').forEach(function (s) { s.hidden = !c.checked; }); }); }
   /* Coursework has no thesis; a degree in progress has an expected year and no link yet;
-     a completed degree needs a link or an attachment, for a thesis preferably its link. */
+     a completed degree needs a link or an attachment, for a thesis preferably its link.
+     A degree in progress needs no evidence, so neither the note nor the attachments are shown. */
   function thesis(t) {
     var f = $('#pp-form'), q = function (k) { return $('[data-f="' + t + '_' + k + '"]', f); }, st = q('status'), l = q('link');
     if (!l) return null;
@@ -601,6 +602,8 @@
       var x = thesis(t); if (!x) return;
       if (x.proof) x.proof.parentNode.hidden = x.going || !/^(Coursework|Mixed|Unknown)/.test(x.mode.value);
       x.month.parentNode.hidden = x.going;
+      // Nothing to prove yet for a degree in progress (asked for by Ron, 1 Jan 2027). Files in a hidden box are not sent.
+      var att = $('[data-att="' + t + '"]', $('#pp-form')), note = att.parentNode.querySelector('.pp-ev-note'); att.hidden = x.going; if (note) note.hidden = x.going;
       $('[data-mode-req]', x.mode.parentNode).hidden = !!x.status && x.status.value !== 'Completed';
       x.year.parentNode.firstChild.data = x.going ? 'Expected year of completion' : 'Year completed';
       x.title.parentNode.firstChild.data = x.going ? 'Thesis title or research topic, if known' : 'Thesis title';
